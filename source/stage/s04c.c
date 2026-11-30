@@ -6,7 +6,7 @@ CHARA _StageCharacterEntries[] = {
     CHARA_REVOLVER04,   /* chara ボス */
     CHARA_C4WIRE,       /* chara ワイヤ */
     CHARA_AT,           /* chara ＡＴ */
-    CHARA_CAPE,
+    CHARA_CAPE,         /* chara マント */
     CHARA_CAMERAGUN,    /* chara カメラ付随ガン */
     CHARA_DMYWALL,      /* chara 塗り壁 */
     CHARA_VOICESYS,     /* chara 音声制御 */
