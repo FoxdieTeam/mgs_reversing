@@ -1687,7 +1687,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\overlays\s11g\okajima\s11_objs.obj", overlay
     include "{{OBJ_DIR}}\overlays\s11g\okajima\11g_demo.obj", overlay
     include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
     include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
@@ -2276,7 +2276,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\guncame.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\socom.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\mark.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
     include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
