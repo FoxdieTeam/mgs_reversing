@@ -46,7 +46,7 @@
 #define CHARA_CAMERA2           { 0x56cc, NewCamera2Set }           // GV_StrCode("カメラ２") enemy/camera2.c
 #define CHARA_CAMERAGUN         { 0xa9c5, NewGunCamera }            // GV_StrCode("カメラ付随ガン") okajima/guncame.c
 #define CHARA_CAMERASHAKE       { 0x7bc2, NewCameraShake }          // GV_StrCode("カメラ揺らし") takabe/camshake.c
-#define CHARA_CAPE              { 0xb99f, NewCape }                 // onoda/s04b/cape.c
+#define CHARA_CAPE              { 0xb99f, NewCape }                 // GV_StrCode("マント") onoda/s04b/cape.c
 #define CHARA_CAT_IN            { 0x51c6, NewCutInCameraSet }       // GV_StrCode("カットインカメラ") takabe/cat_in.c
 #define CHARA_CDCHANGE          { 0xf722, NewCdChange }             // GV_StrCode("ＣＤ交換") onoda/change/change.c
 #define CHARA_CENSOR            { 0x43a0, NewIrSensor }             // GV_StrCode("赤外線センサー") takabe/ir_cens.c
