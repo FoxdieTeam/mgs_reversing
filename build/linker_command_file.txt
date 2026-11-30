@@ -1684,7 +1684,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\wall_spa.obj", overlay
     include "{{OBJ_DIR}}\okajima\plasma.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\s11_objs.obj", overlay
+    include "{{OBJ_DIR}}\okajima\s11_objs.obj", overlay
     include "{{OBJ_DIR}}\overlays\s11g\okajima\11g_demo.obj", overlay
     include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
     include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
