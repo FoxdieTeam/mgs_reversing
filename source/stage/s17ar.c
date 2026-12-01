@@ -11,7 +11,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x7a05, (NEWCHARA *)0x800d00d4 }, //  CHARA_CINEMA,       /* chara シネマスクリーン */
     { 0xa12e, (NEWCHARA *)0x800cf8f8 }, //  CHARA_FADEIO,       /* chara フェードイン・アウト */
     { 0x1ad3, (NEWCHARA *)0x800c601c }, //  CHARA_TEXTURE,      /* chara テクスチャ */
-    { 0x32fc, (NEWCHARA *)0x800ce534 }, //  CHARA_BREAK_OBJECT,
+    { 0x32fc, (NEWCHARA *)0x800ce534 }, //  CHARA_BREAK_OBJECT, /* chara 破壊オブジェクト */
     { 0x91aa, (NEWCHARA *)0x800d214c }, //  CHARA_PUTHZD,
 
     { 0x0001, (NEWCHARA *)0x8006dfdc }, //  DEMO_EXPLOSION,
