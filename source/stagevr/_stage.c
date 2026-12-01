@@ -109,7 +109,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x6a4c, NULL },   //  CHARA_BLOOD_POOL2,  /* chara 血溜り２ */
     { 0x9093, NULL },   //  CHARA_BLUR,         /* chara ブラー */
     { 0xf74b, NULL },   //  CHARA_BOXALL,       /* chara 全部箱 */
-    { 0x32fc, NULL },   //  CHARA_BREAK_OBJECT,
+    { 0x32fc, NULL },   //  CHARA_BREAK_OBJECT, /* chara 破壊オブジェクト */
     { 0x6471, NULL },   //  CHARA_BUTTONCHECK,  /* chara ボタンチェッカー */
     { 0x1a02, NULL },   //  CHARA_BUBBLE,       /* chara 泡 */
     { 0x93b6, NULL },   //  CHARA_B_SELECT,
@@ -254,7 +254,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x9c6c, NULL },   //  CHARA_PK_GATE,      /* chara 駐車場ゲート */
     { 0xb47a, NULL },   //  CHARA_PK_JEEP,      /* chara 駐車ジープ */
     { 0x9bc2, NULL },   //  CHARA_PLASMA,       /* chara プラズマ */
-    { 0xfc0b, NULL },   //  CHARA_FLR_SPA,
+    { 0xfc0b, NULL },   //  CHARA_FLR_SPA,      /* chara 床タイプスパーク */
     { 0x3ad2, NULL },   //  CHARA_3AD2,
     { 0xcc89, NULL },   //  CHARA_BG_HEX_P,
     { 0x6d1b, NULL },   //  CHARA_PREOPE,
