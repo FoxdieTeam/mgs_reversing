@@ -79,8 +79,8 @@ typedef struct _Work {
     /* 0x83C */ int kogaku_state;         // 10 = on, -1 = off
     /* 0x840 */ int meryl_name;           // GV_SendMessage address (s07b_800CC138)
     /* 0x844 */ short state;
-    /* 0x846 */ short next_state;         // taken when flags2 flag 0x10 is set; < 0: run proc_id and destroy (s07b_800CAFC8)
-    /* 0x848 */ int field_848;
+    /* 0x846 */ short next_state;         // taken when flags2 flag 0x10 is set; < 0: run end_proc and destroy (s07b_800CAFC8)
+    /* 0x848 */ int state_time;
 
     /* 0x84C */ int flags;
 
@@ -97,7 +97,7 @@ typedef struct _Work {
     /* 0x868 */ int arrived;              // touching a wall or close to point (s07b_800CB8CC)
     /* 0x86C */ short turn_step;          // while in s07b_800CDCAC (s07b_800CB8CC)
 
-    /* 0x86E */ short field_86E;
+    /* 0x86E */ short speed;
 
     /* 0x870 */ SVECTOR point;           // (vx, vz), s07b_800CB9E8 picks the next one
     /* 0x878 */ SVECTOR field_878;
@@ -119,7 +119,7 @@ typedef struct _Work {
 
     /* 0x8F0 */ int *object_alive;        // *_alive of the thrown object (chara/psyco)
     /* 0x8F4 */ MENU_BAR_CONF lifebar;    // colours change with the max vital (DrawLifebar)
-    /* 0x900 */ int  lifebar_rest;        // drops towards target->vital (DrawLifebar)
+    /* 0x900 */ int  life;        // drops towards target->vital (DrawLifebar)
     /* 0x904 */ POLY_F4  white_screen[ 2 ];
     /* 0x934 */ POLY_FT4 hideo_b[ 2 ];
     /* 0x984 */ POLY_FT4 hideo_s[ 2 ];
@@ -144,12 +144,12 @@ typedef struct _Work {
     /* 0xA84 */ GV_PAD *pad2;             // GV_PadData[ 1 ]
     /* 0xA88 */ u_char weapon_lock[ 8 ];  // 20-frame counters that make C4/claymore/grenade/Nikita/Stinger fail (s07b_800CBFB0)
 
-    /* 0xA90 */ int      proc_id;
+    /* 0xA90 */ int      end_proc;
     /* 0xA94 */ NAVIGATE navi;
-    /* 0xAB4 */ int      field_AB4;
+    /* 0xAB4 */ int      camera_track;
     /* 0xAB8 */ int      field_AB8;
-    /* 0xABC */ int      field_ABC[ 4 ];
-    /* 0xACC */ int      field_ACC[ 6 ];
+    /* 0xABC */ int      voices[ 4 ];
+    /* 0xACC */ int      procs[ 6 ];
     /* 0xAE4 */ char     field_AE4[ 4 ];
 } Work;
 
@@ -266,7 +266,7 @@ static void s07b_800CAE00( Work *work )
     }
 
     pos = &work->pos;
-    scale = work->field_86E;
+    scale = work->speed;
     if ( scale == 0 ) scale = 96;
 
     GV_SubVec3( &control->mov, pos, &delta );
@@ -319,19 +319,19 @@ static void s07b_800CAFC8( Work *work )
         work->flags2 &= ~0x10;
         if ( work->next_state < 0 )
         {
-            if ( work->proc_id >= 0 )
+            if ( work->end_proc >= 0 )
             {
                 args.argc = 1;
                 args.argv = argv;
                 argv[0] = work->target->vital;
-                GCL_ExecProc( work->proc_id, &args );
+                GCL_ExecProc( work->end_proc, &args );
             }
             GV_DestroyActor( work );
         }
         else
         {
             work->state = work->next_state;
-            work->field_848 = 0;
+            work->state_time = 0;
         }
     }
 }
@@ -523,7 +523,7 @@ static void s07b_800CB6B0( Work *work, short x, short z, int scale )
     work->point.vz = z;
     if ( (short)scale > 0 )
     {
-        work->field_86E = scale;
+        work->speed = scale;
     }
 
     pos.vx = x;
@@ -557,14 +557,14 @@ static void s07b_800CB770( Work *work )
     len = GV_VecLen3( &diff );
 
     work->arrived = 0;
-    if ( dist < work->field_86E )
+    if ( dist < work->speed )
     {
         work->control.step = diff;
         work->arrived = 1;
     }
     else
     {
-        GV_LenVec3( &diff, &work->control.step, len, work->field_86E );
+        GV_LenVec3( &diff, &work->control.step, len, work->speed );
     }
 
     if ( work->action == s07b_800CDCAC )
@@ -593,14 +593,14 @@ static void s07b_800CB8CC( Work *work )
         work->arrived = 1;
     }
 
-    if ( len < work->field_86E )
+    if ( len < work->speed )
     {
         work->control.step = diff;
         work->arrived = 1;
     }
     else
     {
-        GV_LenVec3( &diff, &work->control.step, len, work->field_86E );
+        GV_LenVec3( &diff, &work->control.step, len, work->speed );
     }
 
     if ( work->action == s07b_800CDCAC )
@@ -938,7 +938,7 @@ static void s07b_800CC468( Work *work )
         track = 10000;
     }
 
-    GM_SnakeCamera.track = work->field_AB4 = GV_NearExp8( work->field_AB4, track );
+    GM_SnakeCamera.track = work->camera_track = GV_NearExp8( work->camera_track, track );
 }
 
 static void s07b_800CC50C( Work *work )
@@ -1047,7 +1047,7 @@ static void s07b_800CC89C( Work *work, int arg1 )
     args.argc = 1;
     args.argv = argv;
     argv[0] = arg1;
-    GCL_ExecProc( work->field_ACC[5], &args );
+    GCL_ExecProc( work->procs[5], &args );
 }
 static void s07b_800CC8D4( Work *work )
 {
@@ -1581,13 +1581,13 @@ static void s07b_800CD594( Work *work, int time )
         work->chair_step = 0;
 
         work->head_pos = work->point;
-        work->head_pos.pad = work->field_86E;
+        work->head_pos.pad = work->speed;
         offset.vy = offset.vz = 0;
         offset.vx = side ? 1400 : -1400;
         action = side ? 10 : 13;
         DG_SetPos2( &work->control.mov, &work->control.rot );
         DG_PutVector( &offset, &work->point, 1 );
-        work->field_86E = 224;
+        work->speed = 224;
         if ( work->body.action != action )
         {
             GM_ConfigObjectAction( &work->body, action, 0, 4 );
@@ -1605,7 +1605,7 @@ static void s07b_800CD594( Work *work, int time )
     if ( work->arrived )
     {
         work->point = work->head_pos;
-        work->field_86E = work->head_pos.pad;
+        work->speed = work->head_pos.pad;
         s07b_800CCFE4( work );
         work->flags &= ~4;
         s07b_800CCA10( work );
@@ -1626,7 +1626,7 @@ static void DrawLifebar( Work *work )
         {
             now = 0;
         }
-        rest = work->lifebar_rest;
+        rest = work->life;
         if ( rest < now )
         {
             rest = now;
@@ -1643,11 +1643,11 @@ static void DrawLifebar( Work *work )
         {
             if ( diff >= 64 )
             {
-                work->lifebar_rest -= 64;
+                work->life -= 64;
             }
             else
             {
-                work->lifebar_rest -= diff;
+                work->life -= diff;
             }
         }
     }
@@ -1657,7 +1657,7 @@ static int SetLifebar( Work *work )
 {
     MENU_BAR_CONF *lifebar;
 
-    work->lifebar_rest = work->target->vital;
+    work->life = work->target->vital;
     strcpy( psyco_name, "MANTIS" );
     work->lifebar.name = psyco_name;
 
@@ -1800,7 +1800,7 @@ static void s07b_800CDCAC( Work *work, int time )
 
     if ( time > 24 )
     {
-        work->field_86E += 4;
+        work->speed += 4;
     }
 
     if ( work->state == 8 )
@@ -2722,7 +2722,7 @@ static void s07b_800CF768( Work *work, int time )
         {
             GM_ConfigObjectAction( &work->body, 1, 0, 4 );
         }
-        GM_VoxQueue( work->field_ABC[ 3 ] );
+        GM_VoxQueue( work->voices[ 3 ] );
         s07b_800CBCE8( work );
         s07b_800CB068( 0 );
         s07b_800CB0B4( work, 0 );
@@ -2928,7 +2928,7 @@ static void s07b_800CFBF8( Work *work, int time )
     }
 
     sna_act_helper2_helper2_80033054( GV_StrCode( s07b_dword_800E5020 ), &work->adjust[ 6 ] );
-    if ( GM_VoxCodeEnd( work->field_ABC[ 0 ] ) )
+    if ( GM_VoxCodeEnd( work->voices[ 0 ] ) )
     {
         GM_ConfigMotionAdjust( &work->body, NULL );
         for ( i = 0; i < 16; i++ )
@@ -2946,7 +2946,7 @@ static void s07b_800CFBF8( Work *work, int time )
             {
                 GM_ConfigObjectAction( &work->body, 0, 0, 4 );
             }
-            GM_VoxQueue( work->field_ABC[ 0 ] );
+            GM_VoxQueue( work->voices[ 0 ] );
             work->field_A66 = 1;
         }
         else if ( GM_StreamStatus() == 2 )
@@ -3068,7 +3068,7 @@ static void s07b_800CFBF8( Work *work, int time )
         {
             if ( !( *s07b_dword_800E5BB0 & 0x200 ) )
             {
-                GM_VoxQueue( work->field_ABC[ 1 ] );
+                GM_VoxQueue( work->voices[ 1 ] );
                 work->field_A64 = 4;
                 work->field_A66 = 0;
             }
@@ -3106,12 +3106,12 @@ static void s07b_800CFBF8( Work *work, int time )
         }
         s07b_800CC790( work, 0 );
         DG_VisibleObjs( GM_PlayerBody->objs );
-        if ( GM_VoxCodeEnd( work->field_ABC[ 1 ] ) )
+        if ( GM_VoxCodeEnd( work->voices[ 1 ] ) )
         {
             s07b_800CCA10( work );
             work->next_state = 6;
             work->flags2 |= 0x30;
-            GCL_ExecProc( work->field_ACC[ 4 ], NULL );
+            GCL_ExecProc( work->procs[ 4 ], NULL );
             *s07b_dword_800E5BB0 |= 0x400;
             GM_GameStatus = ( GM_GameStatus & ~(STATE_PADRELEASE | STATE_PAUSE_ONLY) ) | STATE_RADAR_OFF;
             CloseCinemaScreen();
@@ -3153,7 +3153,7 @@ static void s07b_800D0774( Work *work, int time )
         DG_VisibleObjs( work->body.objs );
         s07b_800CB068( 0 );
         s07b_800CB0B4( work, 0 );
-        GM_VoxQueue( work->field_ABC[ 2 ] );
+        GM_VoxQueue( work->voices[ 2 ] );
         s07b_800CC930();
     }
 
@@ -3356,7 +3356,7 @@ static void s07b_800D0DD4( Work *work, int time )
         if ( work->target->vital > data[ 3 ] )
         {
             work->target->vital = data[ 3 ];
-            work->lifebar_rest = data[ 3 ];
+            work->life = data[ 3 ];
         }
         work->action = s07b_800CEFF0;
         work->time = 0;
@@ -3438,10 +3438,10 @@ static void s07b_800D105C( Work *work )
     s07b_800CAFC8( work );
     s07b_800CC50C( work );
 
-    time = work->field_848;
+    time = work->state_time;
     if ( time < 160000 )
     {
-        work->field_848 = time + 1;
+        work->state_time = time + 1;
     }
 
     switch ( work->state )
@@ -3488,7 +3488,7 @@ static void s07b_800D105C( Work *work )
         {
             time = 0;
             work->state = 10;
-            work->field_848 = 1;
+            work->state_time = 1;
             goto game_over;
         }
     }
@@ -3704,7 +3704,7 @@ static void s07b_800D1638( Work *work )
         work->state = 0;
     }
 
-    work->field_848 = 0;
+    work->state_time = 0;
     work->next_state = -1;
 
     if ( GCL_GetOption( 'n' ) )
@@ -3857,7 +3857,7 @@ static void s07b_800D1C80( Work *work )
     if ( GCL_GetOption( 't' ) )
     {
         i = 0;
-        data = work->field_ABC;
+        data = work->voices;
         while ( ( str = GCL_NextStr() ) != NULL )
         {
             if ( i == 4 ) break;
@@ -3877,7 +3877,7 @@ static void s07b_800D1CF8( Work *work )
     if ( GCL_GetOption( 'c' ) )
     {
         i = 0;
-        data = work->field_ACC;
+        data = work->procs;
         while ( ( str = GCL_NextStr() ) != NULL )
         {
             if ( i == 6 ) break;
@@ -3928,11 +3928,11 @@ static int GetResources( Work *work, int name, int where )
 
     if ( GCL_GetOption( 'e' ) )
     {
-        work->proc_id = GCL_StrToInt( GCL_NextStr() );
+        work->end_proc = GCL_StrToInt( GCL_NextStr() );
     }
     else
     {
-        work->proc_id = -1;
+        work->end_proc = -1;
     }
 
     work->body.objs->light->t[ 0 ] = 0;
@@ -3952,7 +3952,7 @@ static int GetResources( Work *work, int name, int where )
 
     NagivateInit( &work->navi, control->map->hzd, &control->mov );
 
-    work->field_AB4 = GM_SnakeCamera.track;
+    work->camera_track = GM_SnakeCamera.track;
     work->field_AB8 = 0;
     work->field_8EC = 0;
     work->field_8EE = 0;

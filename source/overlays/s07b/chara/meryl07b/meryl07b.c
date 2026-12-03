@@ -49,8 +49,8 @@ typedef struct _Work {
     /* 0x840 */ u_short field_840;        // 2 or 3: s07b_800C50D8 sends "go_motion"
     /* 0x842 */ char  pad842[ 0x2 ];
     /* 0x844 */ short state;
-    /* 0x846 */ short next_state;         // taken when flags2 flag 0x100 is set; < 0: run proc_id instead (s07b_800C500C)
-    /* 0x848 */ int   field_848;
+    /* 0x846 */ short next_state;         // taken when flags2 flag 0x100 is set; < 0: run end_proc instead (s07b_800C500C)
+    /* 0x848 */ int   state_time;
     /* 0x84C */ int   flags;          // 0x2 cleared by s07b_800C54E8 when field_8C2 runs out (s07b_800C5514)
     /* 0x850 */ int   flags2;         // 0x20000 set by s07b_800C473C
     /* 0x854 */ void  ( *action )( struct _Work *, int );
@@ -58,31 +58,31 @@ typedef struct _Work {
     /* 0x860 */ int   time;
     /* 0x864 */ SVECTOR knockback;       // velocity, decays to zero (s07b_800C627C)
     /* 0x86C */ short fade;              // > 0 counts down (flag 0x80 off), < 0 counts up (on), s07b_800C4A94
-    /* 0x86E */ short field_86E;          // set to 1 when control.height < 500 (s07b_800C6538)
+    /* 0x86E */ short height_level;          // set to 1 when control.height < 500 (s07b_800C6538)
     /* 0x870 */ SVECTOR turn_dir;        // for control.turn.vy (s07b_800C5CFC)
-    /* 0x878 */ int   field_878;          // < 2001: s07b_800C7E98 switches to s07b_800C7D88
+    /* 0x878 */ int   player_dist;          // < 2001: s07b_800C7E98 switches to s07b_800C7D88
     /* 0x87C */ NAVIGATE navi;
     /* 0x89C */ MENU_BAR_CONF lifebar;
-    /* 0x8A8 */ int   lifebar_rest;       // shown life, drops towards target->vital (DrawLifebar)
+    /* 0x8A8 */ int   life;       // shown life, drops towards target->vital (DrawLifebar)
     /* 0x8AC */ int   lifebar_xpos;       // script option 'h' x y (default 16, 40)
     /* 0x8B0 */ int   lifebar_ypos;
-    /* 0x8B4 */ u_short zones[ 5 ];       // HZD zone names, script option 't'
+    /* 0x8B4 */ u_short traps[ 5 ];       // HZD trap names, script option 't'
     /* 0x8BE */ short field_8BE;
-    /* 0x8C0 */ short field_8C0;
+    /* 0x8C0 */ short watch_time;
     /* 0x8C2 */ short field_8C2;          // countdown timer, see s07b_800C5514
     /* 0x8C4 */ short field_8C4;
     /* 0x8C6 */ short field_8C6;
     /* 0x8C8 */ short field_8C8;
-    /* 0x8CA */ short zone_time;         // frames both Meryl and Snake are in zones[ 0 ] (s07b_800C9738)
+    /* 0x8CA */ short zone_time;         // frames both Meryl and Snake are in traps[ 0 ] (s07b_800C9738)
     /* 0x8CC */ short navi_reached;
     /* 0x8CE */ char  pad8CE[ 0x2 ];
     /* 0x8D0 */ int   voice;             // voice code playing (voices[ 18 ]), see s07b_800C796C
     /* 0x8D4 */ SVECTOR navi_target;
-    /* 0x8DC */ u_short *field_8DC;       // bit 0x4000 tested in s07b_800C473C
-    /* 0x8E0 */ int   proc_id;
+    /* 0x8DC */ GV_PAD *pad;              // GV_PadData[ 0 ], or [ 1 ] with the second controller
+    /* 0x8E0 */ int   end_proc;
     /* 0x8E4 */ int   voices[ 19 ];      // script option 'c'
-    /* 0x930 */ int   field_930[ 11 ];    // script option 'r' (s07b_800CA5FC)
-    /* 0x95C */ int   field_95C[ 8 ];     // script option 'f' (s07b_800CA674)
+    /* 0x930 */ int   procs[ 11 ];    // script option 'r' (s07b_800CA5FC)
+    /* 0x95C */ int   footsteps[ 8 ];     // script option 'f' (s07b_800CA674)
 } Work;
 
 static void s07b_800C77A8( Work *work, int time );
@@ -151,7 +151,7 @@ int SECTION(".bss") s07b_dword_800E5BDC;
 /*---------------------------------------------------------------------------*/
 
 // is the character inside the HZD event zone 'name'? (loop as in chara/snake/sna_init.c)
-static int s07b_800C46F0( CONTROL *control, int name, int check )
+static int CheckInsideTrap( CONTROL *control, int name, int check )
 {
     int      i;
     u_short *zone;
@@ -173,7 +173,7 @@ static int s07b_800C46F0( CONTROL *control, int name, int check )
     return 0;
 }
 
-// is Snake inside the zone zones[1]? (only checked outside first person view)
+// is Snake inside the zone traps[1]? (only checked outside first person view)
 
 static int s07b_800C473C( Work *work )
 {
@@ -182,15 +182,15 @@ static int s07b_800C473C( Work *work )
     int       check;
 
     control = &GM_PlayerControl;
-    zone = work->zones[ 1 ];
+    zone = work->traps[ 1 ];
     check = 0;
     if ( work->action != s07b_800C77A8 && GM_Camera.first_person == 0 )
     {
-        check = *work->field_8DC & 0x4000;
+        check = work->pad->status & PAD_D;
         check = check > 0;
     }
 
-    if ( s07b_800C46F0( *control, zone, check ) )
+    if ( CheckInsideTrap( *control, zone, check ) )
     {
         work->flags2 |= 0x20000;
         return 1;
@@ -199,7 +199,7 @@ static int s07b_800C473C( Work *work )
     return 0;
 }
 
-// is Snake inside the zone zones[4] with item 17 equipped?
+// is Snake inside the zone traps[4] with item 17 equipped?
 static int s07b_800C47D4( Work *work )
 {
     CONTROL **control;
@@ -207,15 +207,15 @@ static int s07b_800C47D4( Work *work )
     int       check;
 
     control = &GM_PlayerControl;
-    zone = work->zones[ 4 ];
+    zone = work->traps[ 4 ];
     check = 0;
-    if ( work->action != s07b_800C796C && ( *work->field_8DC & 0x4000 ) &&
+    if ( work->action != s07b_800C796C && ( work->pad->status & PAD_D ) &&
          GM_Camera.first_person == 0 )
     {
         check = GM_Item == IT_Card;
     }
 
-    return s07b_800C46F0( *control, zone, check ) != 0;
+    return CheckInsideTrap( *control, zone, check ) != 0;
 }
 // distance and direction to the player, refresh the navigation address
 static void s07b_800C4854( Work *work )
@@ -229,7 +229,7 @@ static void s07b_800C4854( Work *work )
     pos = work->control.mov;
     pos.vy = work->control.levels[ 0 ];
     GV_SubVec3( &player, &pos, &diff );
-    work->field_878 = GV_VecLen3( &diff );
+    work->player_dist = GV_VecLen3( &diff );
     work->turn_dir = diff;
 
     if ( GV_Time % 120 == 0 )
@@ -330,7 +330,7 @@ static void s07b_800C4B58( Work *work )
     flags = work->flags;
     if ( !( flags & 1 ) )
     {
-        if ( ( work->field_8DC[ 1 ] & 0x10 ) && !dword_8009F46C &&
+        if ( ( work->pad->press & PAD_X ) && !dword_8009F46C &&
              !( GM_WeaponTypes[ GM_Weapon + 1 ] & 0x200 ) &&
              !( GM_ItemTypes[ GM_Item + 1 ] & 0x2 ) &&
              !( GM_PlayerStatus & PLAYER_ATTACK ) &&
@@ -380,7 +380,7 @@ static void s07b_800C4B58( Work *work )
         player->turn.vz = 0;
         player->turn.vy = player->rot.vy;
 
-        if ( !( work->field_8DC[ 0 ] & 0x10 ) || !GM_Camera.first_person )
+        if ( !( work->pad->status & PAD_X ) || !GM_Camera.first_person )
         {
             work->flags &= ~1;
             ClearPadMask( ~PAD_X );
@@ -461,7 +461,7 @@ static void s07b_800C500C( Work *work )
         work->flags2 &= ~0x100;
         if ( work->next_state < 0 )
         {
-            if ( work->proc_id >= 0 && GM_Vitality != 0 && GM_GameOverTimer == 0 )
+            if ( work->end_proc >= 0 && GM_Vitality != 0 && GM_GameOverTimer == 0 )
             {
                 args.argc = 4;
                 args.argv = argv;
@@ -469,13 +469,13 @@ static void s07b_800C500C( Work *work )
                 argv[1] = s07b_dword_800C33F0;
                 argv[2] = work->control.mov.vx;
                 argv[3] = work->control.mov.vz;
-                GCL_ExecProc( work->proc_id, &args );
+                GCL_ExecProc( work->end_proc, &args );
             }
         }
         else
         {
             work->state = work->next_state;
-            work->field_848 = 0;
+            work->state_time = 0;
         }
     }
 }
@@ -527,7 +527,7 @@ static void s07b_800C51DC( Work *work )
         msg.message[ 4 ] = 1500;
         msg.message[ 5 ] = 1054;
         s07b_800C4854( work );
-        if ( work->field_878 < 1500 )
+        if ( work->player_dist < 1500 )
         {
             msg.message[ 6 ] = work->control.turn.vy + 0x400;
         }
@@ -571,18 +571,18 @@ static void s07b_800C53A0( Work *work )
     {
         if ( !( GM_PlayerStatus & PLAYER_WATCH ) )
         {
-            work->field_8C0 = 0;
+            work->watch_time = 0;
             return;
         }
-        if ( work->field_878 < 4001 &&
+        if ( work->player_dist < 4001 &&
              GV_DiffDirAbs( GM_PlayerControl->rot.vy, GV_VecDir2( &work->turn_dir ) ) >= 0x709 &&
-             ++work->field_8C0 >= 151 )
+             ++work->watch_time >= 151 )
         {
             if ( work->field_8BE < 4 )
             {
                 work->field_8BE++;
             }
-            work->field_8C0 = 0;
+            work->watch_time = 0;
             work->action = s07b_800C7C64;
             work->time = 0;
             work->field_8C6 = 0;
@@ -949,7 +949,7 @@ static void s07b_800C5DC4( Work *work, int time )
 
     s07b_800C4854( work );
 
-    if ( work->field_878 > 3000 )
+    if ( work->player_dist > 3000 )
     {
         work->action = s07b_800C7F48;
         work->time = 0;
@@ -1155,7 +1155,7 @@ static void s07b_800C627C( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->field_86E = 1;
+        work->height_level = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1187,7 +1187,7 @@ static void s07b_800C63F4( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->field_86E = 1;
+        work->height_level = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1238,7 +1238,7 @@ static void s07b_800C6538( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->field_86E = 1;
+        work->height_level = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1397,7 +1397,7 @@ static void s07b_800C6964( Work *work, int time )
 
     if ( work->control.height > 500 )
     {
-        work->field_86E = 0;
+        work->height_level = 0;
     }
 
     if ( work->body.is_end )
@@ -1526,7 +1526,7 @@ static void s07b_800C6C5C( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->field_86E = 1;
+        work->height_level = 1;
     }
 
     vec.vy = 0;
@@ -1627,7 +1627,7 @@ static void s07b_800C6E54( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->field_86E = 1;
+        work->height_level = 1;
     }
 
     if ( work->body.is_end )
@@ -1636,7 +1636,7 @@ static void s07b_800C6E54( Work *work, int time )
         {
             GM_ConfigObjectAction( &work->body, 14, 0, 4 );
         }
-        work->field_86E = 1;
+        work->height_level = 1;
         work->action = s07b_800C73F0;
         work->time = 0;
         work->field_8C6 = 0;
@@ -1712,8 +1712,8 @@ static void s07b_800C714C( Work *work, int time )
             {
                 GM_Weapon = WP_None;
             }
-            GCL_ExecProc( work->field_930[ 8 ], NULL );
-            GCL_ExecProc( work->field_930[ 7 ], NULL );
+            GCL_ExecProc( work->procs[ 8 ], NULL );
+            GCL_ExecProc( work->procs[ 7 ], NULL );
         }
         GM_ConfigMotionAdjust( &work->body, work->adjust );
         s07b_800C4854( work );
@@ -1754,7 +1754,7 @@ static void s07b_800C714C( Work *work, int time )
         if ( work->body.is_end )
         {
             work->m_ctrl.info1.field_14 = 0;
-            work->field_86E = 1;
+            work->height_level = 1;
             work->field_8C4++;
         }
         break;
@@ -1789,8 +1789,8 @@ static void s07b_800C73F0( Work *work, int time )
             {
                 GM_Weapon = WP_None;
             }
-            GCL_ExecProc( work->field_930[ 7 ], NULL );
-            GCL_ExecProc( work->field_930[ 8 ], NULL );
+            GCL_ExecProc( work->procs[ 7 ], NULL );
+            GCL_ExecProc( work->procs[ 8 ], NULL );
         }
         GM_ConfigMotionAdjust( &work->body, work->adjust );
         s07b_800C4854( work );
@@ -1842,7 +1842,7 @@ static void DrawLifebar( Work *work )
         now = 0;
     }
 
-    rest = work->lifebar_rest;
+    rest = work->life;
     if ( rest < now )
     {
         rest = now;
@@ -1855,11 +1855,11 @@ static void DrawLifebar( Work *work )
     {
         if ( diff >= 64 )
         {
-            work->lifebar_rest -= 64;
+            work->life -= 64;
         }
         else
         {
-            work->lifebar_rest -= diff;
+            work->life -= diff;
         }
     }
 }
@@ -1878,7 +1878,7 @@ static int SetLifebar( Work *work )
         work->lifebar_xpos = 16;
         work->lifebar_ypos = 40;
     }
-    work->lifebar_rest = work->target->vital;
+    work->life = work->target->vital;
     strcpy( meryl07b_name, "MERYL" );
     work->lifebar.name = meryl07b_name;
     bar = &work->lifebar;
@@ -2015,7 +2015,7 @@ static void s07b_800C7AA8( Work *work, int time )
         NavigateSetTarget( &work->navi, work->control.map->hzd, &work->navi_target );
         if ( work->navi_reached == 0 )
         {
-            GCL_ExecProc( work->field_930[ 1 ], NULL );
+            GCL_ExecProc( work->procs[ 1 ], NULL );
         }
     }
 
@@ -2105,7 +2105,7 @@ static void s07b_800C7D88( Work *work, int time )
 
     s07b_800C4854( work );
 
-    if ( work->field_878 > 3000 )
+    if ( work->player_dist > 3000 )
     {
         if ( ++work->field_8C4 >= 5 )
         {
@@ -2143,7 +2143,7 @@ static void s07b_800C7E98( Work *work, int time )
         work->navi.target_next = -1;
     }
 
-    if ( work->field_878 <= 2000 )
+    if ( work->player_dist <= 2000 )
     {
         work->action = s07b_800C7D88;
         work->time = 0;
@@ -2172,7 +2172,7 @@ static void s07b_800C7F48( Work *work, int time )
 
     s07b_800C4854( work );
 
-    if ( work->field_878 <= 2000 )
+    if ( work->player_dist <= 2000 )
     {
         if ( work->body.action != 0 )
         {
@@ -2208,7 +2208,7 @@ static void s07b_800C8010( Work *work, int time )
         }
         else
         {
-            work->field_86E = 1;
+            work->height_level = 1;
             if ( act == 10 )
             {
                 work->field_8C8 = 1;
@@ -2231,7 +2231,7 @@ static void s07b_800C8010( Work *work, int time )
         }
         if ( work->body.action == action && work->body.is_end )
         {
-            work->field_86E = 1;
+            work->height_level = 1;
             work->field_8C8 = 2;
             work->flags |= 4;
             if ( work->body.action != 8 )
@@ -2385,7 +2385,7 @@ static void s07b_800C8510( Work *work, int time )
         {
             work->field_8BE = 0;
         }
-        work->field_8C0 = 0;
+        work->watch_time = 0;
         if ( work->body.action != 25 )
         {
             GM_ConfigObjectAction( &work->body, 25, 0, 4 );
@@ -2415,7 +2415,7 @@ static void s07b_800C8510( Work *work, int time )
     case 0:
         NavigateSetTargetPlayer( &work->navi );
         GM_ZoneNavi( &work->navi, &work->control );
-        if ( work->field_878 < 1000 )
+        if ( work->player_dist < 1000 )
         {
             work->field_8C4++;
         }
@@ -2458,7 +2458,7 @@ static void s07b_800C8510( Work *work, int time )
                 GM_SeSetMode( &work->control.mov, 176, GM_SEMODE_BOMB );
                 if ( !sna_ration_available_8004FB4C() && GM_Vitality < 17 )
                 {
-                    GCL_ExecProc( work->field_930[ 9 ], NULL );
+                    GCL_ExecProc( work->procs[ 9 ], NULL );
                 }
             }
         }
@@ -2529,14 +2529,14 @@ static void s07b_800C89E0( Work *work, int time )
             GM_ConfigObjectAction( &work->body, 26, 0, 4 );
         }
         GM_VoxQueue( work->voices[ 4 ] );
-        GCL_ExecProc( work->field_930[ 0 ], NULL );
+        GCL_ExecProc( work->procs[ 0 ], NULL );
         GM_ConfigMotionAdjust( &work->body, work->adjust );
         OpenCinemaScreen( 1, 10000 );
     }
 
     if ( GM_VoxCodeStart( work->voices[ 4 ] ) )
     {
-        GCL_ExecProc( work->field_930[ 10 ], NULL );
+        GCL_ExecProc( work->procs[ 10 ], NULL );
         work->field_8C6 = 1;
     }
 
@@ -2613,7 +2613,7 @@ static void s07b_800C8BB4( Work *work, int time )
                 GM_Item = IT_None;
             }
             work->flags2 &= ~0x400;
-            GCL_ExecProc( work->field_930[ 3 ], NULL );
+            GCL_ExecProc( work->procs[ 3 ], NULL );
             work->control.turn.vy = 0x800;
             if ( work->body.action != 31 )
             {
@@ -2850,7 +2850,7 @@ static void s07b_800C9454( Work *work, int time )
     switch ( work->field_840 )
     {
     case 0:
-        if ( s07b_800C46F0( GM_PlayerControl, work->zones[ 2 ], work->action != s07b_800C7C64 ) )
+        if ( CheckInsideTrap( GM_PlayerControl, work->traps[ 2 ], work->action != s07b_800C7C64 ) )
         {
             GM_GameStatus |= STATE_PADRELEASE;
             if ( work->action == s07b_800C7D88 || work->action == s07b_800C7E98 )
@@ -2944,8 +2944,8 @@ static void s07b_800C9738( Work *work, int time )
         work->control.turn.vx = 0;
     }
 
-    if ( s07b_800C46F0( GM_PlayerControl, work->zones[ 0 ], 1 ) &&
-         s07b_800C46F0( &work->control, work->zones[ 0 ], 1 ) )
+    if ( CheckInsideTrap( GM_PlayerControl, work->traps[ 0 ], 1 ) &&
+         CheckInsideTrap( &work->control, work->traps[ 0 ], 1 ) )
     {
         if ( work->zone_time < 10000 )
         {
@@ -2956,7 +2956,7 @@ static void s07b_800C9738( Work *work, int time )
              ( work->action == s07b_800C7D88 || work->action == s07b_800C7E98 ) &&
              ( GM_Camera.first_person == 0 || ( GM_FirstPerson != 0 && ( GM_PlayerStatus & PLAYER_MOVE_WATCH ) ) ) &&
              !( GM_PlayerStatus & (PLAYER_DOWNED | PLAYER_DAMAGED) ) && dword_8009F470 == 0 &&
-             s07b_800C46F0( GM_PlayerControl, work->zones[ 3 ], 1 ) &&
+             CheckInsideTrap( GM_PlayerControl, work->traps[ 3 ], 1 ) &&
              GM_GameOverTimer == 0 && GM_Vitality != 0 )
         {
             work->zone_time = 0;
@@ -3110,7 +3110,7 @@ static void s07b_800C9C74( Work *work, int time )
 }
 
 // Possibly Think
-static void s07b_800C9D44( Work *work )
+static void Action( Work *work )
 {
     int   time;
     int   step;
@@ -3130,10 +3130,10 @@ static void s07b_800C9D44( Work *work )
     s07b_800C500C( work );
     GM_VoxTick();
 
-    time = work->field_848;
+    time = work->state_time;
     if ( time < 16000 )
     {
-        work->field_848 = time + 1;
+        work->state_time = time + 1;
     }
 
     switch ( (u_short)work->state )
@@ -3193,8 +3193,8 @@ static void s07b_800C9D44( Work *work )
         surface = work->control.vecs[ 0 ].pad & 3;
         action = work->body.action;
         frame = work->m_ctrl.info1.frame;
-        se1 = work->field_95C[ surface * 2 ];
-        se2 = work->field_95C[ surface * 2 + 1 ];
+        se1 = work->footsteps[ surface * 2 ];
+        se2 = work->footsteps[ surface * 2 + 1 ];
         se = 0;
 
         switch ( action )
@@ -3239,11 +3239,11 @@ static void Act( Work *work )
 
     if ( GM_PlayerStatus & PLAYER_SECOND_CONTROLLER )
     {
-        work->field_8DC = (u_short *)&GV_PadData[ 1 ];
+        work->pad = &GV_PadData[ 1 ];
     }
     else
     {
-        work->field_8DC = (u_short *)&GV_PadData[ 0 ];
+        work->pad = &GV_PadData[ 0 ];
     }
 
     GM_ActMotion( &work->body );
@@ -3260,7 +3260,7 @@ static void Act( Work *work )
     }
     work->target->size.vy = height;
 
-    work->control.hzd_height = ( (u_short *)&s07b_dword_800C32FC )[ (u_short)work->field_86E * 2 ] + work->control.levels[ 0 ];
+    work->control.hzd_height = ( (u_short *)&s07b_dword_800C32FC )[ (u_short)work->height_level * 2 ] + work->control.levels[ 0 ];
 
     if ( work->knockback.vy < 0 && work->control.grounded )
     {
@@ -3271,7 +3271,7 @@ static void Act( Work *work )
     work->knockback.vy -= 32;
     *(SVECTOR *)&s07b_dword_800E5BB8 = work->control.mov;
     work->trigger = 0;
-    s07b_800C9D44( work );
+    Action( work );
 
     target = work->target;
     target->force = work->control.step;
@@ -3302,7 +3302,7 @@ static void Die( Work *work )
         data[ 1 ] = s07b_dword_800C33F0;
         data[ 2 ] = work->control.mov.vx;
         data[ 3 ] = work->control.mov.vz;
-        GCL_ExecProc( work->proc_id, &args );
+        GCL_ExecProc( work->end_proc, &args );
     }
 
     GM_FreeControl( &work->control );
@@ -3392,7 +3392,7 @@ static int s07b_800CA2EC( Work *work )
     s07b_dword_800E5BB0 = (int)&work->flags;
     NagivateInit( &work->navi, work->control.map->hzd, &work->control.mov );
 
-    work->field_8DC = (u_short *)GV_PadData;
+    work->pad = &GV_PadData[ 0 ];
     work->control.hzd_height = 750;
     work->next_state = -1;
     work->sepia = NULL;
@@ -3422,11 +3422,11 @@ static int s07b_800CA2EC( Work *work )
     }
     if ( GCL_GetOption( 'e' ) )
     {
-        work->proc_id = GCL_StrToInt( GCL_NextStr() );
+        work->end_proc = GCL_StrToInt( GCL_NextStr() );
     }
     else
     {
-        work->proc_id = -1;
+        work->end_proc = -1;
     }
     return 0;
 }
@@ -3440,7 +3440,7 @@ static void s07b_800CA4FC( Work *work )
     if ( GCL_GetOption( 't' ) )
     {
         i = 0;
-        out = work->zones;
+        out = work->traps;
         while ( ( param = GCL_NextStr() ) )
         {
             if ( i == 5 )
@@ -3453,8 +3453,8 @@ static void s07b_800CA4FC( Work *work )
     }
     else
     {
-        work->zones[ 0 ] = 0xEC92;
-        work->zones[ 1 ] = 0x2FB7;
+        work->traps[ 0 ] = 0xEC92;
+        work->traps[ 1 ] = 0x2FB7;
     }
 }
 // read the numbers of script option 'c' (max 19)
@@ -3490,7 +3490,7 @@ static void s07b_800CA5FC( Work *work )
     if ( GCL_GetOption( 'r' ) )
     {
         i = 0;
-        out = work->field_930;
+        out = work->procs;
         while ( ( param = GCL_NextStr() ) )
         {
             if ( i == 11 )
@@ -3513,7 +3513,7 @@ static void s07b_800CA674( Work *work )
     if ( GCL_GetOption( 'f' ) )
     {
         i = 0;
-        out = work->field_95C;
+        out = work->footsteps;
         while ( ( param = GCL_NextStr() ) )
         {
             if ( i == 8 )
