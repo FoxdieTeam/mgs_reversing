@@ -429,7 +429,7 @@ Individual overlay progress:
             <td><b>s11g</b></td>
             <td>105 KB</td>
             <td>Communication Tower B Roof</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s11h</b></td>

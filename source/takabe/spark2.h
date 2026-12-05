@@ -5,6 +5,6 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-void *NewSpark2_800CA714(MATRIX *world);
+void *NewSpark2(MATRIX *world);
 
 #endif // __MGS_TAKABE_SPARK2_H__

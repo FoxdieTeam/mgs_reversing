@@ -5,7 +5,7 @@
 #include "libgcl/libgcl.h"
 #include "game/game.h"
 
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -129,7 +129,7 @@ void WallSpaAct_800CB300(Work *work)
         scale.vx = scale.vy = scale.vz = GV_RandU(256) + 1024;
         ScaleMatrix(&world, &scale);
 
-        NewSpark2_800CA714(&world);
+        NewSpark2(&world);
     }
 
     if (GV_RandU(8) == 0)

@@ -362,7 +362,7 @@
 #define DEMO_CRASHSMOKE         { 0x0039, ? }                       // okajima/crsh_smk.c
 #define DEMO_CELOFAN            { 0x003a, ? }                       // kojo/celofan.c (PC-ONLY)
 #define DEMO_INVERSLIGHT        { 0x003b, ? }                       // kojo/inverlt.c
-#define DEMO_SPACK              { 0x003c, NewSpark2_800CA714 }      // takabe/spark2.c
+#define DEMO_SPACK              { 0x003c, NewSpark2 }               // takabe/spark2.c
 #define DEMO_SPACK2             { 0x003d, NewSpark }                // okajima/spark.c
 #define DEMO_STEAMEXPLOSION     { 0x003e, ? }                       // --> anime/animconv/anime.c
 #define DEMO_INVERSLIGHT2       { 0x003f, NewInverseLight2 }        // kojo/inverlt2.c
@@ -600,7 +600,7 @@ extern NEWCHARA NewSepia_800C4F9C;              /* takabe/sepia.c               
 extern NEWCHARA NewSepia_800C5214;              /* takabe/sepia.c               */
 extern NEWCHARA NewShakeModelGCL;               /* takabe/shakemdl.c            */
 extern NEWCHARA NewShutter;                     /* takabe/shuter.c              */
-extern NEWCHARA NewSpark2_800CA714;             /* takabe/spark2.c              */
+extern NEWCHARA NewSpark2;                      /* takabe/spark2.c              */
 extern NEWCHARA NewSubEfct_800CCB10;            /* takabe/sub_efct.c            */
 extern NEWCHARA NewTelop2;                      /* takabe/telop.c               */
 extern NEWCHARA NewTelopSet;                    /* takabe/telop.c               */

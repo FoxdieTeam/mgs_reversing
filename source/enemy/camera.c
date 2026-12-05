@@ -11,7 +11,7 @@
 #include "enemy/enemy.h"
 #include "strcode.h"
 
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -691,7 +691,7 @@ void s01a_camera_800D5D1C(Work *work)
         }
         if (work->field_1F0 == work->field_1F0 / 12 * 12)
         {
-            NewSpark2_800CA714(&mat);
+            NewSpark2(&mat);
         }
     }
 
