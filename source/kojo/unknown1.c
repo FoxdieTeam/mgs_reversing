@@ -4,6 +4,7 @@
 #include "game/game.h"
 
 #include "common.h"
+#include "unknown.h"
 
 /******************************************************************************
  * definitions and typedefs and structures
@@ -294,45 +295,47 @@ void sub_8007EF34(SVECTOR *pOutVec1, SVECTOR *pOutVec2, MATRIX *pInMtx)
     DG_SetPos(&rotMtx);
 }
 
-void sub_8007F06C(VECTOREX *param_1, VECTOR *param_2, VECTOR *param_3)
+void CreateRay(RAY *ray, VECTOR *from, VECTOR *to)
 {
-    param_1[0].vx = param_2->vx;
-    param_1[0].vy = param_2->vy;
-    param_1[0].vz = param_2->vz;
-    param_1[1].vx = param_3->vx - param_2->vx;
-    param_1[1].vy = param_3->vy - param_2->vy;
-    param_1[1].vz = param_3->vz - param_2->vz;
+    ray->pos.vx = from->vx;
+    ray->pos.vy = from->vy;
+    ray->pos.vz = from->vz;
+    ray->dir.vx = to->vx - from->vx;
+    ray->dir.vy = to->vy - from->vy;
+    ray->dir.vz = to->vz - from->vz;
 }
 
-void sub_8007F0D0(VECTOR *out, VECTOR *a, VECTOR *b, VECTOR *c)
+void CreateCullPlane(VECTOR *plane, VECTOR *a, VECTOR *b, VECTOR *c)
 {
-    out->vx = (b->vy - a->vy) * (c->vz - b->vz) - (b->vz - a->vz) * (c->vy - b->vy);
-    out->vy = (b->vz - a->vz) * (c->vx - b->vx) - (b->vx - a->vx) * (c->vz - b->vz);
-    out->vz = (b->vx - a->vx) * (c->vy - b->vy) - (b->vy - a->vy) * (c->vx - b->vx);
-    out->pad = out->vx * -a->vx + out->vy * -a->vy + out->vz * -a->vz;
+    // cross(b - a, c - b)
+    plane->vx = (b->vy - a->vy) * (c->vz - b->vz) - (b->vz - a->vz) * (c->vy - b->vy);
+    plane->vy = (b->vz - a->vz) * (c->vx - b->vx) - (b->vx - a->vx) * (c->vz - b->vz);
+    plane->vz = (b->vx - a->vx) * (c->vy - b->vy) - (b->vy - a->vy) * (c->vx - b->vx);
+
+    // dot(-a, cross(b, c))
+    plane->pad = plane->vx * -a->vx + plane->vy * -a->vy + plane->vz * -a->vz;
 }
 
-VECTOR * sub_8007F1DC(VECTOR *out, VECTOREX *arg1, VECTOR *arg2)
+VECTOR * PlaneTest(VECTOR *res, RAY *ray, VECTOR *plane)
 {
-    VECTOR vec;
-    int    area;
-    int    weight;
+    VECTOR vect1;
+    int denom, t;
 
-    area = arg2->vx * arg1[1].vx + arg2->vy * arg1[1].vy + arg2->vz * arg1[1].vz;
-    if (area == 0)
+    denom = plane->vx * ray->dir.vx + plane->vy * ray->dir.vy + plane->vz * ray->dir.vz;
+    if ( denom == 0 )
     {
-        vec.vx = 0x7FFFFFFF;
-        vec.vy = 0x7FFFFFFF;
-        vec.vz = 0x7FFFFFFF;
+        vect1.vx = 0x7FFFFFFF;
+        vect1.vy = 0x7FFFFFFF;
+        vect1.vz = 0x7FFFFFFF;
     }
     else
     {
-        weight = ((-arg2->vx * arg1[0].vx - arg2->vy * arg1[0].vy - arg2->vz * arg1[0].vz - arg2->pad) << 12) / area;
-        vec.vx = arg1->vx + ((arg1[1].vx * weight) >> 12);
-        vec.vy = arg1->vy + ((arg1[1].vy * weight) >> 12);
-        vec.vz = arg1->vz + ((arg1[1].vz * weight) >> 12);
+        t = ((-plane->vx * ray->pos.vx - plane->vy * ray->pos.vy - plane->vz * ray->pos.vz - plane->pad) << 12) / denom;
+        vect1.vx = ray->pos.vx + ((ray->dir.vx * t) >> 12);
+        vect1.vy = ray->pos.vy + ((ray->dir.vy * t) >> 12);
+        vect1.vz = ray->pos.vz + ((ray->dir.vz * t) >> 12);
     }
 
-    *out = vec;
-    return out;
+    *res = vect1;
+    return res;
 }

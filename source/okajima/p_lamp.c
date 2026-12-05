@@ -10,7 +10,7 @@
 
 #include "okajima/spark.h"      // for NewSpark
 #include "takabe/cinema.h"      // for NewCinemaScreen, NewCinemaScreenClose
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -331,7 +331,7 @@ void PLamp_800CCE6C(Work *work)
             mat.t[2] = work->center.vz;
             if (!(i & 7))
             {
-                NewSpark2_800CA714(&mat);
+                NewSpark2(&mat);
             }
             NewSpark(&mat, 0);
         }
@@ -343,8 +343,8 @@ void PLamp_800CCE6C(Work *work)
         mat.t[0] = work->center.vx;
         mat.t[1] = work->center.vy;
         mat.t[2] = work->center.vz;
-        NewSpark2_800CA714(&mat);
-        NewSpark2_800CA714(&mat);
+        NewSpark2(&mat);
+        NewSpark2(&mat);
         GM_SeSet2(0, 0x3F, 0xB5);
         work->field_1C0 = 3;
         GM_PadVibration = 0;

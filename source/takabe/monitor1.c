@@ -5,7 +5,7 @@
 #include "game/game.h"
 
 #include "takabe/thing.h"       // for THING_Gcl_*
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -119,7 +119,7 @@ static void Act(Work *work)
 
     if (flag)
     {
-        NewSpark2_800CA714(&world);
+        NewSpark2(&world);
         vec.vx = 0;
         vec.vy = 0;
         vec.vz = 350;

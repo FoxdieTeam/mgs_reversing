@@ -15,13 +15,23 @@ extern "C" {
 #include "libdg/libdg.h"    // for VECTOREX
 
 /******************************************************************************
+ * definitions and typedefs and structures
+ */
+
+typedef struct tagRAY
+{
+    VECTOREX pos;
+    VECTOREX dir;
+} RAY, *PRAY, *LPRAY;
+
+/******************************************************************************
  * prototypes
  */
 
 /* unknown1.c */
-void sub_8007F06C(VECTOREX *param_1, VECTOR *param_2, VECTOR *param_3);
-void sub_8007F0D0(VECTOR *out, VECTOR *a, VECTOR *b, VECTOR *c);
-VECTOR *sub_8007F1DC(VECTOR *out, VECTOREX *arg1, VECTOR *arg2);
+void CreateRay(RAY *ray, VECTOR *from, VECTOR *to);
+void CreateCullPlane(VECTOR *plane, VECTOR *a, VECTOR *b, VECTOR *c);
+VECTOR *PlaneTest(VECTOR *res, RAY *ray, VECTOR *plane);
 
 #ifdef __cplusplus
 }

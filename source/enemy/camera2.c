@@ -553,7 +553,7 @@ static void Act( Work *work )
 
             if ( ( work->damage_time % 12 ) == 0 )
             {
-                NewSpark2_800CA714( &mat );
+                NewSpark2( &mat );
             }
         }
 

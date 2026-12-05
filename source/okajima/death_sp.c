@@ -5,7 +5,7 @@
 #include "libgcl/libgcl.h"
 #include "game/game.h"
 
-#include "takabe/spark2.h"   // for NewSpark2_800CA714
+#include "takabe/spark2.h"   // for NewSpark2
 
 typedef struct _Work
 {
@@ -94,7 +94,7 @@ void DeathSpAct_800CFE1C(Work *work)
         scale.vx = scale.vy = scale.vz = GV_RandU(512) + 1024;
         ScaleMatrix(&world, &scale);
 
-        NewSpark2_800CA714(&world);
+        NewSpark2(&world);
     }
 
     index = GV_RandU(16);

@@ -8,7 +8,7 @@
 
 #include "bullet/blast.h"
 #include "okajima/bullet.h"     // for NewBulletEx
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 // We came, we saw, GunCame
 typedef struct _Work
@@ -954,7 +954,7 @@ void GunCame_Act_800C80F4(Work *work)
             DG_SetPos2(&control->mov, &rot);
             ReadRotMatrix(&world);
 
-            NewSpark2_800CA714(&world);
+            NewSpark2(&world);
         }
 
         DG_InvisibleObjs(work->field_9C.objs);
