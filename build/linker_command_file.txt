@@ -247,7 +247,7 @@
     include "{{OBJ_DIR}}\libsio\dummy.obj"
 
 {% if DEV_EXE %}
-    include "{{OBJ_DIR}}\contrib\dev\overlay_table.obj"
+    include "{{OBJ_DIR}}\contrib\dev\_stage.obj"
     include "{{OBJ_DIR}}\game\select.obj"
     include "{{OBJ_DIR}}\takabe\vib_edit.obj"
     include "{{OBJ_DIR}}\takabe\sepia.obj"
