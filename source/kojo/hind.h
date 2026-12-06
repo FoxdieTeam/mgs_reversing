@@ -1,7 +1,24 @@
-#ifndef __MGS_KOJO_HIND_H__
-#define __MGS_KOJO_HIND_H__
+#ifndef _INC_HIND
+#define _INC_HIND
 
+#ifdef __cplusplus
+extern "C" {
+#endif  /* __cplusplus */
+
+/******************************************************************************
+ * included
+ */
+
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game/game.h"
+
+#include "common.h"
+
+/******************************************************************************
+ * definitions and typedefs and structures
+ */
 
 typedef struct tagHINDACT
 {
@@ -192,4 +209,15 @@ typedef struct tagHINDACT
     SVECTOR  field_A78;
 } HINDACT, *PHINDACT, *LPHINDACT;
 
-#endif // __MGS_KOJO_HIND_H__
+/******************************************************************************
+ * prototypes
+ */
+
+/* hind.c */
+void* NewHindBoss(int nName, int nMap);
+
+#ifdef __cplusplus
+}
+#endif  /* __cplusplus */
+
+#endif  /* _INC_HIND */
