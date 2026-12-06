@@ -374,10 +374,10 @@ void* NewHindBoss(int nName, int nMap)
     lpAct->field_4B4 = lpAct->field_41C * 4096 / 1800;
     lpAct->field_4B8 = lpAct->field_420 * 4096 / 1800;
 
-    lpAct->nCullDis = MAX(lpAct->body.objs->def->ux - lpAct->body.objs->def->lx,
-                          lpAct->body.objs->def->uy - lpAct->body.objs->def->ly);
-    lpAct->nCullDis = MAX(lpAct->nCullDis, lpAct->body.objs->def->uz - lpAct->body.objs->def->lz);
-
+    lpAct->nCullDis = __max(lpAct->body.objs->def->ux - lpAct->body.objs->def->lx,
+                            lpAct->body.objs->def->uy - lpAct->body.objs->def->ly);
+    lpAct->nCullDis = __max(lpAct->nCullDis,
+                            lpAct->body.objs->def->uz - lpAct->body.objs->def->lz);
     lpAct->nCullDis = 33200 - lpAct->nCullDis / 3;
 
     vect1.vx = -lpAct->nCullDis;
@@ -434,41 +434,41 @@ void* NewHindBoss(int nName, int nMap)
     lpHzdWall = lpAct->control.map->hzd->grp->walls;
     for(i = 0; i < lpAct->control.map->hzd->grp->n_walls; i++, lpHzdWall++)
     {
-        lpAct->field_558 = MIN(lpAct->field_558, lpHzdWall->p1.x);
-        lpAct->field_55C = MIN(lpAct->field_55C, lpHzdWall->p1.y);
-        lpAct->field_560 = MIN(lpAct->field_560, lpHzdWall->p1.z);
+        lpAct->field_558 = __min(lpAct->field_558, lpHzdWall->p1.x);
+        lpAct->field_55C = __min(lpAct->field_55C, lpHzdWall->p1.y);
+        lpAct->field_560 = __min(lpAct->field_560, lpHzdWall->p1.z);
 
-        lpAct->field_558 = MIN(lpAct->field_558, lpHzdWall->p2.x);
-        lpAct->field_55C = MIN(lpAct->field_55C, lpHzdWall->p2.y);
-        lpAct->field_560 = MIN(lpAct->field_560, lpHzdWall->p2.z);
+        lpAct->field_558 = __min(lpAct->field_558, lpHzdWall->p2.x);
+        lpAct->field_55C = __min(lpAct->field_55C, lpHzdWall->p2.y);
+        lpAct->field_560 = __min(lpAct->field_560, lpHzdWall->p2.z);
 
-        lpAct->field_568 = MAX(lpAct->field_568, lpHzdWall->p1.x);
-        lpAct->field_56C = MAX(lpAct->field_56C, lpHzdWall->p1.y);
-        lpAct->field_570 = MAX(lpAct->field_570, lpHzdWall->p1.z + lpHzdWall->p1.h);
+        lpAct->field_568 = __max(lpAct->field_568, lpHzdWall->p1.x);
+        lpAct->field_56C = __max(lpAct->field_56C, lpHzdWall->p1.y);
+        lpAct->field_570 = __max(lpAct->field_570, lpHzdWall->p1.z + lpHzdWall->p1.h);
 
-        lpAct->field_568 = MAX(lpAct->field_568, lpHzdWall->p2.x);
-        lpAct->field_56C = MAX(lpAct->field_56C, lpHzdWall->p2.y);
-        lpAct->field_570 = MAX(lpAct->field_570, lpHzdWall->p2.z + lpHzdWall->p2.h);
+        lpAct->field_568 = __max(lpAct->field_568, lpHzdWall->p2.x);
+        lpAct->field_56C = __max(lpAct->field_56C, lpHzdWall->p2.y);
+        lpAct->field_570 = __max(lpAct->field_570, lpHzdWall->p2.z + lpHzdWall->p2.h);
     }
 
     lpHzdFloor = lpAct->control.map->hzd->grp->floors;
     for(i = 0; i < lpAct->control.map->hzd->grp->n_floors; i++, lpHzdFloor++)
     {
-        lpAct->field_558 = MIN(lpAct->field_558, lpHzdFloor->b1.x);
-        lpAct->field_55C = MIN(lpAct->field_55C, lpHzdFloor->b1.y);
-        lpAct->field_560 = MIN(lpAct->field_560, lpHzdFloor->b1.z);
+        lpAct->field_558 = __min(lpAct->field_558, lpHzdFloor->b1.x);
+        lpAct->field_55C = __min(lpAct->field_55C, lpHzdFloor->b1.y);
+        lpAct->field_560 = __min(lpAct->field_560, lpHzdFloor->b1.z);
 
-        lpAct->field_558 = MIN(lpAct->field_558, lpHzdFloor->b2.x);
-        lpAct->field_55C = MIN(lpAct->field_55C, lpHzdFloor->b2.y);
-        lpAct->field_560 = MIN(lpAct->field_560, lpHzdFloor->b2.z);
+        lpAct->field_558 = __min(lpAct->field_558, lpHzdFloor->b2.x);
+        lpAct->field_55C = __min(lpAct->field_55C, lpHzdFloor->b2.y);
+        lpAct->field_560 = __min(lpAct->field_560, lpHzdFloor->b2.z);
 
-        lpAct->field_568 = MAX(lpAct->field_568, lpHzdFloor->b1.x);
-        lpAct->field_56C = MAX(lpAct->field_56C, lpHzdFloor->b1.y);
-        lpAct->field_570 = MAX(lpAct->field_570, lpHzdFloor->b1.z);
+        lpAct->field_568 = __max(lpAct->field_568, lpHzdFloor->b1.x);
+        lpAct->field_56C = __max(lpAct->field_56C, lpHzdFloor->b1.y);
+        lpAct->field_570 = __max(lpAct->field_570, lpHzdFloor->b1.z);
 
-        lpAct->field_568 = MAX(lpAct->field_568, lpHzdFloor->b2.x);
-        lpAct->field_56C = MAX(lpAct->field_56C, lpHzdFloor->b2.y);
-        lpAct->field_570 = MAX(lpAct->field_570, lpHzdFloor->b2.z);
+        lpAct->field_568 = __max(lpAct->field_568, lpHzdFloor->b2.x);
+        lpAct->field_56C = __max(lpAct->field_56C, lpHzdFloor->b2.y);
+        lpAct->field_570 = __max(lpAct->field_570, lpHzdFloor->b2.z);
     }
 
     for(i = 0; i < 11; i++)
