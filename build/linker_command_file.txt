@@ -2302,7 +2302,6 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\ripple.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1valc.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1sold.obj", overlay
-    include "{{OBJ_DIR}}\kojo\unknown3.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1came.obj", overlay
 
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay

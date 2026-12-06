@@ -22,7 +22,7 @@
 #include "takabe/cinema.h"      // for NewCinemaScreen, etc.
 
 /* unknown1.c */
-extern void sub_8007EF34(SVECTOR *pOutVec1, SVECTOR *pOutVec2, MATRIX *pInMtx);
+extern void GetMatrix(SVECTOR *pOutVec1, SVECTOR *pOutVec2, MATRIX *pInMtx);
 
 /******************************************************************************
  * definitions and typedefs and structures
@@ -185,7 +185,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
     {
         if(lpAct->nState != 3)
         {
-            sub_8007EF34(&svect1, &lpAct->svectRot, &lpParent->objBody.objs->objs[3].world);
+            GetMatrix(&svect1, &lpAct->svectRot, &lpParent->objBody.objs->objs[3].world);
             memset(&lpAct->svectTurn, 0x00, sizeof(SVECTOR));
             memset(&lpAct->svectPos, 0x00, sizeof(SVECTOR));
 
@@ -223,7 +223,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
     {
         if(lpAct->nState != 4)
         {
-            sub_8007EF34(&svect1, &lpAct->svectRot, &lpParent->objBody.objs->objs[12].world);
+            GetMatrix(&svect1, &lpAct->svectRot, &lpParent->objBody.objs->objs[12].world);
             memset(&lpAct->svectTurn, 0x00, sizeof(SVECTOR));
             memset(&lpAct->svectPos, 0x00, sizeof(SVECTOR));
 

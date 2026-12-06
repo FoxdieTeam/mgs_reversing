@@ -10,6 +10,17 @@
  * definitions and typedefs and structures
  */
 
+typedef struct
+{
+    SVECTOR bound1[8];
+    SVECTOR bound2[8];
+} ScrPad;
+
+#define SCRPAD  ((ScrPad *)SCRPAD_ADDR)
+
+#define BOUND1  (SCRPAD->bound1)
+#define BOUND2  (SCRPAD->bound2)
+
 #define __detx(a, b, c) (((b).y - (a).y) * ((c).z - (b).z) - ((b).z - (a).z) * ((c).y - (b).y))
 #define __dety(a, b, c) (((b).z - (a).z) * ((c).x - (b).x) - ((b).x - (a).x) * ((c).z - (b).z))
 #define __detz(a, b, c) (((b).x - (a).x) * ((c).y - (b).y) - ((b).y - (a).y) * ((c).x - (b).x))
@@ -18,310 +29,282 @@
  * publics
  */
 
-void GetHazard2(HZD_VEC *pOut, HZD_VEC *pOut2, MATRIX *pTransform, SVECTOR *pMin, SVECTOR *pMax)
+void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax)
 {
-    VECTOR   cross;
-    SVECTOR *va;
-    SVECTOR *vb;
-    int      idx;
-    int      i;
-    int      len;
-    int      min, max;
+    VECTOR normal;
+    SVECTOR *bound1, *bound2;
+    int first, i, len, min, max;
 
-    va = (SVECTOR *)getScratchAddr(0);
-    vb = (SVECTOR *)getScratchAddr(16);
+    bound1 = BOUND1;
+    bound2 = BOUND2;
 
-    va[0].vx = pMin->vx;
-    va[0].vy = pMin->vy;
-    va[0].vz = pMin->vz;
+    bound1[0].vx = lpsvectBoundMin->vx;
+    bound1[0].vy = lpsvectBoundMin->vy;
+    bound1[0].vz = lpsvectBoundMin->vz;
 
-    va[1].vx = pMin->vx;
-    va[1].vy = pMin->vy;
-    va[1].vz = pMax->vz;
+    bound1[1].vx = lpsvectBoundMin->vx;
+    bound1[1].vy = lpsvectBoundMin->vy;
+    bound1[1].vz = lpsvectBoundMax->vz;
 
-    va[2].vx = pMax->vx;
-    va[2].vy = pMin->vy;
-    va[2].vz = pMax->vz;
+    bound1[2].vx = lpsvectBoundMax->vx;
+    bound1[2].vy = lpsvectBoundMin->vy;
+    bound1[2].vz = lpsvectBoundMax->vz;
 
-    va[3].vx = pMax->vx;
-    va[3].vy = pMin->vy;
-    va[3].vz = pMin->vz;
+    bound1[3].vx = lpsvectBoundMax->vx;
+    bound1[3].vy = lpsvectBoundMin->vy;
+    bound1[3].vz = lpsvectBoundMin->vz;
 
-    va[4].vx = pMin->vx;
-    va[4].vy = pMax->vy;
-    va[4].vz = pMin->vz;
+    bound1[4].vx = lpsvectBoundMin->vx;
+    bound1[4].vy = lpsvectBoundMax->vy;
+    bound1[4].vz = lpsvectBoundMin->vz;
 
-    va[5].vx = pMin->vx;
-    va[5].vy = pMax->vy;
-    va[5].vz = pMax->vz;
+    bound1[5].vx = lpsvectBoundMin->vx;
+    bound1[5].vy = lpsvectBoundMax->vy;
+    bound1[5].vz = lpsvectBoundMax->vz;
 
-    va[6].vx = pMax->vx;
-    va[6].vy = pMax->vy;
-    va[6].vz = pMax->vz;
+    bound1[6].vx = lpsvectBoundMax->vx;
+    bound1[6].vy = lpsvectBoundMax->vy;
+    bound1[6].vz = lpsvectBoundMax->vz;
 
-    va[7].vx = pMax->vx;
-    va[7].vy = pMax->vy;
-    va[7].vz = pMin->vz;
+    bound1[7].vx = lpsvectBoundMax->vx;
+    bound1[7].vy = lpsvectBoundMax->vy;
+    bound1[7].vz = lpsvectBoundMin->vz;
 
-    DG_SetPos(pTransform);
-    DG_PutVector(va, va, 8);
+    DG_SetPos(lpWorld);
+    DG_PutVector(bound1, bound1, 8);
 
-    vb[0] = va[0];
+    bound2[0] = bound1[0];
 
-    idx = 0;
+    first = 0;
     for (i = 0; i < 8; i++)
     {
-        if ((va[i].vx < vb[0].vx) || ((va[i].vx == vb[0].vx) && (va[i].vz < vb[0].vz)))
+        if ((bound1[i].vx < bound2[0].vx) || ((bound1[i].vx == bound2[0].vx) && (bound1[i].vz < bound2[0].vz)))
         {
-            idx = i;
-            vb[0] = va[i];
+            first = i;
+            bound2[0] = bound1[i];
         }
     }
 
-    if (idx >= 4)
-    {
-        idx -= 4;
-    }
+    if (first >= 4) first -= 4;
 
-    vb[4] = vb[0];
+    bound2[4] = bound2[0];
 
-    vb[0].vy = __min(va[idx].vy, va[idx + 4].vy);
-    vb[4].vy = __max(va[idx].vy, va[idx + 4].vy);
+    bound2[0].vy = __min(bound1[first].vy, bound1[first + 4].vy);
+    bound2[4].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++idx >= 4)
-    {
-        idx = 0;
-    }
+    if (++first >= 4) first = 0;
 
-    vb[1] = (va[idx].vz >= va[idx + 4].vz) ? va[idx] : va[idx + 4];
-    vb[5] = vb[1];
-    vb[1].vy = __min(va[idx].vy, va[idx + 4].vy);
-    vb[5].vy = __max(va[idx].vy, va[idx + 4].vy);
+    bound2[1] = (bound1[first].vz >= bound1[first + 4].vz) ? bound1[first] : bound1[first + 4];
+    bound2[5] = bound2[1];
+    bound2[1].vy = __min(bound1[first].vy, bound1[first + 4].vy);
+    bound2[5].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++idx >= 4)
-    {
-        idx = 0;
-    }
+    if (++first >= 4) first = 0;
 
-    vb[2] = (va[idx].vx >= va[idx + 4].vx) ? va[idx] : va[idx + 4];
-    vb[6] = vb[2];
-    vb[2].vy = __min(va[idx].vy, va[idx + 4].vy);
-    vb[6].vy = __max(va[idx].vy, va[idx + 4].vy);
+    bound2[2] = (bound1[first].vx >= bound1[first + 4].vx) ? bound1[first] : bound1[first + 4];
+    bound2[6] = bound2[2];
+    bound2[2].vy = __min(bound1[first].vy, bound1[first + 4].vy);
+    bound2[6].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++idx >= 4)
-    {
-        idx = 0;
-    }
+    if (++first >= 4) first = 0;
 
-    vb[3] = (va[idx].vz <= va[idx + 4].vz) ? va[idx] : va[idx + 4];
-    vb[7] = vb[3];
-    vb[3].vy = __min(va[idx].vy, va[idx + 4].vy);
-    vb[7].vy = __max(va[idx].vy, va[idx + 4].vy);
+    bound2[3] = (bound1[first].vz <= bound1[first + 4].vz) ? bound1[first] : bound1[first + 4];
+    bound2[7] = bound2[3];
+    bound2[3].vy = __min(bound1[first].vy, bound1[first + 4].vy);
+    bound2[7].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    pOut[0].x = vb[0].vx;
-    pOut[0].z = vb[0].vz;
-    pOut[0].y = vb[0].vy;
-    pOut[0].h = vb[4].vy - vb[0].vy;
+    lpSegment[0].p1.x = bound2[0].vx;
+    lpSegment[0].p1.z = bound2[0].vz;
+    lpSegment[0].p1.y = bound2[0].vy;
+    lpSegment[0].p1.h = bound2[4].vy - bound2[0].vy;
 
-    pOut[1].x = vb[1].vx;
-    pOut[1].z = vb[1].vz;
-    pOut[1].y = vb[1].vy;
-    pOut[1].h = vb[5].vy - vb[1].vy;
+    lpSegment[0].p2.x = bound2[1].vx;
+    lpSegment[0].p2.z = bound2[1].vz;
+    lpSegment[0].p2.y = bound2[1].vy;
+    lpSegment[0].p2.h = bound2[5].vy - bound2[1].vy;
 
-    pOut[2].x = vb[1].vx;
-    pOut[2].z = vb[1].vz;
-    pOut[2].y = vb[1].vy;
-    pOut[2].h = vb[5].vy - vb[1].vy;
+    lpSegment[1].p1.x = bound2[1].vx;
+    lpSegment[1].p1.z = bound2[1].vz;
+    lpSegment[1].p1.y = bound2[1].vy;
+    lpSegment[1].p1.h = bound2[5].vy - bound2[1].vy;
 
-    pOut[3].x = vb[2].vx;
-    pOut[3].z = vb[2].vz;
-    pOut[3].y = vb[2].vy;
-    pOut[3].h = vb[6].vy - vb[2].vy;
+    lpSegment[1].p2.x = bound2[2].vx;
+    lpSegment[1].p2.z = bound2[2].vz;
+    lpSegment[1].p2.y = bound2[2].vy;
+    lpSegment[1].p2.h = bound2[6].vy - bound2[2].vy;
 
-    pOut[4].x = vb[3].vx;
-    pOut[4].z = vb[3].vz;
-    pOut[4].y = vb[3].vy;
-    pOut[4].h = vb[7].vy - vb[3].vy;
+    lpSegment[2].p1.x = bound2[3].vx;
+    lpSegment[2].p1.z = bound2[3].vz;
+    lpSegment[2].p1.y = bound2[3].vy;
+    lpSegment[2].p1.h = bound2[7].vy - bound2[3].vy;
 
-    pOut[5].x = vb[2].vx;
-    pOut[5].z = vb[2].vz;
-    pOut[5].y = vb[2].vy;
-    pOut[5].h = vb[6].vy - vb[2].vy;
+    lpSegment[2].p2.x = bound2[2].vx;
+    lpSegment[2].p2.z = bound2[2].vz;
+    lpSegment[2].p2.y = bound2[2].vy;
+    lpSegment[2].p2.h = bound2[6].vy - bound2[2].vy;
 
-    pOut[6].x = vb[0].vx;
-    pOut[6].z = vb[0].vz;
-    pOut[6].y = vb[0].vy;
-    pOut[6].h = vb[4].vy - vb[0].vy;
+    lpSegment[3].p1.x = bound2[0].vx;
+    lpSegment[3].p1.z = bound2[0].vz;
+    lpSegment[3].p1.y = bound2[0].vy;
+    lpSegment[3].p1.h = bound2[4].vy - bound2[0].vy;
 
-    pOut[7].x = vb[3].vx;
-    pOut[7].z = vb[3].vz;
-    pOut[7].y = vb[3].vy;
-    pOut[7].h = vb[7].vy - vb[3].vy;
+    lpSegment[3].p2.x = bound2[3].vx;
+    lpSegment[3].p2.z = bound2[3].vz;
+    lpSegment[3].p2.y = bound2[3].vy;
+    lpSegment[3].p2.h = bound2[7].vy - bound2[3].vy;
 
-    pOut2[2].x = vb[0].vx;
-    pOut2[2].z = vb[0].vz;
-    pOut2[2].y = vb[0].vy;
+    lpFloor[0].p1.x = bound2[0].vx;
+    lpFloor[0].p1.z = bound2[0].vz;
+    lpFloor[0].p1.y = bound2[0].vy;
+    lpFloor[0].p2.x = bound2[3].vx;
+    lpFloor[0].p2.z = bound2[3].vz;
+    lpFloor[0].p2.y = bound2[3].vy;
+    lpFloor[0].p3.x = bound2[2].vx;
+    lpFloor[0].p3.z = bound2[2].vz;
+    lpFloor[0].p3.y = bound2[2].vy;
+    lpFloor[0].p4.x = bound2[1].vx;
+    lpFloor[0].p4.z = bound2[1].vz;
+    lpFloor[0].p4.y = bound2[1].vy;
+    lpFloor[0].p4.h = 0;
 
-    pOut2[3].x = vb[3].vx;
-    pOut2[3].z = vb[3].vz;
-    pOut2[3].y = vb[3].vy;
+    lpFloor[0].b1 = lpFloor[0].p1;
+    lpFloor[0].b1.h = 0;
 
-    pOut2[4].x = vb[2].vx;
-    pOut2[4].z = vb[2].vz;
-    pOut2[4].y = vb[2].vy;
+    lpFloor[0].b1.x = __min(lpFloor[0].b1.x, lpFloor[0].p2.x);
+    lpFloor[0].b1.x = __min(lpFloor[0].b1.x, lpFloor[0].p3.x);
+    lpFloor[0].b1.x = __min(lpFloor[0].b1.x, lpFloor[0].p4.x);
 
-    pOut2[5].x = vb[1].vx;
-    pOut2[5].z = vb[1].vz;
-    pOut2[5].y = vb[1].vy;
-    pOut2[5].h = 0;
+    lpFloor[0].b1.z = __min(lpFloor[0].b1.z, lpFloor[0].p2.z);
+    lpFloor[0].b1.z = __min(lpFloor[0].b1.z, lpFloor[0].p3.z);
+    lpFloor[0].b1.z = __min(lpFloor[0].b1.z, lpFloor[0].p4.z);
 
-    pOut2[0] = pOut2[2];
-    pOut2[0].h = 0;
+    lpFloor[0].b1.y = __min(lpFloor[0].b1.y, lpFloor[0].p2.y);
+    lpFloor[0].b1.y = __min(lpFloor[0].b1.y, lpFloor[0].p3.y);
+    lpFloor[0].b1.y = __min(lpFloor[0].b1.y, lpFloor[0].p4.y);
 
-    pOut2[0].x = __min(pOut2[0].x, pOut2[3].x);
-    pOut2[0].x = __min(pOut2[0].x, pOut2[4].x);
-    pOut2[0].x = __min(pOut2[0].x, pOut2[5].x);
+    lpFloor[0].b2 = lpFloor[0].p1;
+    lpFloor[0].b2.h = 0;
 
-    pOut2[0].z = __min(pOut2[0].z, pOut2[3].z);
-    pOut2[0].z = __min(pOut2[0].z, pOut2[4].z);
-    pOut2[0].z = __min(pOut2[0].z, pOut2[5].z);
+    lpFloor[0].b2.x = __max(lpFloor[0].b2.x, lpFloor[0].p2.x);
+    lpFloor[0].b2.x = __max(lpFloor[0].b2.x, lpFloor[0].p3.x);
+    lpFloor[0].b2.x = __max(lpFloor[0].b2.x, lpFloor[0].p4.x);
 
-    pOut2[0].y = __min(pOut2[0].y, pOut2[3].y);
-    pOut2[0].y = __min(pOut2[0].y, pOut2[4].y);
-    pOut2[0].y = __min(pOut2[0].y, pOut2[5].y);
+    lpFloor[0].b2.z = __max(lpFloor[0].b2.z, lpFloor[0].p2.z);
+    lpFloor[0].b2.z = __max(lpFloor[0].b2.z, lpFloor[0].p3.z);
+    lpFloor[0].b2.z = __max(lpFloor[0].b2.z, lpFloor[0].p4.z);
 
-    pOut2[1] = pOut2[2];
-    pOut2[1].h = 0;
+    lpFloor[0].b2.y = __max(lpFloor[0].b2.y, lpFloor[0].p2.y);
+    lpFloor[0].b2.y = __max(lpFloor[0].b2.y, lpFloor[0].p3.y);
+    lpFloor[0].b2.y = __max(lpFloor[0].b2.y, lpFloor[0].p4.y);
 
-    pOut2[1].x = __max(pOut2[1].x, pOut2[3].x);
-    pOut2[1].x = __max(pOut2[1].x, pOut2[4].x);
-    pOut2[1].x = __max(pOut2[1].x, pOut2[5].x);
+    normal.vx = __detx(lpFloor[0].p1, lpFloor[0].p2, lpFloor[0].p3) >> 16;
+    normal.vy = __dety(lpFloor[0].p1, lpFloor[0].p2, lpFloor[0].p3) >> 16;
+    normal.vz = __detz(lpFloor[0].p1, lpFloor[0].p2, lpFloor[0].p3) >> 16;
 
-    pOut2[1].z = __max(pOut2[1].z, pOut2[3].z);
-    pOut2[1].z = __max(pOut2[1].z, pOut2[4].z);
-    pOut2[1].z = __max(pOut2[1].z, pOut2[5].z);
-
-    pOut2[1].y = __max(pOut2[1].y, pOut2[3].y);
-    pOut2[1].y = __max(pOut2[1].y, pOut2[4].y);
-    pOut2[1].y = __max(pOut2[1].y, pOut2[5].y);
-
-    cross.vx = __detx(pOut2[2], pOut2[3], pOut2[4]) >> 16;
-    cross.vy = __dety(pOut2[2], pOut2[3], pOut2[4]) >> 16;
-    cross.vz = __detz(pOut2[2], pOut2[3], pOut2[4]) >> 16;
-
-    len = cross.vx * cross.vx + cross.vy * cross.vy + cross.vz * cross.vz;
+    len = normal.vx * normal.vx + normal.vy * normal.vy + normal.vz * normal.vz;
     len = SquareRoot0(len);
-    if (len == 0)
-    {
-        len = 1;
-    }
+    if (len == 0) len = 1;
 
-    pOut2[2].h = (cross.vx * 255) / len;
-    pOut2[3].h = (cross.vz * 255) / len;
-    pOut2[4].h = (cross.vy * 255) / len;
-    if (pOut2[4].h == 0)
-    {
-        pOut2[4].h = 1;
-    }
+    lpFloor[0].p1.h = (normal.vx * 255) / len;
+    lpFloor[0].p2.h = (normal.vz * 255) / len;
+    lpFloor[0].p3.h = (normal.vy * 255) / len;
+    if (lpFloor[0].p3.h == 0) lpFloor[0].p3.h = 1;
 
-    pOut2[8].x = vb[4].vx;
-    pOut2[8].z = vb[4].vz;
-    pOut2[8].y = vb[4].vy;
+    lpFloor[1].p1.x = bound2[4].vx;
+    lpFloor[1].p1.z = bound2[4].vz;
+    lpFloor[1].p1.y = bound2[4].vy;
 
-    pOut2[9].x = vb[7].vx;
-    pOut2[9].z = vb[7].vz;
-    pOut2[9].y = vb[7].vy;
+    lpFloor[1].p2.x = bound2[7].vx;
+    lpFloor[1].p2.z = bound2[7].vz;
+    lpFloor[1].p2.y = bound2[7].vy;
 
-    pOut2[10].x = vb[6].vx;
-    pOut2[10].z = vb[6].vz;
-    pOut2[10].y = vb[6].vy;
+    lpFloor[1].p3.x = bound2[6].vx;
+    lpFloor[1].p3.z = bound2[6].vz;
+    lpFloor[1].p3.y = bound2[6].vy;
 
-    pOut2[11].x = vb[5].vx;
-    pOut2[11].z = vb[5].vz;
-    pOut2[11].y = vb[5].vy;
-    pOut2[11].h = 0;
+    lpFloor[1].p4.x = bound2[5].vx;
+    lpFloor[1].p4.z = bound2[5].vz;
+    lpFloor[1].p4.y = bound2[5].vy;
+    lpFloor[1].p4.h = 0;
 
-    pOut2[6].x = pOut2[0].x;
-    pOut2[6].z = pOut2[0].z;
-    pOut2[6].h = 0;
+    lpFloor[1].b1.x = lpFloor[0].b1.x;
+    lpFloor[1].b1.z = lpFloor[0].b1.z;
+    lpFloor[1].b1.h = 0;
 
-    min = __min(pOut2[8].y, pOut2[9].y);
-    min = __min(min, pOut2[10].y);
-    min = __min(min, pOut2[11].y);
-    pOut2[6].y = min;
+    min = __min(lpFloor[1].p1.y, lpFloor[1].p2.y);
+    min = __min(min, lpFloor[1].p3.y);
+    min = __min(min, lpFloor[1].p4.y);
+    lpFloor[1].b1.y = min;
 
-    pOut2[7].x = pOut2[1].x;
-    pOut2[7].z = pOut2[1].z;
-    pOut2[7].h = 0;
+    lpFloor[1].b2.x = lpFloor[0].b2.x;
+    lpFloor[1].b2.z = lpFloor[0].b2.z;
+    lpFloor[1].b2.h = 0;
 
-    max = __max(pOut2[8].y, pOut2[9].y);
-    max = __max(max, pOut2[10].y);
-    max = __max(max, pOut2[11].y);
-    pOut2[7].y = max;
+    max = __max(lpFloor[1].p1.y, lpFloor[1].p2.y);
+    max = __max(max, lpFloor[1].p3.y);
+    max = __max(max, lpFloor[1].p4.y);
+    lpFloor[1].b2.y = max;
 
-    pOut2[8].h = pOut2[2].h;
-    pOut2[9].h = pOut2[3].h;
-    pOut2[10].h = pOut2[4].h;
+    lpFloor[1].p1.h = lpFloor[0].p1.h;
+    lpFloor[1].p2.h = lpFloor[0].p2.h;
+    lpFloor[1].p3.h = lpFloor[0].p3.h;
 }
 
-void sub_8007EF34(SVECTOR *pOutVec1, SVECTOR *pOutVec2, MATRIX *pInMtx)
+void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld)
 {
-    int tmp;
-    int distance;
-    MATRIX rotMtx;
-    SVECTOR vec1;
-    SVECTOR vec2;
-    ReadRotMatrix(&rotMtx);
-    pOutVec1->vx = pInMtx->t[0];
-    pOutVec1->vy = pInMtx->t[1];
-    pOutVec1->vz = pInMtx->t[2];
-    DG_SetPos(pInMtx);
-    vec1.vx = 0;
-    vec1.vy = 0;
-    vec1.vz = 0;
-    vec2.vx = 0;
-    vec2.vy = 0;
-    vec2.vz = 100;
-    DG_PutVector(&vec1, &vec1, 1);
-    DG_PutVector(&vec2, &vec2, 1);
-    tmp = (short) (vec2.vx - vec1.vx) * (short) (vec2.vx - vec1.vx);
-    vec2.vx -= vec1.vx;
-    vec2.vy -= vec1.vy;
-    vec2.vz -= vec1.vz;
-    distance = SquareRoot0(tmp + (vec2.vz * vec2.vz));
-    pOutVec2->vx = -((short) ratan2(vec2.vy, distance));
-    pOutVec2->vy = ratan2(vec2.vx, vec2.vz);
-    pOutVec2->vz = 0;
-    DG_SetPos(&rotMtx);
+    MATRIX rot;
+    SVECTOR svect1, svect2;
+    int dis;
+
+    ReadRotMatrix(&rot);
+
+    DG_COPY_VEC(lpsvectPos, (VECTOR *)lpWorld->t);
+
+    DG_SetPos(lpWorld);
+    setVector(&svect1, 0, 0, 0);
+    setVector(&svect2, 0, 0, 100);
+    DG_PutVector(&svect1, &svect1, 1);
+    DG_PutVector(&svect2, &svect2, 1);
+
+    svect2.vx -= svect1.vx;
+    svect2.vy -= svect1.vy;
+    svect2.vz -= svect1.vz;
+
+    dis = SquareRoot0(svect2.vx * svect2.vx + svect2.vz * svect2.vz);
+    lpsvectRot->vx = -ratan2(svect2.vy, dis);
+    lpsvectRot->vy = ratan2(svect2.vx, svect2.vz);
+    lpsvectRot->vz = 0;
+
+    DG_SetPos(&rot);
 }
 
-void CreateRay(RAY *ray, VECTOR *from, VECTOR *to)
+void CreateRay(LPRAY lpRay, VECTOR *lpvectFrom, VECTOR *lpvectTo)
 {
-    ray->pos.vx = from->vx;
-    ray->pos.vy = from->vy;
-    ray->pos.vz = from->vz;
-    ray->dir.vx = to->vx - from->vx;
-    ray->dir.vy = to->vy - from->vy;
-    ray->dir.vz = to->vz - from->vz;
+    lpRay->pos.vx = lpvectFrom->vx;
+    lpRay->pos.vy = lpvectFrom->vy;
+    lpRay->pos.vz = lpvectFrom->vz;
+    lpRay->dir.vx = lpvectTo->vx - lpvectFrom->vx;
+    lpRay->dir.vy = lpvectTo->vy - lpvectFrom->vy;
+    lpRay->dir.vz = lpvectTo->vz - lpvectFrom->vz;
 }
 
-void CreateCullPlane(VECTOR *plane, VECTOR *a, VECTOR *b, VECTOR *c)
+void CreateCullPlane(VECTOR *lpvectPlane, VECTOR *lpvect1, VECTOR *lpvect2, VECTOR *lpvect3)
 {
-    // cross(b - a, c - b)
-    plane->vx = (b->vy - a->vy) * (c->vz - b->vz) - (b->vz - a->vz) * (c->vy - b->vy);
-    plane->vy = (b->vz - a->vz) * (c->vx - b->vx) - (b->vx - a->vx) * (c->vz - b->vz);
-    plane->vz = (b->vx - a->vx) * (c->vy - b->vy) - (b->vy - a->vy) * (c->vx - b->vx);
+    // cross(lpvect2 - lpvect1, lpvect3 - lpvect2)
+    lpvectPlane->vx = (lpvect2->vy - lpvect1->vy) * (lpvect3->vz - lpvect2->vz) - (lpvect2->vz - lpvect1->vz) * (lpvect3->vy - lpvect2->vy);
+    lpvectPlane->vy = (lpvect2->vz - lpvect1->vz) * (lpvect3->vx - lpvect2->vx) - (lpvect2->vx - lpvect1->vx) * (lpvect3->vz - lpvect2->vz);
+    lpvectPlane->vz = (lpvect2->vx - lpvect1->vx) * (lpvect3->vy - lpvect2->vy) - (lpvect2->vy - lpvect1->vy) * (lpvect3->vx - lpvect2->vx);
 
-    // dot(-a, cross(b, c))
-    plane->pad = plane->vx * -a->vx + plane->vy * -a->vy + plane->vz * -a->vz;
+    // dot(cross(lpvect2, lpvect3), -lpvect1)
+    lpvectPlane->pad = lpvectPlane->vx * -lpvect1->vx + lpvectPlane->vy * -lpvect1->vy + lpvectPlane->vz * -lpvect1->vz;
 }
 
-VECTOR * PlaneTest(VECTOR *res, RAY *ray, VECTOR *plane)
+VECTOR * PlaneTest(VECTOR *lpvectRes, LPRAY lpRay, VECTOR *lpvectPlane)
 {
     VECTOR vect1;
     int denom, t;
 
-    denom = plane->vx * ray->dir.vx + plane->vy * ray->dir.vy + plane->vz * ray->dir.vz;
+    denom = lpvectPlane->vx * lpRay->dir.vx + lpvectPlane->vy * lpRay->dir.vy + lpvectPlane->vz * lpRay->dir.vz;
     if ( denom == 0 )
     {
         vect1.vx = 0x7FFFFFFF;
@@ -330,12 +313,12 @@ VECTOR * PlaneTest(VECTOR *res, RAY *ray, VECTOR *plane)
     }
     else
     {
-        t = ((-plane->vx * ray->pos.vx - plane->vy * ray->pos.vy - plane->vz * ray->pos.vz - plane->pad) << 12) / denom;
-        vect1.vx = ray->pos.vx + ((ray->dir.vx * t) >> 12);
-        vect1.vy = ray->pos.vy + ((ray->dir.vy * t) >> 12);
-        vect1.vz = ray->pos.vz + ((ray->dir.vz * t) >> 12);
+        t = ((-lpvectPlane->vx * lpRay->pos.vx - lpvectPlane->vy * lpRay->pos.vy - lpvectPlane->vz * lpRay->pos.vz - lpvectPlane->pad) << 12) / denom;
+        vect1.vx = lpRay->pos.vx + ((lpRay->dir.vx * t) >> 12);
+        vect1.vy = lpRay->pos.vy + ((lpRay->dir.vy * t) >> 12);
+        vect1.vz = lpRay->pos.vz + ((lpRay->dir.vz * t) >> 12);
     }
 
-    *res = vect1;
-    return res;
+    *lpvectRes = vect1;
+    return lpvectRes;
 }
