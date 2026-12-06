@@ -1,5 +1,3 @@
-#include "ending2.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -9,16 +7,22 @@
 #include <libpress.h>
 #include <libcd.h>
 
+#include "mts/mts.h"
+#include "mts/taskid.h"
+#include "sound/sd_cli.h"
+
 #include "mgstype.h"
 #include "libgv/libgv.h"
 #include "libdg/libdg.h"
 #include "libfs/libfs.h"
 #include "libgcl/libgcl.h"
 #include "game/game.h"
-#include "sound/sd_cli.h"
 #include "takabe/thing.h"
-#include "mts/mts.h"
-#include "mts/taskid.h"
+
+/*---------------------------------------------------------------------------*/
+
+#define MOVIE_WIDTH     320
+#define MOVIE_HEIGHT    160
 
 typedef struct Ending2Pair
 {
@@ -49,12 +53,12 @@ typedef struct _Work
     int          field_3C;
     int          field_40;
     int          field_44;
-    int          field_48;
+    int          name;
     int          field_4C;
     short       *field_50; // FIXME: figure out this type
     int         *field_54; // FIXME: figure out this type
-    int         *field_58; // FIXME: figure out this type
-    int          field_5C;
+    int         *rar;      // FIXME: figure out this type
+    int          proc_id;
     int          field_60;
     Ending2Prims field_64[2];
     DISPENV      field_325C;
@@ -66,36 +70,36 @@ typedef struct _Work2
 {
     int            field_0; // 0
     FS_MOVIE_FILE *file;    // 4
-    RECT           rect;
-    volatile int   field_10; // (f2C in movie.c)
-    int            field_14;
+    RECT           current_rect;
+    volatile int   dct_end_flag; // (f2C in movie.c)
+    int            draw_page;
     int            field_18;
-    int            field_1C;
+    int            movie_active_flag;
     int            field_20;
     int            field_24;
     short          width;        // 28
     short          height;       // 2A
-    short          field_2C;     // 2C (f38 in movie.c)
+    short          x_limit;      // 2C (f38 in movie.c)
     short          dctin_index;  // 2E
-    short          dctout_index; // 30
+    short          current_img;  // 30
     short          n_frames;     // 32
     void          *vlc;          // 34
     void          *ring;         // 38
     void          *dctin[2];     // 3C
-    void          *dctout[2];    // 44
+    void          *img_buf[2];   // 44
 } Work2;
 
 int roll_dword_800C3244 = 0x00FF0000;
 int roll_dword_800C3248 = 0x00010010;
 
 RECT ending2_orig_image_rect_800C324C = {640, 0, 320, 1};
-RECT moviework_rects_800C3254[3] = {
-    {   0, 320, 320, 160 },
-    { 320, 320, 320, 160 },
-    { 640, 320, 320, 160 }
+RECT movie_expand[3] = {
+    {   0, 320, MOVIE_WIDTH, MOVIE_HEIGHT },
+    { 320, 320, MOVIE_WIDTH, MOVIE_HEIGHT },
+    { 640, 320, MOVIE_WIDTH, MOVIE_HEIGHT }
 };
 
-Work2 moviework_800C326C = {0};
+Work2 MovieWork = {0};
 
 int roll_dword_800C32B8 = 0x00000140;
 int roll_dword_800C32BC[1] = {0x00000267}; // unknown how large
@@ -134,8 +138,7 @@ int SECTION(".bss") roll_dword_800C9ECC;
 RECT SECTION(".bss") ending2_image_rects_800C9ED0[2];
 RECT SECTION(".bss") ending2_800C9EE0[2][8];
 
-#define ENDING_STACK_SIZE 1024
-char SECTION(".bss") stack_800C9F60[1024];
+char SECTION(".bss") MovieStack[1024];
 
 int SECTION(".bss") roll_dword_800CA360;
 int SECTION(".bss") roll_dword_800CA364;
@@ -233,13 +236,13 @@ void Ending2Movie_800C5F00(int pos)
 // Based on Movie_800C45F4
 int Ending2Movie_800C6070()
 {
-    u_long           *addr;
-    StHEADER         *header;
-    u_short           type;
-    int               ret;
-    Work2 *moviework;
+    u_long      *addr;
+    StHEADER    *header;
+    u_short     type;
+    int         ret;
+    Work2       *work;
 
-    moviework = &moviework_800C326C;
+    work = &MovieWork;
 
     ret = -1;
     start_800C9EC0 = VSync(-1);
@@ -255,16 +258,16 @@ int Ending2Movie_800C6070()
 
     if (type == 0x8001)
     {
-        moviework->n_frames = header->frameCount;
+        work->n_frames = header->frameCount;
 
-        if (header->frameCount < (moviework->file->frame - 1))
+        if (header->frameCount < (work->file->frame - 1))
         {
-            moviework->width = header->width;
-            moviework->height = header->height;
+            work->width = header->width;
+            work->height = header->height;
 
-            moviework->dctin_index = 1 - moviework->dctin_index;
+            work->dctin_index = 1 - work->dctin_index;
 
-            DecDCTvlc2(addr, moviework->dctin[moviework->dctin_index], moviework->vlc);
+            DecDCTvlc2(addr, work->dctin[work->dctin_index], work->vlc);
             ret = 1;
         }
         else
@@ -280,29 +283,29 @@ int Ending2Movie_800C6070()
 // Nearly identical to Movie_800C47E8
 void Ending2Movie_800C6184(void)
 {
-    u_long           *breakdraw;
-    Work2 *moviework;
+    u_long *breakdraw;
+    Work2 *work;
 
-    moviework = &moviework_800C326C;
+    work = &MovieWork;
 
-    moviework->rect.x += 16;
+    work->current_rect.x += 16;
     breakdraw = BreakDraw();
-    LoadImage(&moviework->rect, moviework->dctout[moviework->dctout_index]);
+    LoadImage(&work->current_rect, work->img_buf[work->current_img]);
 
     if (breakdraw && breakdraw != (u_long *)-1)
     {
         DrawOTag(breakdraw);
     }
 
-    moviework->dctout_index = 1 - moviework->dctout_index;
+    work->current_img = 1 - work->current_img;
 
-    if (moviework->rect.x < moviework->field_2C)
+    if (work->current_rect.x < work->x_limit)
     {
-        DecDCTout(moviework->dctout[moviework->dctout_index], moviework->height * 8);
+        DecDCTout(work->img_buf[work->current_img], work->height * 8);
         return;
     }
 
-    moviework->field_10 = 1;
+    work->dct_end_flag = 1;
 }
 
 void Ending2Movie_800C6240(void)
@@ -310,17 +313,16 @@ void Ending2Movie_800C6240(void)
     char pad[8];
     int  status;
 
-    Work2 *moviework;
-    RECT             *rect;
+    Work2 *work;
 
-    moviework = &moviework_800C326C;
+    work = &MovieWork;
 
     mts_set_vsync_task();
 
-    moviework->dctin_index = 0;
-    moviework->dctout_index = 0;
-    moviework->field_14 = 0;
-    moviework->field_18 = 2;
+    work->dctin_index = 0;
+    work->current_img = 0;
+    work->draw_page = 0;
+    work->field_18 = 2;
 
     do
     {
@@ -330,36 +332,43 @@ void Ending2Movie_800C6240(void)
     if (status == 0)
     {
         stop_xa_sd();
-        moviework_800C326C.field_0 = -1;
+        MovieWork.field_0 = -1;
         return;
     }
 
-    moviework_800C326C.field_24 = mts_get_tick_count();
-    moviework_800C326C.field_0 = 2;
-    moviework->field_10 = 1;
-
-    rect = &moviework->rect;
+    MovieWork.field_24 = mts_get_tick_count();
+    MovieWork.field_0 = 2;
+    work->dct_end_flag = 1;
 
     while (1)
     {
-        moviework->rect = moviework_rects_800C3254[moviework->field_14];
-        moviework->rect.x -= 16;
-        rect->w = 16;
-        rect->h = MIN(moviework->height, 160);
-        moviework->field_2C = moviework->rect.x + moviework->width;
-        if (moviework_800C326C.field_1C != 0)
-        {
-            moviework->field_10 = 0;
+// clang-format off
+        //debug = VSync( -1 );
 
-            DecDCTout(moviework->dctout[moviework->dctout_index], moviework->height * 8);
-            DecDCTin(moviework->dctin[moviework->dctin_index], 2);
+        {/* 転送先座標を求める */
+            RECT *rect = &( work->current_rect );
+            *rect = movie_expand[ work->draw_page ];
+            rect->x -= 16;
+            rect->w = 16;
+            rect->h = MIN( work->height, MOVIE_HEIGHT );
+            work->x_limit = rect->x + work->width;
+        }
 
+        if ( MovieWork.movie_active_flag ){
+            /* DCTデコード開始トリガー:後の処理はコールバックで */
+            work->dct_end_flag = 0;
+            DecDCTout( work->img_buf[ work->current_img ]
+                      , ( 16 * 2 ) * work->height / sizeof( long ) );
+
+            /* 次のフレームのデータの... */
+            DecDCTin( work->dctin[ work->dctin_index ], 2 );
+// clang-format on
             do
             {
                 status = Ending2Movie_800C6070();
             } while (status < 0);
 
-            while (moviework->field_10 == 0)
+            while (work->dct_end_flag == 0)
             {
                 DecDCToutSync(0);
             }
@@ -369,19 +378,19 @@ void Ending2Movie_800C6240(void)
             status = 1;
         }
 
-        if (status == 0 || moviework->field_20 != 0)
+        if (status == 0 || work->field_20 != 0)
         {
             stop_xa_sd();
-            moviework_800C326C.field_0 = -1;
+            MovieWork.field_0 = -1;
             mts_ext_tsk();
         }
 
-        moviework->field_18 = moviework->field_14;
-        moviework->field_14++;
+        work->field_18 = work->draw_page;
+        work->draw_page++;
 
-        if (moviework->field_14 >= 3)
+        if (work->draw_page >= 3)
         {
-            moviework->field_14 = 0;
+            work->draw_page = 0;
         }
     }
 }
@@ -390,7 +399,7 @@ void Ending2Movie_800C6460(void)
 {
     int i;
 
-    if (moviework_800C326C.field_10-- > 0)
+    if (MovieWork.dct_end_flag-- > 0)
     {
         DG_StopMainChanlSystem();
         return;
@@ -399,37 +408,37 @@ void Ending2Movie_800C6460(void)
     start_xa_sd();
 
     GV_ResetPacketMemory();
-    GV_AllocMemory2(GV_PACKET_MEMORY0, 0x11000, &moviework_800C326C.vlc);
-    GV_AllocMemory2(GV_PACKET_MEMORY0, 0x10000, &moviework_800C326C.ring);
+    GV_AllocMemory2(GV_PACKET_MEMORY0, 0x11000, &MovieWork.vlc);
+    GV_AllocMemory2(GV_PACKET_MEMORY0, 0x10000, &MovieWork.ring);
 
     for (i = 0; i < 2; i++)
     {
-        GV_AllocMemory2(GV_PACKET_MEMORY1, 0x17800, &moviework_800C326C.dctin[i]);
-        GV_AllocMemory2(GV_PACKET_MEMORY0, 0x1E00, &moviework_800C326C.dctout[i]);
+        GV_AllocMemory2(GV_PACKET_MEMORY1, 0x17800, &MovieWork.dctin[i]);
+        GV_AllocMemory2(GV_PACKET_MEMORY0, 0x1E00, &MovieWork.img_buf[i]);
     }
 
     DecDCTReset(0);
     DecDCToutCallback(&Ending2Movie_800C6184);
 
-    StSetRing(moviework_800C326C.ring, 32);
+    StSetRing(MovieWork.ring, 32);
     StSetStream(0, 0, 0xFFFFFFFF, NULL, NULL);
 
-    DecDCTvlcBuild(moviework_800C326C.vlc);
+    DecDCTvlcBuild(MovieWork.vlc);
 
-    Ending2Movie_800C5F00(moviework_800C326C.file->pos);
+    Ending2Movie_800C5F00(MovieWork.file->pos);
 
-    moviework_800C326C.field_0 = 1;
-    moviework_800C326C.field_1C = 0;
-    moviework_800C326C.field_20 = 0;
+    MovieWork.field_0 = 1;
+    MovieWork.movie_active_flag = 0;
+    MovieWork.field_20 = 0;
 
-    mts_start_task(MTSID_CD_READ, Ending2Movie_800C6240, STACK_BOTTOM(stack_800C9F60), ENDING_STACK_SIZE);
+    mts_start_task(MTSID_CD_READ, Ending2Movie_800C6240, STACK_BOTTOM(MovieStack), sizeof(MovieStack));
 }
 
 void Ending2_800C65C4(Work *work)
 {
     while (mts_get_task_status(MTSID_CD_READ) != 0)
     {
-        moviework_800C326C.field_20 = 1;
+        MovieWork.field_20 = 1;
         mts_wait_vbl(1);
     }
     DecDCToutCallback(NULL);
@@ -437,7 +446,7 @@ void Ending2_800C65C4(Work *work)
     CdControlB(CdlPause, NULL, NULL);
     GV_ResetPacketMemory();
     DG_RestartMainChanlSystem();
-    moviework_800C326C.file = NULL;
+    MovieWork.file = NULL;
     DG_UnDrawFrameCount = 0x7FFF0000;
 }
 
@@ -445,9 +454,9 @@ void Ending2_800C665C(int movieId)
 {
     FS_MOVIE_FILE *file;
 
-    if (moviework_800C326C.file == NULL)
+    if (MovieWork.file == NULL)
     {
-        GV_ZeroMemory(&moviework_800C326C, sizeof(Work2));
+        GV_ZeroMemory(&MovieWork, sizeof(Work2));
         printf("MOVIE %d\n", movieId);
         file = FS_GetMovieInfo(movieId);
         if (file == NULL)
@@ -455,9 +464,9 @@ void Ending2_800C665C(int movieId)
             printf("NOT FOUND\n");
             return;
         }
-        moviework_800C326C.field_0 = 0;
-        moviework_800C326C.file = file;
-        moviework_800C326C.field_10 = 1;
+        MovieWork.field_0 = 0;
+        MovieWork.file = file;
+        MovieWork.dct_end_flag = 1;
     }
 }
 
@@ -470,7 +479,7 @@ void Ending2_800C66EC(Work *work)
     else
     {
         GM_VoxStream(work->field_4C, 0x40000000);
-        moviework_800C326C.field_0 = 1;
+        MovieWork.field_0 = 1;
     }
 }
 
@@ -493,20 +502,20 @@ int Ending2_800C677C(Work *work)
     if (work->field_40 != 0)
     {
         status = GM_StreamStatus();
-        switch (moviework_800C326C.field_0)
+        switch (MovieWork.field_0)
         {
         case 1:
             if (status == 1)
             {
                 GM_StreamPlayStart();
-                moviework_800C326C.field_0 = 2;
+                MovieWork.field_0 = 2;
             }
             break;
 
         case 2:
             if (status == -1)
             {
-                moviework_800C326C.field_0 = status;
+                MovieWork.field_0 = status;
             }
             break;
 
@@ -515,7 +524,7 @@ int Ending2_800C677C(Work *work)
         }
     }
 
-    return moviework_800C326C.field_0;
+    return MovieWork.field_0;
 }
 
 int * roll_ending2_800C6814(void *arg0, void *arg1, int arg2)
@@ -804,7 +813,9 @@ void Ending2_800C6E00(SPRT *polys, Ending2Prims *prims, int arg2, u_long *ot, in
     addPrim(ot, tpages[3]);
 }
 
-void Ending2Act_800C71D8(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Act(Work *work)
 {
     int             shade;
     Ending2Prims   *prims;
@@ -912,7 +923,7 @@ void Ending2Act_800C71D8(Work *work)
             roll_dword_800C32B8 = 320;
             if (--work->field_30 < 0)
             {
-                if (moviework_800C326C.field_0 == -1)
+                if (MovieWork.field_0 == -1)
                 {
                     work->field_20 = 4;
                     work->field_30 = 40;
@@ -924,7 +935,7 @@ void Ending2Act_800C71D8(Work *work)
             if (--work->field_30 <= 0)
             {
                 work->field_20 = 0;
-                moviework_800C326C.field_1C = 1;
+                MovieWork.movie_active_flag = 1;
             }
             return;
 
@@ -943,7 +954,7 @@ void Ending2Act_800C71D8(Work *work)
         new_framerate = 2;
         ot = DG_ChanlOTag(1);
         Ending2_800C6E00(prims->field_20, prims, work->field_24, ot, shade);
-        Ending2_800C6C9C(prims->field_CAC, &prims->field_CA0[moviework_800C326C.field_18], ot);
+        Ending2_800C6C9C(prims->field_CAC, &prims->field_CA0[MovieWork.field_18], ot);
         DG_FrameRate = new_framerate;
         if (work->field_38 >= 0 && work->field_38 <= 1 && work->field_20 == 1)
         {
@@ -957,7 +968,9 @@ void Ending2Act_800C71D8(Work *work)
     }
 }
 
-void Ending2Die_800C76BC(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Die(Work *work)
 {
     RECT     rect;
     DRAWENV  drawenv;
@@ -992,25 +1005,27 @@ void Ending2Die_800C76BC(Work *work)
 
     DG_FrameRate = 2;
 
-    if (work->field_5C != 0)
+    if (work->proc_id != 0)
     {
-        GCL_ExecProc(work->field_5C, NULL);
+        GCL_ExecProc(work->proc_id, NULL);
     }
 }
 
+/*---------------------------------------------------------------------------*/
+
 #define HASH_credit 0xEAE8 // GV_StrCode("credit")
 
-void Ending2GetResources_800C77F8(Work *work, int field_48)
+static void GetResources(Work *work, int name)
 {
     RECT     rect;
     DRAWENV  drawenv;
     DISPENV *dispenv;
     int      i, j;
     int      tpage, tpage2;
-    int     *field_58;
+    int     *rar;
     int      zero;
 
-    work->field_48 = field_48;
+    work->name = name;
 
     rect.x = 0;
     rect.y = 0;
@@ -1041,23 +1056,23 @@ void Ending2GetResources_800C77F8(Work *work, int field_48)
 
     DrawSync(0);
 
-    ClearImage(&moviework_rects_800C3254[2], 0, 0, 0);
+    ClearImage(&movie_expand[2], 0, 0, 0);
 
     DG_UnDrawFrameCount = 1;
     DG_FrameRate = 1;
     GM_GameStatus |= STATE_PADRELEASE | STATE_PAUSE_ONLY;
 
-    // FIXME: figure out the type of field_58, it could be a custom type!!! (as is the case with 'r' resources...) !!!
-    work->field_58 = GV_GetCache(GV_CacheID(HASH_credit, 'r'));
+    // FIXME: figure out the data type
+    work->rar = GV_GetCache(GV_CacheID(HASH_credit, 'r'));
 
     work->field_20 = 3;
     work->field_24 = 0;
     work->field_2C = 0;
-    work->field_28 = work->field_58[0];
+    work->field_28 = work->rar[0];
 
-    field_58 = work->field_58;
-    work->field_50 = (short *)(field_58 + 1);
-    work->field_54 = field_58 + 11;
+    rar = work->rar;
+    work->field_50 = (short *)(rar + 1);
+    work->field_54 = rar + 11;
 
     zero = 0;
     roll_dword_800CA360 = work->field_50[1] * 2;
@@ -1084,16 +1099,16 @@ void Ending2GetResources_800C77F8(Work *work, int field_48)
         for (j = 0; j < 3; j++)
         {
             work->field_64[i].field_CA0[j].tpage1 =
-                getTPage(2, 0, moviework_rects_800C3254[j].x, moviework_rects_800C3254[j].y & 0x100);
+                getTPage(2, 0, movie_expand[j].x, movie_expand[j].y & 0x100);
 
             work->field_64[i].field_CA0[j].tpage2 =
-                getTPage(2, 0, moviework_rects_800C3254[j].x + 192, moviework_rects_800C3254[j].y & 0x100);
+                getTPage(2, 0, movie_expand[j].x + 192, movie_expand[j].y & 0x100);
         }
     }
 
     if (work->field_40 == 0)
     {
-        Ending2_800C665C(work->field_48);
+        Ending2_800C665C(work->name);
         sd_set_cli(0xffffffec, SD_ASYNC);   /* Stop IRQ */
     }
     else
@@ -1102,15 +1117,17 @@ void Ending2GetResources_800C77F8(Work *work, int field_48)
     }
 }
 
-void *NewEndingRoll(int arg0)
+/*---------------------------------------------------------------------------*/
+
+void *NewEndingRoll(int name)
 {
     Work *work;
 
     work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, Ending2Act_800C71D8, Ending2Die_800C76BC, "ending2.c");
-        work->field_5C = THING_Gcl_GetInt('p');
+        GV_SetNamedActor(&work->actor, Act, Die, "ending2.c");
+        work->proc_id = THING_Gcl_GetInt('p');
         work->field_30 = THING_Gcl_GetIntDefault('w', 660);
         work->field_4C = THING_Gcl_GetInt('v');
         if (work->field_4C == 0)
@@ -1121,7 +1138,7 @@ void *NewEndingRoll(int arg0)
         {
             work->field_40 = 1;
         }
-        Ending2GetResources_800C77F8(work, arg0);
+        GetResources(work, name);
     }
     return (void *)work;
 }
