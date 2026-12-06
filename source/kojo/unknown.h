@@ -30,15 +30,15 @@ typedef struct tagRAY
  */
 
 /* unknown1.c */
-void GetHazard2(HZD_VEC *pOut, HZD_VEC *pOut2, MATRIX *pTransform, SVECTOR *pMin, SVECTOR *pMax);
-void sub_8007EF34(SVECTOR *pOutVec1, SVECTOR *pOutVec2, MATRIX *pInMtx);
+void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
+void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld);
 
-void CreateRay(RAY *ray, VECTOR *from, VECTOR *to);
-void CreateCullPlane(VECTOR *plane, VECTOR *a, VECTOR *b, VECTOR *c);
-VECTOR *PlaneTest(VECTOR *res, RAY *ray, VECTOR *plane);
+void CreateRay(LPRAY lpRay, VECTOR *lpvectFrom, VECTOR *lpvectTo);
+void CreateCullPlane(VECTOR *lpvectPlane, VECTOR *lpvect1, VECTOR *lpvect2, VECTOR *lpvect3);
+VECTOR *PlaneTest(VECTOR *lpvectRes, LPRAY lpRay, VECTOR *lpvectPlane);
 
 /* unknown2.c */
-void sub_8007F3F8(HZD_SEG *pIn, HZD_FLR *pOut, MATRIX *pTransform, SVECTOR *pMin, SVECTOR *pMax);
+void GetHazard2(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
 
 #ifdef __cplusplus
 }
