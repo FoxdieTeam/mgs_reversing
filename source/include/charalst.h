@@ -17,7 +17,7 @@
 
 #define CHARA_10A_DEMO          { 0x40e9, ? }                       // okajima/10a_demo.c
 #define CHARA_S11_OBJS          { 0xe068, NewStage11Objects }       // GV_StrCode("コントロールＳ１１物") okajima/s11_objs.c
-#define CHARA_11B_DEMO          { 0xd53c, ? }                       // okajima/11b_demo.c
+#define CHARA_11B_DEMO          { 0xd53c, NewStage11BDemo }         // okajima/11b_demo.c
 #define CHARA_11G_DEMO          { 0x153e, NewStage11GDemo }         // okajima/11g_demo.c
 #define CHARA_9FFD_2ND          { 0x9ffd, GM_SetSecondAvailable }   // game/second.c
 #define CHARA_2D0A_2ND          { 0x2d0a, NewSecond }               // game/second.c
@@ -359,7 +359,7 @@
 #define DEMO_OCEROTTEBULLETSMOKE { 0x0036, NewAnime_8005E6A4 }      // --> anime/animconv/anime.c
 #define DEMO_ENVIRONMENTLIGHT   { 0x0037, NewRedAlert2 }            // okajima/red_alrt.c
 #define DEMO_ENVIRONMENTLIGHT2  { 0x0038, RedAlert_800C4F48 }       // okajima/red_alrt.c
-#define DEMO_CRASHSMOKE         { 0x0039, ? }                       // okajima/crsh_smk.c
+#define DEMO_CRASHSMOKE         { 0x0039, NewCrashSmoke }           // okajima/crsh_smk.c
 #define DEMO_CELOFAN            { 0x003a, ? }                       // kojo/celofan.c (PC-ONLY)
 #define DEMO_INVERSLIGHT        { 0x003b, NewInverseLight }         // kojo/inverlt.c
 #define DEMO_SPACK              { 0x003c, NewSpark2 }               // takabe/spark2.c
@@ -486,6 +486,7 @@ extern NEWCHARA NewM1E1Camera;                  /* kojo/m1e1came.c              
 extern NEWCHARA NewM1E1Smoke;                   /* kojo/m1e1smke.c              */
 extern NEWCHARA NewSnowStorm;                   /* kojo/sstorm.c                */
 extern NEWCHARA NewLoadData;                    /* menu/mload.c                 */
+extern NEWCHARA NewStage11BDemo;                /* okajima/11b_demo.c           */
 extern NEWCHARA NewStage11GDemo;                /* okajima/11g_demo.c           */
 extern NEWCHARA NewBlinkTexture;                /* okajima/blink_tx.c           */
 extern NEWCHARA NewBlood;                       /* okajima/blood.c              */
@@ -500,6 +501,7 @@ extern NEWCHARA NewBubbleS;                     /* okajima/bubble_s.c           
 extern NEWCHARA NewBubbleT;                     /* okajima/bubble_t.c           */
 extern NEWCHARA NewBulletEx;                    /* okajima/bullet.c             */
 extern NEWCHARA NewCrane;                       /* okajima/crane.c              */
+extern NEWCHARA NewCrashSmoke;                  /* okajima/crsh_smk.c           */
 extern NEWCHARA NewKetchap_s;                   /* okajima/d_bloods.c           */
 extern NEWCHARA NewDeathSpark;                  /* okajima/death_sp.c           */
 extern NEWCHARA NewDog;                         /* okajima/dog/dog.c            */
