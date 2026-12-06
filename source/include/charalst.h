@@ -193,7 +193,7 @@
 #define CHARA_PSYCHOMANTIS      { 0xa76f, NewPsychoMantis }         // GV_StrCode("サイコマンティス") chara/psyco/psyco.c
 #define CHARA_PSYCHOMERYL       { 0xf4b0, ? }                       // GV_StrCode("サイコメリル") chara/meryl07b/meryl07b.c
 #define CHARA_PSYOBJ            { 0x710d, NewPsychoObject }         // GV_StrCode("サイコ物体") chara/psyco/psyobj.c
-#define CHARA_PUTHZD            { 0x91aa, ? }                       // takabe/puthzd.c
+#define CHARA_PUTHZD            { 0x91aa, NewPutHazard }            // takabe/puthzd.c
 #define CHARA_PILOTLAMP         { 0x169c, NewPilotLamp }            // GV_StrCode("パイロットランプ") okajima/p_lamp.c
 #define CHARA_RADARPOINT        { 0x5147, NewPoint }                // GV_StrCode("レーダーポイント") game/point.c
 #define CHARA_ITEM_DOT          { 0x917b, NewItemDot }              // okajima/item_dot.c
@@ -361,7 +361,7 @@
 #define DEMO_ENVIRONMENTLIGHT2  { 0x0038, RedAlert_800C4F48 }       // okajima/red_alrt.c
 #define DEMO_CRASHSMOKE         { 0x0039, ? }                       // okajima/crsh_smk.c
 #define DEMO_CELOFAN            { 0x003a, ? }                       // kojo/celofan.c (PC-ONLY)
-#define DEMO_INVERSLIGHT        { 0x003b, ? }                       // kojo/inverlt.c
+#define DEMO_INVERSLIGHT        { 0x003b, NewInverseLight }         // kojo/inverlt.c
 #define DEMO_SPACK              { 0x003c, NewSpark2 }               // takabe/spark2.c
 #define DEMO_SPACK2             { 0x003d, NewSpark }                // okajima/spark.c
 #define DEMO_STEAMEXPLOSION     { 0x003e, ? }                       // --> anime/animconv/anime.c
@@ -479,6 +479,7 @@ extern NEWCHARA NewVrWindow;                    /* koba/vr/vrwindow.c           
 extern NEWCHARA NewBloodDrip;                   /* kojo/blooddrp.c              */
 extern NEWCHARA NewFamasLight;                  /* kojo/famaslit.c              */
 extern NEWCHARA NewHindBoss;                    /* kojo/hind.c                  */
+extern NEWCHARA NewInverseLight;                /* kojo/inverlt.c               */
 extern NEWCHARA NewInverseLight2;               /* kojo/inverlt2.c              */
 extern NEWCHARA NewM1E1;                        /* kojo/m1e1.c                  */
 extern NEWCHARA NewM1E1Camera;                  /* kojo/m1e1came.c              */
@@ -592,6 +593,7 @@ extern NEWCHARA NewPanel;                       /* takabe/panel.c               
 extern NEWCHARA NewPanel2;                      /* takabe/panel2.c              */
 extern NEWCHARA NewPaper;                       /* takabe/paper.c               */
 extern NEWCHARA NewPutObject;                   /* takabe/put_obj.c             */
+extern NEWCHARA NewPutHazard;                   /* takabe/puthzd.c              */
 extern NEWCHARA NewRasen2;                      /* takabe/rasen.c               */
 extern NEWCHARA NewRasenElevator;               /* takabe/rasen_el.c            */
 extern NEWCHARA NewRipples;                     /* takabe/ripples.c             */
