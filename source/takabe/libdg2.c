@@ -1,9 +1,9 @@
 #include "mgstype.h"
 #include "inline_n.h"
 #include "inline_x.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 
 // Modified versions of functions from libdg
 

@@ -13,7 +13,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game/game.h"
+#include "game.h"
 
 #include "okajima/stngrnd.h"    // for AN_Stn_G_*
 

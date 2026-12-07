@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
+#include "libgcl.h"
 #include "game.h"
 
 static DG_OBJS* SECTION(".bss") StageObjs[ 32 ];

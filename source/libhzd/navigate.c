@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libdg/libdg.h" // for DG_PointCheck
+#include "libdg.h"      // for DG_PointCheck
 
 #define MAX_MIN_DISTANCE (16777216)
 

@@ -8,11 +8,11 @@
 #include "mts/mts.h"
 #include "mts/mts_pad.h"
 #include "mts/taskid.h"
-#include "libgv/libgv.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libfs.h"
+#include "libgcl.h"
 #include "menuman.h"
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 #define MakeVoxCode(x)  ((unsigned int)x[0] << 24) | \

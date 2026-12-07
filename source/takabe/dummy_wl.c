@@ -1,11 +1,11 @@
 #include "dummy_wl.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "anime/animconv/anime.h"
-#include "game/game.h"
+#include "game.h"
 #include "takabe/thing.h"
 #include "bullet/bakudan.h"
 

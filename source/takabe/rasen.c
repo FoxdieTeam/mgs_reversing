@@ -1,12 +1,12 @@
 #include "rasen.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "bullet/bakudan.h"
 #include "bullet/jirai.h"
-#include "game/game.h"
+#include "game.h"
 
 // Actor created by NewRasen
 typedef struct _Work

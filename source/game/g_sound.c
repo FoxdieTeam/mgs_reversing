@@ -4,8 +4,8 @@
 #include "sound/g_sound.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
+#include "libdg.h"
+#include "libgv.h"
 
 typedef struct _SEPARAM
 {

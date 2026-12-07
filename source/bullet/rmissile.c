@@ -6,11 +6,11 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
 #include "takabe/prim.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "thing/sgtrect3.h"
 #include "thing/sight.h"

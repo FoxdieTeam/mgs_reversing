@@ -6,9 +6,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 
 static u_short SECTION(".bss") gSparkRandomTable[ 64 ];
 

@@ -5,9 +5,9 @@
 
 #include "mgstype.h"
 #include "menuman.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 #include "menu/radio.h"
 
 // TODO: Move to correct header

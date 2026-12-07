@@ -1,5 +1,5 @@
-#include "game/game.h"
-#include "libgcl/libgcl.h"
+#include "game.h"
+#include "libgcl.h"
 
 extern int rank_dword_800E1974;
 

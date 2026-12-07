@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 
 // TODO: This type of struct is seen in other places that make use of HZD_FLR.
 typedef struct _BULLET_VECS

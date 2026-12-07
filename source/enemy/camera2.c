@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 #include "game/vibrate.h"       // for NewPadVibration

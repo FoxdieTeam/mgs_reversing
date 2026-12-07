@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 #include "okajima/spark.h"
 
 typedef struct _Work

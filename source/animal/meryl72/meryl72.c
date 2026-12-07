@@ -2,10 +2,10 @@
 #include "mgstype.h"
 #include "mts/mts.h" // for fprintf
 #include "chara/snake/shadow.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "libhzd.h"
+#include "game.h"
 #include "strcode.h"
 
 #include "meryl72.h"

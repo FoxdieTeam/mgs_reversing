@@ -1,6 +1,5 @@
 #include <rand.h>
-
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _JEEP_SYSTEM
 {

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "mts/mts.h"
 #include "mts/taskid.h"

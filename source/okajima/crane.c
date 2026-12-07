@@ -2,11 +2,11 @@
 
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "libhzd.h"
+#include "game.h"
 #include "game/vibrate.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_BEHIND | HZD_SEG_NO_HARITSUKI | HZD_SEG_NO_PLAYER | HZD_SEG_NO_NAVIGATE | HZD_SEG_NO_COLLIDE )

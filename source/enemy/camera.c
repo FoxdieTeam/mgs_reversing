@@ -1,6 +1,6 @@
 #include "mts/mts.h"            // for mts_get_tick_count
 
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 #include "enemy/enemy.h"

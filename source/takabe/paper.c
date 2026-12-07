@@ -3,7 +3,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game/game.h"
+#include "game.h"
 #include "takabe/pfall.h"       // for NewPaperFall
 #include "takabe/thing.h"       // for THING_Gcl_GetSVector
 

@@ -1,5 +1,5 @@
 #include "mgstype.h"
-#include "libdg/libdg.h"
+#include "libdg.h"
 
 int s19b_dword_800C3530 = 0x1B3FCB82;
 int s19b_dword_800C3534 = 0x1F3F1B40;

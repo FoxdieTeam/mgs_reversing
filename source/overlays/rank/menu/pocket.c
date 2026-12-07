@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "mts/mts.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
 

@@ -2,7 +2,7 @@
 #define __MGS_OKAJIMA_DOG_WOLF_EYE_H__
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 
 void *NewWolfEye( MATRIX *root, int *enable );
 

@@ -1,10 +1,10 @@
 #include "equip.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "menu/menuman.h"
-#include "game/game.h"
+#include "game.h"
 #include "thing/sight.h"
 #include "chara/snake/sna_init.h"
 

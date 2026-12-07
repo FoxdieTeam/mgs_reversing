@@ -9,10 +9,10 @@
 
 #include "mgstype.h"
 #include "radar.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 
 static SPRT             SECTION(".bss") gRadioNumberSprt_800bd9b0;
 char                    SECTION(".bss") gap_800BD9C4[ 12 ]; // TODO

@@ -6,10 +6,10 @@
 
 #include "mgstype.h"
 #include "strcode.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "libgv.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

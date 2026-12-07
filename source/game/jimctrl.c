@@ -2,8 +2,8 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libfs/libfs.h"
-#include "game/game.h"
+#include "libfs.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "sound/sd_cli.h"
 

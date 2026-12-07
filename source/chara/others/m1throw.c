@@ -1,7 +1,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game/game.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

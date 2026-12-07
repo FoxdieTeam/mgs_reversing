@@ -7,8 +7,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 #include "game/navi.h"
 
 typedef struct ACTSTILL

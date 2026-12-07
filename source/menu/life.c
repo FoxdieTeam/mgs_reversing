@@ -1,9 +1,9 @@
 #include "menuman.h"
 
 #include "mgstype.h"
-#include "libgcl/libgcl.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "libdg.h"
+#include "game.h"
 #include "font/font.h"
 #include "menu/menuman.h"
 #include "menu/radio.h"

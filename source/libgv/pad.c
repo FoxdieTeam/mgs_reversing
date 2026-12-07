@@ -3,7 +3,7 @@
 
 #include "mts/mts.h"
 #include "mts/mts_pad.h"
-#include "game/game.h"
+#include "game.h"
 
 /***bss****************************************************************/
 static int SECTION(".bss") dword_800B05A8[ 6 ];

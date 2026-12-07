@@ -5,9 +5,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "thing/sight.h"
 #include "chara/snake/sna_init.h"

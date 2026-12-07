@@ -2,7 +2,7 @@
 #include "libhzd.h"
 
 #include <stdio.h>
-#include "libgv/libgv.h"
+#include "libgv.h"
 
 int SECTION(".sbss") dword_800AB9A4; // unused
 int SECTION(".sbss") HZD_CurrentGroup;

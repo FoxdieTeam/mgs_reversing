@@ -1,7 +1,7 @@
 #ifndef __MGS_CHARA_PSYCO_H__
 #define __MGS_CHARA_PSYCO_H__
 
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _PSYOBJ {
     int      name;

@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include "mgstype.h"
 #include "mts/mts.h" // for fprintf
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "anime/animconv/anime.h"
 
 extern int GM_GameFlag;

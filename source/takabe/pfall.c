@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 
 #define PRIM_COUNT  8
 

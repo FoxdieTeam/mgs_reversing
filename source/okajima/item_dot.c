@@ -1,9 +1,9 @@
 #include "item_dot.h"
 
 #include "mgstype.h"
-#include "libgcl/libgcl.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "libgv.h"
+#include "game.h"
 
 typedef struct _Work
 {

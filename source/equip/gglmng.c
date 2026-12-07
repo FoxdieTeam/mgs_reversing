@@ -1,8 +1,8 @@
 #include "equip.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 extern int       dword_8009F46C;
 

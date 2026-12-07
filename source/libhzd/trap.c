@@ -2,7 +2,7 @@
 
 #include "mgstype.h"
 #include "strcode.h"
-#include "game/game.h"
+#include "game.h"
 
 typedef	struct {
     HZD_VEC from;

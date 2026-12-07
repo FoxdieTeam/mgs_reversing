@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 #include "libgcl.h"
-#include "game/game.h"
+#include "game.h"
 
 static GCL_SCRIPT current_script;
 

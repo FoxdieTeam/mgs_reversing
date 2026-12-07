@@ -1,6 +1,6 @@
 #include "strcode.h"
 #include "anime/animconv/anime.h"
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _JEEP_SYSTEM
 {

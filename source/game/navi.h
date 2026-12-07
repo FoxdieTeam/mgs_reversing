@@ -1,7 +1,7 @@
 #ifndef __MGS_GAME_NAVI_H__
 #define __MGS_GAME_NAVI_H__
 
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _NAVIGATE
 {

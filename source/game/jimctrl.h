@@ -3,7 +3,7 @@
 
 #define PAKU_MAX 7
 
-#include "libgv/libgv.h"
+#include "libgv.h"
 
 typedef struct
 {

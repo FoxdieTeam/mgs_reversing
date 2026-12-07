@@ -5,9 +5,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libhzd.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

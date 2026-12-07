@@ -3,10 +3,10 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 #include "strcode.h"
 
 typedef struct _Hind2Work

@@ -1,8 +1,8 @@
 // #include "equip.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 #include "thing/sight.h"
 
 static short word_800BDCC0;

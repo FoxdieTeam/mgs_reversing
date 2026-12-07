@@ -1,6 +1,6 @@
 #include "bullet/blast.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "game.h"
 
 typedef struct _JEEP_SYSTEM
 {

@@ -6,9 +6,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 
 // XXX SetPriority & DR_PRIO are undocumented APIs.
 // XXX They were previously public until their removal from libgpu.h

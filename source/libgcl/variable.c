@@ -3,7 +3,7 @@
 
 #include "libgcl.h"
 
-#include "game/game.h"      // for linkvar.h, etc.
+#include "game.h"           // for linkvar.h, etc.
 #include "menu/menuman.h"   // for RadioMemory
 
 short        linkvarbuf[ MAX_LINKVARBUF ];

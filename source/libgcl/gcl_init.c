@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 #include "libgcl.h"
-#include "libgv/libgv.h"    // for GV_SetLoader
+#include "libgv.h"      // for GV_SetLoader
 
 int SECTION(".sbss") scenerio_code;
 int SECTION(".sbss") dword_800AB994; // padding

@@ -6,9 +6,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "chara/snake/sna_init.h"
-#include "game/game.h"
+#include "game.h"
 
 HITTABLE GM_C4Datas[ C4_COUNT ];
 

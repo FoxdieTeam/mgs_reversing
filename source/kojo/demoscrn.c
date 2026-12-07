@@ -13,7 +13,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libdg/libdg.h"
+#include "libdg.h"
 
 /******************************************************************************
  * functions

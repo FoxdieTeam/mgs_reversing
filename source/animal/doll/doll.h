@@ -1,8 +1,8 @@
 #ifndef __MGS_ANIMAL_DOLL_H__
 #define __MGS_ANIMAL_DOLL_H__
 
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 struct _DollWork;
 typedef void (*DollFunc)(struct _DollWork *, int);

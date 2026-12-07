@@ -1,7 +1,7 @@
 #ifndef __MGS_ANIMAL_ZAKO11A_ZAKO_H__
 #define __MGS_ANIMAL_ZAKO11A_ZAKO_H__
 
-#include "game/game.h"
+#include "game.h"
 
 #define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER \
                     | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
