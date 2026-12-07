@@ -21,13 +21,15 @@
  * definitions and typedefs and structures
  */
 
+#define REFRECTION6     GV_StrCode("refrection6")
+
 typedef struct tagINVERSLIGHT2
 {
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim[8];
     RECT     rect[8];
-    SVECTOR  vec[8];
+    SVECTOR  svect[8];
     int      nR;
     int      nG;
     int      nB;
@@ -35,7 +37,7 @@ typedef struct tagINVERSLIGHT2
     int      fD4;
     int      fD8;
     int      fDC;
-    SVECTOR  fE0;
+    SVECTOR  svectPos;
     int      fE8;
 } INVERSLIGHT2, *PINVERSLIGHT2, *LPINVERSLIGHT2;
 
@@ -82,7 +84,7 @@ void* NewInverseLight2(
 
     lpAct->nMap = GM_CurrentMap;
 
-    lpAct->fE0 = *svect1;
+    lpAct->svectPos = *svect1;
 
     if(lpAct->nR < 5)
         lpAct->nR = 5;
@@ -113,22 +115,22 @@ void* NewInverseLight2(
     lpAct->rect[7].w = arg8;
     lpAct->rect[7].h = arg8;
 
-    lpAct->vec[0].vz = 320;
-    lpAct->vec[1].vz = 320;
-    lpAct->vec[2].vz = 320;
-    lpAct->vec[3].vz = 320;
-    lpAct->vec[4].vz = 320;
-    lpAct->vec[5].vz = 320;
-    lpAct->vec[6].vz = 320;
-    lpAct->vec[7].vz = 320;
+    lpAct->svect[0].vz = 320;
+    lpAct->svect[1].vz = 320;
+    lpAct->svect[2].vz = 320;
+    lpAct->svect[3].vz = 320;
+    lpAct->svect[4].vz = 320;
+    lpAct->svect[5].vz = 320;
+    lpAct->svect[6].vz = 320;
+    lpAct->svect[7].vz = 320;
 
     InitRects(lpAct, 100);
 
-    lpTex = DG_GetTexture(GV_StrCode("refrection6"));
+    lpTex = DG_GetTexture(REFRECTION6);
 
     for(i = 0; i < 8; i++)
     {
-        lpAct->lpPrim[i] =  GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_ON_CAMERA | DG_PRIM_POLY_FT4, 1, &lpAct->vec[i], &lpAct->rect[i]);
+        lpAct->lpPrim[i] =  GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_ON_CAMERA | DG_PRIM_POLY_FT4, 1, &lpAct->svect[i], &lpAct->rect[i]);
         lpAct->lpPrim[i]->raise = 320;
 
 #define PACK0   (((POLY_FT4 *)lpAct->lpPrim[i]->packs[0]) + 0)
@@ -202,8 +204,8 @@ static void Act(
     if((temp_lo == 0) && (lpAct->fE8 == 0))
     {
         lpAct->fE8 = 1;
-        AN_Stn_G_Sonic(&lpAct->fE0);
-        AN_Stn_G_Center(&lpAct->fE0);
+        AN_Stn_G_Sonic(&lpAct->svectPos);
+        AN_Stn_G_Center(&lpAct->svectPos);
         sub_800790E8();
     }
     else if(lpAct->fE8 == 1)
@@ -276,7 +278,7 @@ static void InitRects(
 
     SetRotMatrix(&DG_Chanl(0)->eye_inv);
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
-    RotTransPers(&lpAct->fE0, (long *)&sxy, &p, &flag);
+    RotTransPers(&lpAct->svectPos, (long *)&sxy, &p, &flag);
 
     if(sxy.vy == 0)
         sp18.vx = 0;
