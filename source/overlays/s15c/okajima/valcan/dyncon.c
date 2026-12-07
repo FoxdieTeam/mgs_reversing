@@ -1,17 +1,12 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libhzd.h"
-#include "libgcl.h"
 #include "game.h"
-#include "game/item.h"
+#include "item.h"
 
-extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
+/*---------------------------------------------------------------------------*/
 
-typedef struct _DynCon
-{
-    GV_ACT  actor;           /* 0x00 */
-    int     map;             /* 0x20 */
+typedef struct _Work {
+    GV_ACT  actor;
+    int     map;
+
     char    pad_24[0x3594 - 0x24];
     int     field_3594[5][2];/* 0x3594 */
     HZD_SEG segs[4][2][4];   /* 0x35BC - four HZD_SEG per [i][j] */
@@ -19,7 +14,11 @@ typedef struct _DynCon
     HZD_FLR floors[4][2][2]; /* 0x383C - two HZD_FLR per [i][j] */
     char    pad_3B3C[0x3C0C - 0x3B3C];
     SVECTOR field_3C0C[4];   /* 0x3C0C */
-    char    pad_3C2C[0x3F00 - 0x3C2C];
+    char    pad_3C2C[0x3CBC - 0x3C2C];
+    int     field_3CBC[36];
+    char    pad_3D4C[0x3DDC - 0x3D4C];
+    int     field_3DDC;
+    char    pad_3DE0[0x3F00 - 0x3DE0];
     int     field_3F00[4];   /* 0x3F00 */
     int     field_3F10[4];   /* 0x3F10 - countdown, reset to 32 (800D6004/603C) */
     int     field_3F20[4];   /* 0x3F20 - cycle counter (800D6004/603C) */
@@ -29,12 +28,18 @@ typedef struct _DynCon
     short   field_3F80[4][4];/* 0x3F80 - bounds [min_x, min_z, max_x, max_z] per row */
     HZD_SEG slots[4][2];     /* 0x3FA0 - two HZD_SEG per row */
     int     field_4020[4];   /* 0x4020 - flag per row */
-    char    pad_4030[0x4050 - 0x4030];
-    int     field_4050;      /* 0x4050 - mode/state (1 or 3) */
-} DynCon;
+    char    pad_4030[0x4040 - 0x4030];
+    int     field_4040[4];
+    int     stage;
+    int     field_4054;
+    int     field_4058;
+    int     field_405C;
+    int     field_4060[40];
+    char    pad_4100[0x4160 - 0x4100];
+    int     field_4160[4];
+} Work;
 
-typedef struct _DynStack
-{
+typedef struct _DynStack {
     char  pad[0x70];
     short val_70;
     short val_72;
@@ -43,8 +48,21 @@ typedef struct _DynStack
     short val_78;
     short val_7A;
     short val_7C;
-    char  pad3[156 - 0x7E];
+    char  pad3[0x1E];
 } DynStack;
+
+/*---------------------------------------------------------------------------*/
+
+extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
+extern int s15c_dword_800E345C[4];
+
+int SECTION(".bss") s15c_dword_800E344C[4];
+
+extern const char s15c_aNikitamissile_800E2D80[];
+extern const char s15c_aC_800E2D94[];
+extern const char s15c_aRation_800E2D9C[];
+
+/*---------------------------------------------------------------------------*/
 
 void s15c_dyncon_800D3EBC(OBJECT_NO_ROTS *obj, int model, int flag)
 {
@@ -53,8 +71,11 @@ void s15c_dyncon_800D3EBC(OBJECT_NO_ROTS *obj, int model, int flag)
     obj->map_name = GM_CurrentMap;
     obj->objs = Takabe_MakePreshade(model, GM_GetMap(GM_CurrentMap)->lit);
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D3F24.s")
-void s15c_dyncon_800D5090(DynCon *work, int i)
+extern void s15c_dyncon_800D3F24(HZD_SEG *segs, HZD_FLR *floors, MATRIX *mtx, SVECTOR *a, SVECTOR *b);
+
+void s15c_dyncon_800D5090(Work *work, int i)
 {
     HZD_HDL *hzd = GM_GetMap(work->map)->hzd;
 
@@ -64,7 +85,7 @@ void s15c_dyncon_800D5090(DynCon *work, int i)
     work->field_4020[i] = 1;
 }
 
-void s15c_dyncon_800D5114(DynCon *work, int i)
+void s15c_dyncon_800D5114(Work *work, int i)
 {
     HZD_HDL *hzd = GM_GetMap(work->map)->hzd;
 
@@ -73,7 +94,8 @@ void s15c_dyncon_800D5114(DynCon *work, int i)
 
     work->field_4020[i] = 0;
 }
-void s15c_dyncon_800D518C(DynCon *work, int i, int j)
+
+void s15c_dyncon_800D518C(Work *work, int i, int j)
 {
     HZD_HDL *hzd = GM_GetMap(work->map)->hzd;
 
@@ -85,7 +107,8 @@ void s15c_dyncon_800D518C(DynCon *work, int i, int j)
     HZD_QueueDynamicFloor(hzd, &work->floors[i][j][0]);
     HZD_QueueDynamicFloor(hzd, &work->floors[i][j][1]);
 }
-void s15c_dyncon_800D5270(DynCon *work, int i, int j)
+
+void s15c_dyncon_800D5270(Work *work, int i, int j)
 {
     HZD_HDL *hzd = GM_GetMap(work->map)->hzd;
 
@@ -97,7 +120,8 @@ void s15c_dyncon_800D5270(DynCon *work, int i, int j)
     HZD_QueueDynamicFloor(hzd, &work->floors[i][j][0]);
     HZD_QueueDynamicFloor(hzd, &work->floors[i][j][1]);
 }
-void s15c_dyncon_800D5354(DynCon *work, int i, int j)
+
+void s15c_dyncon_800D5354(Work *work, int i, int j)
 {
     HZD_HDL *hzd = GM_GetMap(work->map)->hzd;
 
@@ -109,11 +133,12 @@ void s15c_dyncon_800D5354(DynCon *work, int i, int j)
     HZD_DequeueDynamicFloor(hzd, &work->floors[i][j][0]);
     HZD_DequeueDynamicFloor(hzd, &work->floors[i][j][1]);
 }
-void s15c_dyncon_800D5428(DynCon *work, int i, int depth)
+
+void s15c_dyncon_800D5428(Work *work, int i, int depth)
 {
     SVECTOR a = DG_ZeroVector;
     SVECTOR b = DG_ZeroVector;
-    int     flag = 0;
+    int flag = 0;
 
     switch (i)
     {
@@ -175,10 +200,8 @@ void s15c_dyncon_800D5428(DynCon *work, int i, int depth)
         work->slots[i][1].p2.z = a.vz + 0x9C4;
     }
 }
-extern void s15c_dyncon_800D3F24(HZD_SEG *segs, HZD_FLR *floors, MATRIX *mtx,
-                                 SVECTOR *a, SVECTOR *b);
 
-void s15c_dyncon_800D567C(DynCon *work, int s1, int s2, int code)
+void s15c_dyncon_800D567C(Work *work, int s1, int s2, int code)
 {
     MATRIX    mtx;
     SVECTOR   pos;
@@ -218,7 +241,9 @@ void s15c_dyncon_800D567C(DynCon *work, int s1, int s2, int code)
     s15c_dyncon_800D3F24(&work->segs[s1][s2][0], &work->floors[s1][s2][0],
                          &mtx, &a, &b);
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D5910.s")
+
 void s15c_dyncon_800D59C0(SVECTOR *vec, int code)
 {
     switch (code)
@@ -245,8 +270,10 @@ void s15c_dyncon_800D59C0(SVECTOR *vec, int code)
         break;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D5A3C.s")
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D5C38.s")
+
 void s15c_dyncon_800D5DC0(SVECTOR *vec, SVECTOR *target, int len)
 {
     vec->vx = (vec->vx * (len - 1) + target->vx) / len;
@@ -254,7 +281,7 @@ void s15c_dyncon_800D5DC0(SVECTOR *vec, SVECTOR *target, int len)
     vec->vz = (vec->vz * (len - 1) + target->vz) / len;
 }
 
-void s15c_dyncon_800D5EA8(DynCon *work, int i,
+void s15c_dyncon_800D5EA8(Work *work, int i,
                           short ax, short ay, short az,
                           short bx, short by, short bz)
 {
@@ -266,7 +293,7 @@ void s15c_dyncon_800D5EA8(DynCon *work, int i,
     work->field_3F40[i].vz = bz;
 }
 
-void s15c_dyncon_800D5EDC(DynCon *work, int a1, int a2)
+void s15c_dyncon_800D5EDC(Work *work, int a1, int a2)
 {
     if (a1 == 4)
     {
@@ -274,7 +301,7 @@ void s15c_dyncon_800D5EDC(DynCon *work, int a1, int a2)
     }
     s15c_dyncon_800D5354(work, a1, 1);
     s15c_dyncon_800D567C(work, a1, 1, a2);
-    if (work->field_4050 == 3)
+    if (work->stage == 3)
     {
         s15c_dyncon_800D518C(work, a1, 1);
     }
@@ -284,7 +311,7 @@ void s15c_dyncon_800D5EDC(DynCon *work, int a1, int a2)
     }
 }
 
-void s15c_dyncon_800D5F68(DynCon *work, int index, int arg2, int a3_val,
+void s15c_dyncon_800D5F68(Work *work, int index, int arg2, int a3_val,
                           int sp28, int sp2c, int sp30, int sp34,
                           int sp38, int sp3c)
 {
@@ -301,7 +328,8 @@ void s15c_dyncon_800D5F68(DynCon *work, int index, int arg2, int a3_val,
 
     s15c_dyncon_800D5EDC(work, arg2, sp3c);
 }
-void s15c_dyncon_800D6004(DynCon *work, int i)
+
+void s15c_dyncon_800D6004(Work *work, int i)
 {
     work->field_3F10[i] = work->field_3F10[i] - 1;
     if (work->field_3F10[i] == 0)
@@ -310,7 +338,8 @@ void s15c_dyncon_800D6004(DynCon *work, int i)
         work->field_3F20[i] = work->field_3F20[i] + 1;
     }
 }
-void s15c_dyncon_800D603C(DynCon *work, int i)
+
+void s15c_dyncon_800D603C(Work *work, int i)
 {
     work->field_3F10[i] = work->field_3F10[i] - 1;
     if (work->field_3F10[i] == 0)
@@ -318,7 +347,8 @@ void s15c_dyncon_800D603C(DynCon *work, int i)
         work->field_3F20[i] = work->field_3F20[i] + 1;
     }
 }
-void s15c_dyncon_800D6070(DynCon *work, int row, int idx)
+
+void s15c_dyncon_800D6070(Work *work, int row, int idx)
 {
     DynStack *item = (DynStack *)work + row;
 
@@ -326,14 +356,13 @@ void s15c_dyncon_800D6070(DynCon *work, int row, int idx)
     item->val_72 += (work->field_3F40[idx].vy * work->field_3F10[idx]) / 128;
     item->val_74 += (work->field_3F40[idx].vz * work->field_3F10[idx]) / 128;
 }
-extern int s15c_dword_800E344C;
 
-void s15c_dyncon_800D6128(DynCon *work, SVECTOR *pos, int range)
+void s15c_dyncon_800D6128(Work *work, SVECTOR *pos, int range)
 {
     int  i;
     int *out;
 
-    out = &s15c_dword_800E344C;
+    out = s15c_dword_800E344C;
     for (i = 0; i < 4; i++)
     {
         if (work->field_3F20[i] > 0)
@@ -353,50 +382,53 @@ void s15c_dyncon_800D6128(DynCon *work, SVECTOR *pos, int range)
         out[i] = work->field_3F30[i];
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D61E0.s")
-extern void *NewItemPut(SVECTOR *pos, SVECTOR *step, ITEM_INFO *info);
-extern const char s15c_aNikitamissile_800E2D80[];
-extern const char s15c_aC_800E2D94[];
-extern const char s15c_aRation_800E2D9C[];
 
-void *s15c_dyncon_800D6434(DynCon *work, SVECTOR *pos, SVECTOR *step, int item_type)
+#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D61E0.s")
+void s15c_dyncon_800D61E0(Work *work);
+
+void s15c_dyncon_800D6434(Work *work, SVECTOR *pos, SVECTOR *step, int type)
 {
     ITEM_INFO item;
 
-    switch (item_type)
+    switch (type)
     {
     case 0:
         item.message = s15c_aNikitamissile_800E2D80;
-        item.type    = 3;
-        item.id      = WP_Nikita;
-        item.num     = 4;
+        item.type = 3;
+        item.id = WP_Nikita;
+        item.num = 4;
         break;
     case 1:
         item.message = s15c_aC_800E2D94;
-        item.id      = WP_C4;
-        item.type    = 0;
-        item.num     = 2;
+        item.id = WP_C4;
+        item.type = 0;
+        item.num = 2;
         break;
     case 2:
         item.message = s15c_aC_800E2D94;
-        item.type    = 0;
-        item.id      = WP_C4;
-        item.num     = 2;
+        item.type = 0;
+        item.id = WP_C4;
+        item.num = 2;
         break;
     case 3:
         item.message = s15c_aRation_800E2D9C;
-        item.type    = 4;
-        item.id      = IT_Ration;
-        item.num     = 1;
+        item.type = 4;
+        item.id = IT_Ration;
+        item.num = 1;
         break;
     }
+
     item.time = -1;
-    return NewItemPut(pos, step, &item);
+    NewItemPut(pos, step, &item);
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D6528.s")
+extern void s15c_dyncon_800D6528(void *work);
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D7A84.s")
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D7AB4.s")
-int s15c_dyncon_800D7D44(DynCon *work)
+
+int s15c_dyncon_800D7D44(Work *work)
 {
     int i, j;
 
@@ -427,58 +459,199 @@ int s15c_dyncon_800D7D44(DynCon *work)
 
     return 1;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D7E30.s")
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D7EF4.s")
 #pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D7F88.s")
-#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D82FC.s")
-#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D8510.s")
-#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D88C8.s")
-extern void s15c_dyncon_800D82FC(void *work);
-extern void s15c_dyncon_800D88C8(void *work);
 
-void s15c_dyncon_800D89F8(DynCon *work)
+#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D82FC.s")
+extern void s15c_dyncon_800D82FC(void *work);
+
+#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D8510.s")
+int s15c_dyncon_800D8510(Work *work);
+
+void s15c_dyncon_800D88C8(Work *work)
+{
+    GCL_ARGS args;
+    long data[20];
+    long *iter;
+    int i;
+
+    iter = data;
+    for (i = 0; i < 20; i++)
+    {
+        *iter++ = ((work->field_3CBC[i * 2] & 0xff) << 8) | (work->field_3CBC[i * 2 + 1] & 0xff);
+    }
+
+    // BUG: these overflow data[] (and are read from the wrong place)
+    *iter = ((s15c_dword_800E345C[i] & 0xff) << 8) | (s15c_dword_800E345C[i + 1] & 0xff);
+    *iter = ((s15c_dword_800E345C[i + 2] & 0xff) << 8) | (s15c_dword_800E345C[i + 3] & 0xff);
+
+    if (work->field_4054 >= 0)
+    {
+        args.argc = 8;
+        args.argv = &data[0];
+        GCL_ForceExecProc(work->field_4054, &args);
+    }
+
+    if (work->field_4058 >= 0)
+    {
+        args.argc = 8;
+        args.argv = &data[8];
+        GCL_ForceExecProc(work->field_4058, &args);
+    }
+
+    if (work->field_405C >= 0)
+    {
+        args.argc = 4;
+        args.argv = &data[16];
+        GCL_ForceExecProc(work->field_405C, &args);
+    }
+}
+
+void s15c_dyncon_800D89F8(Work *work)
 {
     s15c_dyncon_800D82FC(work);
-    if (work->field_4050 == 1)
+
+    if (work->stage == 1)
     {
         s15c_dyncon_800D88C8(work);
     }
 }
-void s15c_dyncon_800D8A34(char *opt, short *out, int count)
+
+static void GetShorts(char *opt, short *data, int count)
 {
-    int   i;
-    char *s;
+    int i;
+    char *str;
 
     for (i = 0; i < count; i++)
     {
-        s = GCL_NextStr();
-        if (s == NULL)
-        {
-            break;
-        }
-        *out = GCL_StrToInt(s);
-        out++;
+        str = GCL_NextStr();
+        if (str == NULL) break;
+        *data = GCL_StrToInt(str);
+        data++;
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/s15c/s15c_dyncon_800D8A9C.s")
-extern void s15c_dyncon_800D6528(void *work);
-extern int  s15c_dyncon_800D8A9C(DynCon *work, int arg);
-extern const char s15c_dword_800E2E30[];
 
-GV_ACT *NewDynamicContainer(int name, int where)
+static int GetResources(Work *work, int where)
 {
-    DynCon *work;
+    u_short data[20];
+    char *opt;
+    int i;
 
+    opt = GCL_GetOption('s');
+    if (opt != NULL)
+    {
+        work->stage = GCL_StrToInt(opt);
+    }
+    else
+    {
+        work->stage = 1;
+    }
 
-    work = (DynCon *)GV_NewActor(GV_ACTOR_USER, 0x4170);
+    opt = GCL_GetOption('c');
+    if (opt != NULL)
+    {
+        work->field_3DDC = GCL_StrToInt(opt);
+        if (work->field_3DDC <= 0) work->field_3DDC = 1;
+    }
+    else
+    {
+        work->field_3DDC = 1;
+    }
+
+    work->map = where;
+    GM_CurrentMap = where;
+
+    if (s15c_dyncon_800D8510(work) < 0) return -1;
+
+    if (work->stage == 1)
+    {
+        opt = GCL_GetOption('f');
+        if (opt != NULL)
+        {
+            work->field_4054 = GCL_StrToInt(opt);
+        }
+        else
+        {
+            work->field_4054 = -1;
+        }
+
+        opt = GCL_GetOption('g');
+        if (opt != NULL)
+        {
+            work->field_4058 = GCL_StrToInt(opt);
+        }
+        else
+        {
+            work->field_4058 = -1;
+        }
+
+        opt = GCL_GetOption('h');
+        if (opt != NULL)
+        {
+            work->field_405C = GCL_StrToInt(opt);
+        }
+        else
+        {
+            work->field_405C = -1;
+        }
+
+        s15c_dyncon_800D61E0(work);
+    }
+
+    if (work->stage == 2 || work->stage == 3)
+    {
+        opt = GCL_GetOption('l');
+        if (opt != NULL)
+        {
+            GetShorts(opt, &data[0], 8);
+        }
+
+        opt = GCL_GetOption('m');
+        if (opt != NULL)
+        {
+            GetShorts(opt, &data[8], 8);
+        }
+
+        opt = GCL_GetOption('n');
+        if (opt != NULL)
+        {
+            GetShorts(opt, &data[16], 4);
+        }
+
+        for (i = 0; i < 20; i++)
+        {
+            work->field_4060[i * 2 + 0] = data[i] >> 8;
+            work->field_4060[i * 2 + 1] = data[i] & 255;
+        }
+    }
+
+    work->field_4160[0] = 0;
+    work->field_4160[1] = 0;
+    work->field_4160[2] = 0;
+    work->field_4160[3] = 0;
+
+    work->field_4040[0] = 0;
+    work->field_4040[1] = 0;
+    work->field_4040[2] = 0;
+    work->field_4040[3] = 0;
+    return 0;
+}
+
+void *NewDynamicContainer(int name, int where)
+{
+    Work *work;
+
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, s15c_dyncon_800D6528, s15c_dyncon_800D89F8, s15c_dword_800E2E30);
-        if (s15c_dyncon_800D8A9C(work, where) < 0)
+        GV_SetNamedActor(work, s15c_dyncon_800D6528, s15c_dyncon_800D89F8, "dyncon.c");
+        if (GetResources(work, where) < 0)
         {
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor(work);
             return NULL;
         }
     }
-    return &work->actor;
+    return (void *)work;
 }

@@ -1,64 +1,76 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libgcl.h"
 #include "game.h"
 
-typedef struct _Work
-{
-    GV_ACT   actor; 
+typedef struct _Work {
+    GV_ACT   actor;
     CONTROL  control;
     OBJECT   body;
-    char     pad_object[0x180 - 0x9C - sizeof(OBJECT)];
-    MATRIX   field_180;
-    char     pad_1a0[0x1C4 - 0x180 - sizeof(MATRIX)];
+    MATRIX   light[2];
+    int      field_1C0;
     int      field_1C4;
-    u_char   field_1C8;
-    char     pad_1c9[0x1CC - 0x1C8 - sizeof(u_char)];
+    int      field_1C8;
     u_short  field_1CC;
     u_short  field_1CE;
-    char     pad_1d0[0x1E8 - 0x1CC - sizeof(u_short) * 2];
+
+    char     pad_1D0[0x18];
+
     short    field_1E8;
     short    field_1EA;
     short    field_1EC;
-    char     pad_1ee[0x1F0 - 0x1EC - sizeof(short)];
+
+    char     pad_1EE[0x2];
+
     short    field_1F0;
-    char     pad_1f2[0x1F4 - 0x1F0 - sizeof(short)];
+
+    char     pad_1F2[0x2];
+
     short    field_1F4;
     short    field_1F6;
-    char     pad_1f8[0x202 - 0x1F8];
-    u_short  field_202[8];
-    char     pad_212[0x910 - 0x212];
+
+    char     pad_1F8[0xA];
+
+    u_short  field_202[7];
+
+    /* FIXME: some sort of 8-byte struct */
+    u_short  field_210[7][128];
     u_short *field_910;
     u_short  field_914;
     u_short  field_916;
     int      field_918;
-    char     pad_91c[0x924 - 0x918 - sizeof(int)];
-    DG_PRIM *field_924;
-    char     pad_928[0x93C - 0x924 - sizeof(DG_PRIM *)];
+
+    char     pad_91C[0x8];
+
+    DG_PRIM *prim;
+
+    char     pad_928[0x14];
+
     int      field_93C[7];
     int      field_958;
-    char     pad_95c[0x978 - 0x958 - sizeof(int)];
-    short    f978;
-    short    f97A;
+
+    char     pad_95C[0x1C];
+
+    short    se_time;
+    short    se_id;
 } Work;
 
 int s11d_hind_800C976C(short *p, int target, int step)
 {
-    short val = *p;
-    int   diff = target - val;
+    int diff;
+
+    diff = target - *p;
 
     if (diff < -step)
     {
-        *p = val - step;
+        *p -= step;
     }
     else if (diff > step)
     {
-        *p = val + step;
+        *p += step;
     }
     else
     {
-        *p = val + diff;
+        *p += diff;
     }
+
     return *p == target;
 }
 
@@ -70,29 +82,26 @@ void s11d_hind_800C97B8(Work *work)
     body = &work->body;
 
     rot = body->rots[1].vy;
-    rot = (body->rots[1].vy + work->field_1F4) & 0xFFF;
+    rot = (rot + work->field_1F4) & 4095;
     body->rots[1].vy = rot;
 
     rot = body->rots[2].vx;
-    rot = (rot + work->field_1F6) & 0xFFF;
+    rot = (rot + work->field_1F6) & 4095;
     body->rots[2].vx = rot;
 }
 
 void s11d_hind_800C97F0(Work *work)
 {
-    if (work->f978 > 0)
+    if (work->se_time > 0 && --work->se_time == 0)
     {
-        work->f978--;
-        if (work->f978 == 0)
-        {
-            GM_SeSetMode(&work->control.mov, work->f97A, GM_SEMODE_BOMB);
-        }
+        GM_SeSetMode(&work->control.mov, work->se_id, GM_SEMODE_BOMB);
     }
 }
 
 void s11d_hind_800C9838(Work *work)
 {
     SVECTOR svec;
+
     (void)svec;
 
     if ((GV_Time & 3) == 0)
@@ -103,8 +112,9 @@ void s11d_hind_800C9838(Work *work)
 
 void s11d_hind_800C9870(Work *work)
 {
-    int v1 = (work->field_910[3] & 0x300) >> 8;
+    int v1;
 
+    v1 = (work->field_910[3] & 0x300) >> 8;
     if (v1 == 3)
     {
         GV_DestroyActor(work);
@@ -113,65 +123,66 @@ void s11d_hind_800C9870(Work *work)
 
     if (v1 == 1)
     {
-        if (*(int *)&work->field_1C8 & 2)
+        if (work->field_1C8 & 0x2)
         {
             work->field_1CC = 1;
             work->field_1CE = ((u_char *)work->field_910)[6] >> 5;
-            return;
+        }
+        else
+        {
+            work->field_1CC = 0;
+            work->field_1CE = 0xFFFF;
+            work->field_1C4 = 0;
         }
     }
-    else if (v1 != 2)
+    else if (v1 == 2)
     {
-        return;
+        work->field_1CC = 0;
+        work->field_1CE = 0xFFFF;
+        work->field_1C4 = 0;
     }
-
-    work->field_1CC = 0;
-    work->field_1CE = 0xFFFF;
-    work->field_1C4 = 0;
 }
 
-void s11d_hind_800C9908(Work *work, int arg1)
+void s11d_hind_800C9908(Work *work, int index)
 {
     u_short *event;
-    int masked;
     int shifted;
 
-    arg1--;
-    work->field_914 = arg1;
-    event = (u_short *)((char *)work + (arg1 * 256 + 0x210));
+    index--;
+    work->field_914 = index;
+
+    event = work->field_210[index];
     work->field_916 = 1;
     work->field_910 = event;
 
-    masked = event[3] & 0x1F;
-    shifted = masked << 5;
+    shifted = (event[3] & 0x1F) << 5;
     if (shifted != 0)
     {
         work->field_1F0 = shifted;
     }
 
-    if (*(int *)&work->field_1C8 & 0x10)
+    if (work->field_1C8 & 0x10)
     {
-        *(int *)&work->field_1C8 |= 0x20;
+        work->field_1C8 |= 0x20;
         work->field_958 = 0;
         work->field_1EA = 0;
         work->field_1E8 = 0;
         work->field_1EC = work->control.mov.vy;
     }
 
-    *(int *)&work->field_1C8 &= ~0x80;
+    work->field_1C8 &= ~0x80;
     if ((((u_char *)work->field_910)[6] >> 5) == 4)
     {
-        *(int *)&work->field_1C8 |= 0x80;
+        work->field_1C8 |= 0x80;
     }
 }
 
 void s11d_hind_800C99A8(Work *work)
 {
-    int a1 = (work->field_910[3] & 0x1C00) >> 10;
-    if (a1 == 0)
-    {
-        a1 = work->field_914 + 1;
-    }
+    int a1;
+
+    a1 = (work->field_910[3] & 0x1C00) >> 10;
+    if (a1 == 0) a1 = work->field_914 + 1;
 
     s11d_hind_800C9908(work, a1);
 }
@@ -180,26 +191,32 @@ void s11d_hind_800C99A8(Work *work)
 void s11d_hind_800C99F4(Work *work);
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800C9B94.s")
+void s11d_hind_800C9B94(Work *work);
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800C9C7C.s")
+void s11d_hind_800C9C7C(Work *work);
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800C9D60.s")
+void s11d_hind_800C9D60(Work *work);
 
 void s11d_hind_800CA424(Work *work)
 {
-    SVECTOR svec_b;
-    SVECTOR svec_a;
+    SVECTOR dis, pos;
 
-    if (work->field_1C8 >> 7)
+    if ((work->field_1C8 >> 7) & 0x1)
     {
-        svec_a = GM_PlayerPosition;
-        svec_a.vx = 0;
-        GV_SubVec3(&svec_a, &work->control.mov, &svec_b);
-        work->control.turn.vy = GV_VecDir2(&svec_b);
+        pos = GM_PlayerPosition;
+        pos.vx = 0;
+        GV_SubVec3(&pos, &work->control.mov, &dis);
+        work->control.turn.vy = GV_VecDir2(&dis);
     }
 }
 
 void s11d_hind_800CA49C(Work *work)
 {
-    if (work->control.mov.vz < -14000 && work->control.mov.vx >= -3999 && work->control.mov.vx < 3000)
+    if (work->control.mov.vz < -14000
+        && work->control.mov.vx > -4000
+        && work->control.mov.vx < 3000)
     {
         DG_InvisibleObjs(work->body.objs);
     }
@@ -210,19 +227,20 @@ void s11d_hind_800CA49C(Work *work)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CA504.s")
+void s11d_hind_800CA504(Work *work);
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CA6D8.s")
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CABA8.s")
+void s11d_hind_800CABA8(Work *work, int count);
 
 void s11d_hind_800CAD9C(Work *work)
 {
-    int masked;
     int shifted;
 
     s11d_hind_800C99F4(work);
-    if (work->field_918 == 0)
-    {
-        return;
-    }
+
+    if (work->field_918 == 0) return;
 
     s11d_hind_800C9870(work);
 
@@ -232,100 +250,133 @@ void s11d_hind_800CAD9C(Work *work)
         return;
     }
 
-    work->control.interp = 0xF;
+    work->control.interp = 15;
     work->field_910 += 4;
     work->field_916++;
 
-    masked = work->field_910[3] & 0x1F;
-    shifted = masked << 5;
+    shifted = (work->field_910[3] & 0x1F) << 5;
     if (shifted != 0)
     {
         work->field_1F0 = shifted;
     }
 
-    *(int *)&work->field_1C8 &= ~0x80;
+    work->field_1C8 &= ~0x80;
+
     if ((((u_char *)work->field_910)[6] >> 5) == 4)
     {
-        *(int *)&work->field_1C8 |= 0x80;
+        work->field_1C8 |= 0x80;
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CAE6C.s")
-void s11d_hind_800CAE6C(Work *work);
-
-void s11d_hind_800CAF20(Work *work)
+void s11d_hind_800CAE6C(Work *work)
 {
-    CONTROL *ctrl = &work->control;
-    OBJECT  *body = &work->body;
+    int count;
+
+    s11d_hind_800CA49C(work);
+    s11d_hind_800CA504(work);
+
+    if (work->field_1C8 & 0x20)
+    {
+        s11d_hind_800C9D60(work);
+    }
+    else
+    {
+        s11d_hind_800CAD9C(work);
+        s11d_hind_800C9C7C(work);
+        s11d_hind_800C9B94(work);
+    }
+
+    s11d_hind_800CA424(work);
+    DG_InvisiblePrim(work->prim);
+
+    if (work->field_1CC == 1)
+    {
+        count = work->field_1C4;
+        work->field_1C4 = count + 1;
+        s11d_hind_800CABA8(work, count);
+    }
+
+    s11d_hind_800C97F0(work);
+}
+
+static void Act(Work *work)
+{
+    CONTROL *ctrl;
+    OBJECT *body;
+
+    ctrl = &work->control;
+    body = &work->body;
 
     GM_ActControl(ctrl);
     work->control.mov.vy += work->control.step.vy;
     GM_ActObject2(body);
-    DG_GetLightMatrix(&ctrl->mov, &work->field_180);
+    DG_GetLightMatrix(&ctrl->mov, work->light);
     s11d_hind_800C97B8(work);
     s11d_hind_800C9838(work);
     s11d_hind_800CAE6C(work);
 }
 
-void s11d_hind_800CAF9C(Work *work)
+static void Die(Work *work)
 {
-    DG_PRIM *prim;
-
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
-    prim = work->field_924;
-    if (prim)
-    {
-        DG_DequeuePrim(prim);
-        DG_FreePrim(prim);
-    }
+    GM_FreePrim(work->prim);
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CAFEC.s")
+int s11d_hind_800CAFEC( HZD_PAT *patrol, u_short *count, SVECTOR *data )
+{
+    int n_points;
+    HZD_PTP *point;
+
+    n_points = *count = patrol->n_points;
+    point = patrol->points;
+    while ( --n_points >= 0 )
+    {
+        data->vx = point->x;
+        data->vy = point->y;
+        data->vz = point->z;
+        data->pad = point->command;
+        point++;
+        data++;
+    }
+
+    return 0;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CB054.s")
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CB178.s")
 
 void s11d_hind_800CB310(Work *work)
 {
-    int *p;
-    int  i;
-    u_char *param;
+    int i, *data;
+    char *str;
 
-    if (!GCL_GetOption('h'))
-    {
-        return;
-    }
+    if (GCL_GetOption('h') == NULL) return;
 
     i = 0;
-    p = work->field_93C;
-    while ((param = GCL_NextStr()))
+    data = work->field_93C;
+    while ((str = GCL_NextStr()) != NULL)
     {
-        if (i == 7)
-        {
-            break;
-        }
-        *p = GCL_StrToInt(param);
-        p++;
+        if (i == 7) break;
+        *data = GCL_StrToInt(str);
+        data++;
         i++;
     }
 
-    *(int *)&work->field_1C8 |= 0x10;
+    work->field_1C8 |= 0x10;
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_hind_800CB3A0.s")
-int s11d_hind_800CB3A0(Work *work, int name, int where);
+int s11d_hind_800CB3A0(Work *work, int name, int where); // GetResources
 
 void *NewHind(int name, int where)
 {
     Work *work;
 
     work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work == NULL)
-    {
-        return NULL;
-    }
+    if (work == NULL) return NULL;
 
-    GV_SetNamedActor(work, s11d_hind_800CAF20, s11d_hind_800CAF9C, "hind.c");
+    GV_SetNamedActor(work, Act, Die, "hind.c");
 
     if (s11d_hind_800CB3A0(work, name, where) < 0)
     {
@@ -333,5 +384,5 @@ void *NewHind(int name, int where)
         return NULL;
     }
 
-    return work;
+    return (void *)work;
 }
