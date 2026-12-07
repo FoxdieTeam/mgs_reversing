@@ -14,9 +14,10 @@
 #ifndef _countof
 #define _countof(array) (sizeof(array)/sizeof(array[0]))
 #endif
-/* alternate names without the leading underscore */
+/* C2Y defines this as an alias of _Countof in <stdcountof.h> */
+#ifndef countof
 #define countof(array)  _countof(array)
-#define COUNTOF(array)  _countof(array)
+#endif
 
 /*---------------------------------------------------------------------------*/
 

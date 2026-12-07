@@ -925,7 +925,7 @@ static void s07b_800D8338( char *name, char *arg1, char *arg2 )
 
     save = s07b_dword_800C3788;
 
-    for ( i = 0; i < COUNTOF( s07b_dword_800C3788 ); i++ )
+    for ( i = 0; i < countof( s07b_dword_800C3788 ); i++ )
     {
         match = 0;
 
@@ -971,7 +971,7 @@ static int s07b_800D8410( MEMCARD **cards )
         sp10[ i ] = 0;
     }
 
-    for ( i = 0; i < COUNTOF( s07b_dword_800C3788 ); i++ )
+    for ( i = 0; i < countof( s07b_dword_800C3788 ); i++ )
     {
         sp20[ i ] = 0;
     }
