@@ -1,10 +1,10 @@
-#include "strcode.h"
-#include "bullet/blast.h"
-#include "libgcl/libgcl.h"
 #include "game/game.h"
-#include "game/vibrate.h" // for NewPadVibration
-#include "okajima/spark.h"
-#include "takabe/spark2.h"
+#include "strcode.h"
+
+#include "game/vibrate.h"       // for NewPadVibration
+#include "bullet/blast.h"       // for AN_Blast_Mini
+#include "okajima/spark.h"      // for NewSpark
+#include "takabe/spark2.h"      // for NewSpark2
 
 /*---------------------------------------------------------------------------*/
 
