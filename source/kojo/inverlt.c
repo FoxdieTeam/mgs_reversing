@@ -3,7 +3,7 @@
  * Computer : PlayStation
  * OS       : PlayStation
  * Compiler : psyq
- * Module   :
+ * Module   : 
  */
 
 /******************************************************************************
@@ -22,17 +22,19 @@
  * definitions and typedefs and structures
  */
 
+#define REFRECTION6     GV_StrCode("refrection6")
+
 typedef struct tagINVERSLIGHT
 {
-    GV_ACT      actor;
-    int         nMap;
-    DG_PRIM     *lpPrim[8];
-    RECT        rect[8];
-    SVECTOR     verts[8];
-    int         offset[8];
-    int         nTime;
-    SVECTOR     svectPos;
-} INVERSLIGHT, *LPINVERSLIGHT;
+    GV_ACT   actor;
+    int      nMap;
+    DG_PRIM* lpPrim[8];
+    RECT     rect[8];
+    SVECTOR  verts[8];
+    int      offset[8];
+    int      nTime;
+    SVECTOR  svectPos;
+} INVERSLIGHT, *PINVERSLIGHT, *LPINVERSLIGHT;
 
 /******************************************************************************
  * functions
@@ -40,23 +42,24 @@ typedef struct tagINVERSLIGHT
 
 static void Act(LPINVERSLIGHT lpAct);
 static void Die(LPINVERSLIGHT lpAct);
-static void SetPosition(LPINVERSLIGHT lpAct, int index, DVECTOR *lpdvectPos);
+static void SetPosition(LPINVERSLIGHT lpAct, int index, DVECTOR* lpdvectPos);
 
 /******************************************************************************
  * publics
  */
 
-void *NewInverseLight(SVECTOR *lpsvectPos)
+void* NewInverseLight(
+    SVECTOR *lpsvectPos)
 {
     LPINVERSLIGHT lpAct;
     short         defs[8][2];
     DVECTOR       coords;
     long          p, flag;
-    DG_TEX       *tex;
+    DG_TEX*       lpTex;
     int           i;
 
-    lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHT));
-    if (lpAct == NULL) return NULL;
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHT))) == NULL)
+        return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "inverlt.c");
 
@@ -85,9 +88,9 @@ void *NewInverseLight(SVECTOR *lpsvectPos)
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
     RotTransPers(&lpAct->svectPos, (long *)&coords, &p, &flag);
 
-    tex = DG_GetTexture(GV_StrCode("refrection6"));
+    lpTex = DG_GetTexture(REFRECTION6);
 
-    for (i = 0; i < 8; i++)
+    for(i = 0; i < 8; i++)
     {
         lpAct->rect[i].x = defs[i][0] / 2;
         lpAct->rect[i].y = defs[i][0] / 2;
@@ -110,23 +113,23 @@ void *NewInverseLight(SVECTOR *lpsvectPos)
 
         {
             int x, y, w, h;
-            x = tex->off_x;
-            w = tex->w;
-            y = tex->off_y;
-            h = tex->h;
+            x = lpTex->off_x;
+            w = lpTex->w;
+            y = lpTex->off_y;
+            h = lpTex->h;
             setUVWH(PACK0, x, y, w, h);
-            PACK0->tpage = tex->tpage;
-            PACK0->clut = tex->clut;
+            PACK0->tpage = lpTex->tpage;
+            PACK0->clut = lpTex->clut;
         }
         {
             int x, y, w, h;
-            x = tex->off_x;
-            w = tex->w;
-            y = tex->off_y;
-            h = tex->h;
+            x = lpTex->off_x;
+            w = lpTex->w;
+            y = lpTex->off_y;
+            h = lpTex->h;
             setUVWH(PACK1, x, y, w, h);
-            PACK1->tpage = tex->tpage;
-            PACK1->clut = tex->clut;
+            PACK1->tpage = lpTex->tpage;
+            PACK1->clut = lpTex->clut;
         }
 
         setSemiTrans(PACK0, 1);
@@ -143,13 +146,14 @@ void *NewInverseLight(SVECTOR *lpsvectPos)
  * statics
  */
 
-static void Act(LPINVERSLIGHT lpAct)
+static void Act(
+    LPINVERSLIGHT lpAct)
 {
     DVECTOR coords;
     long    p, flag;
     int     i;
 
-    if (lpAct->nTime <= 0)
+    if(lpAct->nTime <= 0)
     {
         GV_DestroyActor(&lpAct->actor);
         return;
@@ -157,7 +161,7 @@ static void Act(LPINVERSLIGHT lpAct)
 
     GM_SetCurrentMap(lpAct->nMap);
 
-    if (lpAct->nTime == 15)
+    if(lpAct->nTime == 15)
     {
         AN_Stn_G_Sonic(&lpAct->svectPos);
         AN_Stn_G_Center(&lpAct->svectPos);
@@ -165,16 +169,14 @@ static void Act(LPINVERSLIGHT lpAct)
         sub_800790E8();
     }
 
-    if (lpAct->nTime == 14)
-    {
+    if(lpAct->nTime == 14)
         sub_8007913C();
-    }
 
     SetRotMatrix(&DG_Chanl(0)->eye_inv);
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
     RotTransPers(&lpAct->svectPos, (long *)&coords, &p, &flag);
 
-    for (i = 0; i < 8; i++)
+    for(i = 0; i < 8; i++)
     {
         SetPosition(lpAct, i, &coords);
     }
@@ -182,7 +184,8 @@ static void Act(LPINVERSLIGHT lpAct)
     lpAct->nTime--;
 }
 
-static void Die(LPINVERSLIGHT lpAct)
+static void Die(
+    LPINVERSLIGHT lpAct)
 {
     int i;
 
@@ -192,7 +195,10 @@ static void Die(LPINVERSLIGHT lpAct)
     }
 }
 
-static void SetPosition(LPINVERSLIGHT lpAct, int index, DVECTOR *lpdvectPos)
+static void SetPosition(
+    LPINVERSLIGHT lpAct,
+    int           index,
+    DVECTOR*      lpdvectPos)
 {
     lpAct->verts[index].vx = lpdvectPos->vx - lpdvectPos->vx * lpAct->offset[index] / 16;
     lpAct->verts[index].vy = lpdvectPos->vy - lpdvectPos->vy * lpAct->offset[index] / 16;

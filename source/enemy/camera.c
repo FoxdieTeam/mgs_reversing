@@ -1,16 +1,11 @@
-#include "camera.h"
+#include "mts/mts.h"            // for mts_get_tick_count
 
-#include "mgstype.h"
-#include "mts/mts.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
 #include "game/game.h"
-#include "bullet/blast.h"
-#include "okajima/spark.h"
-#include "enemy/enemy.h"
 #include "strcode.h"
 
+#include "enemy/enemy.h"
+#include "bullet/blast.h"       // for AN_Blast_Mini
+#include "okajima/spark.h"      // for NewSpark
 #include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
