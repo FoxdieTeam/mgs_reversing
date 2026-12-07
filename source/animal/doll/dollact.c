@@ -1,8 +1,8 @@
 #include "doll.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "chara/snake/sna_init.h"
 #include "game/jimctrl.h"
 

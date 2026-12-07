@@ -1,9 +1,9 @@
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
+#include "libgcl.h"
+#include "game.h"
 #include "game/item.h"
 
 extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);

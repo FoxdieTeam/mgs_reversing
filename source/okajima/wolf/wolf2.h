@@ -1,8 +1,8 @@
 #ifndef __MGS_OKAJIMA_WOLF2_H__
 #define __MGS_OKAJIMA_WOLF2_H__
 
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "game.h"
 #include "menu/menuman.h"
 
 typedef struct Wolf2Alloc

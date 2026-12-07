@@ -3,9 +3,9 @@
 
 #include <stdlib.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 
 // getScratchAddr() but cast as a pointer to the specified type.
 // Unlike the original, offset is NOT multiplied by the sizeof(type).

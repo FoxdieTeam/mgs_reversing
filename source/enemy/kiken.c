@@ -1,7 +1,7 @@
 #include "kiken.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "enemy/enemy.h"
 #include "strcode.h"
 

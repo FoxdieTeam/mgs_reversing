@@ -2,9 +2,9 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 #include "mts/mts.h"
 #include "mts/mts_pad.h"
 

@@ -8,12 +8,12 @@
 #include "sound/sd_cli.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "libgcl.h"
 #include "font/font.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 
 typedef struct _Unknown

@@ -1,6 +1,6 @@
 #include "bullet/blast.h"
-#include "game/game.h"
-#include "libgv/libgv.h"
+#include "game.h"
+#include "libgv.h"
 
 typedef struct _Work
 {

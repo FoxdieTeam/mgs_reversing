@@ -7,7 +7,7 @@
 #include "mgstype.h"
 #include "chara/snake/sna_init.h"
 #include "bullet/blast.h"
-#include "game/game.h"
+#include "game.h"
 #include "okajima/chafgrnd.h"
 #include "okajima/stngrnd.h"
 #include "weapon/weapon.h"

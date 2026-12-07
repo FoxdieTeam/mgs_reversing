@@ -1,5 +1,5 @@
 #include "equip/equip.h"
-#include "game/game.h"
+#include "game.h"
 #include "okajima/plasma.h"
 
 /*---------------------------------------------------------------------------*/

@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game/game.h"  // for OBJECT
+#include "game.h"       // for OBJECT
 
 void *NewSubEfct_800CCB10(OBJECT *parent, SVECTOR *rotation);
 

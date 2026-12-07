@@ -1,5 +1,5 @@
 #include "strcode.h"
-#include "game/game.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 /* Places additional hazard data (walls and floors) from a .hzm file */

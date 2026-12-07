@@ -3,7 +3,7 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "game.h"
 
 // Instead of dynamically allocating TARGETs,

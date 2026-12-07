@@ -1,5 +1,5 @@
 #include "bullet/blast.h"
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _Work
 {

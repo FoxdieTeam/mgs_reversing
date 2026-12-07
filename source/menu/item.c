@@ -1,9 +1,9 @@
 #include "menuman.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
+#include "libdg.h"
 #include "bullet/blast.h"
-#include "game/game.h"
+#include "game.h"
 #include "radio.h"
 
 static PANEL_TEXTURE panel_tex[ MENU_ITEM_COUNT ];

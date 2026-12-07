@@ -1,6 +1,6 @@
 #include "ed_telop.h"
 
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "takabe/thing.h"
 

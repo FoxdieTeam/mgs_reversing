@@ -1,10 +1,10 @@
 #include "panel.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "takabe/thing.h"       // for THING_Gcl_*
 #include "takabe/spark2.h"      // for NewSpark2

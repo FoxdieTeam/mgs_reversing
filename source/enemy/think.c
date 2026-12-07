@@ -7,11 +7,11 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "mts/mts.h" // for fprintf
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "mts/mts.h"    // for fprintf
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
+#include "game.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_NAVIGATE )
 

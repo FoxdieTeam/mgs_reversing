@@ -1,10 +1,10 @@
 #include "weapon.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "bullet/bakudan.h"
-#include "game/game.h"
+#include "game.h"
 
 extern void *GM_BombSeg;
 extern int   bakudan_count_8009F42C;

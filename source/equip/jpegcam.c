@@ -7,10 +7,10 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "chara/snake/sna_init.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 #include "memcard/memcard.h"
 #include "thing/sight.h"

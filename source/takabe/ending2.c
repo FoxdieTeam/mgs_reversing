@@ -12,11 +12,11 @@
 #include "sound/sd_cli.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "libgcl.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 /*---------------------------------------------------------------------------*/

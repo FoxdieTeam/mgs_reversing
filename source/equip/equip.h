@@ -1,7 +1,7 @@
 #ifndef __MGS_EQUIP_H__
 #define __MGS_EQUIP_H__
 
-#include "game/game.h"      // for OBJECT, CONTROL
+#include "game.h"       // for OBJECT, CONTROL
 
 /*---------------------------------------------------------------------------*/
 

@@ -1,4 +1,4 @@
-#include "libgcl/libgcl.h"
+#include "libgcl.h"
 
 int s15c_dword_800C35CC = 0x047F0400;
 int s15c_dword_800C35D0 = 0x00000000;

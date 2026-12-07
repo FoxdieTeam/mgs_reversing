@@ -1,6 +1,6 @@
-#include "game/game.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "game.h"
+#include "libfs.h"
+#include "libgcl.h"
 #include "mts/mts.h"
 
 #include <libcd.h>

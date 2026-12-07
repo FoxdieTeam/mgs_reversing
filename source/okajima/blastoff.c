@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 #include "takabe/prim.h"
 
 typedef struct _Work {

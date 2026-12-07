@@ -1,9 +1,9 @@
 #include "equip.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 #include "thing/sight.h"
 
 extern int dword_8009F604;

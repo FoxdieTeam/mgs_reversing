@@ -2,7 +2,7 @@
 #define __MGS_WEAPON_H__
 
 #include <sys/types.h>
-#include "game/game.h"      // for OBJECT, CONTROL
+#include "game.h"       // for OBJECT, CONTROL
 
 #define WEAPON_TAKE     1
 #define WEAPON_TRIG     2

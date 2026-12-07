@@ -10,8 +10,8 @@
 
 #include "mts/mts.h"
 #include "mts/taskid.h"
-#include "libfs/libfs.h"
-#include "game/game.h"
+#include "libfs.h"
+#include "game.h"
 #include "memcard/memcard.h"
 #include "menu/menuman.h"
 #include "menu/radio.h"

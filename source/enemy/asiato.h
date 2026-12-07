@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libhzd/libhzd.h"      // for HZD_HDL
+#include "libhzd.h"     // for HZD_HDL
 
 // void *NewAsiatoChar(MATRIX *world, int arg1, int arg2, int arg3, int arg4);
 

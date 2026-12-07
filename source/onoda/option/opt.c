@@ -3,13 +3,13 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "mts/mts.h"
 #include "mts/mts_pad.h"
 #include "font/font.h"
-#include "game/game.h"
+#include "game.h"
 
 // FIXME: it's the same struct as in change.c (in change overlay)
 typedef struct _Unknown

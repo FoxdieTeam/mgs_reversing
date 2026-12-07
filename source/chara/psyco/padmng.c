@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 
 static int     padmng_alive = 0;
 static u_short padmng_mask;

@@ -1,8 +1,8 @@
 #include "gasdamge.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 typedef struct _Work {

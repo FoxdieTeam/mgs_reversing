@@ -5,7 +5,7 @@
 #include <libsn.h>
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "libdg/libdg.h"    // for DG_HikituriFlag
+#include "libdg.h"      // for DG_HikituriFlag
 
 extern unsigned char *GV_ResidentMemoryBottom;
 

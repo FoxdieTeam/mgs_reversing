@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libhzd/libhzd.h"
+#include "libhzd.h"
 
 int            THING_Gcl_GetIntDefault(char param, int def);
 int            THING_Gcl_GetInt(char param);

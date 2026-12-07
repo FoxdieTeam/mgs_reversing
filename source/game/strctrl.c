@@ -4,10 +4,10 @@
 #include <stdlib.h>
 #include "mgstype.h"
 #include "sound/sd_cli.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "libgcl.h"
+#include "game.h"
 #include "game/jimctrl.h"
 #include "kojo/demo.h"
 

@@ -5,7 +5,7 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "game.h"
 
 #ifdef VR_EXE

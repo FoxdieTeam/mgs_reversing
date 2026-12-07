@@ -2,7 +2,7 @@
 
 #include "psxdefs.h"
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _Work
 {

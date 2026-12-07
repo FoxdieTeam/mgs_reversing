@@ -12,8 +12,8 @@ extern "C" {
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libdg/libdg.h"    // for VECTOREX
-#include "libhzd/libhzd.h"
+#include "libdg.h"      // for VECTOREX
+#include "libhzd.h"
 
 /******************************************************************************
  * definitions and typedefs and structures

@@ -1,8 +1,8 @@
 #include "hd_bul2.h"
 
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgv.h"
+#include "game.h"
 #include "okajima/spark.h"
 
 typedef struct _HdBul2Work

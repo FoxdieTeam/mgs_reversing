@@ -1,7 +1,7 @@
 #ifndef __MGS_ANIMAL_ZAKO11F_ZAKO_H__
 #define __MGS_ANIMAL_ZAKO11F_ZAKO_H__
 
-#include "game/game.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

@@ -1,8 +1,8 @@
 #include "chara/psyco/psyco.h"
 
 #include <stdio.h>
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "game.h"
 #include "game/navi.h"
 #include "takabe/cineutil.h"
 

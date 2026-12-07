@@ -1,5 +1,5 @@
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 #include "anime/animconv/anime.h"
 #include "strcode.h"
 

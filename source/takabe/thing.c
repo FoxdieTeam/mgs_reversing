@@ -1,7 +1,7 @@
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "bullet/bakudan.h"
-#include "game/game.h"
+#include "game.h"
 
 extern int      bakudan_count_8009F42C;
 extern int      counter_8009F448;

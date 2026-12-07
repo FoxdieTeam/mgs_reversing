@@ -1,8 +1,8 @@
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "takabe/thing.h"       // for THING_Gcl_*
 #include "takabe/spark2.h"      // for NewSpark2

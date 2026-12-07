@@ -5,8 +5,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 // C4 bomb (armed)
 

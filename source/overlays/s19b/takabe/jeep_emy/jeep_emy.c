@@ -1,8 +1,8 @@
 #include <rand.h>
 
 #include "strcode.h"
-#include "game/game.h"
-#include "libgcl/libgcl.h"
+#include "game.h"
+#include "libgcl.h"
 #include "takabe/thing.h"
 
 typedef struct _JEEP_SYSTEM

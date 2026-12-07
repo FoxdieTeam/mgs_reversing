@@ -4,10 +4,10 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
+#include "libdg.h"
+#include "libgv.h"
 #include "mts/mts.h"
-#include "game/game.h"
+#include "game.h"
 
 extern GV_PAD *GM_CurrentPadData;
 

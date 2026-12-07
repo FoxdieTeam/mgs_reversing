@@ -1,5 +1,5 @@
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 #include "strcode.h"
 
 SECTION(".bss") int     s03b_dword_800D3318;

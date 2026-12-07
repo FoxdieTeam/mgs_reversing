@@ -2,7 +2,7 @@
 #define __MGS_ENEMY_H__
 
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 #include "weapon/weapon.h"
 
 typedef struct _WatcherPad

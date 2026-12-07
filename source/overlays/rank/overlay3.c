@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 
 int rank_dword_800CBA70 = 0x00000001;
 int rank_dword_800CBA74 = 0x00C800A0;

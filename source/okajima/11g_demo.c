@@ -1,6 +1,6 @@
 #include "mts/mts.h"
 #include "bullet/blast.h"
-#include "game/game.h"
+#include "game.h"
 #include "okajima/blurpure.h"
 #include "okajima/red_alrt.h"
 

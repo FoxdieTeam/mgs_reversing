@@ -2,10 +2,10 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "libhzd.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 typedef struct _Work

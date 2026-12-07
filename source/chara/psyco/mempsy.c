@@ -3,11 +3,11 @@
 #include "mts/mts.h"    // for cprintf
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"         // for NewHumanShadow

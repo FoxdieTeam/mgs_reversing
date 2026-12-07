@@ -1,8 +1,8 @@
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "okajima/bullet.h"     // for NewBulletEx
 #include "okajima/blood.h"      // for NewBlood

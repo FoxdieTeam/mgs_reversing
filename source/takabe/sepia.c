@@ -2,8 +2,8 @@
 
 #include "mgstype.h"
 #include "takabe/goggle.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
+#include "libdg.h"
+#include "libgv.h"
 
 typedef struct SepiaPrims
 {

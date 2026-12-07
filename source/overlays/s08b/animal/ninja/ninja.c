@@ -1,11 +1,11 @@
 #include "mgstype.h"
 #include "takabe/cinema.h"
 #include "chara/snake/sna_init.h"
-#include "game/game.h"
+#include "game.h"
 #include "game/jimctrl.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "libgv/libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "libgv.h"
 #include "menu/menuman.h"
 #include "mts/mts.h" // for fprintf
 
