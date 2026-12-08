@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "game/game.h"
+#include "game.h"
 #include "game/jimctrl.h"
-#include "libdg/libdg.h"
+#include "libdg.h"
 #include "menu/menuman.h"
 #include "mts/taskid.h"
 

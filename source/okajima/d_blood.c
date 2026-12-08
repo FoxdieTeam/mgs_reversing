@@ -3,8 +3,8 @@
 
 #include "mgstype.h"
 #include "strcode.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

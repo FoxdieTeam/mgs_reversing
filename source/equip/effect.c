@@ -1,5 +1,5 @@
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 
 #define TEX_COPY_SIZE   (sizeof(DG_TEX) - offsetof(DG_TEX, used))
 

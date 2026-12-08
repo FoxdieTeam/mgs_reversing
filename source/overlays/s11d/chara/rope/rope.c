@@ -1,9 +1,9 @@
 #include "mgstype.h"
 #include "game/camera.h"
-#include "game/game.h"
+#include "game.h"
 #include "game/vibrate.h"
-#include "libgcl/libgcl.h"
-#include "libhzd/libhzd.h"
+#include "libgcl.h"
+#include "libhzd.h"
 #include "okajima/blood.h"
 
 typedef struct _Work

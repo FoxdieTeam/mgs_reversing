@@ -6,8 +6,8 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 TARGET *target_800BDF00;
 

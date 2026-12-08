@@ -1,29 +1,23 @@
-#include "camshake.h"
-
 #include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 /*----------------------------------------------------------------*/
 
-typedef struct _Work
-{
-    GV_ACT  actor;
-    int     map;        //0x20
-    int     name;       //0x24
-    SVECTOR pos;        //0x28
-    int     radius;     //0x30
-    int     strength;   //0x34
-    int     time;       //0x38
-    int     time2;      //0x3C
-    int     count;      //0x40
-    int     pad;        //0x44
+typedef struct _Work {
+    GV_ACT      actor;
+    int         map;
+    int         name;
+    SVECTOR     pos;
+    int         radius;
+    int         strength;
+    int         time;
+    int         time2;
+    int         count;
+    int         pad;
 } Work;
 
 /*----------------------------------------------------------------*/
@@ -38,8 +32,7 @@ static void Act( Work *work )
     GM_SetCurrentMap( work->map );
     work->count--;
 
-    if ( work->count < 0 )
-    {
+    if ( work->count < 0 ) {
         GV_DestroyActor( &( work->actor ) );
         return;
     }
@@ -90,15 +83,14 @@ static int GetResources_S( Work *work, int name, int where )
 
 /*----------------------------------------------------------------*/
 
-void *NewCameraShake(int name, int where, int argc, char **argv)
+void *NewCameraShake( int name, int where )
 {
     Work *work ;
 
     work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) ) ;
     if ( work != NULL ) {
         GV_SetNamedActor( &( work->actor ), Act, Die, "camshake.c" );
-        if ( GetResources_S( work, name, where ) < 0 )
-        {
+        if ( GetResources_S( work, name, where ) < 0 ) {
             GV_DestroyActor( &( work->actor ) );
             return NULL;
         }

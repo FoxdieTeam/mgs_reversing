@@ -1,8 +1,8 @@
 #include "wolf2.h"
 
-#include "game/game.h"
+#include "game.h"
 #include "game/camera.h"
-#include "libgcl/libgcl.h"
+#include "libgcl.h"
 #include "okajima/blood.h"
 #include "okajima/bullet.h"
 #include "weapon/weapon.h"

@@ -2,9 +2,9 @@
 #include "wt_view.h"    // for NewWaterView2
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 extern int      tenage_ctrls_count_800BDD70;

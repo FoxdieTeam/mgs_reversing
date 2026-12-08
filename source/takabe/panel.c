@@ -1,13 +1,13 @@
 #include "panel.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "takabe/thing.h"       // for THING_Gcl_*
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -130,7 +130,7 @@ void PanelAct_800D1E58(Work *work)
         PanelTexPack_800D1BD0(work->prim->packs[1], work->tex, 1, work);
 
         AN_PanelSmoke(&work->pos);
-        NewSpark2_800CA714(&work->world);
+        NewSpark2(&work->world);
         GM_SeSet(&work->pos, SE_ELECTRIC_PANEL);
 
         work->f86 = 1;

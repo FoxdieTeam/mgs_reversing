@@ -1,8 +1,8 @@
 #include "info.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 
 typedef struct _InfoWork
 {

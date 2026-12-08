@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "game.h"
 
 /* ---------------------------------------------------------------- */
 

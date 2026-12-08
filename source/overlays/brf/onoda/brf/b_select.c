@@ -1,5 +1,5 @@
-#include "game/game.h"
-#include "libfs/libfs.h"
+#include "game.h"
+#include "libfs.h"
 #include "mts/mts.h"
 
 #include <stdio.h>

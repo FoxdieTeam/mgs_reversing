@@ -1,7 +1,7 @@
 #ifndef __MGS_ANIMAL_MERYL3_H__
 #define __MGS_ANIMAL_MERYL3_H__
 
-#include "game/game.h"
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

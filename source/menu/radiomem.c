@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "mgstype.h"
 #include "menuman.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/radio.h"
 
 typedef struct RadioCodecStru_800ABB98

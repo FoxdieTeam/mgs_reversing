@@ -12,16 +12,33 @@ extern "C" {
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libdg/libdg.h"    // for VECTOREX
+#include "libdg.h"      // for VECTOREX
+#include "libhzd.h"
+
+/******************************************************************************
+ * definitions and typedefs and structures
+ */
+
+typedef struct tagRAY
+{
+    VECTOREX pos;
+    VECTOREX dir;
+} RAY, *PRAY, *LPRAY;
 
 /******************************************************************************
  * prototypes
  */
 
 /* unknown1.c */
-void sub_8007F06C(VECTOREX *param_1, VECTOR *param_2, VECTOR *param_3);
-void sub_8007F0D0(VECTOR *out, VECTOR *a, VECTOR *b, VECTOR *c);
-VECTOR *sub_8007F1DC(VECTOR *out, VECTOREX *arg1, VECTOR *arg2);
+void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
+void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld);
+
+void CreateRay(LPRAY lpRay, VECTOR *lpvectFrom, VECTOR *lpvectTo);
+void CreateCullPlane(VECTOR *lpvectPlane, VECTOR *lpvect1, VECTOR *lpvect2, VECTOR *lpvect3);
+VECTOR *PlaneTest(VECTOR *lpvectRes, LPRAY lpRay, VECTOR *lpvectPlane);
+
+/* unknown2.c */
+void GetHazard2(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
 
 #ifdef __cplusplus
 }

@@ -1,9 +1,9 @@
 #include "shakemdl.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "takabe/thing.h"
 #include "strcode.h"
 

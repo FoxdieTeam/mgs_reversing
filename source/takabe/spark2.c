@@ -1,9 +1,9 @@
 #include "spark2.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgv.h"
+#include "game.h"
 
 typedef struct _Spark2Work
 {
@@ -234,7 +234,7 @@ int s03e_spark2_800CA55C(Spark2Work *work, MATRIX *world)
     return 0;
 }
 
-void *NewSpark2_800CA714(MATRIX *world)
+void *NewSpark2(MATRIX *world)
 {
     Spark2Work *work;
 

@@ -5,10 +5,10 @@
 #include "mgstype.h"
 #include "radar.h"
 #include "mts/mts.h" // for fprintf
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 
 static u_char SECTION(".bss") PrimBuffer[2][8192];
 

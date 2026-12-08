@@ -1,12 +1,12 @@
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "mgstype.h"
 #include "takabe/thing.h"
 
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -76,7 +76,7 @@ static void Act(Work *work)
             work->body.objs->objs[0].model = work->kmd->models;
 
             AN_PanelSmoke(center);
-            NewSpark2_800CA714(&work->world);
+            NewSpark2(&work->world);
             GM_SeSet(center, 184);
 
             if (work->proc_id != 0)

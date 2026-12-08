@@ -5,10 +5,10 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "anime/animconv/anime.h"
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 /*---------------------------------------------------------------------------*/

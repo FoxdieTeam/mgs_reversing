@@ -109,7 +109,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x6a4c, NULL },   //  CHARA_BLOOD_POOL2,  /* chara 血溜り２ */
     { 0x9093, NULL },   //  CHARA_BLUR,         /* chara ブラー */
     { 0xf74b, NULL },   //  CHARA_BOXALL,       /* chara 全部箱 */
-    { 0x32fc, NULL },   //  CHARA_BREAK_OBJECT,
+    { 0x32fc, NULL },   //  CHARA_BREAK_OBJECT, /* chara 破壊オブジェクト */
     { 0x6471, NULL },   //  CHARA_BUTTONCHECK,  /* chara ボタンチェッカー */
     { 0x1a02, NULL },   //  CHARA_BUBBLE,       /* chara 泡 */
     { 0x93b6, NULL },   //  CHARA_B_SELECT,
@@ -118,7 +118,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x56cc, NULL },   //  CHARA_CAMERA2,      /* chara カメラ２ */
     { 0xa9c5, NULL },   //  CHARA_CAMERAGUN,    /* chara カメラ付随ガン */
     { 0x7bc2, NULL },   //  CHARA_CAMERASHAKE,  /* chara カメラ揺らし */
-    { 0xb99f, NULL },   //  CHARA_CAPE,
+    { 0xb99f, NULL },   //  CHARA_CAPE,         /* chara マント */
     { 0x51c6, NULL },   //  CHARA_CAT_IN,       /* chara カットインカメラ */
     { 0xf722, NULL },   //  CHARA_CDCHANGE,     /* chara ＣＤ交換 */
     { 0x43a0, NULL },   //  CHARA_CENSOR,       /* chara 赤外線センサー */
@@ -252,7 +252,7 @@ CHARA _StageCharacterEntries[] = {
     { 0x9c6c, NULL },   //  CHARA_PK_GATE,      /* chara 駐車場ゲート */
     { 0xb47a, NULL },   //  CHARA_PK_JEEP,      /* chara 駐車ジープ */
     { 0x9bc2, NULL },   //  CHARA_PLASMA,       /* chara プラズマ */
-    { 0xfc0b, NULL },   //  CHARA_FLR_SPA,
+    { 0xfc0b, NULL },   //  CHARA_FLR_SPA,      /* chara 床タイプスパーク */
     { 0x3ad2, NULL },   //  CHARA_3AD2,
     { 0xcc89, NULL },   //  CHARA_BG_HEX_P,
     { 0x6d1b, NULL },   //  CHARA_PREOPE,

@@ -1,9 +1,9 @@
 #include "splash3.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 
 typedef struct _Splash3Work
 {

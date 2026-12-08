@@ -1,13 +1,13 @@
 #include "ninja.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "equip/equip.h"
 
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 #include "takabe/cineutil.h"    // for OpenCinemaScreen, etc.
 
 typedef struct _Work
@@ -93,7 +93,7 @@ static void Update(Work *work, int timer)
             svec2.vy = 1500;
             DG_SetPos2(&svec2, &svec1);
             ReadRotMatrix(&rot);
-            NewSpark2_800CA714(&rot);
+            NewSpark2(&rot);
             svec2.vx -= 250;
             AN_Unknown_800CCA40(&svec2);
         }

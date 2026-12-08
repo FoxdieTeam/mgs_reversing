@@ -11,16 +11,13 @@
 /* end-of-table marker */
 #define CHARA_END               { 0, NULL }
 
-// NOTE: These names should be kept in sync with the CHARAID_xxx defines
-// in charaid.h as those are aliases for the 'class_id' field constants.
-
 // TODO: We don't really need the source path listed for CHARA entries
 // with decompiled functions (listing it next to the extern declaration
 // is enough). Please don't remove the GV_StrCode("...") part, though.
 
 #define CHARA_10A_DEMO          { 0x40e9, ? }                       // okajima/10a_demo.c
 #define CHARA_S11_OBJS          { 0xe068, NewStage11Objects }       // GV_StrCode("コントロールＳ１１物") okajima/s11_objs.c
-#define CHARA_11B_DEMO          { 0xd53c, ? }                       // okajima/11b_demo.c
+#define CHARA_11B_DEMO          { 0xd53c, NewStage11BDemo }         // okajima/11b_demo.c
 #define CHARA_11G_DEMO          { 0x153e, NewStage11GDemo }         // okajima/11g_demo.c
 #define CHARA_9FFD_2ND          { 0x9ffd, GM_SetSecondAvailable }   // game/second.c
 #define CHARA_2D0A_2ND          { 0x2d0a, NewSecond }               // game/second.c
@@ -40,7 +37,7 @@
 #define CHARA_BLOOD_POOL2       { 0x6a4c, NewBloodBl }              // GV_StrCode("血溜り２") okajima/blood_bl.c
 #define CHARA_BLUR              { 0x9093, ? }                       // GV_StrCode("ブラー") ???
 #define CHARA_BOXALL            { 0xf74b, NewAllItemBox }           // GV_StrCode("全部箱") chara/torture/boxall.c
-#define CHARA_BREAK_OBJECT      { 0x32fc, NewBreakObject }          // takabe/breakobj.c
+#define CHARA_BREAK_OBJECT      { 0x32fc, NewBreakObject }          // GV_StrCode("破壊オブジェクト") takabe/breakobj.c
 #define CHARA_BUTTONCHECK       { 0x6471, NewButtonCheckerSet }     // GV_StrCode("ボタンチェッカー") takabe/btn_chk.c
 #define CHARA_BUBBLE            { 0x1a02, NewBubbleS }              // GV_StrCode("泡") okajima/bubble_s.c
 #define CHARA_B_SELECT          { 0x93b6, ? }                       // onoda/brf/b_select.c
@@ -49,7 +46,7 @@
 #define CHARA_CAMERA2           { 0x56cc, NewCamera2Set }           // GV_StrCode("カメラ２") enemy/camera2.c
 #define CHARA_CAMERAGUN         { 0xa9c5, NewGunCamera }            // GV_StrCode("カメラ付随ガン") okajima/guncame.c
 #define CHARA_CAMERASHAKE       { 0x7bc2, NewCameraShake }          // GV_StrCode("カメラ揺らし") takabe/camshake.c
-#define CHARA_CAPE              { 0xb99f, NewCape }                 // onoda/s04b/cape.c
+#define CHARA_CAPE              { 0xb99f, NewCape }                 // GV_StrCode("マント") onoda/s04b/cape.c
 #define CHARA_CAT_IN            { 0x51c6, NewCutInCameraSet }       // GV_StrCode("カットインカメラ") takabe/cat_in.c
 #define CHARA_CDCHANGE          { 0xf722, NewCdChange }             // GV_StrCode("ＣＤ交換") onoda/change/change.c
 #define CHARA_CENSOR            { 0x43a0, NewIrSensor }             // GV_StrCode("赤外線センサー") takabe/ir_cens.c
@@ -185,7 +182,7 @@
 #define CHARA_PK_GATE           { 0x9c6c, ? }                       // GV_StrCode("駐車場ゲート") takabe/pk_gate.c
 #define CHARA_PK_JEEP           { 0xb47a, ? }                       // GV_StrCode("駐車ジープ") takabe/pjeep.c
 #define CHARA_PLASMA            { 0x9bc2, NewPlasmaGcl }            // GV_StrCode("プラズマ") okajima/plasma.c
-#define CHARA_FLR_SPA           { 0xfc0b, NewFloorSpark }           // okajima/flr_spa.c
+#define CHARA_FLR_SPA           { 0xfc0b, NewFloorSpark }           // GV_StrCode("床タイプスパーク") okajima/flr_spa.c
 #define CHARA_3AD2              { 0x3ad2, ? }                       // ???
 #define CHARA_BG_HEX_P          { 0xcc89, ? }                       // okajima/photo/bg_hex_p.c (PC-ONLY)
 #define CHARA_PREOPE            { 0x6d1b, NewPreviousOperation }    // onoda/preope/preope.c
@@ -196,7 +193,7 @@
 #define CHARA_PSYCHOMANTIS      { 0xa76f, NewPsychoMantis }         // GV_StrCode("サイコマンティス") chara/psyco/psyco.c
 #define CHARA_PSYCHOMERYL       { 0xf4b0, NewPsychoMeryl }          // GV_StrCode("サイコメリル") chara/meryl07b/meryl07b.c
 #define CHARA_PSYOBJ            { 0x710d, NewPsychoObject }         // GV_StrCode("サイコ物体") chara/psyco/psyobj.c
-#define CHARA_PUTHZD            { 0x91aa, ? }                       // takabe/puthzd.c
+#define CHARA_PUTHZD            { 0x91aa, NewPutHazard }            // takabe/puthzd.c
 #define CHARA_PILOTLAMP         { 0x169c, NewPilotLamp }            // GV_StrCode("パイロットランプ") okajima/p_lamp.c
 #define CHARA_RADARPOINT        { 0x5147, NewPoint }                // GV_StrCode("レーダーポイント") game/point.c
 #define CHARA_ITEM_DOT          { 0x917b, NewItemDot }              // okajima/item_dot.c
@@ -362,10 +359,10 @@
 #define DEMO_OCEROTTEBULLETSMOKE { 0x0036, NewAnime_8005E6A4 }      // --> anime/animconv/anime.c
 #define DEMO_ENVIRONMENTLIGHT   { 0x0037, NewRedAlert2 }            // okajima/red_alrt.c
 #define DEMO_ENVIRONMENTLIGHT2  { 0x0038, RedAlert_800C4F48 }       // okajima/red_alrt.c
-#define DEMO_CRASHSMOKE         { 0x0039, ? }                       // okajima/crsh_smk.c
+#define DEMO_CRASHSMOKE         { 0x0039, NewCrashSmoke }           // okajima/crsh_smk.c
 #define DEMO_CELOFAN            { 0x003a, ? }                       // kojo/celofan.c (PC-ONLY)
-#define DEMO_INVERSLIGHT        { 0x003b, ? }                       // kojo/inverlt.c
-#define DEMO_SPACK              { 0x003c, NewSpark2_800CA714 }      // takabe/spark2.c
+#define DEMO_INVERSLIGHT        { 0x003b, NewInverseLight }         // kojo/inverlt.c
+#define DEMO_SPACK              { 0x003c, NewSpark2 }               // takabe/spark2.c
 #define DEMO_SPACK2             { 0x003d, NewSpark }                // okajima/spark.c
 #define DEMO_STEAMEXPLOSION     { 0x003e, ? }                       // --> anime/animconv/anime.c
 #define DEMO_INVERSLIGHT2       { 0x003f, NewInverseLight2 }        // kojo/inverlt2.c
@@ -483,12 +480,14 @@ extern NEWCHARA NewVrWindow;                    /* koba/vr/vrwindow.c           
 extern NEWCHARA NewBloodDrip;                   /* kojo/blooddrp.c              */
 extern NEWCHARA NewFamasLight;                  /* kojo/famaslit.c              */
 extern NEWCHARA NewHindBoss;                    /* kojo/hind.c                  */
+extern NEWCHARA NewInverseLight;                /* kojo/inverlt.c               */
 extern NEWCHARA NewInverseLight2;               /* kojo/inverlt2.c              */
 extern NEWCHARA NewM1E1;                        /* kojo/m1e1.c                  */
 extern NEWCHARA NewM1E1Camera;                  /* kojo/m1e1came.c              */
 extern NEWCHARA NewM1E1Smoke;                   /* kojo/m1e1smke.c              */
 extern NEWCHARA NewSnowStorm;                   /* kojo/sstorm.c                */
 extern NEWCHARA NewLoadData;                    /* menu/mload.c                 */
+extern NEWCHARA NewStage11BDemo;                /* okajima/11b_demo.c           */
 extern NEWCHARA NewStage11GDemo;                /* okajima/11g_demo.c           */
 extern NEWCHARA NewBlinkTexture;                /* okajima/blink_tx.c           */
 extern NEWCHARA NewBlood;                       /* okajima/blood.c              */
@@ -503,6 +502,7 @@ extern NEWCHARA NewBubbleS;                     /* okajima/bubble_s.c           
 extern NEWCHARA NewBubbleT;                     /* okajima/bubble_t.c           */
 extern NEWCHARA NewBulletEx;                    /* okajima/bullet.c             */
 extern NEWCHARA NewCrane;                       /* okajima/crane.c              */
+extern NEWCHARA NewCrashSmoke;                  /* okajima/crsh_smk.c           */
 extern NEWCHARA NewKetchap_s;                   /* okajima/d_bloods.c           */
 extern NEWCHARA NewDeathSpark;                  /* okajima/death_sp.c           */
 extern NEWCHARA NewDog;                         /* okajima/dog/dog.c            */
@@ -596,6 +596,7 @@ extern NEWCHARA NewPanel;                       /* takabe/panel.c               
 extern NEWCHARA NewPanel2;                      /* takabe/panel2.c              */
 extern NEWCHARA NewPaper;                       /* takabe/paper.c               */
 extern NEWCHARA NewPutObject;                   /* takabe/put_obj.c             */
+extern NEWCHARA NewPutHazard;                   /* takabe/puthzd.c              */
 extern NEWCHARA NewRasen2;                      /* takabe/rasen.c               */
 extern NEWCHARA NewRasenElevator;               /* takabe/rasen_el.c            */
 extern NEWCHARA NewRipples;                     /* takabe/ripples.c             */
@@ -604,7 +605,7 @@ extern NEWCHARA NewSepia_800C4F9C;              /* takabe/sepia.c               
 extern NEWCHARA NewSepia_800C5214;              /* takabe/sepia.c               */
 extern NEWCHARA NewShakeModelGCL;               /* takabe/shakemdl.c            */
 extern NEWCHARA NewShutter;                     /* takabe/shuter.c              */
-extern NEWCHARA NewSpark2_800CA714;             /* takabe/spark2.c              */
+extern NEWCHARA NewSpark2;                      /* takabe/spark2.c              */
 extern NEWCHARA NewSubEfct_800CCB10;            /* takabe/sub_efct.c            */
 extern NEWCHARA NewTelop2;                      /* takabe/telop.c               */
 extern NEWCHARA NewTelopSet;                    /* takabe/telop.c               */

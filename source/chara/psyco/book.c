@@ -1,7 +1,7 @@
 #include "psyco.h"
 
 #include <stdio.h>
-#include "game/game.h"
+#include "game.h"
 
 typedef struct _Work {
     GV_ACT  actor;

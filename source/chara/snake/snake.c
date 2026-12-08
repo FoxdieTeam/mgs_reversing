@@ -6,7 +6,7 @@
 #include "chara/snake/sna_init.h"
 #endif
 
-#include "game/game.h"
+#include "game.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_COLLIDE )
 

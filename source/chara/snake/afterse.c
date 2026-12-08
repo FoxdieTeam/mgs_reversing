@@ -1,8 +1,8 @@
 #include "afterse.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "game.h"
 
 typedef struct _Work
 {

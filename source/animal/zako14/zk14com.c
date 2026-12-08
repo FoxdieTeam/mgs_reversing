@@ -2,7 +2,7 @@
 #include "zako.h"
 
 #include "mts/mts.h" // for fprintf
-#include "libgcl/libgcl.h"
+#include "libgcl.h"
 
 /*---------------------------------------------------------------------------*/
 

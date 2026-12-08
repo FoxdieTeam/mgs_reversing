@@ -8,12 +8,12 @@
 
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "libgcl.h"
 #include "font/font.h"
-#include "game/game.h"
+#include "game.h"
 
 #include "met_logo.h"   // for NewMetalGearLogo
 #include "safety.h"     // for Safety_*

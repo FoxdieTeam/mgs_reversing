@@ -233,6 +233,13 @@ ninja.rule("psyq_asmpsx_assemble", "$psyq_asmpsx_44_exe /l /q $in,$out", "Assemb
 ninja.newline()
 
 includes = "-I " + args.psyq_path + "$psx_incdir" + " -I $src_dir" + " -I $src_dir/include"
+# Search "system" and "game" library paths
+includes += " -I $src_dir/libgv"
+includes += " -I $src_dir/libdg"
+includes += " -I $src_dir/libfs"
+includes += " -I $src_dir/libhzd"
+includes += " -I $src_dir/libgcl"
+includes += " -I $src_dir/game"
 
 ninja.rule("psyq_c_preprocess_44", "$psyq_c_preprocessor_44_exe -undef -D__GNUC__=2 -D__OPTIMIZE__ " + includes + " -lang-c -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D__CHAR_UNSIGNED__ -D_LANGUAGE_C -DLANGUAGE_C $in $out", "Preprocess $in -> $out")
 ninja.newline()
@@ -559,12 +566,12 @@ def gen_build_target(targetName):
         "s09a", "s09ar",
         #"s10a", #"s10ar",
         "s11a",
-        #"s11b",
+        "s11b",
         "s11c",
         "s11d",
         "s11e",
         "s11g",
-        #"s11h",
+        "s11h",
         "s11i",
         "s12a",
         "s12b",

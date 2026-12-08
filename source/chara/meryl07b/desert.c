@@ -1,5 +1,5 @@
 #include "anime/animconv/anime.h"
-#include "game/game.h"
+#include "game.h"
 #include "okajima/bullet.h"
 
 /*---------------------------------------------------------------------------*/

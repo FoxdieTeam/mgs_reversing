@@ -4,7 +4,7 @@
 
 #include <stdio.h>
 #include "mts/mts.h" // for fprintf
-#include "libgcl/libgcl.h"
+#include "libgcl.h"
 #include "strcode.h"
 #include "chara/snake/shadow.h"
 #include "enemy/glight.h"

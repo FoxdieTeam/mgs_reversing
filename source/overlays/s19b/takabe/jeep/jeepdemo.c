@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 #include "game/camera.h"
 #include "takabe/cinema.h"
 

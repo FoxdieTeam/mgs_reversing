@@ -1,10 +1,10 @@
 #include "fadeio.h"
 
 #include "mgstype.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "libgv/libgv.h"
-#include "game/game.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "libgv.h"
+#include "game.h"
 #include "takabe/thing.h"
 #include "strcode.h"
 

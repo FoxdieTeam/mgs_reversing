@@ -14,10 +14,10 @@
 #include <libsn.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libfs.h"
+#include "libgcl.h"
 
 #include "demo.h"
 #include "demo_.h"

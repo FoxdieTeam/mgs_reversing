@@ -1,7 +1,7 @@
 #ifndef __MGS_TAKABE_GOGGLEIR_H__
 #define __MGS_TAKABE_GOGGLEIR_H__
 
-#include "game/game.h"
+#include "game.h"
 
 // thermal goggles (screen effect)
 

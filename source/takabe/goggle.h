@@ -1,7 +1,7 @@
 #ifndef __MGS_TAKABE_GOGGLE_H__
 #define __MGS_TAKABE_GOGGLE_H__
 
-#include "game/game.h"
+#include "game.h"
 
 // night vision goggles (screen effect)
 

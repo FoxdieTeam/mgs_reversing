@@ -5,8 +5,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-#include "libdg/libdg.h"
-#include "libgv/libgv.h"
+#include "libdg.h"
+#include "libgv.h"
 
 typedef struct BLAST_DATA
 {

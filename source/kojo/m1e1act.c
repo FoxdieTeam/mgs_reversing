@@ -14,7 +14,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game/game.h"
+#include "game.h"
 
 #include "common.h"
 #include "m1e1.h"
@@ -32,8 +32,7 @@ extern int   s05a_dword_800C3630;
 extern int   s05a_dword_800C3634;
 extern int   s05a_dword_800C3638;
 
-extern void GetHazard2(HZD_SEG *seg, HZD_FLR *flr, MATRIX *pTransform,
-                         SVECTOR *pMin, SVECTOR *pMax);
+extern void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
 extern void AN_Smoke_800CE08C(SVECTOR *pos);
 extern void *NewM1E1Shell(int nName, MATRIX *lpWorld, int nSide, SVECTOR *lpsvectTarget, int nVital, int nLength, int nSpeed, int *lpnResult);
 extern void *NewM1E1Soldier(LPM1E1ACT lpParent);
@@ -2327,14 +2326,14 @@ void s05a_800DACF0(LPM1E1ACT lpAct)
     lpAct->copy1 = lpAct->hzdBlock[1].flr[1];
     lpAct->copy2 = lpAct->hzdBlock[4].flr[1];
 
-    GetHazard2(lpAct->hzdBlock[0].seg, lpAct->hzdBlock[0].flr,
+    GetHazard(lpAct->hzdBlock[0].seg, lpAct->hzdBlock[0].flr,
         &lpAct->objBody.objs->objs[1].world, &lpAct->bbox[0], &lpAct->bbox[1]);
-    GetHazard2(lpAct->hzdBlock[1].seg, lpAct->hzdBlock[1].flr,
+    GetHazard(lpAct->hzdBlock[1].seg, lpAct->hzdBlock[1].flr,
         &lpAct->objBody.objs->objs[2].world, &lpAct->bbox[2], &lpAct->bbox[3]);
-    GetHazard2(lpAct->hzdBlock[2].seg, lpAct->hzdBlock[2].flr,
+    GetHazard(lpAct->hzdBlock[2].seg, lpAct->hzdBlock[2].flr,
         &lpAct->objLeftCater[0].objs->objs[0].world, &lpAct->bbox[4], &lpAct->bbox[5]);
-    GetHazard2(lpAct->hzdBlock[3].seg, lpAct->hzdBlock[3].flr,
+    GetHazard(lpAct->hzdBlock[3].seg, lpAct->hzdBlock[3].flr,
         &lpAct->objRightCater[0].objs->objs[0].world, &lpAct->bbox[6], &lpAct->bbox[7]);
-    GetHazard2(lpAct->hzdBlock[4].seg, lpAct->hzdBlock[4].flr,
+    GetHazard(lpAct->hzdBlock[4].seg, lpAct->hzdBlock[4].flr,
         &lpAct->objBody.objs->objs[3].world, &lpAct->bbox[8], &lpAct->bbox[9]);
 }

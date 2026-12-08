@@ -8,11 +8,11 @@
 #include <libpress.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libfs/libfs.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libfs.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "sound/sd_cli.h"
 #include "mts/mts.h"
 #include "mts/mts_pad.h"

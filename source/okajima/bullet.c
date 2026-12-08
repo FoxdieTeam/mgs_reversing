@@ -5,10 +5,10 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libhzd.h"
+#include "game.h"
 #include "anime/animconv/anime.h"
 
 #include "okajima/spark.h"      // for NewSpark

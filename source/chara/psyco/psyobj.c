@@ -1,8 +1,8 @@
 #include "psyco.h"
 
 #include "anime/animconv/anime.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgcl.h"
+#include "game.h"
 #include "okajima/spark.h"
 
 /*---------------------------------------------------------------------------*/

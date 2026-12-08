@@ -7,10 +7,10 @@
 
 #include "mgstype.h"
 #include "mts/mts.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "bullet/blast.h"
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 static int SECTION(".bss") dword_800BDF98;

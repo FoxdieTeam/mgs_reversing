@@ -5,9 +5,9 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
 #include "menu/menuman.h"
 #include "strcode.h"
 

@@ -6,7 +6,7 @@
 
 #include "libdg.h"
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "menu/menuman.h"
 
 /*** data ***/

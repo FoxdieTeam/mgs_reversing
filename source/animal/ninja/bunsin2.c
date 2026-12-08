@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 
 #define BODY_DATA GV_StrCode("njatrans")
 #define BODY_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )

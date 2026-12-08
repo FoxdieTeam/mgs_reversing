@@ -1,12 +1,12 @@
 #include "flr_spa.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libgcl.h"
+#include "game.h"
 
 #include "okajima/plasma_h.h"   // for NewPlasmaH
-#include "takabe/spark2.h"      // for NewSpark2_800CA714
+#include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
 {
@@ -153,7 +153,7 @@ void FlrSpaMain_800D0A90(Work *work)
             world.t[1] = work->pos1.vy;
             world.t[2] = LERP(work->pos1.vz, work->pos2.vz, GV_RandU(4096));
 
-            NewSpark2_800CA714(&world);
+            NewSpark2(&world);
         }
     }
 }

@@ -9,13 +9,13 @@
 #include "mts/taskid.h"
 #include "sound/sd_cli.h"
 
-#include "libgv/libgv.h"
-#include "libfs/libfs.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "libhzd/libhzd.h"
+#include "libgv.h"
+#include "libfs.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "libhzd.h"
 #include "memcard/memcard.h"
-#include "game/game.h"
+#include "game.h"
 
 unsigned int _ramsize = 0x200000; //  2MB RAM size
 unsigned int _stacksize = 0x8000; // 32KB stack size

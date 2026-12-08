@@ -1,9 +1,26 @@
-#ifndef __MGS_KOJO_HIND_H__
-#define __MGS_KOJO_HIND_H__
+#ifndef _INC_HIND
+#define _INC_HIND
 
-#include "game/game.h"
+#ifdef __cplusplus
+extern "C" {
+#endif  /* __cplusplus */
 
-typedef struct HindWork
+/******************************************************************************
+ * included
+ */
+
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
+#include "common.h"
+
+/******************************************************************************
+ * definitions and typedefs and structures
+ */
+
+typedef struct tagHINDACT
 {
     GV_ACT        actor;
     CONTROL       control;
@@ -79,11 +96,11 @@ typedef struct HindWork
     int           field_508;
     int           field_50C;
     int           field_510;
-    int           field_514;
-    VECTOR        field_518;
-    VECTOR        field_528;
-    VECTOR        field_538;
-    VECTOR        field_548;
+    int           nCullDis;
+    VECTOR        cullPlaneLeft;
+    VECTOR        cullPlaneRight;
+    VECTOR        cullPlaneTop;
+    VECTOR        cullPlaneBottom;
     int           field_558;
     int           field_55C;
     int           field_560;
@@ -121,7 +138,7 @@ typedef struct HindWork
     SVECTOR       field_65C;
     SVECTOR       field_664;
     int           field_66C;
-    int           field_670;
+    int           nMissileScale;
 
 // clang-format off
     int     nMissileDemoMode;     /* 動くミサイル用デモ */
@@ -159,20 +176,16 @@ typedef struct HindWork
     GV_ACT  *field_8E4;
     GV_ACT  *field_8E8;
     int      field_8EC;
-    int      field_8F0;
+    int      nSnowProc;
     int      last_item;
     int      last_weapon;
     int      field_8FC;
     int      field_900;
     int      field_904;
-    int      field_908;
-    int      field_90C;
-    int      field_910;
-    int      field_914;
-    int      field_918;
-    int      field_91C;
-    int      field_920;
-    int      field_924;
+    SVECTOR  field_908;
+    SVECTOR  field_910;
+    SVECTOR  field_918;
+    SVECTOR  field_920;
     int      field_928;
     int      field_92C;
     int      field_930;
@@ -188,13 +201,23 @@ typedef struct HindWork
     int      field_958;
     int      field_95C;
     int      field_960;
-    int      field_964;
-    int      field_968;
+    SVECTOR  field_964;
     int      field_96C;
     SVECTOR  field_970[32];
     SVECTOR *field_A70;
     int      field_A74;
     SVECTOR  field_A78;
-} HindWork;
+} HINDACT, *PHINDACT, *LPHINDACT;
 
-#endif // __MGS_KOJO_HIND_H__
+/******************************************************************************
+ * prototypes
+ */
+
+/* hind.c */
+void* NewHindBoss(int nName, int nMap);
+
+#ifdef __cplusplus
+}
+#endif  /* __cplusplus */
+
+#endif  /* _INC_HIND */

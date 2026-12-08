@@ -6,8 +6,8 @@
 #include <libetc.h>
 
 #include "mts/mts.h"
-#include "libfs/libfs.h"
-#include "libgcl/libgcl.h"
+#include "libfs.h"
+#include "libgcl.h"
 
 /* in safechk.obj */
 extern int SafetyCheck( int, int, int );

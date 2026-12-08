@@ -247,7 +247,7 @@
     include "{{OBJ_DIR}}\libsio\dummy.obj"
 
 {% if DEV_EXE %}
-    include "{{OBJ_DIR}}\contrib\dev\overlay_table.obj"
+    include "{{OBJ_DIR}}\contrib\dev\_stage.obj"
     include "{{OBJ_DIR}}\game\select.obj"
     include "{{OBJ_DIR}}\takabe\vib_edit.obj"
     include "{{OBJ_DIR}}\takabe\sepia.obj"
@@ -353,9 +353,11 @@ overlay   group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}.bin")
       OVERLAY == "s08a" or
       OVERLAY == "s08b" or OVERLAY == "s08br" or
       OVERLAY == "s08c" or OVERLAY == "s08cr" or
+      OVERLAY == "s11b" or
       OVERLAY == "s11c" or
       OVERLAY == "s11d" or
       OVERLAY == "s11g" or
+      OVERLAY == "s11h" or
       OVERLAY == "s15b" or
       OVERLAY == "s16b" or
       OVERLAY == "s20a" or OVERLAY == "s20ar" or
@@ -1684,10 +1686,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\wall_spa.obj", overlay
     include "{{OBJ_DIR}}\okajima\plasma.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\s11_objs.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\11g_demo.obj", overlay
+    include "{{OBJ_DIR}}\okajima\s11_objs.obj", overlay
+    include "{{OBJ_DIR}}\okajima\11g_demo.obj", overlay
     include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
     include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
@@ -1698,12 +1700,12 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
     include "{{OBJ_DIR}}\takabe\windcrcl.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\kojo\hind.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\kojo\hindact.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\kojo\hindbody.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\kojo\hindbody2.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\blastoff.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\unknown.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindact.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11g.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11h.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blastoff.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
 
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
@@ -2276,7 +2278,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\guncame.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\socom.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\mark.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s11g\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
     include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
     include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
@@ -2302,7 +2304,6 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\ripple.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1valc.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1sold.obj", overlay
-    include "{{OBJ_DIR}}\kojo\unknown3.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1came.obj", overlay
 
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
@@ -2639,6 +2640,82 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P34.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+;------------------------------------------------------------------------------
+{% elif OVERLAY == "s11h" %}
+    include "{{OBJ_DIR}}\stage\s11h.obj", overlay
+    include "{{OBJ_DIR}}\game\lamp.obj", overlay
+    include "{{OBJ_DIR}}\chara\snake\breath.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\breath.obj", overlay
+    include "{{OBJ_DIR}}\thing\snow.obj", overlay
+    include "{{OBJ_DIR}}\thing\sphere.obj", overlay
+    include "{{OBJ_DIR}}\enemy\wall.obj", overlay
+    include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blur.obj", overlay
+    include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\s11_objs.obj", overlay
+    include "{{OBJ_DIR}}\takabe\object.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\takabe\life_up.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
+    include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
+    include "{{OBJ_DIR}}\takabe\puthzd.obj", overlay
+    include "{{OBJ_DIR}}\kojo\inverlt.obj", overlay
+    include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindact.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11g.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11h.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blastoff.obj", overlay
+    include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
+
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+;------------------------------------------------------------------------------
+{% elif OVERLAY == "s11b" %}
+    include "{{OBJ_DIR}}\stage\s11b.obj", overlay
+    include "{{OBJ_DIR}}\game\lamp.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\breath.obj", overlay
+    include "{{OBJ_DIR}}\chara\snake\breath.obj", overlay
+    include "{{OBJ_DIR}}\thing\snow.obj", overlay
+    include "{{OBJ_DIR}}\thing\sphere.obj", overlay
+    include "{{OBJ_DIR}}\enemy\wall.obj", overlay
+    include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\crsh_smk.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\socom.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blur.obj", overlay
+    include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\11b_demo.obj", overlay
+    include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
+    include "{{OBJ_DIR}}\takabe\windcrcl.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
+    include "{{OBJ_DIR}}\kojo\inverlt.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindact.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11g.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hind11h.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blastoff.obj", overlay
+    include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
+
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% endif %}
 

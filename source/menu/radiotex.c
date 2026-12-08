@@ -4,7 +4,7 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 #include "menu/menuman.h"
 
 STATIC RECT rect_800AB6C8 = {768, 256, 256, 4};

@@ -1,7 +1,7 @@
 #include "mgstype.h"
-#include "game/game.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
+#include "game.h"
+#include "libgv.h"
+#include "libgcl.h"
 #include "strcode.h"
 
 /*---------------------------------------------------------------------------*/

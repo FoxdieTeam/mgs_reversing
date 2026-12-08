@@ -1,10 +1,10 @@
 #include "elc_damg.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libgcl.h"
 #include "takabe/thing.h"
-#include "game/game.h"
+#include "game.h"
 #include "chara/snake/sna_init.h"
 #include "strcode.h"
 

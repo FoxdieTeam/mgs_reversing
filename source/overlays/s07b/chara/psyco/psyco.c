@@ -2,20 +2,19 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "libgcl/libgcl.h"
-#include "game/game.h"
-#include "game/navi.h"
-#include "okajima/bullet.h"
-#include "takabe/cineutil.h"
-#include "menu/menuman.h"
+#include "game.h"
+#include "navi.h"
+#include "strcode.h"
+#include "strctrl.h"
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
 #include "equip/equip.h"
+#include "menu/menuman.h"
 #include "okajima/blood.h"
+#include "okajima/bullet.h"
+#include "takabe/cineutil.h"
 #include "takabe/fadeio.h"
 #include "takabe/sepia.h"
-#include "game/strctrl.h"
-#include "strcode.h"
 
 extern int book_alive;
 extern int chair_alive;

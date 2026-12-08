@@ -1,11 +1,7 @@
-#include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "game.h"
 #include "takabe/prim.h"
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     DG_PRIM *prim;

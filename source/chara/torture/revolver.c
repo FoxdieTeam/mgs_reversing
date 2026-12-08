@@ -4,10 +4,10 @@
 #include "mgstype.h"
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "strcode.h"
 
 #include "takabe/fadeio.h"      // for NewFadeInOut

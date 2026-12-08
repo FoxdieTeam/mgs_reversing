@@ -2,8 +2,8 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libgcl/libgcl.h"
+#include "libgv.h"
+#include "libgcl.h"
 #include "menu/menuman.h"
 
 /*---------------------------------------------------------------------------*/

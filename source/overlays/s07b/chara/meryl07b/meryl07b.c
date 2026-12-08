@@ -1,16 +1,16 @@
 #include <stdio.h>
 #include <string.h>
-#include "game/game.h"
-#include "game/vibrate.h"
-#include "game/navi.h"
-#include "menu/menuman.h"
-#include "chara/snake/shadow.h"
+#include "game.h"
+#include "navi.h"
+#include "strcode.h"
+#include "vibrate.h"
 #include "anime/animconv/anime.h"
+#include "chara/snake/shadow.h"
 #include "chara/snake/sna_init.h"
+#include "menu/menuman.h"
 #include "okajima/blood.h"
 #include "takabe/cineutil.h"
 #include "takabe/sepia.h"
-#include "strcode.h"
 
 void AN_Piyopiyo( SVECTOR *svec );
 void *NewBlurSet( int, int, int ); /* in okajima/blur.c, called with 3 args like torture.c */

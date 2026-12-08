@@ -1,4 +1,4 @@
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 typedef struct _JEEP_SYSTEM

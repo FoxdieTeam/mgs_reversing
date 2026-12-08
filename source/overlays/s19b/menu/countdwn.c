@@ -1,5 +1,5 @@
-#include "game/game.h"
-#include "libgcl/libgcl.h"
+#include "game.h"
+#include "libgcl.h"
 #include "menu/radar.h"
 #include "menu/radio.h"
 #include "strcode.h"

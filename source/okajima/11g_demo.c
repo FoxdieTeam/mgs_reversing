@@ -1,12 +1,10 @@
-#include "bullet/blast.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
 #include "mts/mts.h"
+#include "bullet/blast.h"
+#include "game.h"
 #include "okajima/blurpure.h"
 #include "okajima/red_alrt.h"
 
-typedef struct _Work
-{
+typedef struct _Work {
     /* 0x0000 */ GV_ACT   actor;
     /* 0x0020 */ int      name;
     /* 0x0024 */ int      map;
@@ -163,8 +161,42 @@ void s11g_11g_demo_800CB858(SVECTOR *pos, int se_id)
     GM_SeSetMode(pos, se_id, GM_SEMODE_BOMB);
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s11g/s11g_11g_demo_800CB878.s")
-void s11g_11g_demo_800CB878(Work *, SVECTOR *, int);
+void s11g_11g_demo_800CB878(Work *work, SVECTOR *pos, int index)
+{
+    SVECTOR *verts;
+    SVECTOR *prev;
+    int count, i;
+
+    count = work->f242C[index];
+    work->f36B4[index * 16 + count] = 16;
+
+    i = (index * 16 + count) * 4;
+    verts = &work->vertices[i];
+
+    if (count == 0)
+    {
+        i = (index * 64) | 60;
+    }
+    else
+    {
+        i -= 4;
+    }
+
+    prev = &work->vertices[i];
+
+    if (++work->f242C[index] >= 16)
+    {
+        work->f242C[index] = 0;
+    }
+
+    *verts++ = *pos;
+    *verts++ = *prev;
+    *verts = *pos;
+
+    verts->vy -= 100;
+    prev += 2;
+    verts[1] = *prev;
+}
 
 void s11g_11g_demo_800CB994(Work *work)
 {

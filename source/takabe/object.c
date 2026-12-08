@@ -1,7 +1,7 @@
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "game.h"
 
 void Takabe_RefreshObjectPacks(DG_OBJS *objs);
 

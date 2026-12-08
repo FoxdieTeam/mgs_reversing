@@ -1,10 +1,10 @@
 #include "breath.h"
 
 #include "mgstype.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include "libgv.h"
+#include "libdg.h"
+#include "libgcl.h"
+#include "game.h"
 #include "strcode.h"
 
 extern void AN_Breath( MATRIX *world );

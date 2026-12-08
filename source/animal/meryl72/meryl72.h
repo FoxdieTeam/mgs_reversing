@@ -2,7 +2,7 @@
 #define __MGS_ANIMAL_MERYL72_H__
 
 #include "mgstype.h"
-#include "game/game.h"
+#include "game.h"
 #include "game/vibrate.h"
 #include "anime/animconv/anime.h"
 #include "weapon/weapon.h"

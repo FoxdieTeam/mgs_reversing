@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include "mgstype.h"
-#include "libgv/libgv.h"
+#include "libgv.h"
 #include "mts/mts.h"
 
 typedef struct _FS_MOVIE_INFO

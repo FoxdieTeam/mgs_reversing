@@ -2,10 +2,10 @@
 
 #include "mgstype.h"
 #include "strcode.h"
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
+#include "libgv.h"
+#include "libdg.h"
 #include "equip/equip.h"
-#include "game/game.h"
+#include "game.h"
 #include "takabe/thing.h"
 
 typedef struct _MirrorEntry

@@ -1,8 +1,8 @@
 #include "mgstype.h"
 #include "chara/snake/shadow.h"
-#include "game/game.h"
+#include "game.h"
 #include "game/vibrate.h"
-#include "libgcl/libgcl.h"
+#include "libgcl.h"
 #include "okajima/blood.h"
 
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )

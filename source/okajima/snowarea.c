@@ -1,7 +1,7 @@
 #include "snowarea.h"
 
 #include <rand.h>
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
 
 /*---------------------------------------------------------------------------*/

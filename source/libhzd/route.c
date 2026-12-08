@@ -1,7 +1,7 @@
 #include "libhzd.h"
 #include "private.h"
 
-#include "libgv/libgv.h"
+#include "libgv.h"
 
 /*----------------------------------------------------------------*/
 
