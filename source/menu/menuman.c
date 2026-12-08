@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "mgstype.h"
 #include "radar.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 #include "libgv.h"
 #include "libdg.h"
 #include "libgcl.h"

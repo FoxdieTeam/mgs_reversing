@@ -1,7 +1,7 @@
 #include "game.h"
 
-#include "sound/sd_cli.h"
-#include "sound/g_sound.h"
+#include "sd_cli.h"
+#include "g_sound.h"
 
 #include "mgstype.h"
 #include "libdg.h"

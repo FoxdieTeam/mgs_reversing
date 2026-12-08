@@ -5,9 +5,9 @@
 #include <libgpu.h>
 #include "mgstype.h"
 
-#include "mts/mts.h"
-#include "mts/taskid.h"
-#include "sound/sd_cli.h"
+#include "mts.h"
+#include "taskid.h"
+#include "sd_cli.h"
 
 #include "libgv.h"
 #include "libfs.h"

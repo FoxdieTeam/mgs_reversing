@@ -1,4 +1,4 @@
-#include "mts/mts.h"
+#include "mts.h"
 #include "libgv.h"
 #include "libdg.h"
 #include "libgcl.h"

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "mgstype.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h" // for fprintf
 #include "chara/snake/shadow.h"
 #include "libgv.h"
 #include "libgcl.h"

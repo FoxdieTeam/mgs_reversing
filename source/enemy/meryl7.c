@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include "strcode.h"
-#include "mts/mts.h"            // for fprintf
+#include "mts.h"                // for fprintf
 #include "chara/snake/shadow.h" // for NewHumanShadow2
 #include "enemy/dymc_seg.h"     // for NewDynamicSegment
 #include "enemy/glight.h"       // for NewGunLight

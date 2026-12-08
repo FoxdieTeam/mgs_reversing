@@ -1,5 +1,5 @@
-#ifndef __MTS_NEW_H__
-#define __MTS_NEW_H__
+#ifndef __MTS_PRIVATE_H__
+#define __MTS_PRIVATE_H__
 
 #include "mts.h"
 #include <kernel.h>
@@ -12,16 +12,14 @@ enum {
     MTS_SYS_EXIT = 1,
 };
 
-typedef struct MTS_SYS_MSG
-{
+typedef struct MTS_SYS_MSG {
     int       code;             // MTS_SYS_*
     int       tasknr;
     void    (*procedure)(void);
     void     *stack_pointer;
 } MTS_SYS_MSG;
 
-typedef struct MTS_ITASK
-{
+typedef struct MTS_ITASK {
     struct MTS_ITASK *next;     // linked-list of all interrupt tasks
     int               tasknr;   // system task to wake up upon execution
     unsigned int      last;     // last execution time
@@ -29,9 +27,8 @@ typedef struct MTS_ITASK
     int (*callback)(void);      // execution callback
 } MTS_ITASK;
 
-typedef struct MTS_TASK
-{
-    signed char state;           // See TaskState enum
+typedef struct MTS_TASK {
+    signed char state;           // See MTS_TASK_* enum
     signed char task_queue;      // Queue of pending tasks
     signed char next_task;       // Next pending task to receive
     signed char src;             // Task to wait on
@@ -54,11 +51,41 @@ typedef struct MTS_TASK
 
 /*---------------------------------------------------------------------------*/
 
+#define MTS_PAD_INACTIVE    0
+//#define MTS_PAD_DIGITAL   1
+//#define MTS_PAD_ANAJOY    2
+//#define MTS_PAD_ANALOG    3
+
+// states for MTS init pad state machine
+enum {
+    PAD_STATE_UNDETECTED = 0,
+    PAD_STATE_DETECTED = 1,
+    PAD_STATE_IDENTIFIED = 2,
+    PAD_STATE_ACTUATORS_READY = 3,
+};
+
+// Slightly altered MTS_PAD for internal use
+typedef struct {
+    short          flag;        // See MTS_PAD_* flags
+    unsigned short button;      // Stores the button state (pressed or not pressed).
+    unsigned char  rx;          // X axis position (right stick), 0 to 128 to 255
+    unsigned char  ry;          // Y axis position (right stick), 0 to 128 to 255
+    unsigned char  lx;          // X axis position (left stick), 0 to 128 to 255
+    unsigned char  ly;          // Y axis position (left stick), 0 to 128 to 255
+} MTS_PAD_IN;
+
+/*---------------------------------------------------------------------------*/
+
 /* mts_new.c */
-void mts_lock_sio( void );
-void mts_unlock_sio( void );
-//void mts_SioTaskEntrypoint( void );
-void mts_task_start(void);
+extern void mts_lock_sio( void );
+extern void mts_unlock_sio( void );
+//extern void mts_SioTaskEntrypoint( void );
+extern void mts_task_start(void);
+
+/* mts_pad.c */
+extern void mts_stop_controller( void );
+extern long mts_PadRead( int unused );
+extern int mts_control_vibration( int enable );
 
 /* mask.c */
 extern void SetExMask();
@@ -74,7 +101,7 @@ extern void *mts_get_bss_tail(void);
         if ( !( cond ) )                                            \
         {                                                           \
             printf( "assertion faled : %s line %d : Task %d\n",     \
-                    "mts_new.c", line, mts_active_task_800C0DB0 );  \
+                    "mts_new.c", line, current_task );              \
             printf( __VA_ARGS__ );                                  \
             printf( "\n" );                                         \
             mts_print_process_status();                             \
@@ -84,7 +111,7 @@ extern void *mts_get_bss_tail(void);
         if ( !( cond ) )                                            \
         {                                                           \
             printf( "assertion faled : %s line %d : Task %d\n",     \
-                    "mts_new.c", line, mts_active_task_800C0DB0 );  \
+                    "mts_new.c", line, current_task );              \
             printf( ##args );                                       \
             printf( "\n" );                                         \
             mts_print_process_status();                             \
@@ -130,4 +157,4 @@ extern void *mts_get_bss_tail(void);
 #define MTS_BUILD_TIME  "22:16:33"
 #endif
 
-#endif // __MTS_NEW_H__
+#endif /* __MTS_PRIVATE_H__ */

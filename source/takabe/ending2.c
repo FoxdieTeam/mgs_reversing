@@ -7,9 +7,9 @@
 #include <libpress.h>
 #include <libcd.h>
 
-#include "mts/mts.h"
-#include "mts/taskid.h"
-#include "sound/sd_cli.h"
+#include "mts.h"
+#include "taskid.h"
+#include "sd_cli.h"
 
 #include "mgstype.h"
 #include "libgv.h"

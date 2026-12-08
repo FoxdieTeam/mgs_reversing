@@ -6,7 +6,7 @@
 #include <libetc.h>
 #include "psxdefs.h"
 
-#include "mts_new.h"
+#include "private.h"
 #include "../libsio/isio.h"
 
 int printf(/* const char *format, ... */);
@@ -14,20 +14,30 @@ int fprintf(/* int stream, const char *format, ... */);
 int cprintf(/* const char *format, ... */);
 
 /*---------------------------------------------------------------------------*/
-// extern BSS
+/* bss section */
 
-extern MTS_ITASK    mts_intr_tasks_800C13D0[ MTS_NR_INT_TASK ];
 extern MTS_ITASK   *D_800C0C00;
 extern MTS_ITASK   *D_800C0C04;
-extern volatile int mts_active_task_idx_800C13C0;
-extern signed char  mts_semaphore_waiters_800C0C10[ MTS_MAX_SEMAPHORE ];
-extern unsigned int mts_system_task_stack_800C0DC0[ 128 ];
-extern unsigned int mts_sio_task_stack_800C0FC0[ 256 ];
-extern int          mts_active_task_800C0DB0;
-extern MTS_TASK     mts_tasks_800C0C30[];
-extern int          mts_ready_tasks_800C0DB4; // (i-th bit = 1) => i-th task is ready to be transfered execution to
+
+extern signed char  semaphore[ MTS_MAX_SEMAPHORE ];
+extern MTS_TASK     task[ MTS_NR_TASK ];
+extern int          current_task;
+extern int          mts_task_ready_table; // (i-th bit = 1) => i-th task is ready to be transfered execution to
+extern unsigned int system_task_stack[ 128 ];
+extern unsigned int idle_task_stack[ 256 ];
+extern volatile int target_task_id;
+extern MTS_ITASK    int_table[ MTS_NR_INT_TASK ];
+
+/*
+static ???          mts_malloc_limit;       // sizeof:4
+static ???          mts_malloc_bottom;      // sizeof:4
+static ???          base;                   // sizeof:12
+static ???          memory_fence_top;       // sizeof:4
+static ???          memory_fence_bottom;    // sizeof:4
+*/
 
 /*---------------------------------------------------------------------------*/
+/* data section */
 
 // Unused debug exception code strings
 static const char *exception_mes[] = {
@@ -63,10 +73,9 @@ static inline void task_start_body( void )
 {
     ExitCriticalSection();
 
-    printf( "TASK START: %d %X\n",
-            mts_active_task_800C0DB0,
-            (unsigned int)mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].u.message );
-    mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].u.callback();
+    printf( "TASK START: %d %X\n", current_task,
+            (unsigned int)task[ current_task ].u.message );
+    task[ current_task ].u.callback();
     mts_ext_tsk();
     mts_assert( 0, 421, "task_start_body" );
 }
@@ -84,9 +93,9 @@ static inline MTS_ITASK *get_new_vbl_control_table( void )
 
     for ( i = 0; i < MTS_NR_INT_TASK; i++ )
     {
-        if ( mts_intr_tasks_800C13D0[ i ].tasknr == MTS_TASK_SYSTEM )
+        if ( int_table[ i ].tasknr == MTS_TASK_SYSTEM )
         {
-            return &mts_intr_tasks_800C13D0[ i ];
+            return &int_table[ i ];
         }
     }
 
@@ -97,16 +106,16 @@ static inline MTS_ITASK *get_new_vbl_control_table( void )
 void mts_set_vsync_task( void )
 {
     int        tasknr;
-    MTS_TASK  *task;
+    MTS_TASK  *taskp;
     MTS_ITASK *intr;
 
-    if ( !mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].intr )
+    if ( !task[ current_task ].intr )
     {
-        tasknr = mts_active_task_800C0DB0;
-        task = &mts_tasks_800C0C30[ tasknr ];
+        tasknr = current_task;
+        taskp = &task[ tasknr ];
 
         intr = get_new_vbl_control_table();
-        task->intr = intr;
+        taskp->intr = intr;
 
         intr->next = NULL;
         intr->tasknr = tasknr;
@@ -123,7 +132,7 @@ void mts_set_vsync_task( void )
  */
 void mts_set_vsync_callback_func( int (*func)(void) )
 {
-    mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].intr->callback = func;
+    task[ current_task ].intr->callback = func;
 }
 
 void mts_set_vsync_control_func( void ( *func )( void ) )
@@ -137,41 +146,41 @@ void mts_set_vsync_control_func( void ( *func )( void ) )
  * Updates the current task index and changes the thread context to the new task
  * if it is different from the current task.
  *
- * @param task Target task id.
+ * @param tasknr Target task id.
  */
-static inline void mts_TransferExecution( int task )
+static inline void mts_TransferExecution( int tasknr )
 {
     int change;
 
-    if ( task == mts_active_task_800C0DB0 )
+    if ( tasknr == current_task )
     {
         change = 0;
     }
     else
     {
         change = 1;
-        mts_active_task_800C0DB0 = task;
+        current_task = tasknr;
     }
 
     if ( change )
     {
-        ChangeTh( mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].tid );
+        ChangeTh( task[ current_task ].tid );
     }
 }
 
-static inline void mts_TransferExecutionWithinInterrupt( int task )
+static inline void mts_TransferExecutionWithinInterrupt( int tasknr )
 {
     int          change;
     struct ToT  *t;
     struct TCBH *h;
 
-    if ( task == mts_active_task_800C0DB0 )
+    if ( tasknr == current_task )
     {
         change = 0;
     }
     else
     {
-        mts_active_task_800C0DB0 = task;
+        current_task = tasknr;
         change = 1;
     }
 
@@ -182,7 +191,7 @@ static inline void mts_TransferExecutionWithinInterrupt( int task )
         t = (struct ToT *)0x100;            /* get ToT from the fixed kernel address */
         h = (struct TCBH *)((t + 1)->head); /* get current TCB from the ToT */
 
-        h->entry = mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].tcb;
+        h->entry = task[ current_task ].tcb;
     }
 }
 
@@ -201,13 +210,13 @@ static inline struct TCB *mts_GetTcbEntry( char tcb_id )
 
 static inline void mts_SetActiveTaskAndTransferExecution( int tasknr )
 {
-    mts_active_task_idx_800C13C0 = tasknr;
+    target_task_id = tasknr;
     mts_TransferExecution(tasknr);
 }
 
 static inline void mts_SetActiveTaskAndTransferExecutionWithinInterrupt( int tasknr )
 {
-    mts_active_task_idx_800C13C0 = tasknr;
+    target_task_id = tasknr;
     mts_TransferExecutionWithinInterrupt(tasknr);
 }
 
@@ -220,7 +229,7 @@ static inline int mts_FindFirstReadyTask( void )
     bit = 1;
     for ( tasknr = 0; tasknr < MTS_NR_TASK; tasknr++ )
     {
-        if ( mts_ready_tasks_800C0DB4 & bit )
+        if ( mts_task_ready_table & bit )
         {
             break;
         }
@@ -270,8 +279,8 @@ void mts_VSyncCallback( void )
         {
             // set current time in the message and set the task state to ready
             iter->last = mts_time;
-            mts_tasks_800C0C30[ iter->tasknr ].state = MTS_TASK_READY;
-            mts_ready_tasks_800C0DB4 |= 1 << iter->tasknr;
+            task[ iter->tasknr ].state = MTS_TASK_READY;
+            mts_task_ready_table |= 1 << iter->tasknr;
 
             // keep track of the highest priority task encountered
             if ( tasknr < 0 )
@@ -288,9 +297,9 @@ void mts_VSyncCallback( void )
     }
 
     // if a higher priority task was found, transfer execution to it
-    if ( tasknr > MTS_TASK_SYSTEM && tasknr < mts_active_task_800C0DB0 )
+    if ( tasknr > MTS_TASK_SYSTEM && tasknr < current_task )
     {
-        mts_active_task_idx_800C13C0 = -1;
+        target_task_id = -1;
         mts_SetActiveTaskAndTransferExecutionWithinInterrupt( mts_FindFirstReadyTask() );
     }
 }
@@ -310,8 +319,8 @@ int mts_wait_vbl( long count )
     unsigned int start, end;
     MTS_ITASK   *chain;
 
-    intr = mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].intr;
-    mts_assert( intr, 657, "waitvbl %d", mts_active_task_800C0DB0 );
+    intr = task[ current_task ].intr;
+    mts_assert( intr, 657, "waitvbl %d", current_task );
 
     start = mts_time;
     end = intr->last + count;
@@ -347,10 +356,10 @@ int mts_wait_vbl( long count )
             D_800C0C04 = chain;
         }
 
-        mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].state = MTS_TASK_WAIT_VBL;
-        mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+        task[ current_task ].state = MTS_TASK_WAIT_VBL;
+        mts_task_ready_table &= ~( 1 << current_task );
 
-        mts_active_task_idx_800C13C0 = -1;
+        target_task_id = -1;
         mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
 
         SwExitCriticalSection();
@@ -372,31 +381,31 @@ int mts_wait_vbl( long count )
  */
 static inline void mts_CreateTask( int tasknr, void *stackend, void *entrypoint )
 {
-    MTS_TASK *task;
+    MTS_TASK *taskp;
 
     SwEnterCriticalSection();
 
-    task = &mts_tasks_800C0C30[ tasknr ];
+    taskp = &task[ tasknr ];
 
     mts_assert( entrypoint && stackend, 717, "task_create %x %x", (unsigned int)entrypoint, (unsigned int)stackend );
 
     // Initialize task
-    task->next_task = -1;
-    task->task_queue = -1;
-    task->u.callback = entrypoint;
-    task->intr = NULL;
+    taskp->next_task = -1;
+    taskp->task_queue = -1;
+    taskp->u.callback = entrypoint;
+    taskp->intr = NULL;
 
     // Open a thread for the task and store its ID in the task control block
-    task->tid = OpenTh( (long (*)(void))&mts_task_start, (int)stackend, GetGp() );
+    taskp->tid = OpenTh( (long (*)(void))&mts_task_start, (int)stackend, GetGp() );
 
     // OpenTh is buggy - does not initialize the SR register, so we have to do it ourselves
-    task->tcb = mts_GetTcbEntry(task->tid);
-    task->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit (2)
+    taskp->tcb = mts_GetTcbEntry(taskp->tid);
+    taskp->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit (2)
 
-    task->state = MTS_TASK_READY;
-    mts_ready_tasks_800C0DB4 |= 1 << tasknr;
+    taskp->state = MTS_TASK_READY;
+    mts_task_ready_table |= 1 << tasknr;
 
-    task->overrun = 0;
+    taskp->overrun = 0;
 
     SwExitCriticalSection();
 }
@@ -437,53 +446,53 @@ void mts_send( int dst, unsigned char *message )
 
     mts_assert( dst >= 0 && mts_task_valid(dst), 776, "send dst %d", dst );
 
-    to = &mts_tasks_800C0C30[ dst ];
+    to = &task[ dst ];
     mts_assert( to->state != MTS_TASK_DEAD, 779, "send state DEAD %d", dst );
 
     SwEnterCriticalSection();
 
     // Check if the destination task is ready to receive the message
     if ( to->state == MTS_TASK_RECEIVING &&
-         ( ( to->src == MTS_TASK_ANY ) || ( to->src == mts_active_task_800C0DB0 ) ) )
+         ( ( to->src == MTS_TASK_ANY ) || ( to->src == current_task ) ) )
     {
         // Directly deliver the message to the destination task
-        to->src = mts_active_task_800C0DB0;
+        to->src = current_task;
 
         mts_copy_message(to->u.message, message);
 
         to->state = MTS_TASK_READY;
         to->u.message = NULL;
-        mts_ready_tasks_800C0DB4 |= 1 << dst;
+        mts_task_ready_table |= 1 << dst;
     }
     else
     {
         // Queue the current task if the destination is not ready to receive
-        from = &mts_tasks_800C0C30[ mts_active_task_800C0DB0 ];
+        from = &task[ current_task ];
         from->state = MTS_TASK_SENDING;
         from->u.message = message;
-        mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+        mts_task_ready_table &= ~( 1 << current_task );
         from->pending = dst;
 
         if ( to->next_task < 0 )
         {
-            to->next_task = mts_active_task_800C0DB0;
+            to->next_task = current_task;
         }
         else
         {
-            to = &mts_tasks_800C0C30[ to->next_task ];
+            to = &task[ to->next_task ];
 
             while ( to->task_queue >= 0 )
             {
-                to = &mts_tasks_800C0C30[ to->task_queue ];
+                to = &task[ to->task_queue ];
             }
 
-            to->task_queue = mts_active_task_800C0DB0;
+            to->task_queue = current_task;
         }
 
         from->task_queue = -1;
     }
 
-    mts_active_task_idx_800C13C0 = -1;
+    target_task_id = -1;
     mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
 
     SwExitCriticalSection();
@@ -495,7 +504,7 @@ int mts_isend( int dst )
 
     mts_assert( dst > MTS_TASK_SYSTEM && dst < MTS_TASK_IDLE, 845, "isend dst %d", dst );
 
-    to = &mts_tasks_800C0C30[ dst ];
+    to = &task[ dst ];
     mts_assert( to->state != MTS_TASK_DEAD, 847, "isend state DEAD %d", dst );
 
     if ( ( to->state == MTS_TASK_RECEIVING && ( to->src == MTS_TASK_INTR || to->src == MTS_TASK_INTR2 ) ) )
@@ -508,7 +517,7 @@ int mts_isend( int dst )
         to->state = MTS_TASK_READY;
         to->u.message = NULL;
 
-        mts_ready_tasks_800C0DB4 |= 1 << dst;
+        mts_task_ready_table |= 1 << dst;
     }
     else
     {
@@ -516,9 +525,9 @@ int mts_isend( int dst )
         return 0;
     }
 
-    if ( dst < mts_active_task_800C0DB0 )
+    if ( dst < current_task )
     {
-        mts_active_task_idx_800C13C0 = -1;
+        target_task_id = -1;
         mts_SetActiveTaskAndTransferExecutionWithinInterrupt( mts_FindFirstReadyTask() );
     }
 
@@ -539,10 +548,10 @@ int mts_receive( int src, unsigned char *message )
                 ( src >= 0 && mts_task_valid(src) ),
                 896, "rcv src %d", src );
 
-    mts_assert( src < 0 || mts_tasks_800C0C30[ src ].state != MTS_TASK_DEAD,
+    mts_assert( src < 0 || task[ src ].state != MTS_TASK_DEAD,
                 897, "rcv state DEAD %d", src );
 
-    to = &mts_tasks_800C0C30[ mts_active_task_800C0DB0 ];
+    to = &task[ current_task ];
 
     SwEnterCriticalSection();
 
@@ -553,7 +562,7 @@ int mts_receive( int src, unsigned char *message )
         to->src = MTS_TASK_INTR;
         to->state = MTS_TASK_RECEIVING;
         to->u.message = message;
-        mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+        mts_task_ready_table &= ~( 1 << current_task );
         to->overrun = 0;
     }
     else if ( src == MTS_TASK_INTR2 )
@@ -568,14 +577,14 @@ int mts_receive( int src, unsigned char *message )
             to->src = MTS_TASK_INTR2;
             to->state = MTS_TASK_RECEIVING;
             to->u.message = message;
-            mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+            mts_task_ready_table &= ~( 1 << current_task );
         }
     }
     else if ( src == MTS_TASK_ANY && to->next_task >= 0 )
     {
         mts_assert( to->next_task >= MTS_TASK_SYSTEM && to->next_task <= MTS_TASK_IDLE, 937, "rcv caller %d", to->next_task );
 
-        from = &mts_tasks_800C0C30[ to->next_task ];
+        from = &task[ to->next_task ];
 
         mts_assert( from->state == MTS_TASK_SENDING, 939, "rcv sp %d state %d", to->next_task, from->state );
         mts_assert( from->u.message, 940, "rcv sp message %X", (unsigned int)from->u.message );
@@ -583,7 +592,7 @@ int mts_receive( int src, unsigned char *message )
         mts_copy_message(message, from->u.message);
 
         to->src = to->next_task;
-        mts_ready_tasks_800C0DB4 |= 1 << to->next_task;
+        mts_task_ready_table |= 1 << to->next_task;
         to->next_task = from->task_queue;
         from->state = MTS_TASK_READY;
         from->u.message = NULL;
@@ -600,13 +609,13 @@ int mts_receive( int src, unsigned char *message )
                 mts_assert( mts_task_valid(next), 960, "send t %d", next );
 
                 task_queue_end = next;
-                next = mts_tasks_800C0C30[ next ].task_queue;
+                next = task[ next ].task_queue;
             }
         }
 
         if ( next >= 0 )
         {
-            next_task = &mts_tasks_800C0C30[ next ];
+            next_task = &task[ next ];
 
             mts_assert( next_task->state == MTS_TASK_SENDING, 970, "rcv sp %d state %d", next, next_task->state );
             mts_assert( next_task->u.message, 971, "rcv sp %d message %x", next, (unsigned int)next_task->u.message );
@@ -616,7 +625,7 @@ int mts_receive( int src, unsigned char *message )
             to->src = next;
             next_task->state = MTS_TASK_READY;
             next_task->u.message = NULL;
-            mts_ready_tasks_800C0DB4 |= 1 << next;
+            mts_task_ready_table |= 1 << next;
 
             if ( task_queue_end < 0 )
             {
@@ -624,26 +633,26 @@ int mts_receive( int src, unsigned char *message )
             }
             else
             {
-                mts_tasks_800C0C30[ task_queue_end ].task_queue = next_task->task_queue;
+                task[ task_queue_end ].task_queue = next_task->task_queue;
             }
         }
         else
         {
             to->state = MTS_TASK_RECEIVING;
             to->u.message = message;
-            mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+            mts_task_ready_table &= ~( 1 << current_task );
             to->src = src;
         }
     }
 
-    mts_active_task_idx_800C13C0 = -1;
+    target_task_id = -1;
     mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
 
     SwExitCriticalSection();
 
     mts_assert( to->src != MTS_TASK_ANY, 1004, "RECV ?? SRC %d", to->src );
 
-    return mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].src;
+    return task[ current_task ].src;
 }
 
 /**
@@ -656,24 +665,24 @@ int mts_receive( int src, unsigned char *message )
  */
 void mts_slp_tsk( void )
 {
-    MTS_TASK *task;
+    MTS_TASK *taskp;
 
     SwEnterCriticalSection();
 
-    task = &mts_tasks_800C0C30[ mts_active_task_800C0DB0 ];
-    if ( task->wake_count > 0 )
+    taskp = &task[ current_task ];
+    if ( taskp->wake_count > 0 )
     {
-        task->state = MTS_TASK_READY;
-        mts_ready_tasks_800C0DB4 |= 1 << mts_active_task_800C0DB0;
+        taskp->state = MTS_TASK_READY;
+        mts_task_ready_table |= 1 << current_task;
     }
     else
     {
-        task->state = MTS_TASK_SLEEPING;
-        mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+        taskp->state = MTS_TASK_SLEEPING;
+        mts_task_ready_table &= ~( 1 << current_task );
     }
-    task->wake_count = 0;
+    taskp->wake_count = 0;
 
-    mts_active_task_idx_800C13C0 = -1;
+    target_task_id = -1;
     mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
 
     SwExitCriticalSection();
@@ -690,27 +699,27 @@ void mts_slp_tsk( void )
  */
 void mts_wup_tsk( int dst )
 {
-    MTS_TASK *task;
+    MTS_TASK *taskp;
 
-    task = &mts_tasks_800C0C30[ dst ];
+    taskp = &task[ dst ];
 
-    mts_assert( task->state != MTS_TASK_DEAD, 1039, "wup DEAD %d", dst );
+    mts_assert( taskp->state != MTS_TASK_DEAD, 1039, "wup DEAD %d", dst );
 
-    if ( task->state == MTS_TASK_SLEEPING )
+    if ( taskp->state == MTS_TASK_SLEEPING )
     {
         SwEnterCriticalSection();
-        task->state = MTS_TASK_READY;
-        mts_ready_tasks_800C0DB4 |= ( 1 << dst );
-        if ( dst < mts_active_task_800C0DB0 ) // TODO: do tasks with lower number have the highest priority?
+        taskp->state = MTS_TASK_READY;
+        mts_task_ready_table |= ( 1 << dst );
+        if ( dst < current_task ) // TODO: do tasks with lower number have the highest priority?
         {
-            mts_active_task_idx_800C13C0 = -1;
+            target_task_id = -1;
             mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
         }
         SwExitCriticalSection();
     }
-    else if ( task->state == MTS_TASK_READY )
+    else if ( taskp->state == MTS_TASK_READY )
     {
-        task->wake_count++;
+        taskp->wake_count++;
     }
 }
 
@@ -720,94 +729,94 @@ void mts_wup_tsk( int dst )
 void mts_lock_sem( int no )
 {
     MTS_TASK *wait_queue;
-    int       task;
+    int       tasknr;
 
     SwEnterCriticalSection();
 
     // If the semaphore is NOT waiting for some task to unlock it
-    // (i.e. mts_semaphore_waiters_800C0C10[id] == SEMAPHORE_NOT_WAITING)
-    // then we can just take the semaphore and update mts_semaphore_waiters_800C0C10[id] to point to the current task.
+    // (i.e. semaphore[id] == SEMAPHORE_NOT_WAITING)
+    // then we can just take the semaphore and update semaphore[id] to point to the current task.
     //
     // But, if some task is already holding the semaphore, we'll have to wait.
     // We'll form an orderly queue (linked list) of tasks waiting to get the semaphore:
     //
-    // 1. taskA = mts_semaphore_waiters_800C0C10[id] - current semaphore holder
+    // 1. taskA = semaphore[id] - current semaphore holder
     // 2. taskA->next_sem = taskB - first in line
     // 3. taskB->next_sem = taskC - second in line
     // ...
 
-    mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].next_sem = SEMAPHORE_LAST_IN_QUEUE; // We are the last one in the queue
+    task[ current_task ].next_sem = SEMAPHORE_LAST_IN_QUEUE; // We are the last one in the queue
 
     // Is the semaphore waiting for some task to unlock it?
-    if ( mts_semaphore_waiters_800C0C10[ no ] > SEMAPHORE_NOT_WAITING )
+    if ( semaphore[ no ] > SEMAPHORE_NOT_WAITING )
     {
         // Yes, the semaphore is waiting on some task. Let's traverse
         // the wait queue and put the current task as the last one in the queue.
-        wait_queue = &mts_tasks_800C0C30[ mts_semaphore_waiters_800C0C10[ no ] ];
+        wait_queue = &task[ semaphore[ no ] ];
         while ( wait_queue->next_sem > SEMAPHORE_LAST_IN_QUEUE )
         {
-            wait_queue = &mts_tasks_800C0C30[ wait_queue->next_sem ];
+            wait_queue = &task[ wait_queue->next_sem ];
         }
-        wait_queue->next_sem = mts_active_task_800C0DB0;
+        wait_queue->next_sem = current_task;
 
         // The current task has to wait, so yield the execution to another thread.
-        mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].state = MTS_PENDING;
-        mts_ready_tasks_800C0DB4 &= ~( 1 << mts_active_task_800C0DB0 );
+        task[ current_task ].state = MTS_PENDING;
+        mts_task_ready_table &= ~( 1 << current_task );
 
-        task = mts_semaphore_waiters_800C0C10[ no ];
+        tasknr = semaphore[ no ];
 
-        mts_active_task_idx_800C13C0 = task;
-        if ( task < 0 )
+        target_task_id = tasknr;
+        if ( tasknr < 0 )
         {
-            mts_active_task_idx_800C13C0 = mts_FindFirstReadyTask();
+            target_task_id = mts_FindFirstReadyTask();
         }
 
-        mts_TransferExecution(mts_active_task_idx_800C13C0);
+        mts_TransferExecution(target_task_id);
 
         // Once the execution resumes here it means that the task
         // changed its state from MTS_PENDING to MTS_TASK_READY
         // in mts_unlock_sem (the previous holder unlocked the semaphore).
     }
 
-    mts_semaphore_waiters_800C0C10[ no ] = mts_active_task_800C0DB0;
+    semaphore[ no ] = current_task;
     SwExitCriticalSection();
 }
 
 // Unlock semaphore no. This function assumes the current task is holding the semaphore.
 void mts_unlock_sem( int no )
 {
-    MTS_TASK *task;
+    MTS_TASK *taskp;
     int       tasknr;
 
     SwEnterCriticalSection();
 
     // See the explanation in the function above.
 
-    task = &mts_tasks_800C0C30[ mts_active_task_800C0DB0 ];
+    taskp = &task[ current_task ];
 
-    if ( task->next_sem > SEMAPHORE_LAST_IN_QUEUE )
+    if ( taskp->next_sem > SEMAPHORE_LAST_IN_QUEUE )
     {
         // There's some task in the queue waiting to get the semaphore.
         // Since the current task has now unlocked the semaphore, we can give
         // it to the next task in the queue - by marking that task MTS_TASK_READY
         // so that it can resume its execution.
-        mts_tasks_800C0C30[ task->next_sem ].state = MTS_TASK_READY;
-        mts_ready_tasks_800C0DB4 |= 1 << task->next_sem;
+        task[ taskp->next_sem ].state = MTS_TASK_READY;
+        mts_task_ready_table |= 1 << taskp->next_sem;
 
-        tasknr = task->next_sem;
+        tasknr = taskp->next_sem;
 
-        mts_active_task_idx_800C13C0 = tasknr;
+        target_task_id = tasknr;
         if ( tasknr < 0 )
         {
-            mts_active_task_idx_800C13C0 = mts_FindFirstReadyTask();
+            target_task_id = mts_FindFirstReadyTask();
         }
 
-        mts_TransferExecution(mts_active_task_idx_800C13C0);
+        mts_TransferExecution(target_task_id);
     }
     else
     {
         // No one in the queue, the semaphore is unlocked.
-        mts_semaphore_waiters_800C0C10[ no ] = SEMAPHORE_NOT_WAITING;
+        semaphore[ no ] = SEMAPHORE_NOT_WAITING;
     }
 
     SwExitCriticalSection();
@@ -822,24 +831,24 @@ void mts_unlock_sem( int no )
  *
  * @param id The identifier of the task to be reset.
  */
-void mts_reset_interrupt_wait( int id )
+void mts_reset_interrupt_wait( long id )
 {
-    MTS_TASK *task;
+    MTS_TASK *taskp;
 
-    task = &mts_tasks_800C0C30[ id ];
+    taskp = &task[ id ];
 
     SwEnterCriticalSection();
 
-    if ( task->state == MTS_TASK_RECEIVING )
+    if ( taskp->state == MTS_TASK_RECEIVING )
     {
-        task->src = MTS_TASK_INTR_RESETED;
+        taskp->src = MTS_TASK_INTR_RESETED;
 
-        task->state = MTS_TASK_READY;
-        task->u.message = NULL;
-        mts_ready_tasks_800C0DB4 |= 1 << id;
+        taskp->state = MTS_TASK_READY;
+        taskp->u.message = NULL;
+        mts_task_ready_table |= 1 << id;
     }
 
-    mts_active_task_idx_800C13C0 = -1;
+    target_task_id = -1;
 
     mts_SetActiveTaskAndTransferExecution( mts_FindFirstReadyTask() );
 
@@ -848,7 +857,7 @@ void mts_reset_interrupt_wait( int id )
 
 void mts_reset_interrupt_overrun( void )
 {
-    mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].overrun = 0;
+    task[ current_task ].overrun = 0;
 }
 
 /**
@@ -909,26 +918,26 @@ void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer )
 
     for ( i = 0; i < MTS_NR_TASK; i++ )
     {
-        mts_tasks_800C0C30[ i ].state = MTS_TASK_DEAD;
-        mts_tasks_800C0C30[ i ].stack_top = NULL;
-        mts_tasks_800C0C30[ i ].stack_size = 0;
+        task[ i ].state = MTS_TASK_DEAD;
+        task[ i ].stack_top = NULL;
+        task[ i ].stack_size = 0;
     }
 
     for ( j = 0; j < MTS_MAX_SEMAPHORE; j++ )
     {
-        mts_semaphore_waiters_800C0C10[ j ] = SEMAPHORE_NOT_WAITING;
+        semaphore[ j ] = SEMAPHORE_NOT_WAITING;
     }
 
-    mts_ready_tasks_800C0DB4 = 0;
+    mts_task_ready_table = 0;
 
     // Set up the "System" task (task 0). This task creates/destroys other
     // tasks (it receives those requests by messages, constantly polling for them).
-    mts_set_stack_check( MTS_TASK_SYSTEM, STACK_BOTTOM( mts_system_task_stack_800C0DC0 ), sizeof( mts_system_task_stack_800C0DC0 ) );
-    mts_CreateTask( MTS_TASK_SYSTEM, STACK_BOTTOM( mts_system_task_stack_800C0DC0 ), mts_SystemTaskEntrypoint );
+    mts_set_stack_check( MTS_TASK_SYSTEM, STACK_BOTTOM( system_task_stack ), sizeof( system_task_stack ) );
+    mts_CreateTask( MTS_TASK_SYSTEM, STACK_BOTTOM( system_task_stack ), mts_SystemTaskEntrypoint );
 
     // Set up the SIO task (at the last slot MTS_NR_TASK-1)
-    mts_set_stack_check( MTS_TASK_IDLE, STACK_BOTTOM( mts_sio_task_stack_800C0FC0 ), sizeof( mts_sio_task_stack_800C0FC0 ) );
-    mts_CreateTask( MTS_TASK_IDLE, STACK_BOTTOM( mts_sio_task_stack_800C0FC0 ), mts_SioTaskEntrypoint );
+    mts_set_stack_check( MTS_TASK_IDLE, STACK_BOTTOM( idle_task_stack ), sizeof( idle_task_stack ) );
+    mts_CreateTask( MTS_TASK_IDLE, STACK_BOTTOM( idle_task_stack ), mts_SioTaskEntrypoint );
 
     mts_assert( tasknr > MTS_TASK_SYSTEM && tasknr < MTS_TASK_IDLE, 1199, "boot tasknr %d", tasknr );
 
@@ -941,16 +950,16 @@ void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer )
 
     for ( j = 0; j < MTS_NR_INT_TASK; j++ )
     {
-        mts_intr_tasks_800C13D0[ j ].tasknr = 0;
+        int_table[ j ].tasknr = 0;
     }
 
-    mts_active_task_800C0DB0 = -1;
+    current_task = -1;
 
     {
         SwEnterCriticalSection();
 
-        mts_active_task_idx_800C13C0 = 0;
-        mts_TransferExecution(mts_active_task_idx_800C13C0);
+        target_task_id = 0;
+        mts_TransferExecution(target_task_id);
 
         SwExitCriticalSection();
     }
@@ -988,7 +997,7 @@ void mts_SystemTaskEntrypoint( void )
     int         tasknr;
     void      (*start)(void);
     void       *stack_pointer;
-    MTS_TASK   *task;
+    MTS_TASK   *taskp;
     MTS_ITASK  *intr;
     MTS_SYS_MSG msg;
 
@@ -1014,25 +1023,25 @@ void mts_SystemTaskEntrypoint( void )
 
             if ( tasknr >= 0 &&
                  mts_task_valid(tasknr) &&
-                 mts_tasks_800C0C30[ tasknr ].state == MTS_TASK_DEAD &&
+                 task[ tasknr ].state == MTS_TASK_DEAD &&
                  start &&
                  stack_pointer )
             {
                 SwEnterCriticalSection();
 
-                task = &mts_tasks_800C0C30[ tasknr ];
-                task->next_task = -1;
-                task->task_queue = -1;
-                task->u.callback = (int ( * )( void ))start;
-                task->intr = NULL;
-                task->tid = OpenTh( (long (*)(void))mts_task_start, (int)stack_pointer, GetGp() );
-                task->tcb = mts_GetTcbEntry(task->tid);
-                task->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit 3
+                taskp = &task[ tasknr ];
+                taskp->next_task = -1;
+                taskp->task_queue = -1;
+                taskp->u.callback = (int ( * )( void ))start;
+                taskp->intr = NULL;
+                taskp->tid = OpenTh( (long (*)(void))mts_task_start, (int)stack_pointer, GetGp() );
+                taskp->tcb = mts_GetTcbEntry(taskp->tid);
+                taskp->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit 3
 
-                task->state = MTS_TASK_READY;
-                mts_ready_tasks_800C0DB4 |= 1 << tasknr;
+                taskp->state = MTS_TASK_READY;
+                mts_task_ready_table |= 1 << tasknr;
 
-                task->overrun = 0;
+                taskp->overrun = 0;
 
                 SwExitCriticalSection();
 
@@ -1046,17 +1055,17 @@ void mts_SystemTaskEntrypoint( void )
             break;
 
         case MTS_SYS_EXIT:
-            mts_assert( mts_tasks_800C0C30[ src ].state != MTS_TASK_DEAD,
+            mts_assert( task[ src ].state != MTS_TASK_DEAD,
                         1299, "system exit DEAD %d", src );
-            mts_assert( mts_tasks_800C0C30[ src ].next_task < 0,
-                        1300, "system exit caller %d", mts_tasks_800C0C30[ src ].next_task );
+            mts_assert( task[ src ].next_task < 0,
+                        1300, "system exit caller %d", task[ src ].next_task );
 
             printf( "TASK EXIT" );
 
             SwEnterCriticalSection();
 
-            intr = mts_tasks_800C0C30[ src ].intr;
-            mts_tasks_800C0C30[ src ].state = MTS_TASK_DEAD;
+            intr = task[ src ].intr;
+            task[ src ].state = MTS_TASK_DEAD;
 
             if ( intr )
             {
@@ -1065,8 +1074,8 @@ void mts_SystemTaskEntrypoint( void )
 
             send = 0;
 
-            mts_ready_tasks_800C0DB4 &= ~( 1 << src );
-            CloseTh( mts_tasks_800C0C30[ src ].tid );
+            mts_task_ready_table &= ~( 1 << src );
+            CloseTh( task[ src ].tid );
 
             SwExitCriticalSection();
 
@@ -1143,19 +1152,19 @@ int mts_recv_msg( int src, int *data0, int *data1 )
     return result;
 }
 
-int mts_get_current_task_id( void )
+long mts_get_current_task_id( void )
 {
-    return mts_active_task_800C0DB0;
+    return current_task;
 }
 
-int mts_get_task_status( long id )
+long mts_get_task_status( long id )
 {
-    return mts_tasks_800C0C30[ id ].state;
+    return task[ id ].state;
 }
 
 int mts_get_task_res1( long id )
 {
-    return mts_tasks_800C0C30[ id ].pending;
+    return task[ id ].pending;
 }
 
 /**
@@ -1169,12 +1178,12 @@ int mts_get_task_res1( long id )
  * @param stack_top  A pointer to the top of the stack memory allocated for the task.
  * @param stack_size The size of the stack memory in bytes.
  */
-void mts_set_stack_check( long task, void *stack_top, long stack_size )
+void mts_set_stack_check( long tasknr, void *stack_top, long stack_size )
 {
     unsigned long *stackp;
 
-    mts_tasks_800C0C30[ task ].stack_top = stack_top;
-    mts_tasks_800C0C30[ task ].stack_size = stack_size;
+    task[ tasknr ].stack_top = stack_top;
+    task[ tasknr ].stack_size = stack_size;
 
     stackp = stack_top;
     while ( stack_size > 0 )
@@ -1195,10 +1204,10 @@ void mts_set_stack_check( long task, void *stack_top, long stack_size )
  * @param[out]  now     A pointer to an integer where the current stack pointer offset will be stored.
  * @param[out]  limit   A pointer to an integer where the total stack size will be stored.
  */
-void mts_get_use_stack_size( int *max, int *now, int *limit )
+void mts_get_use_stack_size( long *max, long *now, long *limit )
 {
     int       sp;
-    MTS_TASK *task;
+    MTS_TASK *taskp;
     int       stack_size;
     int       tasknr;
     int       loc;
@@ -1206,9 +1215,9 @@ void mts_get_use_stack_size( int *max, int *now, int *limit )
     int       i;
 
     sp = GetSp();
-    task = &mts_tasks_800C0C30[ mts_active_task_800C0DB0 ];
-    stack_size = mts_tasks_800C0C30[ mts_active_task_800C0DB0 ].stack_size;
-    tasknr = mts_active_task_800C0DB0;
+    taskp = &task[ current_task ];
+    stack_size = task[ current_task ].stack_size;
+    tasknr = current_task;
 
     if ( stack_size == 0 )
     {
@@ -1216,13 +1225,13 @@ void mts_get_use_stack_size( int *max, int *now, int *limit )
     }
     else
     {
-        stackp = (int *)( (int)mts_tasks_800C0C30[ tasknr ].stack_top - stack_size );
+        stackp = (int *)( (int)task[ tasknr ].stack_top - stack_size );
 
         for ( i = 0; i < stack_size; i += 4, stackp++ )
         {
             if ( *stackp != MTS_STACK_COOKIE )
             {
-                loc = (int)mts_tasks_800C0C30[ tasknr ].stack_top - (int)stackp;
+                loc = (int)task[ tasknr ].stack_top - (int)stackp;
                 goto exit;
             }
         }
@@ -1232,11 +1241,10 @@ void mts_get_use_stack_size( int *max, int *now, int *limit )
 
 exit:
     *max = loc;
-    *now = (int)task->stack_top - sp;
-    *limit = task->stack_size;
+    *now = (int)taskp->stack_top - sp;
+    *limit = taskp->stack_size;
 }
 
-// See the corresponding TaskState enum
 static const char *task_status[] = {
     "Sending",      // 1: MTS_TASK_SENDING
     "Receiving",    // 2: MTS_TASK_RECEIVING
@@ -1258,16 +1266,16 @@ void mts_print_process_status( void )
 
     for ( i = 0; i < MTS_NR_TASK; i++ )
     {
-        if ( mts_tasks_800C0C30[ i ].state == MTS_TASK_DEAD )
+        if ( task[ i ].state == MTS_TASK_DEAD )
         {
             continue;
         }
 
-        if ( mts_tasks_800C0C30[ i ].stack_top )
+        if ( task[ i ].stack_top )
         {
-            cprintf( "%c", mts_tasks_800C0C30[ i ].intr ? 'v' : ' ' );
+            cprintf( "%c", task[ i ].intr ? 'v' : ' ' );
 
-            stack_size = mts_tasks_800C0C30[ i ].stack_size;
+            stack_size = task[ i ].stack_size;
 
             if ( stack_size == 0 )
             {
@@ -1275,13 +1283,13 @@ void mts_print_process_status( void )
             }
             else
             {
-                stackp = (int *)( (int)mts_tasks_800C0C30[ i ].stack_top - stack_size );
+                stackp = (int *)( (int)task[ i ].stack_top - stack_size );
 
                 for ( j = 0; j < stack_size; j += 4, stackp++ )
                 {
                     if ( *stackp != MTS_STACK_COOKIE )
                     {
-                        used = (int)mts_tasks_800C0C30[ i ].stack_top - (int)stackp;
+                        used = (int)task[ i ].stack_top - (int)stackp;
                         goto exit;
                     }
                 }
@@ -1293,27 +1301,27 @@ void mts_print_process_status( void )
             cprintf(
                 "Task %02d SP %04d USE %04d/%04d",
                 i,
-                (int)mts_tasks_800C0C30[ i ].stack_top - mts_tasks_800C0C30[ i ].tcb->reg[ R_SP ],
+                (int)task[ i ].stack_top - task[ i ].tcb->reg[ R_SP ],
                 used,
-                mts_tasks_800C0C30[ i ].stack_size );
+                task[ i ].stack_size );
         }
         else
         {
             cprintf( " Task %02d SP ---- USE ----/----", i );
         }
 
-        cprintf( " %s", ( i != mts_active_task_800C0DB0 ) ?
-                 task_status[ mts_tasks_800C0C30[ i ].state - 1 ] : "Running" );
+        cprintf( " %s", ( i != current_task ) ?
+                 task_status[ task[ i ].state - 1 ] : "Running" );
 
-        if ( mts_tasks_800C0C30[ i ].state == MTS_TASK_WAIT_VBL )
+        if ( task[ i ].state == MTS_TASK_WAIT_VBL )
         {
-            cprintf( " %d\n", mts_tasks_800C0C30[ i ].intr->last );
+            cprintf( " %d\n", task[ i ].intr->last );
         }
-        else if ( ( mts_tasks_800C0C30[ i ].state != MTS_TASK_READY ) &&
-                  ( mts_tasks_800C0C30[ i ].state == MTS_TASK_SENDING ||
-                    mts_tasks_800C0C30[ i ].state == MTS_TASK_RECEIVING ) )
+        else if ( ( task[ i ].state != MTS_TASK_READY ) &&
+                  ( task[ i ].state == MTS_TASK_SENDING ||
+                    task[ i ].state == MTS_TASK_RECEIVING ) )
         {
-            cprintf( " %d\n", mts_tasks_800C0C30[ i ].pending );
+            cprintf( " %d\n", task[ i ].pending );
         }
         else
         {
@@ -1321,7 +1329,7 @@ void mts_print_process_status( void )
         }
     }
 
-    cprintf( "TASK STATE = %08X\n", mts_ready_tasks_800C0DB4 );
+    cprintf( "TASK STATE = %08X\n", mts_task_ready_table );
 
     intr = mts_itask_chain.next;
 
@@ -1402,9 +1410,9 @@ void mts_SioTaskEntrypoint( void )
     }
 }
 
-int set_stdout_stream( int stream )
+long set_stdout_stream( long stream )
 {
-    int old;
+    long old;
 
     old = mts_stdout_stream;
     mts_stdout_stream = stream;
@@ -1416,7 +1424,7 @@ void reset_stdout_stream( void )
     mts_stdout_stream = 0;
 }
 
-void set_output_stream( int stream )
+void set_output_stream( long stream )
 {
     mts_output_stream = stream;
 }

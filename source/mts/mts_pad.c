@@ -6,8 +6,7 @@
 #include <libpad.h>
 
 #include "terminal.h"
-#include "mts_pad.h"
-#include "mts_new.h"
+#include "private.h"
 
 /*---------------------------------------------------------------------------*/
 // TODO: these externs were originally static local to mts_pad.c
@@ -44,7 +43,7 @@ static int vibration_enable = 1;
  *
  * @param   channel     0: first pad, 1: second pad
  */
-static void init_expand_pad( int channel )
+static void init_expand_pad( long channel )
 {
     int port;
     int actuators_count;
@@ -237,7 +236,7 @@ void mts_stop_controller( void )
     }
 }
 
-int mts_get_pad( int channel, MTS_PAD *pad )
+long mts_get_pad( long channel, MTS_PAD *pad )
 {
     char flag;
 
@@ -287,7 +286,7 @@ int mts_get_pad( int channel, MTS_PAD *pad )
  *
  * @return  the button state.
  */
-int mts_read_pad( int channel )
+int mts_read_pad( long channel )
 {
     // If the pad is not specified, get the active pad
     if (channel == 0)
@@ -350,7 +349,7 @@ long mts_PadRead( int unused )
  *
  * @return  address of the receive buffer.
  */
-void *mts_get_controller_data( int channel )
+void *mts_get_controller_data( long channel )
 {
     if (channel == 0)
     {
@@ -389,7 +388,7 @@ int mts_control_vibration( int enable )
  *                      2 for the second.
  * @param   time        the number of frames to vibrate.
  */
-void mts_set_pad_vibration( int channel, int time )
+void mts_set_pad_vibration( long channel, long time )
 {
     if (vibration_enable == 0)
     {
@@ -411,7 +410,7 @@ void mts_set_pad_vibration( int channel, int time )
  *                      2 for the second.
  * @param   value       the vibration level (0 to 255).
  */
-void mts_set_pad_vibration2( int channel, int value )
+void mts_set_pad_vibration2( long channel, long value )
 {
     if (vibration_enable == 0)
     {
@@ -437,7 +436,7 @@ void mts_set_pad_vibration2( int channel, int value )
  *
  * @return  the vibration type.
  */
-int mts_get_pad_vibration_type( int channel )
+long mts_get_pad_vibration_type( long channel )
 {
     if (channel == 0)
     {

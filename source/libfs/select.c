@@ -6,7 +6,7 @@
 #include <libcd.h>
 
 #include "mgstype.h"
-#include "libsio/isio.h"
+#include "isio.h"
 
 /*---------------------------------------------------------------------------*/
 

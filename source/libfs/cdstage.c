@@ -7,7 +7,7 @@
 #include <libcd.h>
 
 #include "mgstype.h"
-#include "mts/mts.h"    // for mts_wait_vbl
+#include "mts.h"        // for mts_wait_vbl
 #include "libdg.h"      // for DG_FrameRate
 #include "libgv.h"      // for GV_xxxMemory
 

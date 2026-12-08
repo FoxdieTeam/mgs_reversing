@@ -7,8 +7,8 @@
 #include <libcd.h>
 
 #include "mgstype.h"
-#include "mts/mts.h"
-#include "sound/sd_cli.h"
+#include "mts.h"
+#include "sd_cli.h"
 
 static int SECTION(".bss")   fs_stream_ref_count;
 static int SECTION(".bss")   fs_stream_read;

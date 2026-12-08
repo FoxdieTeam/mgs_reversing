@@ -1,7 +1,7 @@
 #include "game.h"
 #include "libfs.h"
 #include "libgcl.h"
-#include "mts/mts.h"
+#include "mts.h"
 
 #include <libcd.h>
 #include <stdio.h>

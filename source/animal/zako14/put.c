@@ -1,4 +1,4 @@
-#include "animal/zako14/zako.h"
+#include "zako.h"
 
 #include "anime/animconv/anime.h"
 #include "enemy/l_sight.h"

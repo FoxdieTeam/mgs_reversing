@@ -5,8 +5,7 @@
 #include "libdg.h"
 #include "libgcl.h"
 #include "game.h"
-#include "mts/mts.h"
-#include "mts/mts_pad.h"
+#include "mts.h"
 
 /*---------------------------------------------------------------------------*/
 

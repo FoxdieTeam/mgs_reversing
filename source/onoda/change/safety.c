@@ -5,7 +5,7 @@
 #include <libcd.h>
 #include <libetc.h>
 
-#include "mts/mts.h"
+#include "mts.h"
 #include "libfs.h"
 #include "libgcl.h"
 

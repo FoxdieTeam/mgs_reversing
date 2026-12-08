@@ -6,8 +6,7 @@
 #include "libgv.h"
 #include "libdg.h"
 #include "libgcl.h"
-#include "mts/mts.h"
-#include "mts/mts_pad.h"
+#include "mts.h"
 #include "font/font.h"
 #include "game.h"
 

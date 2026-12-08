@@ -1,4 +1,4 @@
-#include "mts/mts.h"
+#include "mts.h"
 #include "bullet/blast.h"
 #include "game.h"
 #include "okajima/blurpure.h"

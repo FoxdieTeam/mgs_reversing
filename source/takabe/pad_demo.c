@@ -5,8 +5,7 @@
 #include "libgv.h"
 #include "libgcl.h"
 #include "game.h"
-#include "mts/mts.h"
-#include "mts/mts_pad.h"
+#include "mts.h"
 
 extern void MENU_ResetItemPos(void);
 extern void MENU_ResetWeaponPos(void);

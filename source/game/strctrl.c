@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "mgstype.h"
-#include "sound/sd_cli.h"
+#include "sd_cli.h"
 #include "libdg.h"
 #include "libfs.h"
 #include "libgcl.h"

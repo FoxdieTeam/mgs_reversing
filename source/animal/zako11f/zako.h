@@ -1,5 +1,5 @@
-#ifndef __MGS_ANIMAL_ZAKO11F_ZAKO_H__
-#define __MGS_ANIMAL_ZAKO11F_ZAKO_H__
+#ifndef __MGS_ANIMAL_ZAKO_H__
+#define __MGS_ANIMAL_ZAKO_H__
 
 #include "game.h"
 
@@ -364,4 +364,4 @@ int  s11i_zk11fcom_800D0DA8( void );
 void s11i_zk11fcom_800D0DB8( void );
 void ZAKO11FSetFirstDamage( void );
 
-#endif // __MGS_ANIMAL_ZAKO11F_ZAKO_H__
+#endif // __MGS_ANIMAL_ZAKO_H__

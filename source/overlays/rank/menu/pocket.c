@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mts/mts.h"
+#include "mts.h"
 #include "libgcl.h"
 #include "game.h"
 #include "menu/radio.h"

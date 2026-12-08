@@ -2,7 +2,7 @@
 #include "libgcl.h"
 #include "font/font.h"
 #include "libfs.h"
-#include "mts/mts.h"
+#include "mts.h"
 
 #include <stdio.h>
 

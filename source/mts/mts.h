@@ -6,11 +6,11 @@
 #ifndef MTS_H_INCLUDED
 #define MTS_H_INCLUDED
 
-#define MTS_NR_TASK             (12)
+#define MTS_NR_TASK             12
 
-#define MTS_NR_INT_TASK         (8)             /* use V-Sync interrupt */
+#define MTS_NR_INT_TASK         8               /* use V-Sync interrupt */
 
-#define MTS_MAX_SEMAPHORE       (32)            /* semaphore num */
+#define MTS_MAX_SEMAPHORE       32              /* semaphore num */
 
 #define MTS_TASK_IDLE           (MTS_NR_TASK-1) /* pre-defined idle task */
 #define MTS_TASK_SYSTEM         (0)             /* pre-defined system task */
@@ -19,12 +19,15 @@
 #define MTS_TASK_INTR_RESETED   (-3)
 #define MTS_TASK_INTR2          (-4)
 
-#define MTS_SZ_MESSAGE          (16)
+#define MTS_SZ_MESSAGE          16
 
-#define MTS_STANDARD_STACK_SIZE (8*1024/sizeof(double))
-#define MTS_STANDARD_STACK_TOP  (MTS_STANDARD_STACK_SIZE)
+#define MTS_STANDARD_STACK_SIZE         (8*1024/sizeof(double))
+#define MTS_STANDARD_STACK_TOP          (MTS_STANDARD_STACK_SIZE)
 
-#define STACK_BOTTOM(name)      ((char *)name + sizeof(name))
+//typedef unsigned long MTS_STACK;
+//#define STACK_AREA( name, size )      name[ (size) / sizeof( MTS_STACK ) ]
+//#define STACK_BOTTOM( name, size )    ((char *)name + size)
+#define STACK_BOTTOM( name )            ((char *)name + sizeof(name))
 
 extern void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer );
 extern void mts_send( int dst, unsigned char *message );
@@ -42,10 +45,10 @@ extern void mts_wup_tsk( int dst );
 extern void mts_lock_sem( int no );
 extern void mts_unlock_sem( int no );
 
-extern int mts_get_current_task_id( void );
-extern int mts_get_task_status( long id );
+extern long mts_get_current_task_id( void );
+extern long mts_get_task_status( long id );
 
-extern void mts_reset_interrupt_wait( int id );
+extern void mts_reset_interrupt_wait( long id );
 extern void mts_reset_interrupt_overrun( void );
 
 // #ifdef DEBUG
@@ -54,7 +57,7 @@ extern void mts_print_process_status( void );
 extern void mts_set_exception_func( void (*func)(void) );
 // extern void mts_print_memmap( void );
 // extern void mts_check_memmap( void );
-extern void mts_get_use_stack_size( int *max, int *now, int *limit );
+extern void mts_get_use_stack_size( long *max, long *now, long *limit );
 // #else
 // #define mts_print_process_status()
 // #define mts_set_stack_check(a, b, c)
@@ -64,7 +67,7 @@ extern void mts_get_use_stack_size( int *max, int *now, int *limit );
 // #define mts_get_use_stack_size()
 // #endif
 
-enum TaskState {
+enum {
     MTS_TASK_DEAD       = 0,
     MTS_TASK_SENDING    = 1,
     MTS_TASK_RECEIVING  = 2,
@@ -130,7 +133,7 @@ extern void mts_change_memory_owner( void *ptr, long owner );
 #ifdef DEBUG
 extern void mts_set_memory_fence( void *blocktop );
 extern void mts_set_memory_fence_array( void *arraytop, long arraysize );
-extern void mts_memory_check( char *file, long line, void *ptr );
+extern void *mts_memory_check( char *file, long line, void *ptr );
 #define MTS_SET_MEMORY_FENCE( _blocktop )\
         mts_set_memory_fence( _blocktop )
 #define MTS_SET_MEMORY_FENCE_ARRAY( _blocktop, _blocksize )\
@@ -176,22 +179,24 @@ typedef struct {
 void mts_init_controller( void );
 //void mts_reset_mouse( MTS_MOUSE *mouse );
 //long mts_get_mouse( MTS_MOUSE *mouse );
-int mts_get_pad( int channel, MTS_PAD *pad );
-void *mts_get_controller_data( int channel );
-int mts_read_pad( int channel ); /* FIXME: should return unsigned short */
-void mts_set_pad_vibration( int channel, int time );
-void mts_set_pad_vibration2( int channel, int value );
-int mts_get_pad_vibration_type( int channel );
+long mts_get_pad( long channel, MTS_PAD *pad );
+void *mts_get_controller_data( long channel );
+int mts_read_pad( long channel ); /* FIXME: should return unsigned short */
+void mts_set_pad_vibration( long channel, long time );
+void mts_set_pad_vibration2( long channel, long value );
+long mts_get_pad_vibration_type( long channel );
 
 void mts_reset_graph( void );
 
 /* Stream Service */
 
-int set_stdout_stream( int stream );
+long set_stdout_stream( long stream );
 void reset_stdout_stream( void );
-void set_output_stream( int stream );
+void set_output_stream( long stream );
 
 #ifndef __IN_MTS_NEW__
+//#define sio_output_stop()       set_output_stream( -1 )
+//#define sio_output_start()      set_output_stream( 0 )
 int fprintf( int stream, const char *format, ... );
 int cprintf( const char *format, ... );
 #endif

@@ -7,7 +7,7 @@
 #include "libgcl.h"
 #include "libgv.h"
 #include "menu/menuman.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h" // for fprintf
 
 #include <stdio.h>
 

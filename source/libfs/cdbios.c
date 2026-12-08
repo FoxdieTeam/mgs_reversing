@@ -4,8 +4,8 @@
 #include <libcd.h>
 
 #include "mgstype.h"
-#include "mts/mts.h"
-#include "mts/taskid.h"
+#include "mts.h"
+#include "taskid.h"
 #include "libfs.h"
 
 #define CDBIOS_STACK_SIZE 1024

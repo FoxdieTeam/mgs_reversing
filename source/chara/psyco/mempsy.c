@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stddef.h>
-#include "mts/mts.h"    // for cprintf
+#include "mts.h"        // for cprintf
 
 #include "mgstype.h"
 #include "libgv.h"

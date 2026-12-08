@@ -4,8 +4,8 @@
 #include <libgpu.h>
 #include <libcd.h>
 
-#include "mts/mts.h"
-#include "sound/sd_cli.h"
+#include "mts.h"
+#include "sd_cli.h"
 
 #include "mgstype.h"
 #include "libgv.h"

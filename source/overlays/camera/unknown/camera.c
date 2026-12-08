@@ -8,8 +8,8 @@
 #include <libgpu.h>
 #include <libpress.h>
 
-#include "mts/mts.h"
-#include "mts/taskid.h"
+#include "mts.h"
+#include "taskid.h"
 #include "libfs.h"
 #include "game.h"
 #include "memcard/memcard.h"

@@ -5,8 +5,7 @@
 #include <libgpu.h>
 #include <libspu.h> // for SpuVoiceAttr
 
-#include "mts/mts_new.h"
-#include "mts/mts_pad.h"
+#include "mts/private.h"
 #include "mts/terminal.h"
 #include "sound/sd_cli.h"
 #include "sound/sd_incl.h"
@@ -209,20 +208,20 @@ MTS_ITASK *BSS      D_800C0C04;
 
 gap                                     gap_800C0C08[0x8]; // 8 bytes
 
-signed char BSS     mts_semaphore_waiters_800C0C10[MTS_MAX_SEMAPHORE];
-MTS_TASK BSS        mts_tasks_800C0C30[MTS_NR_TASK];
-int BSS             mts_active_task_800C0DB0;
-int BSS             mts_ready_tasks_800C0DB4;
+signed char BSS     semaphore[MTS_MAX_SEMAPHORE];
+MTS_TASK BSS        task[MTS_NR_TASK];
+int BSS             current_task;
+int BSS             mts_task_ready_table;
 
 gap                                     gap_800C0DB8[0x8]; // 8 bytes
 
-unsigned int BSS    mts_system_task_stack_800C0DC0[128];
-unsigned int BSS    mts_sio_task_stack_800C0FC0[256];
-volatile int BSS    mts_active_task_idx_800C13C0;
+unsigned int BSS    system_task_stack[128];
+unsigned int BSS    idle_task_stack[256];
+volatile int BSS    target_task_id;
 
 gap                                     gap_800C13C4[0xC]; // 12 bytes
 
-MTS_ITASK BSS       mts_intr_tasks_800C13D0[MTS_NR_INT_TASK];
+MTS_ITASK BSS       int_table[MTS_NR_INT_TASK];
 
 /* mts.lib (mts_pad.obj) */
 

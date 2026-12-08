@@ -1,5 +1,5 @@
-#ifndef __MGS_ANIMAL_ZAKO11A_ZAKO_H__
-#define __MGS_ANIMAL_ZAKO11A_ZAKO_H__
+#ifndef __MGS_ANIMAL_ZAKO_H__
+#define __MGS_ANIMAL_ZAKO_H__
 
 #include "game.h"
 
@@ -329,4 +329,4 @@ void ZAKOSetGopointLast( void );
 void ZAKOSetGopointNoise( void );
 int  ZAKOGetMapJointZone( int map, int id );
 
-#endif // __MGS_ANIMAL_ZAKO11A_ZAKO_H__
+#endif // __MGS_ANIMAL_ZAKO_H__
