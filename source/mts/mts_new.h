@@ -74,7 +74,7 @@ extern void *mts_get_bss_tail(void);
         if ( !( cond ) )                                            \
         {                                                           \
             printf( "assertion faled : %s line %d : Task %d\n",     \
-                    "mts_new.c", line, mts_active_task_800C0DB0 );  \
+                    "mts_new.c", line, current_task );              \
             printf( __VA_ARGS__ );                                  \
             printf( "\n" );                                         \
             mts_print_process_status();                             \
@@ -84,7 +84,7 @@ extern void *mts_get_bss_tail(void);
         if ( !( cond ) )                                            \
         {                                                           \
             printf( "assertion faled : %s line %d : Task %d\n",     \
-                    "mts_new.c", line, mts_active_task_800C0DB0 );  \
+                    "mts_new.c", line, current_task );              \
             printf( ##args );                                       \
             printf( "\n" );                                         \
             mts_print_process_status();                             \
