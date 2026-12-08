@@ -1,7 +1,7 @@
 #include "zako.h"
 
 #include "strcode.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h" // for fprintf
 #include "chara/snake/shadow.h" // for NewHumanShadow2
 #include "enemy/glight.h" // for NewGunLight
 

@@ -2,8 +2,8 @@
 #include "mgstype.h"
 #include "game.h"
 #include "menu/menuman.h"
-#include "mts/mts.h"
-#include "mts/taskid.h"
+#include "mts.h"
+#include "taskid.h"
 
 #define OFFSET_TO_PTR2(ptr, offset) ((int)(offset) = (int)(ptr) + (int)(offset))
 

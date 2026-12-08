@@ -3,7 +3,7 @@
 #include "zako.h"
 
 #include <stdio.h>
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 #include "libgcl.h"
 #include "strcode.h"
 #include "chara/snake/shadow.h"

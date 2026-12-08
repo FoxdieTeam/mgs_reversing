@@ -6,7 +6,7 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "mts/mts.h"
+#include "mts.h"
 #include "libgv.h"
 #include "libdg.h"
 #include "bullet/blast.h"

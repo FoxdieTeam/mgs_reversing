@@ -1,4 +1,4 @@
-#include "mts/mts.h"            // for mts_get_tick_count
+#include "mts.h"        // for mts_get_tick_count
 
 #include "game.h"
 #include "strcode.h"

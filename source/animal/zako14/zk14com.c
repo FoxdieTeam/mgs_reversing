@@ -1,7 +1,7 @@
 #define __ANIMAL_ZAKO14_ZAKOCOM_C__
 #include "zako.h"
 
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 #include "libgcl.h"
 
 /*---------------------------------------------------------------------------*/

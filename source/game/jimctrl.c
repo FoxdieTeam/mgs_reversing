@@ -5,7 +5,7 @@
 #include "libfs.h"
 #include "game.h"
 #include "menu/menuman.h"
-#include "sound/sd_cli.h"
+#include "sd_cli.h"
 
 typedef struct {
     GV_ACT actor;

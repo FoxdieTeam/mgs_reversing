@@ -1,6 +1,6 @@
 #include "hind.h"
 
-#include "mts/mts.h"
+#include "mts.h"
 #include "takabe/cinema.h"
 
 /*---------------------------------------------------------------------------*/

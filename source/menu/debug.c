@@ -5,8 +5,7 @@
 #include "game.h"
 #include "libgv.h"
 #include "libdg.h"
-#include "mts/mts.h"
-#include "mts/mts_pad.h"
+#include "mts.h"
 
 extern M_Sys MemorySystems[ MAX_MEMSYS ];
 extern DG_TEX  TexSets[DG_MAX_TEXTURES];

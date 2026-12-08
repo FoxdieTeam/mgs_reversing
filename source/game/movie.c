@@ -13,9 +13,8 @@
 #include "libdg.h"
 #include "libgcl.h"
 #include "game.h"
-#include "sound/sd_cli.h"
-#include "mts/mts.h"
-#include "mts/mts_pad.h"
+#include "sd_cli.h"
+#include "mts.h"
 
 /*---------------------------------------------------------------------------*/
 

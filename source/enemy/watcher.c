@@ -7,7 +7,7 @@
 #include <libgpu.h>
 
 #include "mgstype.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 #include "libgv.h"
 #include "libgcl.h"
 #include "libhzd.h"

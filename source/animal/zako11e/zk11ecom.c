@@ -1,7 +1,7 @@
 #include "enemy/enemy.h"
 
 #include <stdio.h>
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 
 /*---------------------------------------------------------------------------*/
 

@@ -6,7 +6,7 @@
 #include "libdg.h"
 #include "libgcl.h"
 #include "libhzd.h"
-#include "mts/mts.h" // for fprintf
+#include "mts.h"        // for fprintf
 #include "game.h"
 #include "strcode.h"
 

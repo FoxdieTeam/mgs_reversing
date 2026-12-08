@@ -11,8 +11,8 @@
 #include "game.h"
 #include "menu/radio.h"
 #include "memcard/memcard.h"
-#include "mts/mts.h"
-#include "mts/taskid.h"
+#include "mts.h"
+#include "taskid.h"
 
 /*---------------------------------------------------------------------------*/
 // gp

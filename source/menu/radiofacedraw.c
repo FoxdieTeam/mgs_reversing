@@ -2,12 +2,12 @@
 
 #include <stdlib.h>
 #include "mgstype.h"
-#include "mts/mts.h"
+#include "mts.h"
 #include "game.h"
 #include "game/jimctrl.h"
 #include "libdg.h"
 #include "menu/menuman.h"
-#include "mts/taskid.h"
+#include "taskid.h"
 
 STATIC RECT rect_800AB6D8 = {1008, 432, 5, 20};
 STATIC int  dword_800AB6E0 = 0;

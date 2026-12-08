@@ -1,5 +1,5 @@
 #include "mgstype.h"
-#include "mts/mts.h"
+#include "mts.h"
 #include "libgv.h"
 #include "libgcl.h"
 #include "game.h"

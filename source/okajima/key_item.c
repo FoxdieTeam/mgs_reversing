@@ -1,7 +1,7 @@
 #include "key_item.h"
 
 #include "mgstype.h"
-#include "mts/mts.h"
+#include "mts.h"
 #include "libgcl.h"
 #include "libgv.h"
 #include "game.h"

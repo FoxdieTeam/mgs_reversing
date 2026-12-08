@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "mgstype.h"
 #include "libgv.h"
-#include "mts/mts.h"
+#include "mts.h"        // for mts_wait_vbl
 
 typedef struct _FS_MOVIE_INFO
 {

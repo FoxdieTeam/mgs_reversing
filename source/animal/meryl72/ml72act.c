@@ -1,6 +1,6 @@
 #include "meryl72.h"
 #include "libhzd.h"
-#include "mts/mts.h"
+#include "mts.h"        // for fprintf
 #include "game.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_PLAYER )

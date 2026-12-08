@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <libsn.h>
 #include "mgstype.h"
-#include "mts/mts.h"
+#include "mts.h"
 #include "libdg.h"      // for DG_HikituriFlag
 
 extern unsigned char *GV_ResidentMemoryBottom;
