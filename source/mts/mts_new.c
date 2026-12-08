@@ -822,7 +822,7 @@ void mts_unlock_sem( int no )
  *
  * @param id The identifier of the task to be reset.
  */
-void mts_reset_interrupt_wait( int id )
+void mts_reset_interrupt_wait( long id )
 {
     MTS_TASK *task;
 
@@ -1143,12 +1143,12 @@ int mts_recv_msg( int src, int *data0, int *data1 )
     return result;
 }
 
-int mts_get_current_task_id( void )
+long mts_get_current_task_id( void )
 {
     return mts_active_task_800C0DB0;
 }
 
-int mts_get_task_status( long id )
+long mts_get_task_status( long id )
 {
     return mts_tasks_800C0C30[ id ].state;
 }
@@ -1195,7 +1195,7 @@ void mts_set_stack_check( long task, void *stack_top, long stack_size )
  * @param[out]  now     A pointer to an integer where the current stack pointer offset will be stored.
  * @param[out]  limit   A pointer to an integer where the total stack size will be stored.
  */
-void mts_get_use_stack_size( int *max, int *now, int *limit )
+void mts_get_use_stack_size( long *max, long *now, long *limit )
 {
     int       sp;
     MTS_TASK *task;
@@ -1236,7 +1236,6 @@ exit:
     *limit = task->stack_size;
 }
 
-// See the corresponding TaskState enum
 static const char *task_status[] = {
     "Sending",      // 1: MTS_TASK_SENDING
     "Receiving",    // 2: MTS_TASK_RECEIVING
@@ -1402,9 +1401,9 @@ void mts_SioTaskEntrypoint( void )
     }
 }
 
-int set_stdout_stream( int stream )
+long set_stdout_stream( long stream )
 {
-    int old;
+    long old;
 
     old = mts_stdout_stream;
     mts_stdout_stream = stream;
@@ -1416,7 +1415,7 @@ void reset_stdout_stream( void )
     mts_stdout_stream = 0;
 }
 
-void set_output_stream( int stream )
+void set_output_stream( long stream )
 {
     mts_output_stream = stream;
 }

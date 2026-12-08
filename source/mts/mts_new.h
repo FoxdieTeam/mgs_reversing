@@ -31,7 +31,7 @@ typedef struct MTS_ITASK
 
 typedef struct MTS_TASK
 {
-    signed char state;           // See TaskState enum
+    signed char state;           // See MTS_TASK_* enum
     signed char task_queue;      // Queue of pending tasks
     signed char next_task;       // Next pending task to receive
     signed char src;             // Task to wait on
