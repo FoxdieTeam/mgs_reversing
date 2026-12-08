@@ -5,8 +5,7 @@
 #include <libgpu.h>
 #include <libspu.h> // for SpuVoiceAttr
 
-#include "mts/mts_new.h"
-#include "mts/mts_pad.h"
+#include "mts/private.h"
 #include "mts/terminal.h"
 #include "sound/sd_cli.h"
 #include "sound/sd_incl.h"

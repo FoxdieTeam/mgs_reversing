@@ -2,7 +2,7 @@
 #include "libgv.h"
 
 #include "mts.h"            // for mts_get_pad
-#include "mts/mts_pad.h"    // for mts_PadRead
+#include "mts/private.h"    // for mts_PadRead
 #include "game.h"
 
 /***bss****************************************************************/

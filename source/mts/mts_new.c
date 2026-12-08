@@ -6,7 +6,7 @@
 #include <libetc.h>
 #include "psxdefs.h"
 
-#include "mts_new.h"
+#include "private.h"
 #include "../libsio/isio.h"
 
 int printf(/* const char *format, ... */);

@@ -6,8 +6,7 @@
 #include <libpad.h>
 
 #include "terminal.h"
-#include "mts_pad.h"
-#include "mts_new.h"
+#include "private.h"
 
 /*---------------------------------------------------------------------------*/
 // TODO: these externs were originally static local to mts_pad.c

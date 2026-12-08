@@ -23,8 +23,7 @@
 #include "strcode.h"
 
 #include "mts/mts.h"
-#include "mts/mts_new.h"
-#include "mts/mts_pad.h"
+#include "mts/private.h"
 #include "sound/sd_cli.h"
 #include "sound/sd_incl.h"
 #include "sound/sd_ext.h"
