@@ -1206,10 +1206,7 @@ void *NewRope(int name, int where)
     Work *work;
 
     work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work == NULL)
-    {
-        return NULL;
-    }
+    if (work == NULL) return NULL;
 
     GV_SetNamedActor(work, s11d_rope_800C8364, s11d_rope_800C868C, "rope.c");
 

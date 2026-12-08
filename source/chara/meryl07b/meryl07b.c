@@ -12,20 +12,9 @@
 #include "takabe/cineutil.h"
 #include "takabe/sepia.h"
 
-void AN_Piyopiyo( SVECTOR *svec );
-void *NewBlurSet( int, int, int ); /* in okajima/blur.c, called with 3 args like torture.c */
-extern int dword_8009F46C;
-void SetPadMask( int mask );
-void ClearPadMask( int mask );
-extern short s07b_dword_800C33F0;
-extern int dword_8009F470;
-extern u_short desert_damage;
-void *NewDesertEagle( CONTROL *root_ctrl, OBJECT *root_obj, int unit, u_long *trigger, int side );
-extern void *NewPadManager( void );
+/*---------------------------------------------------------------------------*/
 
 #define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
-
-/*---------------------------------------------------------------------------*/
 
 typedef struct _Work {
     /* 0x00 */ GV_ACT actor;
@@ -58,7 +47,7 @@ typedef struct _Work {
     /* 0x860 */ int   time;
     /* 0x864 */ SVECTOR knockback;       // velocity, decays to zero (s07b_800C627C)
     /* 0x86C */ short fade;              // > 0 counts down (flag 0x80 off), < 0 counts up (on), s07b_800C4A94
-    /* 0x86E */ short height_level;          // set to 1 when control.height < 500 (s07b_800C6538)
+    /* 0x86E */ u_short stance;          // set to 1 when control.height < 500 (s07b_800C6538)
     /* 0x870 */ SVECTOR turn_dir;        // for control.turn.vy (s07b_800C5CFC)
     /* 0x878 */ int   player_dist;          // < 2001: s07b_800C7E98 switches to s07b_800C7D88
     /* 0x87C */ NAVIGATE navi;
@@ -115,33 +104,36 @@ static int  s07b_800C473C( Work *work );
 static void s07b_800C5CFC( Work *work, int time );
 static void Die( Work *work );
 
-int s07b_dword_800C32F8 = 0x000001C0;
-int s07b_dword_800C32FC = 0x000002EE;
-int s07b_dword_800C3300 = 0x000000FA;
-int s07b_dword_800C3304 = 0x000004FF;
-static SVECTOR blood_pos = { 0, 0, 100 };
-static SVECTOR blood_rot = { -1024, 0, 0 };
-int s07b_dword_800C3318 = 0xFE8E0014;
-int s07b_dword_800C331C = 0x0000003C;
-int s07b_dword_800C3320 = 0x00000000;
-int s07b_dword_800C3324 = 0x0000012C;
-int s07b_dword_800C3328 = 0x0258012C;
-int s07b_dword_800C332C = 0x0000012C;
+extern int dword_8009F46C;
+extern int dword_8009F470;
 
-const char s07b_dword_800E4B4C[] = "スネーク";
-const char s07b_dword_800E4B58[] = "go_motion";
-const char s07b_dword_800E4B64[] = "stance";
-const char s07b_dword_800E4B6C[] = "run_move";
-const char s07b_dword_800E4B78[] = "set voice %d\n";
+extern short s07b_dword_800C33F0;
+extern u_short desert_damage;
 
-const char s07b_dword_800E4B88[] = {0x0, 0x0, 0x0, 0x0};
+extern void AN_Piyopiyo( SVECTOR *pos );
+
+extern void *NewBlurSet(int, int, int); /* in okajima/blur.c */
+extern void *NewDesertEagle( CONTROL *root_ctrl, OBJECT *root_obj, int unit, u_long *trigger, int side );
+extern void *NewPadManager( void );
+
+extern void SetPadMask( int mask );
+extern void ClearPadMask( int mask );
+
+static int s07b_dword_800C32F8 = 448;
+
+u_short HzdHeights[] = {750, 0, 250};
+static u_char s07b_dword_800C3304[] = {255, 4, 0, 0};
+static SVECTOR blood_pos = {0, 0, 100};
+static SVECTOR blood_rot = {-1024, 0, 0};
+static SVECTOR s07b_dword_800C3318 = {20, -370, 60};
+static SVECTOR s07b_dword_800C3320 = {0, 0, 300};
+static SVECTOR s07b_dword_800C3328 = {300, 600, 300};
 
 /* TODO: split out psyco.c data */
 char SECTION(".bss") meryl07b_name[ 16 ];
 int SECTION(".bss") s07b_dword_800E5BB0;
 int SECTION(".bss") s07b_dword_800E5BB4;
-int SECTION(".bss") s07b_dword_800E5BB8;
-int SECTION(".bss") s07b_dword_800E5BBC;
+SVECTOR SECTION(".bss") s07b_dword_800E5BB8;
 int SECTION(".bss") s07b_dword_800E5BC0;
 int SECTION(".bss") s07b_dword_800E5BC4;
 char SECTION(".bss") psyco_name[ 16 ];
@@ -150,7 +142,6 @@ int SECTION(".bss") s07b_dword_800E5BDC;
 
 /*---------------------------------------------------------------------------*/
 
-// is the character inside the HZD event zone 'name'? (loop as in chara/snake/sna_init.c)
 static int CheckInsideTrap( CONTROL *control, int name, int check )
 {
     int      i;
@@ -172,8 +163,6 @@ static int CheckInsideTrap( CONTROL *control, int name, int check )
 
     return 0;
 }
-
-// is Snake inside the zone traps[1]? (only checked outside first person view)
 
 static int s07b_800C473C( Work *work )
 {
@@ -199,7 +188,6 @@ static int s07b_800C473C( Work *work )
     return 0;
 }
 
-// is Snake inside the zone traps[4] with item 17 equipped?
 static int s07b_800C47D4( Work *work )
 {
     CONTROL **control;
@@ -217,7 +205,7 @@ static int s07b_800C47D4( Work *work )
 
     return CheckInsideTrap( *control, zone, check ) != 0;
 }
-// distance and direction to the player, refresh the navigation address
+
 static void s07b_800C4854( Work *work )
 {
     SVECTOR diff;
@@ -239,6 +227,7 @@ static void s07b_800C4854( Work *work )
 
     work->navi.addr = HZD_GetAddress( work->control.map->hzd, &work->control.mov, work->navi.addr );
 }
+
 static void s07b_800C4974( Work *work )
 {
     int diff;
@@ -254,6 +243,7 @@ static void s07b_800C4974( Work *work )
     }
     work->control.turn.vz = diff;
 }
+
 static void s07b_800C49CC( int arg0 )
 {
     GV_MSG msg;
@@ -265,7 +255,6 @@ static void s07b_800C49CC( int arg0 )
     GV_SendMessage( &msg );
 }
 
-// sepia screen effect on/off (not switched on while item 5 or 6 is equipped)
 // Possibly SetSepia
 static void s07b_800C4A18( Work *work, int on )
 {
@@ -285,6 +274,7 @@ static void s07b_800C4A18( Work *work, int on )
         work->sepia = NULL;
     }
 }
+
 static void s07b_800C4A94( Work *work )
 {
     if ( work->fade == 0 )
@@ -425,7 +415,6 @@ static void s07b_800C4E90( Work *work )
     s07b_800C5B14( work, 0 );
 }
 
-// blood effect at model part 'part'
 static void PutBlood( Work *work, int unit )
 {
     MATRIX world;
@@ -436,6 +425,7 @@ static void PutBlood( Work *work, int unit )
     ReadRotMatrix( &world );
     NewBlood( &world, 1 );
 }
+
 // muzzle flash at model part 4 (pattern as in chara/meryl07b/desert.c)
 // Possibly PutMuzzleFlash
 static void s07b_800C4FB8( Work *work )
@@ -479,15 +469,16 @@ static void s07b_800C500C( Work *work )
         }
     }
 }
+
 static void s07b_800C50D8( Work *work )
 {
     GV_MSG msg;
 
     if ( GM_Vitality != 0 && ( work->field_840 == 2 || work->field_840 == 3 ) )
     {
-        msg.address = GV_StrCode( s07b_dword_800E4B4C );
+        msg.address = GV_StrCode( "スネーク" );
         msg.message_len = 6;
-        msg.message[0] = GV_StrCode( s07b_dword_800E4B58 );
+        msg.message[0] = GV_StrCode( "go_motion" );
         msg.message[1] = 0;
         msg.message[2] = -1;
         msg.message[3] = -1;
@@ -496,21 +487,23 @@ static void s07b_800C50D8( Work *work )
         GV_SendMessage( &msg );
     }
 }
+
 static void s07b_800C5160( int arg0, int arg1 )
 {
     GV_MSG msg;
 
     if ( GM_Vitality )
     {
-        msg.address = GV_StrCode( s07b_dword_800E4B4C );
+        msg.address = GV_StrCode( "スネーク" );
         msg.message_len = 4;
-        msg.message[0] = GV_StrCode( s07b_dword_800E4B64 );
+        msg.message[0] = GV_StrCode( "stance" );
         msg.message[1] = arg0;
         msg.message[2] = -1;
         msg.message[3] = arg1 | 0x400;
         GV_SendMessage( &msg );
     }
 }
+
 static void s07b_800C51DC( Work *work )
 {
     GV_MSG msg;
@@ -518,9 +511,9 @@ static void s07b_800C51DC( Work *work )
     if ( GM_Vitality != 0 && ( work->field_840 > 1 && work->field_840 < 4 ) )
     {
         s07b_800C5160( 0, 30 );
-        msg.address = GV_StrCode( s07b_dword_800E4B4C );
+        msg.address = GV_StrCode( "スネーク" );
         msg.message_len = 7;
-        msg.message[ 0 ] = GV_StrCode( s07b_dword_800E4B6C );
+        msg.message[ 0 ] = GV_StrCode( "run_move" );
         msg.message[ 1 ] = work->control.mov.vx;
         msg.message[ 2 ] = work->control.mov.vy;
         msg.message[ 3 ] = work->control.mov.vz;
@@ -538,6 +531,7 @@ static void s07b_800C51DC( Work *work )
         GV_SendMessage( &msg );
     }
 }
+
 // Possibly PlayVoice
 static void s07b_800C52B8( Work *work )
 {
@@ -560,7 +554,7 @@ static void s07b_800C52B8( Work *work )
         break;
     case 3:
         GM_VoxQueueDelay( work->voices[ 3 ], 4 );
-        printf( (char *)s07b_dword_800E4B78, work->voices[ 3 ] );
+        printf( "set voice %d\n", work->voices[ 3 ] );
         break;
     }
 }
@@ -592,6 +586,7 @@ static void s07b_800C53A0( Work *work )
         }
     }
 }
+
 static void s07b_800C5490( void )
 {
     if ( GM_GameOverTimer == 0 && GM_Vitality != 0 )
@@ -599,6 +594,7 @@ static void s07b_800C5490( void )
         GM_GameOverTimer = -2;
     }
 }
+
 static void s07b_800C54C0( Work *work, int time )
 {
     work->field_8C2 = time;
@@ -623,6 +619,7 @@ static void s07b_800C5514( Work *work )
         }
     }
 }
+
 static void s07b_800C5554( TARGET *target )
 {
     target->a_mode = 0;
@@ -787,6 +784,7 @@ static void s07b_800C5598( Work *work )
 
         GM_VoxInit();
         work->target->class &= ~TARGET_DOWN;
+// FIXME: goto
 reset:
         work->flags &= ~0x10;
         GM_ConfigMotionAdjust( &work->body, NULL );
@@ -848,6 +846,7 @@ reset:
         }
     }
 }
+
 static void s07b_800C5B14( Work *work, int both )
 {
     SVECTOR diff;
@@ -1012,6 +1011,7 @@ static void s07b_800C5DC4( Work *work, int time )
     work->trigger = trigger;
     work->control.turn.vy = GV_VecDir2( &work->turn_dir );
 }
+
 static void s07b_800C6000( Work *work, int time )
 {
     int i;
@@ -1155,7 +1155,7 @@ static void s07b_800C627C( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->height_level = 1;
+        work->stance = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1187,7 +1187,7 @@ static void s07b_800C63F4( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->height_level = 1;
+        work->stance = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1223,6 +1223,7 @@ static void s07b_800C63F4( Work *work, int time )
         work->field_8C8 = 2;
     }
 }
+
 static void s07b_800C6538( Work *work, int time )
 {
     TARGET *target;
@@ -1238,7 +1239,7 @@ static void s07b_800C6538( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->height_level = 1;
+        work->stance = 1;
         work->target->class |= TARGET_DOWN;
     }
 
@@ -1330,6 +1331,7 @@ static void s07b_800C6634( Work *work, int time )
             work->flags |= 0x1000;
             if ( work->target->vital <= 0 )
             {
+// FIXME: goto
                 goto dead;
             }
             if ( work->field_840 == 2 || work->field_840 == 3 )
@@ -1380,6 +1382,7 @@ dead:
         work->flags &= ~0x1000;
     }
 }
+
 static void s07b_800C6964( Work *work, int time )
 {
     void ( *mode )( Work *, int );
@@ -1397,7 +1400,7 @@ static void s07b_800C6964( Work *work, int time )
 
     if ( work->control.height > 500 )
     {
-        work->height_level = 0;
+        work->stance = 0;
     }
 
     if ( work->body.is_end )
@@ -1495,11 +1498,12 @@ static void s07b_800C6B8C( Work *work, int time )
         }
         if ( ( work->field_82C & 7 ) == 0 )
         {
-            NewPadVibration( (unsigned char *)&s07b_dword_800C3304, 2 );
+            NewPadVibration( s07b_dword_800C3304, 2 );
         }
     }
     s07b_800C6AA4( work, -1 );
 }
+
 static void s07b_800C6C5C( Work *work, int time )
 {
     SVECTOR vec;
@@ -1526,7 +1530,7 @@ static void s07b_800C6C5C( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->height_level = 1;
+        work->stance = 1;
     }
 
     vec.vy = 0;
@@ -1627,7 +1631,7 @@ static void s07b_800C6E54( Work *work, int time )
 
     if ( work->control.height < 500 )
     {
-        work->height_level = 1;
+        work->stance = 1;
     }
 
     if ( work->body.is_end )
@@ -1636,7 +1640,7 @@ static void s07b_800C6E54( Work *work, int time )
         {
             GM_ConfigObjectAction( &work->body, 14, 0, 4 );
         }
-        work->height_level = 1;
+        work->stance = 1;
         work->action = s07b_800C73F0;
         work->time = 0;
         work->field_8C6 = 0;
@@ -1650,6 +1654,7 @@ static void s07b_800C6E54( Work *work, int time )
         }
     }
 }
+
 static void s07b_800C7040( Work *work, int time )
 {
     SVECTOR pos;
@@ -1671,7 +1676,7 @@ static void s07b_800C7040( Work *work, int time )
         }
         if ( ( work->field_82C & 7 ) == 0 )
         {
-            NewPadVibration( (unsigned char *)&s07b_dword_800C3304, 2 );
+            NewPadVibration( s07b_dword_800C3304, 2 );
         }
     }
 
@@ -1687,6 +1692,7 @@ static void s07b_800C7040( Work *work, int time )
         GV_SubVec3( &pos, &work->control.mov, &work->control.step );
     }
 }
+
 static void s07b_800C714C( Work *work, int time )
 {
     SVECTOR rot;
@@ -1754,7 +1760,7 @@ static void s07b_800C714C( Work *work, int time )
         if ( work->body.is_end )
         {
             work->m_ctrl.info1.field_14 = 0;
-            work->height_level = 1;
+            work->stance = 1;
             work->field_8C4++;
         }
         break;
@@ -1770,6 +1776,7 @@ static void s07b_800C714C( Work *work, int time )
         break;
     }
 }
+
 static void s07b_800C73F0( Work *work, int time )
 {
     SVECTOR rot;
@@ -1825,6 +1832,7 @@ static void s07b_800C73F0( Work *work, int time )
         work->field_8C4 = 1;
     }
 }
+
 static void DrawLifebar( Work *work )
 {
     int now;
@@ -1891,8 +1899,6 @@ static int SetLifebar( Work *work )
     bar->height = 1;
     return 0;
 }
-
-const char s07b_dword_800E4BA8[] = {0x0, 0x0, 0x0, 0x0};
 
 static void s07b_800C77A8( Work *work, int time )
 {
@@ -1996,7 +2002,8 @@ static void s07b_800C796C( Work *work, int time )
     s07b_800C4854( work );
     s07b_800C4E90( work );
 }
-// the negation must happen on an int (lh, not lhu)
+
+// FIXME: the negation must happen on an int (lh, not lhu)
 static inline int s07b_Negate( short value )
 {
     return -value;
@@ -2159,6 +2166,7 @@ static void s07b_800C7E98( Work *work, int time )
     GM_ZoneNavi( &work->navi, &work->control );
     s07b_800C4974( work );
 }
+
 static void s07b_800C7F48( Work *work, int time )
 {
     if ( time == 0 )
@@ -2191,6 +2199,7 @@ static void s07b_800C7F48( Work *work, int time )
         GM_ZoneNavi( &work->navi, &work->control );
     }
 }
+
 static void s07b_800C8010( Work *work, int time )
 {
     int action;
@@ -2208,7 +2217,7 @@ static void s07b_800C8010( Work *work, int time )
         }
         else
         {
-            work->height_level = 1;
+            work->stance = 1;
             if ( act == 10 )
             {
                 work->field_8C8 = 1;
@@ -2231,7 +2240,7 @@ static void s07b_800C8010( Work *work, int time )
         }
         if ( work->body.action == action && work->body.is_end )
         {
-            work->height_level = 1;
+            work->stance = 1;
             work->field_8C8 = 2;
             work->flags |= 4;
             if ( work->body.action != 8 )
@@ -2241,6 +2250,7 @@ static void s07b_800C8010( Work *work, int time )
         }
     }
 }
+
 static void s07b_800C8140( Work *work, int time )
 {
     int level;
@@ -2366,8 +2376,6 @@ static void s07b_800C8140( Work *work, int time )
 
     work->field_8C6++;
 }
-
-const char s07b_dword_800E4BC0[] = {0x0, 0x0, 0x0, 0x0};
 
 static void s07b_800C8510( Work *work, int time )
 {
@@ -2697,6 +2705,7 @@ static void s07b_800C8F9C( Work *work, int time )
         s07b_800C4E90( work );
     }
 }
+
 static void s07b_800C9044( Work *work, int time )
 {
     SVECTOR dir;
@@ -2778,6 +2787,7 @@ static void s07b_800C9044( Work *work, int time )
         break;
     }
 }
+
 static void s07b_800C9304( Work *work )
 {
     int     n_msgs;
@@ -3082,6 +3092,7 @@ static void s07b_800C9B94( Work *work, int time )
         work->control.turn.vx = 0;
     }
 }
+
 static void s07b_800C9C74( Work *work, int time )
 {
     int i;
@@ -3109,7 +3120,6 @@ static void s07b_800C9C74( Work *work, int time )
     }
 }
 
-// Possibly Think
 static void Action( Work *work )
 {
     int   time;
@@ -3228,10 +3238,6 @@ static void Action( Work *work )
     }
 }
 
-const char s07b_dword_800E4BE8[] = "meryl";
-const char s07b_dword_800E4BF0[] = "mel_07b";
-const char s07b_dword_800E4BF8[] = "meryl07b.c";
-
 static void Act( Work *work )
 {
     TARGET *target;
@@ -3260,7 +3266,7 @@ static void Act( Work *work )
     }
     work->target->size.vy = height;
 
-    work->control.hzd_height = ( (u_short *)&s07b_dword_800C32FC )[ (u_short)work->height_level * 2 ] + work->control.levels[ 0 ];
+    work->control.hzd_height = HzdHeights[ work->stance * 2 ] + work->control.levels[ 0 ];
 
     if ( work->knockback.vy < 0 && work->control.grounded )
     {
@@ -3269,7 +3275,7 @@ static void Act( Work *work )
 
     work->control.turn.vz = 0;
     work->knockback.vy -= 32;
-    *(SVECTOR *)&s07b_dword_800E5BB8 = work->control.mov;
+    s07b_dword_800E5BB8 = work->control.mov;
     work->trigger = 0;
     Action( work );
 
@@ -3285,6 +3291,7 @@ static void Act( Work *work )
         work->control.turn.vx -= 4096;
     }
 }
+
 static void Die( Work *work )
 {
     GCL_ARGS args;
@@ -3430,6 +3437,7 @@ static int s07b_800CA2EC( Work *work )
     }
     return 0;
 }
+
 // read the zone names of script option 't' (max 5), or use the two defaults
 static void s07b_800CA4FC( Work *work )
 {
@@ -3457,6 +3465,7 @@ static void s07b_800CA4FC( Work *work )
         work->traps[ 1 ] = 0x2FB7;
     }
 }
+
 // read the numbers of script option 'c' (max 19)
 static void s07b_800CA584( Work *work )
 {
@@ -3547,9 +3556,9 @@ static int GetResources( Work *work, int name, int where )
     GM_ConfigControlTrapCheck( control );
 
     body = &work->body;
-    GM_InitObject( body, GV_StrCode( s07b_dword_800E4BE8 ), 0x32D, GV_StrCode( s07b_dword_800E4BE8 ) );
+    GM_InitObject( body, GV_StrCode( "meryl" ), 0x32D, GV_StrCode( "meryl" ) );
     GM_ConfigObjectJoint( body );
-    GM_ConfigMotionControl( body, &work->m_ctrl, GV_StrCode( s07b_dword_800E4BF0 ), work->m_segs1,
+    GM_ConfigMotionControl( body, &work->m_ctrl, GV_StrCode( "mel_07b" ), work->m_segs1,
                             work->m_segs2, control, work->rots );
     GM_ConfigObjectLight( body, work->light );
     GM_ConfigObjectAction( body, 24, 0, 0 );
@@ -3598,12 +3607,9 @@ void *NewPsychoMeryl( int name, int where )
     Work *work;
 
     work = GV_NewActor( GV_ACTOR_AFTER, sizeof( Work ) );
-    if ( work == NULL )
-    {
-        return NULL;
-    }
+    if ( work == NULL ) return NULL;
 
-    GV_SetNamedActor( work, Act, Die, s07b_dword_800E4BF8 );
+    GV_SetNamedActor( work, Act, Die, "meryl07b.c" );
     if ( GetResources( work, name, where ) < 0 )
     {
         GV_DestroyActor( work );

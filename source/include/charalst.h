@@ -240,7 +240,7 @@
 #define CHARA_TR_BED            { 0x2a21, NewTortureBed }           // GV_StrCode("拷問台") chara/torture/bed.c
 #define CHARA_TR_OCELOT         { 0x050c, NewTortureOcelot }        // GV_StrCode("拷問オセロット") chara/torture/revolver.c
 #define CHARA_UJI               { 0xf5c5, NewUji }                  // GV_StrCode("蛆虫") okajima/uji.c
-#define CHARA_VALCAN            { 0x9ff5, ? }                       // GV_StrCode("バルカン") okajima/valcan/valcan.c
+#define CHARA_VALCAN            { 0x9ff5, NewVulcan }               // GV_StrCode("バルカン") okajima/valcan/valcan.c
 #define CHARA_VIBEDITOR         { 0x6c66, NewVibrationEditor }      // takabe/vib_edit.c
 #define CHARA_VMODEL            { 0x0a02, ? }                       // GV_StrCode("モデル") thing/vmodel.c (PC-ONLY)
 #define CHARA_VOICESYS          { 0x0dc9, NewVoiceSystem }          // GV_StrCode("音声制御") takabe/voicesys.c
@@ -531,9 +531,10 @@ extern NEWCHARA NewSpark;                       /* okajima/spark.c              
 extern NEWCHARA NewSplash_800C8D6C;             /* okajima/splash.c             */
 extern NEWCHARA NewSubRoom_800C815C;            /* okajima/sub_room.c           */
 extern NEWCHARA NewUji;                         /* okajima/uji.c                */
-extern NEWCHARA NewElevatorCrow;                /* okajima/valcan/ele_crow.c    */
 extern NEWCHARA NewCrow;                        /* okajima/valcan/crow.c        */
 extern NEWCHARA NewDynamicContainer;            /* okajima/valcan/dyncon.c      */
+extern NEWCHARA NewElevatorCrow;                /* okajima/valcan/ele_crow.c    */
+extern NEWCHARA NewVulcan;                      /* okajima/valcan/valcan.c      */
 extern NEWCHARA NewWallSpark;                   /* okajima/wall_spa.c           */
 extern NEWCHARA NewWolf2;                       /* okajima/wolf/wolf2.c         */
 extern NEWCHARA NewAbstractChange;              /* onoda/abst/ab_ch.c           */

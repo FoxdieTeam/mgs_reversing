@@ -1,17 +1,15 @@
-#include "mgstype.h"
-#include "chara/snake/shadow.h"
+#include <stdio.h>
 #include "game.h"
-#include "game/vibrate.h"
-#include "libgcl.h"
+#include "vibrate.h"
+#include "chara/snake/shadow.h"
 #include "okajima/blood.h"
 
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
 #define BODY_DATA   GV_StrCode( "sne_nude" )
 #define BODY_DATA2  GV_StrCode( "ippanhei" )
-#define MOTION_DATA GV_StrCode( d18a_aSnevs_800DA744 )
+#define MOTION_DATA GV_StrCode( (char *)d18a_aSnevs_800DA744 )
 
-typedef struct _Snake18Type
-{
+typedef struct _Snake18Type {
     char *str;
     char *str2;
     char *field_08;
@@ -21,10 +19,9 @@ typedef struct _Snake18Type
     char *field_18;
 } Snake18Type;
 
-typedef struct _Snake18Init
-{
+typedef struct _Snake18Init {
     char    pad_4[4];
-    short   f4;          // 0x8C8 in Snake18Work
+    short   f4;          // 0x8C8 in Work
     char    pad_8[2];
     short   f8;          // 0x8CC
     char    pad_C[2];
@@ -34,15 +31,16 @@ typedef struct _Snake18Init
     char    pad_12[2];
 } Snake18Init;
 
-typedef struct _Snake18Work
-{
-    GV_ACT         actor;         // 0x000
-    CONTROL        control;       // 0x020
-    OBJECT         body;          // 0x09C
-    MOTION_CONTROL m_ctrl;        // 0x180
-    MOTION_SEGMENT m_segs1[17];   // 0x1D0
-    MOTION_SEGMENT m_segs2[17];   // 0x434
-    SVECTOR        rots[16];      // 0x698
+typedef struct _Work {
+    GV_ACT         actor;
+    CONTROL        control;
+    OBJECT         body;
+    MOTION_CONTROL m_ctrl;
+    MOTION_SEGMENT m_segs1[17];
+    MOTION_SEGMENT m_segs2[17];
+    SVECTOR        rots[16];
+    // SVECTOR        adjust[16];
+
     char           pad_718[0x728 - 0x718];
     short          f728;          // 0x728
     char           pad_72A[0x748 - 0x728 - sizeof(short)];
@@ -50,9 +48,10 @@ typedef struct _Snake18Work
     char           pad_74A[0x750 - 0x748 - sizeof(short)];
     short          f750;          // 0x750
     char           pad_752[0x79C - 0x750 - sizeof(short)];
-    MATRIX         light[2];      // 0x79C
-    void          *shadow;        // 0x7DC
-    int           *enable_shadow; // 0x7E0
+
+    MATRIX         light[2];
+    void          *shadow;
+    int           *enable_shadow;
 
     int     f7E4;        // 0x7E4
     short  *f7E8;        // 0x7E8 (pointer slot, used by 800CC8E0 etc.)
@@ -85,7 +84,7 @@ typedef struct _Snake18Work
     void   *f8BC;        // 0x8BC (callback pointer)
     void   *f8C0;        // 0x8C0 (callback pointer)
     Snake18Init f8C4;    // 0x8C4 (20-byte init block; .f4=0x8C8 .f8=0x8CC .fC=0x8D0)
-    unsigned short f8D8; // 0x8D8
+    u_short f8D8; // 0x8D8
     char    pad_8DA[0x8EE - 0x8D8 - sizeof(short)];
     short   f8EE;        // 0x8EE
     char    pad_8F0[0x8F0 - 0x8EE - sizeof(short)];
@@ -113,14 +112,13 @@ typedef struct _Snake18Work
     short   f924;        // 0x924
     short   f926;        // 0x926
     char    pad_928[0x92A - 0x926 - sizeof(short)];
-    unsigned short f92A; // 0x92A
-    unsigned short f92C; // 0x92C
+    u_short f92A; // 0x92A
+    u_short f92C; // 0x92C
     short   f92E;        // 0x92E
     int     f930;        // 0x930
-} Snake18Work;
+} Work;
 
-typedef struct _PUNCH
-{
+typedef struct _PUNCH {
     SVECTOR field_0;
     SVECTOR size;
     SVECTOR field_10;
@@ -128,139 +126,236 @@ typedef struct _PUNCH
     int     faint;
 } PUNCH;
 
-extern short    d18a_dword_800C37E0;
-extern short    d18a_dword_800C37F8;
-extern SVECTOR  d18a_dword_800C3850;
-extern SVECTOR  d18a_dword_800C3858;
-extern char     d18a_dword_800C3860[];
-extern char     d18a_dword_800C3864[];
-extern int      d18a_dword_800DAEF0;
-extern int      d18a_dword_800DAEF4;
-extern char    *d18a_dword_800DAEFC;
-extern HZD_FLR *d18a_dword_800DAF00[2];
-extern HZD_FLR *d18a_dword_800DAF10;
+typedef struct WeaponCreateEntry {
+    void *mCreateActorFn;
+    void *mStateFn;
+} WeaponCreateEntry;
 
-extern const char d18a_aSnevs_800DA744[]; // = "sne_18vs"
+extern int bakudan_count_8009F42C;
 
-int  d18a_snake18_800CAEC0(Snake18Work *work, int state);
-void d18a_snake18_800CB2EC(Snake18Work *work);
-int  d18a_snake18_800CB710(Snake18Work *work, int a1);
+extern int               d18a_dword_800C37E4[];
+extern Snake18Init       d18a_dword_800C383C;
+extern SVECTOR           d18a_dword_800C3868;
+extern Snake18Type       d18a_dword_800C36C8[];
+extern short             d18a_dword_800C37E0;
+extern short             d18a_dword_800C37F8;
+extern SVECTOR           d18a_dword_800C3850;
+extern SVECTOR           d18a_dword_800C3858;
+extern char              d18a_dword_800C3860[];
+extern char              d18a_dword_800C3864[];
+extern WeaponCreateEntry d18a_dword_800C3878[];
+extern SVECTOR           d18a_dword_800C3A28;
+
+GV_MSG   SECTION(".bss") d18a_dword_800DAEA0[4];
+int      SECTION(".bss") d18a_dword_800DAEF0;
+int      SECTION(".bss") d18a_dword_800DAEF4;
+SVECTOR *SECTION(".bss") d18a_dword_800DAEF8;
+char    *SECTION(".bss") d18a_dword_800DAEFC;
+HZD_FLR *SECTION(".bss") d18a_dword_800DAF00[2];
+int      SECTION(".bss") d18a_dword_800DAF08;
+int      SECTION(".bss") d18a_dword_800DAF0C;
+HZD_SEG *SECTION(".bss") d18a_dword_800DAF10;
+
 void d18a_snake18_800CDFC8(void);
 void d18a_snake18_800CE210(void);
-void d18a_snake18_800CE7BC(void);
-void d18a_snake18_800CED2C(Snake18Work *work, int arg1);
-void d18a_snake18_800CF850(void);
+void d18a_snake18_800CED2C(Work *work, int time);
 void d18a_snake18_800CF990(void);
 void d18a_snake18_800CFD18(void);
-void d18a_snake18_800CFFD4(Snake18Work *work, int arg1);
-void d18a_snake18_800D0054(Snake18Work *work, int arg1);
-void d18a_snake18_800D01D8(Snake18Work *work);
-void d18a_snake18_800CFB04(Snake18Work *work);
-extern int d18a_dword_800C37E4[];
-void d18a_snake18_800D09B4(Snake18Work *work);
-void d18a_snake18_800D0A10(Snake18Work *work);
-void d18a_snake18_800D0B4C(Snake18Work *work);
-void d18a_snake18_800D0B84(Snake18Work *work);
+void d18a_snake18_800D01D8(Work *work);
+void d18a_snake18_800CFB04(Work *work);
+void d18a_snake18_800D09B4(Work *work);
+void d18a_snake18_800D0A10(Work *work);
+void d18a_snake18_800D0B4C(Work *work);
+void d18a_snake18_800D0B84(Work *work);
 void d18a_snake18_800D1424(void);
-void d18a_snake18_800D1750(Snake18Work *work);
-void d18a_snake18_800D18EC(Snake18Work *work);
-void d18a_snake18_800D24CC(Snake18Work *work);
-void d18a_snake18_800D2660(Snake18Work *work, int arg1);
-void d18a_snake18_800D26E4(Snake18Work *work);
+void d18a_snake18_800D1750(Work *work);
+void d18a_snake18_800D18EC(Work *work);
+void d18a_snake18_800D24CC(Work *work);
+void d18a_snake18_800D2660(Work *work, int time);
+void d18a_snake18_800D26E4(Work *work);
+void d18a_snake18_800D22C8(Work *work, int a1);
+void d18a_snake18_800CDD4C(Work *work);
+void d18a_snake18_800CDE8C(Work *work);
+void d18a_snake18_800CE09C(Work *work);
+void d18a_snake18_800CEDB0(Work *work);
+void d18a_snake18_800CEF0C(Work *work, int time);
+void d18a_snake18_800D1A6C(Work *work, int time);
+void d18a_snake18_800D2A80(void);
+void d18a_snake18_800CF744(Work *work);
+void d18a_snake18_800D1814(Work *work);
+void d18a_snake18_800CE7BC(void);
+void d18a_snake18_800D3774(Work *work, int time);
+void d18a_snake18_800D1B3C(Work *work, int time);
+void d18a_snake18_800D3774(Work *work, int time);
 
-void d18a_snake18_800CABEC( Snake18Work *work )
+void d18a_snake18_800CABEC( Work *work )
 {
     GV_PAD *pad;
-    u_char *analog;
+    u_char *analog, dir;
     int i;
 
     work->f7E4 &= ~0x4000;
 
     pad = work->pad;
-    if ( pad->analog != 0 && ( pad->status & PAD_UDLR ) != 0 )
+    if ( pad->analog != 0 && ( pad->status & PAD_UDLR ) )
     {
         analog = &pad->right_dx;
-        for ( i = 0; i < 4; i++ )
+        for ( i = 0; i < 4; i++, analog++ )
         {
-            if ( (u_char)( *analog - 80 ) > 96 )
+            dir = (u_char)( *analog - 80 );
+            if ( dir > 96 )
             {
                 work->f7E4 |= 0x4000;
-                return;
+                break;
             }
-            analog++;
         }
     }
 }
 
-int d18a_snake18_800CAC68(int arg0, int arg1)
+int d18a_snake18_800CAC68(int from, int to)
 {
-    int temp_v1;
+    int diff;
 
-    if (arg1 < 0)
+    if (to < 0) return 0;
+    diff = (to - from) & 4095;
+
+    if (diff < 0x800)
     {
-        return 0;
-    }
-
-    temp_v1 = (arg1 - arg0) & 0xFFF;
-
-    if (temp_v1 < 0x800)
-    {
-        if (temp_v1 < 0x100)
+        if (diff < 256)
         {
             return 1;
         }
-
-        if (temp_v1 >= 0x501)
+        else if (diff > 1280)
         {
             return 3;
         }
-
-        return 4;
+        else
+        {
+            return 4;
+        }
     }
-
-    if (temp_v1 >= 0xF01)
+    else
     {
-        return 1;
+        if (diff > 3840)
+        {
+            return 1;
+        }
+        else if (diff < 2816)
+        {
+            return 3;
+        }
+        else
+        {
+            return 2;
+        }
     }
-
-    if (temp_v1 < 0xB00)
-    {
-        return 3;
-    }
-
-    return 2;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CACD0.s")
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CAD90.s")
-int d18a_snake18_800CAEC0(Snake18Work *work, int state)
+void d18a_snake18_800CACD0(Work *work)
 {
-    int base;
+    int dir;
+    int n_touches;
+    int dir2;
     int diff;
+    int diff2;
+
+    d18a_dword_800DAEF8 = NULL;
+    d18a_dword_800DAEF4 = -1;
+    d18a_dword_800DAF0C = 0;
+    d18a_dword_800DAF10 = NULL;
+
+    d18a_dword_800DAEF0 = work->pad->dir;
+    d18a_dword_800DAF08 = 0;
+    d18a_dword_800DAF00[1] = NULL;
+    d18a_dword_800DAF00[0] = NULL;
+
+    dir = d18a_dword_800DAEF0;
+
+    if (work->control.r_sphere != -2)
+    {
+        HZD_GetLevelHazard(d18a_dword_800DAF00);
+
+        if (d18a_dword_800DAF00[0])
+        {
+            d18a_dword_800DAF08 = d18a_dword_800DAF00[0]->p4.h;
+        }
+    }
+
+    n_touches = work->control.n_touches;
+    if (n_touches <= 0) return;
+
+    d18a_dword_800DAEF8 = work->control.vecs;
+    d18a_dword_800DAEFC = work->control.atrs;
+    d18a_dword_800DAEF4 = GV_VecDir2(&work->control.vecs[0]);
+    d18a_dword_800DAF10 = work->control.segs[0];
+
+    if (dir < 0)
+    {
+        return;
+    }
+
+    if (n_touches != 1)
+    {
+        dir2 = GV_VecDir2(&work->control.vecs[1]);
+        diff2 = GV_DiffDirAbs(dir, d18a_dword_800DAEF4);
+        if (GV_DiffDirAbs(dir, dir2) < diff2)
+        {
+            d18a_dword_800DAEF8 = &work->control.vecs[1];
+            d18a_dword_800DAEF4 = dir2;
+            d18a_dword_800DAF10 = work->control.segs[1];
+            d18a_dword_800DAEFC++;
+        }
+    }
 
     if (*d18a_dword_800DAEFC & 0x40)
     {
-        return state;
+        return;
     }
 
-    base = d18a_dword_800DAEF4;
-    if (base >= 0)
+    diff = GV_DiffDirS(dir, d18a_dword_800DAEF4);
+    if (diff >= -896 && diff <= 896)
     {
-        diff = (state - base) & 0xFFF;
-        if (diff < 0x400)
+        d18a_dword_800DAF0C = 1;
+
+        if (diff >= 0)
         {
-            state = base + 0x400;
+            if (diff > 256)
+            {
+                d18a_dword_800DAF0C = 4;
+            }
         }
-        if (diff >= 0xC01)
+        else if (diff < -256)
         {
-            state = base - 0x400;
+            d18a_dword_800DAF0C = 2;
         }
     }
-
-    return state;
 }
 
-int d18a_snake18_800CAF20(Snake18Work *work)
+int d18a_snake18_800CAEC0(Work *work, int dir)
+{
+    int diff;
+
+    if (*d18a_dword_800DAEFC & 0x40) return dir;
+
+    if (d18a_dword_800DAEF4 >= 0)
+    {
+        diff = (dir - d18a_dword_800DAEF4) & 4095;
+
+        if (diff < 1024)
+        {
+            dir = d18a_dword_800DAEF4 + 1024;
+        }
+
+        if (diff > 3072)
+        {
+            dir = d18a_dword_800DAEF4 - 1024;
+        }
+    }
+
+    return dir;
+}
+
+int d18a_snake18_800CAF20(Work *work)
 {
     int      levels[2];
     SVECTOR  sp18;
@@ -300,7 +395,7 @@ int d18a_snake18_800CAF20(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800CB030(Snake18Work *work)
+void d18a_snake18_800CB030(Work *work)
 {
     SVECTOR  vec;
     SVECTOR  sp18;
@@ -352,7 +447,7 @@ void d18a_snake18_800CB030(Snake18Work *work)
     }
 }
 
-int d18a_snake18_800CB134(Snake18Work *work)
+int d18a_snake18_800CB134(Work *work)
 {
     int temp_s0;
     int temp_s0_2;
@@ -378,10 +473,10 @@ int d18a_snake18_800CB134(Snake18Work *work)
     return 0;
 }
 
-int d18a_snake18_800CB1C8(Snake18Work *work)
+int d18a_snake18_800CB1C8(Work *work)
 {
     char    *p;
-    HZD_FLR *floor;
+    HZD_SEG *seg;
     int      min;
     int      max;
     int      cur;
@@ -392,19 +487,20 @@ int d18a_snake18_800CB1C8(Snake18Work *work)
         return 0;
     }
 
-    floor = d18a_dword_800DAF10;
-    min = floor->b1.y;
-    max = min + floor->b1.h;
+    seg = d18a_dword_800DAF10;
+    min = seg->p1.y;
+    max = min + seg->p1.h;
     cur = work->control.mov.vy;
 
     if (cur > min && cur < max)
     {
         return 1;
     }
+
     return 0;
 }
 
-void d18a_snake18_800CB228(Snake18Work *work, int arg1)
+void d18a_snake18_800CB228(Work *work, int arg1)
 {
     int var_v1;
 
@@ -422,7 +518,7 @@ void d18a_snake18_800CB228(Snake18Work *work, int arg1)
     work->control.turn.vz = var_v1;
 }
 
-int d18a_snake18_800CB280(Snake18Work *work, int arg1)
+int d18a_snake18_800CB280(Work *work, int arg1)
 {
     if (arg1 == 0)
     {
@@ -439,21 +535,21 @@ int d18a_snake18_800CB280(Snake18Work *work, int arg1)
 
     return -1;
 }
-extern Snake18Init d18a_dword_800C383C;
 
-void d18a_snake18_800CB2EC(Snake18Work *work)
+void d18a_snake18_800CB2EC(Work *work)
 {
     work->f8C4 = d18a_dword_800C383C;
 }
 
-void d18a_snake18_800CB34C( Snake18Work *work )
+void d18a_snake18_800CB34C( Work *work )
 {
     GM_Camera.first_person = 1;
     work->f926 = 0;
     work->f8F8 = -4;
     GM_PlayerStatus |= ( PLAYER_WATCH | PLAYER_MENU_DISABLE );
 }
-void d18a_snake18_800CB378(Snake18Work *work)
+
+void d18a_snake18_800CB378(Work *work)
 {
     GM_Camera.first_person = 0;
     work->f8F8 = 4;
@@ -466,7 +562,7 @@ void d18a_snake18_800CB378(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CB3E8(Snake18Work *work)
+void d18a_snake18_800CB3E8(Work *work)
 {
     work->f7E4 |= 0x800;
     work->f900 = 0x1C2;
@@ -477,7 +573,7 @@ void d18a_snake18_800CB3E8(Snake18Work *work)
     work->f8C4.f4 = 0x140;
 }
 
-void d18a_snake18_800CB42C(Snake18Work *work)
+void d18a_snake18_800CB42C(Work *work)
 {
     work->f900 = 0x1C2;
     work->f7E4 &= ~0x800;
@@ -485,7 +581,8 @@ void d18a_snake18_800CB42C(Snake18Work *work)
     work->f8F8 = 4;
     d18a_snake18_800CB2EC(work);
 }
-void d18a_snake18_800CB470(Snake18Work *work)
+
+void d18a_snake18_800CB470(Work *work)
 {
     if (work->f8F8 == 0)
     {
@@ -519,7 +616,8 @@ void d18a_snake18_800CB470(Snake18Work *work)
         work->body.objs->flag |= DG_FLAG_INVISIBLE;
     }
 }
-void d18a_snake18_800CB514(Snake18Work *work)
+
+void d18a_snake18_800CB514(Work *work)
 {
     MATRIX   sp10;
     MATRIX   sp30;
@@ -543,7 +641,7 @@ void d18a_snake18_800CB514(Snake18Work *work)
     GM_SnakeCamera.rotate2.vx = angle;
 }
 
-void d18a_snake18_800CB59C(Snake18Work *work)
+void d18a_snake18_800CB59C(Work *work)
 {
     short temp_s0;
 
@@ -558,7 +656,7 @@ void d18a_snake18_800CB59C(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CB60C(Snake18Work *work)
+void d18a_snake18_800CB60C(Work *work)
 {
     int turn;
     int diff;
@@ -595,7 +693,7 @@ void d18a_snake18_800CB60C(Snake18Work *work)
     work->control.turn.vy = GV_NearSpeed(turn, d18a_dword_800DAEF0, 0x40);
 }
 
-int d18a_snake18_800CB710( Snake18Work *work, int a1 )
+int d18a_snake18_800CB710( Work *work, int a1 )
 {
     MOTION_INFO *info;
     int action;
@@ -611,7 +709,7 @@ int d18a_snake18_800CB710( Snake18Work *work, int a1 )
     return -1;
 }
 
-void d18a_snake18_800CB760( Snake18Work *work, int arg1 )
+void d18a_snake18_800CB760( Work *work, int arg1 )
 {
     if ( arg1 != work->m_ctrl.info1.mask )
     {
@@ -626,7 +724,7 @@ void d18a_snake18_800CB760( Snake18Work *work, int arg1 )
     }
 }
 
-void d18a_snake18_800CB7BC(Snake18Work *work, int arg1)
+void d18a_snake18_800CB7BC(Work *work, int arg1)
 {
     work->f854 = arg1;
     work->f858 = 0;
@@ -634,7 +732,7 @@ void d18a_snake18_800CB7BC(Snake18Work *work, int arg1)
     work->f86C = 0;
 }
 
-void d18a_snake18_800CB7D0(Snake18Work *work, int arg1)
+void d18a_snake18_800CB7D0(Work *work, int arg1)
 {
     MATRIX *mat;
     MATRIX  sp10;
@@ -648,7 +746,7 @@ void d18a_snake18_800CB7D0(Snake18Work *work, int arg1)
     NewBlood(&sp10, 1);
 }
 
-void d18a_snake18_800CB838(Snake18Work *work)
+void d18a_snake18_800CB838(Work *work)
 {
     if (!(work->f868 & 4) && (GM_PlayerStatus & PLAYER_ATTACK) && (work->f86C != 3))
     {
@@ -656,7 +754,7 @@ void d18a_snake18_800CB838(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CB888(Snake18Work *work)
+void d18a_snake18_800CB888(Work *work)
 {
     if (work->f90C != 0)
     {
@@ -674,7 +772,7 @@ void d18a_snake18_800CB888(Snake18Work *work)
     work->f90E = 0;
 }
 
-void d18a_snake18_800CB908(Snake18Work *work, PUNCH *arg1)
+void d18a_snake18_800CB908(Work *work, PUNCH *arg1)
 {
     TARGET *t = &work->f7EC;
     SVECTOR sp18;
@@ -694,7 +792,7 @@ void d18a_snake18_800CB908(Snake18Work *work, PUNCH *arg1)
     GM_PowerTarget(t);
 }
 
-int d18a_snake18_800CB9CC(Snake18Work *arg0, PUNCH *arg1)
+int d18a_snake18_800CB9CC(Work *arg0, PUNCH *arg1)
 {
     SVECTOR sp18;
     TARGET *temp_s1;
@@ -709,7 +807,8 @@ int d18a_snake18_800CB9CC(Snake18Work *arg0, PUNCH *arg1)
     arg0->f834 = temp_v0;
     return temp_v0 != 0;
 }
-int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *arg1)
+
+int d18a_snake18_800CBA64(Work *work, PUNCH *arg1)
 {
     TARGET *target;
     SVECTOR vec;
@@ -734,10 +833,99 @@ int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *arg1)
     }
     return 1;
 }
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CBB34.s")
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CBBC8.s")
 
-void d18a_snake18_800CBD34( Snake18Work *work )
+extern int dword_8009F46C[];
+
+static inline int d18a_snake18_CanWatch(Work *work, int flags)
+{
+    if (work->f8C0 == d18a_snake18_800CE7BC
+        || (GM_PlayerStatus & flags)
+        || (work->f7E4 & 0x4)
+        || dword_8009F46C[0] != NULL)
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
+void d18a_snake18_800CBB34(Work *work)
+{
+    if ((work->pad->press & PAD_TRIANGLE)
+        && d18a_snake18_CanWatch(work, PLAYER_WATCH | PLAYER_ACT_ONLY | PLAYER_ATTACK))
+    {
+        d18a_snake18_800CB34C(work);
+    }
+}
+
+static inline void d18a_snake18_StartAnim(Work *work, void *func)
+{
+    work->f8AC = func;
+    work->f8B0 = 0;
+    work->f912 = 0;
+    work->f910 = 0;
+    work->control.turn.vz = 0;
+    work->control.turn.vx = 0;
+}
+
+int d18a_snake18_800CBBC8(Work *work)
+{
+    u_short press, input;
+    int tbl;
+
+    press = work->pad->press;
+    tbl = work->f868;
+    input = press;
+
+    if (!(tbl & 0x100))
+    {
+        input = work->pad->status;
+    }
+
+    if (press & PAD_CIRCLE)
+    {
+        if ((work->f8A8->field_10[2] ^ 0x9E) != 0)
+        {
+            d18a_snake18_StartAnim(work, d18a_snake18_800D3774);
+            work->f7E4 |= 4;
+        }
+
+        return 1;
+    }
+
+    if (work->f864 >= 0 && *work->f860 == 0)
+    {
+        return 0;
+    }
+
+    if (input & PAD_SQUARE)
+    {
+        work->f858 = 0;
+
+        if (tbl & 0x10)
+        {
+            d18a_snake18_StartAnim(work, (void *)work->f854);
+            work->f7E4 |= 4;
+            return 1;
+        }
+
+        if (tbl & 0x8)
+        {
+            d18a_snake18_StartAnim(work, (GM_PlayerStatus & PLAYER_MOVE) ? d18a_snake18_800D1B3C : d18a_snake18_800D1A6C);
+        }
+        else
+        {
+            d18a_snake18_StartAnim(work, (input & PAD_CROSS) ? d18a_snake18_800D1B3C : d18a_snake18_800D1A6C);
+        }
+
+        GM_PlayerStatus |= PLAYER_ATTACK;
+        return 1;
+    }
+
+    return 0;
+}
+
+void d18a_snake18_800CBD34( Work *work )
 {
     if ( work->f864 != 6 && work->pad->press & PAD_CIRCLE )
     {
@@ -746,11 +934,8 @@ void d18a_snake18_800CBD34( Snake18Work *work )
         work->f7E4 |= 0x100;
     }
 }
-extern int bakudan_count_8009F42C;
-extern int d18a_dword_800DAEF4;
-extern void d18a_snake18_800D22C8(Snake18Work *work, int a1);
 
-void d18a_snake18_800CBD80(Snake18Work *work)
+void d18a_snake18_800CBD80(Work *work)
 {
     if (work->f864 != 6)
     {
@@ -787,7 +972,7 @@ void d18a_snake18_800CBD80(Snake18Work *work)
     work->f7E4 |= 0x100;
 }
 
-void d18a_snake18_800CBE58(Snake18Work *work)
+void d18a_snake18_800CBE58(Work *work)
 {
     int state = work->f864;
     if (state == 5 || state == 6 || state == 2 || state == 7 || state == 8)
@@ -802,9 +987,9 @@ void d18a_snake18_800CBE58(Snake18Work *work)
     }
 }
 
-static inline int d18a_snake18_CBEC0_check(Snake18Work *work)
+static inline int d18a_snake18_CBEC0_check(Work *work)
 {
-    unsigned int i;
+    u_int i;
 
     if (!(GM_StatusEvent & 1))        return 0;
     if (GM_AlertMode != 0)            return 0;
@@ -822,12 +1007,12 @@ static inline int d18a_snake18_CBEC0_check(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CBEC0(Snake18Work *work)
+void d18a_snake18_800CBEC0(Work *work)
 {
     if (d18a_snake18_CBEC0_check(work))
     {
         work->f92C++;
-        if ((unsigned short)work->f92C >= 0x78)
+        if ((u_short)work->f92C >= 0x78)
         {
             work->f92C = 0;
             work->f8AC = d18a_snake18_800CFB04;
@@ -840,9 +1025,9 @@ void d18a_snake18_800CBEC0(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CBF98(Snake18Work *work)
+void d18a_snake18_800CBF98(Work *work)
 {
-    unsigned short counter;
+    u_short counter;
     if (!(GM_StatusEvent & 2)) return;
     if (GM_PlayerStatus & PLAYER_ACT_ONLY) return;
 
@@ -863,15 +1048,6 @@ void d18a_snake18_800CC008(void)
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC010.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC174.s")
-extern int printf(/* const char *format, ... */);
-extern const char d18a_aClimbarea_800DA5A8[];
-extern const char d18a_aClimbarea_800DA5B8[];
-extern const char d18a_aClimbarea_800DA5C8[];
-extern const char d18a_aClimbarea_800DA5D8[];
-extern const char d18a_aClimbarea_800DA5E8[];
-extern const char d18a_aClimbarea_800DA5F8[];
-extern const char d18a_aClimbarea_800DA608[];
-extern const char d18a_aClimbarea_800DA618[];
 
 int d18a_snake18_800CC288(SVECTOR *pos, short *out)
 {
@@ -880,57 +1056,70 @@ int d18a_snake18_800CC288(SVECTOR *pos, short *out)
 
     if (vz >= 0x128F)
     {
-        printf(d18a_aClimbarea_800DA5A8);
+        printf("climb area  0 \n");
         *out = 0x800;
         return 0;
     }
     if (vz < -0x4E2)
     {
-        printf(d18a_aClimbarea_800DA5B8);
+        printf("climb area  4 \n");
         *out = 0xFE8;
         return 4;
     }
     if (vx < -0x2EE)
     {
-        printf(d18a_aClimbarea_800DA5C8);
+        printf("climb area  3 \n");
         *out = 0x400;
         return 3;
     }
     if (vx < 0x4E2)
     {
-        printf(d18a_aClimbarea_800DA5D8);
+        printf("climb area  2 \n");
         *out = 0x6D2;
         return 2;
     }
     if (vx < 0x9C4)
     {
-        printf(d18a_aClimbarea_800DA5E8);
+        printf("climb area  1 \n");
         *out = 0x480;
         return 1;
     }
     if (vx < 0xCB2)
     {
-        printf(d18a_aClimbarea_800DA5F8);
+        printf("climb area  7 \n");
         *out = 0xB42;
         return 7;
     }
     else if (vx < 0x157C)
     {
-        printf(d18a_aClimbarea_800DA608);
+        printf("climb area  6 \n");
         *out = 0x911;
         return 6;
     }
     else
     {
-        printf(d18a_aClimbarea_800DA618);
+        printf("climb area  5 \n");
         *out = 0xBE8;
         return 5;
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC3C8.s")
-extern SVECTOR d18a_dword_800C3868;
 
-int d18a_snake18_800CC410(Snake18Work *work)
+const int d18a_dword_800DA628 = 0x800CC3F8;
+const int d18a_dword_800DA62C = 0x800CC3F8;
+const int d18a_dword_800DA630 = 0x800CC3F0;
+const int d18a_dword_800DA634 = 0x800CC3F8;
+const int d18a_dword_800DA638 = 0x800CC400;
+const int d18a_dword_800DA63C = 0x800CC3F0;
+const int d18a_dword_800DA640 = 0x800CC3F0;
+const int d18a_dword_800DA644 = 0x800CC3F0;
+
+#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC3C8.s")
+
+const char d18a_aErrerrerrliquidnearerr_800DA648[] = " Err Err Err Liquid Near Err !! \n";
+const char d18a_aSnakeposddd_800DA66C[] = "snake pos1 %d %d %d \n";
+const char d18a_aWorkheightdlevelsd_800DA684[] = "work->height %d levels%d \n";
+
+int d18a_snake18_800CC410(Work *work)
 {
     SVECTOR near;
 
@@ -956,9 +1145,11 @@ int d18a_snake18_800CC410(Snake18Work *work)
     }
     return 1;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC490.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC6CC.s")
-void d18a_snake18_800CC7F4(Snake18Work *work)
+
+void d18a_snake18_800CC7F4(Work *work)
 {
     if (GM_PlayerStatus & 4)
     {
@@ -987,7 +1178,7 @@ void d18a_snake18_800CC7F4(Snake18Work *work)
     d18a_snake18_800CB378(work);
 }
 
-void d18a_snake18_800CC8B0(Snake18Work *work, char arg1)
+void d18a_snake18_800CC8B0(Work *work, char arg1)
 {
     int    mask = PLAYER_INVINCIBLE;
     short *p    = work->f7E8;
@@ -996,7 +1187,7 @@ void d18a_snake18_800CC8B0(Snake18Work *work, char arg1)
     *p &= 0xFF61;
 }
 
-void d18a_snake18_800CC8E0(Snake18Work *arg0)
+void d18a_snake18_800CC8E0(Work *arg0)
 {
     short *p = arg0->f7E8;
     short v = *p;
@@ -1016,16 +1207,7 @@ void d18a_snake18_800CCB0C(TARGET *target)
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CCB50.s")
 
-extern Snake18Type    d18a_dword_800C36C8[];
-
-typedef struct WeaponCreateEntry
-{
-    void *mCreateActorFn;
-    void *mStateFn;
-} WeaponCreateEntry;
-extern WeaponCreateEntry d18a_dword_800C3878[];
-
-void d18a_snake18_800CCF30(Snake18Work *work)
+void d18a_snake18_800CCF30(Work *work)
 {
     WeaponCreateEntry *e;
     void *(*fn)(CONTROL *, OBJECT *, int, int *, int);
@@ -1058,13 +1240,12 @@ void d18a_snake18_800CCF30(Snake18Work *work)
 
     work->f8A8 = &d18a_dword_800C36C8[GM_Weapon];
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CD040.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CD2C4.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CD4C0.s")
-extern void d18a_snake18_800CDD4C(Snake18Work *work);
-extern void d18a_snake18_800D1424(void);
 
-void d18a_snake18_800CD64C(Snake18Work *work, int arg1)
+void d18a_snake18_800CD64C(Work *work, int arg1)
 {
     int   new_action;
     char *str;
@@ -1109,9 +1290,8 @@ void d18a_snake18_800CD64C(Snake18Work *work, int arg1)
         work->control.mov.vz = 0x1F4;
     }
 }
-extern void d18a_snake18_800CDE8C(Snake18Work *work);
 
-void d18a_snake18_800CD768(Snake18Work *work, int arg1)
+void d18a_snake18_800CD768(Work *work, int arg1)
 {
     int new_action;
 
@@ -1139,7 +1319,7 @@ void d18a_snake18_800CD768(Snake18Work *work, int arg1)
     work->f906 = -0x80;
 }
 
-void d18a_snake18_800CD808(Snake18Work *work, int arg1)
+void d18a_snake18_800CD808(Work *work, int arg1)
 {
     int new_action;
     if (arg1 != 0)
@@ -1157,9 +1337,8 @@ void d18a_snake18_800CD808(Snake18Work *work, int arg1)
         GM_ConfigObjectAction(&work->body, new_action, 0, 4);
     }
 }
-extern void d18a_snake18_800CE09C(Snake18Work *work);
 
-void d18a_snake18_800CD888(Snake18Work *work, int arg1)
+void d18a_snake18_800CD888(Work *work, int arg1)
 {
     int new_action;
 
@@ -1187,7 +1366,7 @@ void d18a_snake18_800CD888(Snake18Work *work, int arg1)
     }
 }
 
-void d18a_snake18_800CD930(Snake18Work *work, int arg1)
+void d18a_snake18_800CD930(Work *work, int arg1)
 {
     int new_action;
     if (arg1 != 0)
@@ -1222,7 +1401,7 @@ void d18a_snake18_800CE7BC(void)
     /* do nothing */
 }
 
-void d18a_snake18_800CE7C4(Snake18Work *work, int arg1)
+void d18a_snake18_800CE7C4(Work *work, int arg1)
 {
     int new_action;
     if (arg1 != 0)
@@ -1238,7 +1417,8 @@ void d18a_snake18_800CE7C4(Snake18Work *work, int arg1)
         GM_ConfigObjectAction(&work->body, new_action, 0, 4);
     }
 }
-void d18a_snake18_800CE834(Snake18Work *work, int arg1)
+
+void d18a_snake18_800CE834(Work *work, int arg1)
 {
     int new_action;
 
@@ -1266,9 +1446,8 @@ void d18a_snake18_800CE834(Snake18Work *work, int arg1)
         work->control.turn.vx = 0;
     }
 }
-extern void d18a_snake18_800CD64C(Snake18Work *work, int arg1);
 
-void d18a_snake18_800CE8E0(Snake18Work *work, int arg1)
+void d18a_snake18_800CE8E0(Work *work, int arg1)
 {
     int new_action;
 
@@ -1300,12 +1479,8 @@ void d18a_snake18_800CE8E0(Snake18Work *work, int arg1)
         work->control.turn.vx = 0;
     }
 }
-extern void d18a_snake18_800CEDB0(Snake18Work *work);
-extern void d18a_snake18_800CEF0C(Snake18Work *work, int arg1);
-extern const char d18a_aKore_800DA6A0[];
-extern int printf(/* const char *format, ... */);
 
-void d18a_snake18_800CE998(Snake18Work *work, int arg1)
+void d18a_snake18_800CE998(Work *work, int arg1)
 {
     if (arg1 == 0)
     {
@@ -1328,7 +1503,7 @@ void d18a_snake18_800CE998(Snake18Work *work, int arg1)
         return;
     }
 
-    printf(d18a_aKore_800DA6A0);
+    printf(" kore5 \n ");
     d18a_snake18_800CC8E0(work);
     work->f7E4 &= ~0x232;
 
@@ -1346,12 +1521,29 @@ void d18a_snake18_800CE998(Snake18Work *work, int arg1)
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
 }
-extern void d18a_snake18_800D1A6C(Snake18Work *work, int arg1);
 
-void d18a_snake18_800CEA84(Snake18Work *work, int arg1)
+const char d18a_aWorkglobaldatad_800DA6AC[] = " work->global_data = %d \n ";
+const char d18a_aForceactdirdactiondnactsd_800DA6C8[] = "force act dir=%d action=%d n_acts=%d\n";
+const char d18a_aSnakeposddd_800DA6F0[] = "snake pos2 %d %d %d \n";
+const char d18a_aSnakesetactiond_800DA708[] = " snake set action = %d \n";
+const char d18a_aNextmotiondlocaldatad_800DA724[] = "next motion=%d  local_data=%d\n";
+const char d18a_aSnevs_800DA744[] = "sne_18vs";
+const char d18a_aPosddd_800DA750[] = "pos %d %d %d\n";
+const char d18a_aCeilfloordd_800DA760[] = "ceil floor %d %d\n";
+const char d18a_aStatusx_800DA774[] = "status %4x\n";
+const char d18a_aWeapond_800DA780[] = "weapon %d\n";
+const char d18a_aItemd_800DA78C[] = "item %d\n";
+const char d18a_aFlagx_800DA798[] = "flag %4x\n";
+const char d18a_aStanced_800DA7A4[] = "stance %d\n";
+const char d18a_aKaze_800DA7B0[] = "kaze \n";
+const char d18a_aFirst_800DA7B8[] = "first\n";
+const char d18a_aSecond_800DA7C0[] = "second\n";
+const char d18a_aLsight_800DA7C8[] = "lsight";
+
+void d18a_snake18_800CEA84(Work *work, int arg1)
 {
     int            new_action;
-    unsigned short save_924;
+    u_short save_924;
 
     if (arg1 == 0)
     {
@@ -1387,9 +1579,8 @@ void d18a_snake18_800CEA84(Snake18Work *work, int arg1)
         work->control.turn.vx = 0;
     }
 }
-extern void d18a_snake18_800D2A80(void);
 
-void d18a_snake18_800CEB78(Snake18Work *work, int arg1)
+void d18a_snake18_800CEB78(Work *work, int arg1)
 {
     int mask;
     int new_action;
@@ -1424,11 +1615,11 @@ void d18a_snake18_800CEB78(Snake18Work *work, int arg1)
         d18a_snake18_800CB7BC(work, (int)d18a_snake18_800D2A80);
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CEC68.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CECE0.s")
-extern void d18a_snake18_800CD64C(Snake18Work *work, int arg1);
 
-void d18a_snake18_800CED2C(Snake18Work *work, int arg1)
+void d18a_snake18_800CED2C(Work *work, int arg1)
 {
     if (arg1 == 2 && d18a_dword_800DAEF0 >= 0)
     {
@@ -1454,9 +1645,8 @@ void d18a_snake18_800CED2C(Snake18Work *work, int arg1)
     work->control.turn.vx = 0;
     GM_PlayerStatus &= ~0x10;
 }
-extern void d18a_snake18_800CE8E0(Snake18Work *work, int arg1);
 
-void d18a_snake18_800CEDB0(Snake18Work *work)
+void d18a_snake18_800CEDB0(Work *work)
 {
     if (GM_PlayerStatus & 2)
     {
@@ -1481,18 +1671,19 @@ void d18a_snake18_800CEDB0(Snake18Work *work)
     GM_PlayerStatus &= ~0x50;
     work->f7E4 &= ~0x212;
 }
-void d18a_snake18_800CEE60(Snake18Work *work)
+
+void d18a_snake18_800CEE60(Work *work)
 {
     int arg;
     if (((unsigned char *)&work->f7E4)[1] & 1)
     {
         arg = work->f8B8;
         work->f8B8 = arg + 1;
-        ((void (*)(Snake18Work *, int))work->f8B4)(work, arg);
+        ((void (*)(Work *, int))work->f8B4)(work, arg);
     }
 }
 
-void d18a_snake18_800CEEAC(Snake18Work *work, int arg1)
+void d18a_snake18_800CEEAC(Work *work, int arg1)
 {
     if (arg1 != 0)
     {
@@ -1512,7 +1703,7 @@ void d18a_snake18_800CEEAC(Snake18Work *work, int arg1)
     }
 }
 
-void d18a_snake18_800CEF0C(Snake18Work *work, int arg1)
+void d18a_snake18_800CEF0C(Work *work, int arg1)
 {
     int status;
 
@@ -1527,9 +1718,7 @@ void d18a_snake18_800CEF0C(Snake18Work *work, int arg1)
     GM_PlayerStatus = status | PLAYER_MOVE;
 }
 
-extern void d18a_snake18_800CF744(Snake18Work *work);
-
-void d18a_snake18_800CEF44(Snake18Work *work, int arg1)
+void d18a_snake18_800CEF44(Work *work, int arg1)
 {
     int new_action;
 
@@ -1565,7 +1754,10 @@ void d18a_snake18_800CEF44(Snake18Work *work, int arg1)
         GM_PlayerStatus &= ~PLAYER_DAMAGED;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF03C.s")
+void d18a_snake18_800CF03C(Work *work);
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF198.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF39C.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF574.s")
@@ -1580,12 +1772,15 @@ void d18a_snake18_800CF718(int arg0, int arg1)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF744.s")
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF850.s")
+void d18a_snake18_800CF850(void);
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CF990.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CFB04.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CFD18.s")
 
-void d18a_snake18_800CFEE8(Snake18Work *work, int arg1)
+void d18a_snake18_800CFEE8(Work *work, int arg1)
 {
     int new_action;
     if (arg1 != 0)
@@ -1602,7 +1797,7 @@ void d18a_snake18_800CFEE8(Snake18Work *work, int arg1)
     GM_PlayerStatus &= ~PLAYER_MENU_DISABLE;
 }
 
-void d18a_snake18_800CFF5C(Snake18Work *work, int arg1)
+void d18a_snake18_800CFF5C(Work *work, int arg1)
 {
     char *p_a8;
     char *p;
@@ -1624,7 +1819,7 @@ void d18a_snake18_800CFF5C(Snake18Work *work, int arg1)
     }
 }
 
-void d18a_snake18_800CFFD4(Snake18Work *work, int arg1)
+void d18a_snake18_800CFFD4(Work *work, int arg1)
 {
     char *p_a8;
     char *p;
@@ -1645,7 +1840,8 @@ void d18a_snake18_800CFFD4(Snake18Work *work, int arg1)
     }
     GM_ConfigControlInterp(&work->control, 4);
 }
-void d18a_snake18_800D0054(Snake18Work *work, int arg1)
+
+void d18a_snake18_800D0054(Work *work, int arg1)
 {
     int new_action;
 
@@ -1671,10 +1867,8 @@ void d18a_snake18_800D0054(Snake18Work *work, int arg1)
         work->control.turn.vx = 0;
     }
 }
-extern void d18a_snake18_800D1814(Snake18Work *work);
-extern void d18a_snake18_800D01D8(Snake18Work *work);
 
-void d18a_snake18_800D00E0(Snake18Work *work, int arg1)
+void d18a_snake18_800D00E0(Work *work, int arg1)
 {
     int new_action;
 
@@ -1707,9 +1901,10 @@ void d18a_snake18_800D00E0(Snake18Work *work, int arg1)
         GM_PlayerStatus &= ~0x100;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D01D8.s")
 
-void d18a_snake18_800D0974( Snake18Work *work )
+void d18a_snake18_800D0974( Work *work )
 {
     u_short status;
 
@@ -1732,7 +1927,7 @@ void d18a_snake18_800D0974( Snake18Work *work )
     }
 }
 
-void d18a_snake18_800D09B4( Snake18Work *work )
+void d18a_snake18_800D09B4( Work *work )
 {
     u_short status;
 
@@ -1751,9 +1946,8 @@ void d18a_snake18_800D09B4( Snake18Work *work )
         d18a_snake18_800D0974( work );
     }
 }
-extern void d18a_snake18_800CE998(Snake18Work *work, int arg1);
 
-void d18a_snake18_800D0A10(Snake18Work *work)
+void d18a_snake18_800D0A10(Work *work)
 {
     int status;
     int flag;
@@ -1771,7 +1965,7 @@ void d18a_snake18_800D0A10(Snake18Work *work)
         return;
     }
 
-    flag = (unsigned short)work->pad->status;
+    flag = (u_short)work->pad->status;
     if (!(flag & (PAD_U | PAD_D)))
     {
         GM_PlayerStatus = status & ~0x10;
@@ -1799,7 +1993,7 @@ void d18a_snake18_800D0A10(Snake18Work *work)
     d18a_snake18_800D0974(work);
 }
 
-void d18a_snake18_800D0AF8( Snake18Work *work)
+void d18a_snake18_800D0AF8( Work *work)
 {
     if ( work->pad->press & ~PAD_TRIANGLE )
     {
@@ -1813,7 +2007,7 @@ void d18a_snake18_800D0AF8( Snake18Work *work)
     }
 }
 
-void d18a_snake18_800D0B4C(Snake18Work *work)
+void d18a_snake18_800D0B4C(Work *work)
 {
     if (d18a_dword_800DAEF0 < 0)
     {
@@ -1828,7 +2022,7 @@ void d18a_snake18_800D0B4C(Snake18Work *work)
     work->control.turn.vx = 0;
 }
 
-void d18a_snake18_800D0B84(Snake18Work *work)
+void d18a_snake18_800D0B84(Work *work)
 {
     int state = d18a_dword_800DAEF0;
     if (state < 0)
@@ -1848,10 +2042,13 @@ void d18a_snake18_800D0B84(Snake18Work *work)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D0BF4.s")
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D0E3C.s")
-void d18a_snake18_800D1064(Snake18Work *work)
+void d18a_snake18_800D0E3C(Work *work);
+
+void d18a_snake18_800D1064(Work *work)
 {
-    unsigned short  status = work->pad->status;
+    u_short  status = work->pad->status;
     int             turn;
     int             n;
     int             d;
@@ -1895,11 +2092,13 @@ void d18a_snake18_800D1064(Snake18Work *work)
 
     work->control.turn.vy = turn;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D11A8.s")
-void d18a_snake18_800D1300(Snake18Work *work)
+
+void d18a_snake18_800D1300(Work *work)
 {
     GV_PAD         *pad = work->pad;
-    unsigned short  status = pad->status;
+    u_short  status = pad->status;
     int             turn;
 
     if (!(status & 0xA000))
@@ -1946,12 +2145,11 @@ void d18a_snake18_800D1300(Snake18Work *work)
 
     work->control.turn.vy = turn;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D1424.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D1598.s")
-extern void d18a_snake18_800D0E3C(Snake18Work *work);
-extern void d18a_snake18_800D1064(Snake18Work *work);
 
-void d18a_snake18_800D1750(Snake18Work *work)
+void d18a_snake18_800D1750(Work *work)
 {
     int new_action;
 
@@ -1977,12 +2175,8 @@ void d18a_snake18_800D1750(Snake18Work *work)
     d18a_snake18_800D0E3C(work);
     d18a_snake18_800D1064(work);
 }
-extern void d18a_snake18_800CB378(Snake18Work *work);
-extern void d18a_snake18_800CF03C(Snake18Work *work);
-extern void d18a_snake18_800CF744(Snake18Work *work);
-extern void d18a_snake18_800CB514(Snake18Work *work);
 
-void d18a_snake18_800D1814(Snake18Work *work)
+void d18a_snake18_800D1814(Work *work)
 {
     if (!(work->pad->status & PAD_X))
     {
@@ -2010,9 +2204,8 @@ void d18a_snake18_800D1814(Snake18Work *work)
         d18a_snake18_800CB514(work);
     }
 }
-extern void d18a_snake18_800CB378(Snake18Work *work);
 
-void d18a_snake18_800D18EC(Snake18Work *work)
+void d18a_snake18_800D18EC(Work *work)
 {
     int new_action;
 
@@ -2037,7 +2230,7 @@ void d18a_snake18_800D18EC(Snake18Work *work)
     work->control.turn.vx = 0;
 }
 
-void d18a_snake18_800D198C(Snake18Work *work, int amount)
+void d18a_snake18_800D198C(Work *work, int amount)
 {
     int scale;
 
@@ -2057,14 +2250,15 @@ void d18a_snake18_800D198C(Snake18Work *work, int amount)
 
     GM_SnakeCamera.position.vy += GV_RandU(0x10) * scale;
 }
-void d18a_snake18_800D1A08(Snake18Work *work)
+
+void d18a_snake18_800D1A08(Work *work)
 {
     int arg;
-    void (*func)(Snake18Work *, int);
+    void (*func)(Work *, int);
 
     if ((work->f868 & 0x40) && (GM_PlayerStatus & PLAYER_ATTACK))
     {
-        func = (void (*)(Snake18Work *, int))work->f854;
+        func = (void (*)(Work *, int))work->f854;
         if (func != NULL)
         {
             arg = work->f858;
@@ -2074,7 +2268,7 @@ void d18a_snake18_800D1A08(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800D1A6C(Snake18Work *work, int arg1)
+void d18a_snake18_800D1A6C(Work *work, int arg1)
 {
     if (arg1 != 0)
     {
@@ -2094,7 +2288,7 @@ void d18a_snake18_800D1A6C(Snake18Work *work, int arg1)
     }
 }
 
-void d18a_snake18_800D1ACC(Snake18Work *work, int arg1)
+void d18a_snake18_800D1ACC(Work *work, int arg1)
 {
     if (arg1 != 0)
     {
@@ -2116,7 +2310,7 @@ void d18a_snake18_800D1ACC(Snake18Work *work, int arg1)
     }
 }
 
-void d18a_snake18_800D1B3C(Snake18Work *work, int arg1)
+void d18a_snake18_800D1B3C(Work *work, int arg1)
 {
     if (arg1 != 0)
     {
@@ -2143,11 +2337,12 @@ void d18a_snake18_800D1B3C(Snake18Work *work, int arg1)
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D1F90.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D200C.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D20EC.s")
-void d18a_snake18_800D22C8(Snake18Work *work, int a1)
+
+void d18a_snake18_800D22C8(Work *work, int a1)
 {
     int s1 = work->f8FE;
 
-    work->control.turn.vy = *(unsigned short *)&d18a_dword_800DAEF4;
+    work->control.turn.vy = *(u_short *)&d18a_dword_800DAEF4;
 
     if (a1 == 0)
     {
@@ -2179,9 +2374,11 @@ void d18a_snake18_800D22C8(Snake18Work *work, int a1)
         work->f7E4 &= ~0x100;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D23F0.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D24CC.s")
-void d18a_snake18_800D2660(Snake18Work *work, int arg1)
+
+void d18a_snake18_800D2660(Work *work, int arg1)
 {
     if (arg1 == 2 && d18a_dword_800DAEF0 >= 0)
     {
@@ -2207,8 +2404,10 @@ void d18a_snake18_800D2660(Snake18Work *work, int arg1)
     work->control.turn.vx = 0;
     GM_PlayerStatus &= ~0x10;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D26E4.s")
-void d18a_snake18_800D281C(Snake18Work *work)
+
+void d18a_snake18_800D281C(Work *work)
 {
     int yaw;
     int pitch;
@@ -2232,10 +2431,13 @@ void d18a_snake18_800D281C(Snake18Work *work)
         work->control.turn.vy = yaw;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D28CC.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D2A80.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D2D88.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D2FBC.s")
+#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D3774.s")
+
 void d18a_snake18_800D4084(void)
 {
     int s = GM_PlayerStatus & 0x10054;
@@ -2252,43 +2454,46 @@ void d18a_snake18_800D4084(void)
         GM_SeSet(&GM_PlayerPosition, 0xA8);
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D40F0.s")
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D4388.s")
-void d18a_snake18_800D46CC(Snake18Work *work)
+void d18a_snake18_800D4388(Work *act);
+
+void d18a_snake18_800D46CC(Work *work)
 {
     GV_DestroyOtherActor(work->shadow);
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
     GM_FreeTarget((TARGET *)work->f7E8);
-
     GM_FreePrim(work->f874);
 
     GM_PlayerStance = work->f8FE;
 
     if (GM_PlayerControl == &work->control)
     {
-        GM_PlayerControl = 0;
+        GM_PlayerControl = NULL;
     }
 
     if (GM_PlayerBody == &work->body)
     {
-        GM_PlayerBody = 0;
+        GM_PlayerBody = NULL;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D4784.s")
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D48FC.s")
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D49FC.s")
-int d18a_snake18_800D49FC( Snake18Work *work );
+int d18a_snake18_800D49FC( Work *work );
 
-int d18a_snake18_800D4B84( Snake18Work *work )
+int d18a_snake18_800D4B84( Work *work )
 {
     d18a_snake18_800CB2EC( work );
     return 0;
 }
-extern SVECTOR d18a_dword_800C3A28;
 
-int d18a_snake18_800D4BA4(Snake18Work *work)
+static int InitTarget(Work *work)
 {
     TARGET *target = GM_AllocTarget();
     work->f7E8 = (short *)target;
@@ -2303,7 +2508,7 @@ int d18a_snake18_800D4BA4(Snake18Work *work)
     return 0;
 }
 
-int d18a_snake18_800D4C44( Snake18Work *work, int name, int where )
+static int GetResources( Work *work, int name, int where )
 {
     SVECTOR  shadow;
     CONTROL *ctrl;
@@ -2368,7 +2573,7 @@ int d18a_snake18_800D4C44( Snake18Work *work, int name, int where )
         return -1;
     }
 
-    if ( d18a_snake18_800D4BA4( work ) < 0 )
+    if ( InitTarget( work ) < 0 )
     {
         return -1;
     }
@@ -2389,23 +2594,15 @@ int d18a_snake18_800D4C44( Snake18Work *work, int name, int where )
     return 0;
 }
 
-const char d18a_dword_800DA7F4[] = "snake18.c";
-
-extern void d18a_snake18_800D4388(GV_ACT *act);
-extern void d18a_snake18_800D46CC(Snake18Work *work);
-
 void *NewSnake18(int name, int where)
 {
-    void *work;
+    Work *work;
 
     work = GV_NewActor(GV_ACTOR_PREV, 0x940);
-    if (work == NULL)
-    {
-        return NULL;
-    }
-    GV_SetNamedActor(work, d18a_snake18_800D4388, d18a_snake18_800D46CC,
-                     d18a_dword_800DA7F4);
-    if (d18a_snake18_800D4C44((Snake18Work *)work, name, where) < 0)
+    if (work == NULL) return NULL;
+
+    GV_SetNamedActor(work, d18a_snake18_800D4388, d18a_snake18_800D46CC, "snake18.c");
+    if (GetResources(work, name, where) < 0)
     {
         GV_DestroyActor(work);
         return NULL;

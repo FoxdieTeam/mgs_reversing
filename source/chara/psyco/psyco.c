@@ -16,36 +16,6 @@
 #include "takabe/fadeio.h"
 #include "takabe/sepia.h"
 
-extern int book_alive;
-extern int chair_alive;
-extern int ox_alive;
-extern int picture_alive;
-extern int pot_alive;
-extern int statue_alive;
-void *NewPsychoBook( int side );
-void *NewPsychoChair( void );
-void *NewPsychoOx( void );
-void *NewPsychoPicture( int side );
-void *NewPsychoPot( void );
-void *NewPsychoSonic( MATRIX *world, int dir, int speed, int vital );
-void *NewPsychoStatue( void );
-extern void *NewPadManager( void );
-extern SVECTOR s07b_dword_800E5BB8;
-extern int dword_8009F46C;
-void SetPadMask( int mask );
-void ClearPadMask( int mask );
-extern int dword_800BDD28;
-extern int dword_8009F434;
-extern int dword_8009F444;
-extern int dword_8009F474;
-extern int dword_8009F480;
-extern int dword_8009F49C;
-extern int amissile_alive_8009F490;
-extern int *s07b_dword_800E5BB0;
-extern int dword_8009F470;
-extern char psyco_name[ 16 ];
-extern int *s07b_dword_800E5BD8;
-
 /*---------------------------------------------------------------------------*/
 
 #define BODY_DATA   GV_StrCode( "psycho" )
@@ -54,7 +24,8 @@ extern int *s07b_dword_800E5BD8;
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
                     | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
 
-#define TARGET_FLAG ( TARGET_AVAIL | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
+#define TARGET_FLAG ( TARGET_AVAIL | TARGET_POWER | TARGET_PUSH | TARGET_SEEK \
+                    | TARGET_TOUCH )
 
 typedef struct _Work {
     /* 0x000 */ GV_ACT         actor;
@@ -152,6 +123,33 @@ typedef struct _Work {
     /* 0xAE4 */ char     field_AE4[ 4 ];
 } Work;
 
+extern void *NewPsychoBook( int side );
+extern void *NewPsychoChair( void );
+extern void *NewPsychoOx( void );
+extern void *NewPsychoPicture( int side );
+extern void *NewPsychoPot( void );
+extern void *NewPsychoSonic( MATRIX *world, int dir, int speed, int vital );
+extern void *NewPsychoStatue( void );
+extern void *NewPadManager( void );
+
+extern void SetPadMask( int mask );
+extern void ClearPadMask( int mask );
+
+extern int dword_8009F434;
+extern int dword_8009F444;
+extern int dword_8009F46C;
+extern int dword_8009F474;
+extern int dword_8009F480;
+extern int amissile_alive_8009F490;
+extern int dword_8009F49C;
+
+extern int book_alive;
+extern int chair_alive;
+extern int ox_alive;
+extern int picture_alive;
+extern int pot_alive;
+extern int statue_alive;
+
 static void s07b_800CB0B4( Work *work, int );
 static void s07b_800CDCAC( Work *work, int time );
 static void s07b_800CF130( Work *work, int time );
@@ -175,6 +173,14 @@ static void s07b_800CEA18( Work *work, int time );
 static void s07b_800CF200( Work *work, int time );
 static void DrawLifebar( Work *work );
 static void Die( Work *work );
+
+extern SVECTOR s07b_dword_800E5BB8;
+extern int dword_800BDD28;
+extern int *s07b_dword_800E5BB0;
+extern int dword_8009F470;
+extern int *s07b_dword_800E5BD8;
+
+extern char psyco_name[ 16 ];
 
 // thrown objects (chara/psyco/*.c); Work.object_alive points at their *_alive flag
 
@@ -205,17 +211,6 @@ short s07b_dword_800C33F0 = 0;
 int s07b_dword_800C33F4[ 3 ] = { 1500, 750, 250 };  // control.hzd_height, indexed by height_level
 int s07b_dword_800C3400 = 0x03E8012C;
 int s07b_dword_800C3404 = 0x0000012C;
-
-const char s07b_dword_800E4F5C[] = "shukan mode off\n";
-const char s07b_dword_800E4F70[] = "shukan mode on\n";
-const char s07b_dword_800E4F80[] = "psy shukan on %d\n";
-const char s07b_dword_800E4F94[] = "psy shukan off %d\n";
-const char s07b_dword_800E4FA8[] = "スネーク";
-const char s07b_dword_800E4FB4[] = "attack end\n";
-const char s07b_dword_800E4FC0[] = "胸像１";
-const char s07b_dword_800E4FC8[] = "胸像２";
-
-const char s07b_dword_800E4FD0[] = {0x0, 0x0, 0x0, 0x0};
 
 SVECTOR SECTION(".bss") s07b_dword_800E5BE0;
 
@@ -384,7 +379,7 @@ static void s07b_800CB130( Work *work )
         }
         s07b_800CB0B4( work, 0 );
         s07b_800CB068( 0 );
-        printf( (char *)s07b_dword_800E4F5C );
+        printf( "shukan mode off\n" );
     }
     else
     {
@@ -395,7 +390,7 @@ static void s07b_800CB130( Work *work )
         DG_InvisibleObjs( work->body.objs );
         s07b_800CB0B4( work, 1 );
         s07b_800CB068( 1 );
-        printf( (char *)s07b_dword_800E4F70 );
+        printf( "shukan mode on\n" );
     }
 }
 static void s07b_800CB224( Work *work )
@@ -440,7 +435,7 @@ static void s07b_800CB2A4( Work *work )
             {
                 ClearPadMask( PAD_UDLR );
             }
-            printf( (char *)s07b_dword_800E4F80, work->field_864 );
+            printf( "psy shukan on %d\n", work->field_864 );
         }
         if ( work->field_864 )
         {
@@ -503,7 +498,7 @@ static void s07b_800CB2A4( Work *work )
             }
             work->field_864 = 1;
             GM_PlayerStatus &= ~PLAYER_NOT_SIGHT;
-            printf( (char *)s07b_dword_800E4F94, work->field_864 );
+            printf( "psy shukan off %d\n", work->field_864 );
         }
         if ( work->field_864 )
         {
@@ -949,7 +944,7 @@ static void s07b_800CC514( int arg0, int arg1 )
 {
     GV_MSG msg;
 
-    msg.address = GV_StrCode( s07b_dword_800E4FA8 );
+    msg.address = GV_StrCode( "スネーク" );
     msg.message_len = 4;
     msg.message[0] = HASH_STANCE;
     msg.message[1] = arg0;
@@ -986,7 +981,7 @@ static void s07b_800CC67C( Work *work )
 {
     if ( work->object_alive && *work->object_alive <= 0 )
     {
-        printf( (char *)s07b_dword_800E4FB4 );
+        printf( "attack end\n" );
         work->object_alive = NULL;
     }
 }
@@ -1194,8 +1189,8 @@ static void s07b_800CCBFC( Work *work )
 
     if ( !react && work->field_AE4[ 0 ] && target->a_mode != 2 )
     {
-        busts[ 0 ] = PSYOBJ_FindObject( GV_StrCode( s07b_dword_800E4FC0 ) );
-        busts[ 1 ] = PSYOBJ_FindObject( GV_StrCode( s07b_dword_800E4FC8 ) );
+        busts[ 0 ] = PSYOBJ_FindObject( GV_StrCode( "胸像１" ) );
+        busts[ 1 ] = PSYOBJ_FindObject( GV_StrCode( "胸像２" ) );
         if ( busts[ 0 ] && busts[ 1 ] && ( busts[ 0 ]->flag & 0x100 ) && ( busts[ 1 ]->flag & 0x100 ) )
         {
             react = 1;
@@ -1669,8 +1664,6 @@ static int SetLifebar( Work *work )
     lifebar->right[ 2 ] = 0x7F;
     return 0;
 }
-
-const char s07b_dword_800E5020[] = "マンティス";
 
 static void s07b_800CDA90( Work *work )
 {
@@ -2926,7 +2919,7 @@ static void s07b_800CFBF8( Work *work, int time )
         work->flags2 &= ~0x20;
     }
 
-    sna_act_helper2_helper2_80033054( GV_StrCode( s07b_dword_800E5020 ), &work->adjust[ 6 ] );
+    sna_act_helper2_helper2_80033054( GV_StrCode( "マンティス" ), &work->adjust[ 6 ] );
     if ( GM_VoxCodeEnd( work->voices[ 0 ] ) )
     {
         GM_ConfigMotionAdjust( &work->body, NULL );
@@ -3520,11 +3513,6 @@ static void s07b_800D105C( Work *work )
     s07b_800CBFB0( work );
 }
 
-const char s07b_dword_800E5070[] = "メリル";
-const char s07b_dword_800E5078[] = "hideo_b";
-const char s07b_dword_800E5080[] = "hideo_s";
-const char s07b_dword_800E5088[] = "hideo";
-
 static void Act( Work *work )
 {
     int      mask;
@@ -3712,7 +3700,7 @@ static void s07b_800D1638( Work *work )
     }
     else
     {
-        work->meryl_name = GV_StrCode( s07b_dword_800E5070 );
+        work->meryl_name = GV_StrCode( "メリル" );
     }
 
     work->kogaku_state = -1;
@@ -3791,9 +3779,9 @@ static void s07b_800D195C( Work *work )
     POLY_FT4 *poly;
     POLY_F4  *tile;
 
-    tex_b = DG_GetTexture( GV_StrCode( s07b_dword_800E5078 ) );
-    tex_s = DG_GetTexture( GV_StrCode( s07b_dword_800E5080 ) );
-    work->hideo_tex = DG_GetTexture( GV_StrCode( s07b_dword_800E5088 ) );
+    tex_b = DG_GetTexture( GV_StrCode( "hideo_b" ) );
+    tex_s = DG_GetTexture( GV_StrCode( "hideo_s" ) );
+    work->hideo_tex = DG_GetTexture( GV_StrCode( "hideo" ) );
 
     for ( i = 0; i < 2; i++ )
     {
