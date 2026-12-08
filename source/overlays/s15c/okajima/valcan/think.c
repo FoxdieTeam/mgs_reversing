@@ -1,6 +1,6 @@
 #include "valcan.h"
 
-#include "mts/mts_new.h"    // for mts_get_tick_count
+#include "mts.h"            // for mts_get_tick_count
 #include "okajima/blood.h"  // for NewBlood
 #include "okajima/bullet.h" // for NewBulletEx
 
