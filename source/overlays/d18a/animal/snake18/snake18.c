@@ -1,7 +1,6 @@
+#include <stdio.h>
 #include "game.h"
 #include "vibrate.h"
-
-#include "mts/mts.h" // for fprintf
 #include "chara/snake/shadow.h"
 #include "okajima/blood.h"
 
