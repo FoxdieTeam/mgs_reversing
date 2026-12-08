@@ -1,6 +1,6 @@
 #define __ZAKO_BUGFIX__
 
-#include "animal/zako14/zako.h"
+#include "zako.h"
 
 #include <stdio.h>
 #include "mts/mts.h" // for fprintf

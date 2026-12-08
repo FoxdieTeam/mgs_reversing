@@ -1,4 +1,4 @@
-#include "animal/zako14/zako.h"
+#include "zako.h"
 
 #include <stdio.h>
 #include "enemy/eyeflash.h"

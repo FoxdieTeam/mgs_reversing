@@ -1,4 +1,4 @@
-#include "animal/zako14/zako.h"
+#include "zako.h"
 
 void AN_Sleep( SVECTOR *pos );
 void AN_Unknown_800C3B7C( MATRIX *world );

@@ -1,4 +1,4 @@
-#include "animal/zako14/zako.h"
+#include "zako.h"
 
 #include "enemy/grnad_e.h"
 #include "game/vibrate.h"
