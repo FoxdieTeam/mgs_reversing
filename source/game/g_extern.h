@@ -152,7 +152,7 @@ void GM_ConfigControlAttribute(CONTROL *control, int atr);
 void GM_ConfigControlInterp(CONTROL *control, int interp);
 int  GM_CheckControlTouches(CONTROL *control, int range);
 
-#if !defined(__ZAKO_BUGFIX__) // HACK: for broken zako code
+#if !defined(__ZAKO_HACK__) // HACK: for broken zako code
 void GM_ConfigControlRadarparam(CONTROL *ctrl, u_short dir, u_short dis, u_short range, u_short r);
 #endif
 

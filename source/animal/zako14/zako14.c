@@ -1,4 +1,4 @@
-#define __ZAKO_BUGFIX__
+#define __ZAKO_HACK__
 
 #include "zako.h"
 
@@ -8,6 +8,11 @@
 #include "strcode.h"
 #include "chara/snake/shadow.h"
 #include "enemy/glight.h"
+
+#ifdef __ZAKO_HACK__
+// BUG: Should be void GM_ConfigControlRadarparam( CONTROL *, u_short, u_short, u_short, u_short );
+extern void GM_ConfigControlRadarparam( CONTROL *ctrl, u_short dir, u_short dis, int range, u_short r );
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -26,11 +31,6 @@ static int ChaseDis[] = {
 static u_short time_data[] = {
     300, 15, 30, 60, 90, 0, 32001, 30000,
 };
-
-/*---------------------------------------------------------------------------*/
-
-// BUG: Should be void GM_ConfigControlRadarparam( CONTROL *, u_short, u_short, u_short, u_short );
-extern void GM_ConfigControlRadarparam( CONTROL *ctrl, u_short dir, u_short dis, int range, u_short r );
 
 /*---------------------------------------------------------------------------*/
 
