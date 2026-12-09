@@ -144,7 +144,7 @@ static void RedAlert(void)
 
     setVector(&col0, 32, 32, 32);
     setVector(&col1, 8, 8, 8);
-    NewRedAlert2(0, 1, &col0, &col1, 1, 15);
+    NewEnvironmentLight(0, 1, &col0, &col1, 1, 15);
 }
 
 static void PlaySound(SVECTOR *pos, int se_id)

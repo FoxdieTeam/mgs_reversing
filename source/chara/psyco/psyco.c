@@ -43,7 +43,7 @@ typedef struct _Work {
     /* 0x7E0 */ TARGET *target;
     /* 0x7E4 */ TARGET attack;
     /* 0x82C */ HOMING *hom;
-    /* 0x830 */ void *sepia;              // sepia screen effect (NewSepia_800C5214), s07b_800CB0B4
+    /* 0x830 */ void *sepia;              // sepia screen effect (NewMonotone), s07b_800CB0B4
     /* 0x834 */ void *field_834;          // actor, destroyed in Die
     /* 0x838 */ void *kogaku;             // optical camouflage actor (NewKogaku2), NULL when off
     /* 0x83C */ int kogaku_state;         // 10 = on, -1 = off
@@ -348,7 +348,7 @@ static void s07b_800CB0B4( Work *work, int on )
     {
         if ( GM_Item != IT_NVG && GM_Item != IT_ThermG && !work->sepia )
         {
-            work->sepia = NewSepia_800C5214();
+            work->sepia = NewMonotone();
         }
     }
     else

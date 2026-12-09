@@ -7,7 +7,7 @@
 #include "game.h"       // for OBJECT
 
 void *NewPlasmaGcl(int name, int where);
-void *NewPlasma_800CD1A4(OBJECT *parent, int arg1, int arg2, int arg3, int arg4, int arg5);
+void *NewPlasma(OBJECT *parent, int arg1, int arg2, int arg3, int arg4, int arg5);
 void *NewPlasma_800CD268(SVECTOR *arg0, SVECTOR *arg1, int arg2);
 void *NewPlasma_800CD30C(SVECTOR *arg0, SVECTOR *arg1, int arg2, int arg3);
 

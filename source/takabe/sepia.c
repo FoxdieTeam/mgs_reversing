@@ -133,7 +133,7 @@ int s16b_800C4EAC(Work *work, short r, short g, short b)
     return 0;
 }
 
-void *NewSepia_800C4F9C(int r, int g, int b)
+void *NewSepia(int r, int g, int b)
 {
     Work *work;
 
@@ -154,7 +154,7 @@ void *NewSepia_800C4F9C(int r, int g, int b)
 
 void *NewSepia2_800C504C(void)
 {
-    return NewSepia_800C4F9C(64, 32, 0);
+    return NewSepia(64, 32, 0);
 }
 
 u_short s16b_800C5074(u_short arg0)
@@ -213,6 +213,7 @@ void s16b_800C50EC(void)
 
 void SepiaAct_800C51E0(Work *work)
 {
+    /* do nothing */
 }
 
 int SepiaGetResources_800C51E8(Work *work)
@@ -221,7 +222,7 @@ int SepiaGetResources_800C51E8(Work *work)
     return 0;
 }
 
-void *NewSepia_800C5214(void)
+void *NewMonotone(void)
 {
     Work *work;
 

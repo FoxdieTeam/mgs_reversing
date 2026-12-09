@@ -304,7 +304,7 @@
 
 /*--- Polygon Demo Charas ---*/
 #define DEMO_EXPLOSION          { 0x0001, NewBlast }                // bullet/blast.c
-#define DEMO_SMOKE              { 0x0002, AN_Smoke_800CE08C }       // --> anime/animconv/anime.c
+#define DEMO_SMOKE              { 0x0002, AN_Smoke }                // --> anime/animconv/anime.c
 #define DEMO_FADEIN             { 0x0003, NewFadeInOut }            // takabe/fadeio.c
 #define DEMO_FADEOUT            { 0x0004, NewFadeInOut }            // takabe/fadeio.c
 #define DEMO_TEXT               { 0x0005, NewTelop }                // takabe/telop.c
@@ -312,16 +312,16 @@
 #define DEMO_QUESTIONMARK       { 0x0007, ? }                       // --> anime/animconv/anime.c (PC-ONLY)
 #define DEMO_SLEEPMARK          { 0x0008, ? }                       // --> anime/animconv/anime.c (PC-ONLY)
 #define DEMO_BLOOD              { 0x0009, NewBlood }                // okajima/blood.c
-#define DEMO_BLOOD2             { 0x000a, NewSplash_800C8D6C }      // okajima/splash.c
+#define DEMO_BLOOD2             { 0x000a, NewSplash }               // okajima/splash.c
 #define DEMO_BULLET             { 0x000b, NewBulletEx }             // okajima/bullet.c
-#define DEMO_MISSILESMOKE       { 0x000c, NewAnime_8005E258 }       // --> anime/animconv/anime.c
+#define DEMO_MISSILESMOKE       { 0x000c, AN_MissileSmoke }         // --> anime/animconv/anime.c
 #define DEMO_BLOODCIRCLE        { 0x000d, NewKetchap_s }            // okajima/d_bloods.c
 #define DEMO_BREATH             { 0x000e, AN_Breath }               // --> anime/animconv/anime.c
 #define DEMO_SHADOW             { 0x000f, NewDemoKage }             // enemy/demokage.c
 #define DEMO_FOOTPRINTS         { 0x0010, NewDemoAsiato }           // enemy/demoasi.c
-#define DEMO_NINJAEYE           { 0x0011, s08c_800C4194 }           // --> anime/animconv/anime.c
+#define DEMO_NINJAEYE           { 0x0011, AN_NinjaEye }             // --> anime/animconv/anime.c
 #define DEMO_BUBBLE             { 0x0012, NewBubbleT }              // okajima/bubble_t.c
-#define DEMO_BUBBLE2            { 0x0013, NewBubbleP_800D9D94 }     // okajima/bubble_p.c
+#define DEMO_BUBBLE2            { 0x0013, NewBubbleP }              // okajima/bubble_p.c
 #define DEMO_SCOPE              { 0x0014, NewScope }                // equip/scope.c
 #define DEMO_DARKVISIBLEGOGGLE  { 0x0015, NewGoggle }               // takabe/goggle.c
 #define DEMO_DARKVISIBLEGOGGLE2 { 0x0016, NewGoggleSight }          // equip/gglsight.c
@@ -330,10 +330,10 @@
 #define DEMO_GUNSMOKE           { 0x0019, ? }                       // --> anime/animconv/anime.c (PC-ONLY)
 #define DEMO_OPTICSCAMOUFLAGE   { 0x001a, NewKogaku2 }              // equip/kogaku2.c
 #define DEMO_OPTICSCAMOUFLAGE2  { 0x001b, NewKogaku3 }              // equip/kogaku2.c
-#define DEMO_ENVIRONMENTMAPPING { 0x001c, NewEnvmap3_800CA3A4 }     // takabe/envmap3.c
-#define DEMO_PLASMA             { 0x001d, NewPlasma_800CD1A4 }      // okajima/plasma.c
+#define DEMO_ENVIRONMENTMAPPING { 0x001c, NewEnvironmentMap }       // takabe/envmap3.c
+#define DEMO_PLASMA             { 0x001d, NewPlasma }               // okajima/plasma.c
 #define DEMO_WINDCIRCLE         { 0x001e, NewWindCircle }           // takabe/windcrcl.c
-#define DEMO_SEPIA              { 0x001f, NewSepia_800C4F9C }       // takabe/sepia.c
+#define DEMO_SEPIA              { 0x001f, NewSepia }                // takabe/sepia.c
 #define DEMO_METALGEARLASER     { 0x0020, ? }                       // kojo/mgrexlzr.c
 #define DEMO_UNSHAPEVIEW        { 0x0021, NewFocusView }            // takabe/focus.c
 #define DEMO_GUSMASK            { 0x0022, ? }                       // equip/gmsight.c
@@ -342,23 +342,23 @@
 #define DEMO_BLUR               { 0x0025, NewBlurSet }              // okajima/blur.c
 #define DEMO_STEAMSMOKE         { 0x0026, ? }                       // --> anime/animconv/anime.c (PC-ONLY)
 #define DEMO_STEAMSMOKE2        { 0x0027, ? }                       // --> anime/animconv/anime.c
-#define DEMO_MONOTONE           { 0x0028, NewSepia_800C5214 }       // takabe/sepia.c
+#define DEMO_MONOTONE           { 0x0028, NewMonotone }             // takabe/sepia.c
 #define DEMO_RIFLESIGHT         { 0x0029, ? }                       // weapon/rfsight.c (PC-ONLY)
 #define DEMO_BLACKSMOKE         { 0x002a, ? }                       // ???
 #define DEMO_URINATIONCIRCLE2   { 0x002b, NewKetchap_s }            // okajima/d_bloods.c
 #define DEMO_SIGHT              { 0x002c, ? }                       // thing/sight.c (PC-ONLY)
 #define DEMO_NINJASWORD         { 0x002d, NewDemoKatana }           // enemy/katana.c
-#define DEMO_SUBMARINEROOM      { 0x002e, NewSubRoom_800C815C }     // okajima/sub_room.c
-#define DEMO_BLACKSMOKE2        { 0x002f, AN_Smoke_800CE164 }       // ???
+#define DEMO_SUBMARINEROOM      { 0x002e, NewSubRoom }              // okajima/sub_room.c
+#define DEMO_BLACKSMOKE2        { 0x002f, AN_BlackSmoke2 }          // ???
 #define DEMO_BLASTLINE          { 0x0030, NewBlastLine }            // okajima/blst_ln.c
 #define DEMO_SMOKELINE          { 0x0031, NewSmokeLine }            // okajima/smke_ln.c
 #define DEMO_SHELLSMOKE         { 0x0032, NewM1E1Smoke }            // kojo/m1e1smke.c
 #define DEMO_CATERPILLERSMOKE   { 0x0033, AN_CaterpillerSmoke2 }    // --> anime/animconv/anime.c
 #define DEMO_CROWEYE            { 0x0034, ? }                       // --> anime/animconv/anime.c (PC-ONLY)
-#define DEMO_OCEROTTEBULLETFIRE { 0x0035, NewAnime_8005E574 }       // --> anime/animconv/anime.c
-#define DEMO_OCEROTTEBULLETSMOKE { 0x0036, NewAnime_8005E6A4 }      // --> anime/animconv/anime.c
-#define DEMO_ENVIRONMENTLIGHT   { 0x0037, NewRedAlert2 }            // okajima/red_alrt.c
-#define DEMO_ENVIRONMENTLIGHT2  { 0x0038, RedAlert_800C4F48 }       // okajima/red_alrt.c
+#define DEMO_OCEROTTEBULLETFIRE { 0x0035, AN_RevolverFlash }        // --> anime/animconv/anime.c
+#define DEMO_OCEROTTEBULLETSMOKE { 0x0036, AN_RevolverSmoke }       // --> anime/animconv/anime.c
+#define DEMO_ENVIRONMENTLIGHT   { 0x0037, NewEnvironmentLight }     // okajima/red_alrt.c
+#define DEMO_ENVIRONMENTLIGHT2  { 0x0038, NewEnvironmentLight2 }    // okajima/red_alrt.c
 #define DEMO_CRASHSMOKE         { 0x0039, NewCrashSmoke }           // okajima/crsh_smk.c
 #define DEMO_CELOFAN            { 0x003a, ? }                       // kojo/celofan.c (PC-ONLY)
 #define DEMO_INVERSLIGHT        { 0x003b, NewInverseLight }         // kojo/inverlt.c
@@ -369,7 +369,7 @@
 #define DEMO_CELOFAN2           { 0x0040, ? }                       // kojo/celofan2.c (PC-ONLY)
 #define DEMO_NINJALASER         { 0x0041, ? }                       // kojo/ninjalzr.c
 #define DEMO_GUSEFFECT          { 0x0042, NewGasEffect }            // takabe/gas_efct.c
-#define DEMO_SUBMARINEWATER     { 0x0043, NewSubEfct_800CCB10 }     // takabe/sub_efct.c
+#define DEMO_SUBMARINEWATER     { 0x0043, NewSubEffect }            // takabe/sub_efct.c
 #define DEMO_GHOST              { 0x0044, NewBlurPure }             // okajima/blurpure.c
 #define DEMO_FAMASLIGHT         { 0x0045, NewFamasLight }           // kojo/famaslit.c
 #define DEMO_HUMANSHADOW        { 0x0046, ? }                       // takabe/realshdw.c (PC-ONLY)
@@ -391,13 +391,13 @@
 // XXX pointer types.
 
 extern NEWCHARA AN_Breath;                      /* --> anime/animconv/anime.c   */
-extern NEWCHARA AN_Smoke_800CE08C;              /* --> anime/animconv/anime.c   */
-extern NEWCHARA AN_Smoke_800CE164;              /* --> anime/animconv/anime.c   */
-extern NEWCHARA NewAnime_8005E258;              /* --> anime/animconv/anime.c   */
-extern NEWCHARA NewAnime_8005E574;              /* --> anime/animconv/anime.c   */
-extern NEWCHARA NewAnime_8005E6A4;              /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_Smoke;                       /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_BlackSmoke2;                 /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_MissileSmoke;                /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_RevolverFlash;               /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_RevolverSmoke;               /* --> anime/animconv/anime.c   */
 extern NEWCHARA AN_CaterpillerSmoke2;           /* --> anime/animconv/anime.c   */
-extern NEWCHARA s08c_800C4194;                  /* --> anime/animconv/anime.c   */
+extern NEWCHARA AN_NinjaEye;                    /* --> anime/animconv/anime.c   */
 extern NEWCHARA NewRope;                        /* --> chara/rope/rope.c        */
 extern NEWCHARA NewCountdownGcl;                /* --> menu/countdwn.c          */
 extern NEWCHARA NewJpeg;                        /* ???/camera.c                 */
@@ -497,7 +497,7 @@ extern NEWCHARA NewBlastLine;                   /* okajima/blst_ln.c            
 extern NEWCHARA NewBlurSet;                     /* okajima/blur.c               */
 extern NEWCHARA NewBlurPure;                    /* okajima/blurpure.c           */
 extern NEWCHARA NewBubbleDSn;                   /* okajima/bub_d_sn.c           */
-extern NEWCHARA NewBubbleP_800D9D94;            /* okajima/bubble_p.c           */
+extern NEWCHARA NewBubbleP;                     /* okajima/bubble_p.c           */
 extern NEWCHARA NewBubbleS;                     /* okajima/bubble_s.c           */
 extern NEWCHARA NewBubbleT;                     /* okajima/bubble_t.c           */
 extern NEWCHARA NewBulletEx;                    /* okajima/bullet.c             */
@@ -517,19 +517,19 @@ extern NEWCHARA NewMGRoom;                      /* okajima/mg_room.c            
 extern NEWCHARA NewMouse;                       /* okajima/mouse.c              */
 extern NEWCHARA NewPilotLamp;                   /* okajima/p_lamp.c             */
 extern NEWCHARA NewPatrolLamp;                  /* okajima/pato_lmp.c           */
+extern NEWCHARA NewPlasma;                      /* okajima/plasma.c             */
 extern NEWCHARA NewPlasmaGcl;                   /* okajima/plasma.c             */
-extern NEWCHARA NewPlasma_800CD1A4;             /* okajima/plasma.c             */
 extern NEWCHARA NewRedAlert;                    /* okajima/red_alrt.c           */
-extern NEWCHARA NewRedAlert2;                   /* okajima/red_alrt.c           */
-extern NEWCHARA RedAlert_800C4F48;              /* okajima/red_alrt.c           */
+extern NEWCHARA NewEnvironmentLight;            /* okajima/red_alrt.c           */
+extern NEWCHARA NewEnvironmentLight2;           /* okajima/red_alrt.c           */
 extern NEWCHARA NewStage11Objects;              /* okajima/s11_objs.c           */
 extern NEWCHARA NewScnHeadMark;                 /* okajima/scn_mark.c           */
 extern NEWCHARA NewSmokeLine;                   /* okajima/smke_ln.c            */
 extern NEWCHARA NewSmokeTarget;                 /* okajima/smktrgt.c            */
 extern NEWCHARA NewSnowAreaSet;                 /* okajima/snowarea.c           */
 extern NEWCHARA NewSpark;                       /* okajima/spark.c              */
-extern NEWCHARA NewSplash_800C8D6C;             /* okajima/splash.c             */
-extern NEWCHARA NewSubRoom_800C815C;            /* okajima/sub_room.c           */
+extern NEWCHARA NewSplash;                      /* okajima/splash.c             */
+extern NEWCHARA NewSubRoom;                     /* okajima/sub_room.c           */
 extern NEWCHARA NewUji;                         /* okajima/uji.c                */
 extern NEWCHARA NewCrow;                        /* okajima/valcan/crow.c        */
 extern NEWCHARA NewDynamicContainer;            /* okajima/valcan/dyncon.c      */
@@ -570,7 +570,7 @@ extern NEWCHARA NewElectricFloor;               /* takabe/elc_flr.c             
 extern NEWCHARA NewElevator;                    /* takabe/elevator.c            */
 extern NEWCHARA NewEndingRoll;                  /* takabe/ending2.c             */
 extern NEWCHARA NewEnvironmentSoundSet;         /* takabe/env_snd.c             */
-extern NEWCHARA NewEnvmap3_800CA3A4;            /* takabe/envmap3.c             */
+extern NEWCHARA NewEnvironmentMap;              /* takabe/envmap3.c             */
 extern NEWCHARA NewFadeInOut;                   /* takabe/fadeio.c              */
 extern NEWCHARA NewFadeInOutSet;                /* takabe/fadeio.c              */
 extern NEWCHARA NewFindTrap;                    /* takabe/findtrap.c            */
@@ -603,12 +603,12 @@ extern NEWCHARA NewRasen2;                      /* takabe/rasen.c               
 extern NEWCHARA NewRasenElevator;               /* takabe/rasen_el.c            */
 extern NEWCHARA NewRipples;                     /* takabe/ripples.c             */
 extern NEWCHARA NewRippleSurface;               /* takabe/rsurface.c            */
-extern NEWCHARA NewSepia_800C4F9C;              /* takabe/sepia.c               */
-extern NEWCHARA NewSepia_800C5214;              /* takabe/sepia.c               */
+extern NEWCHARA NewSepia;                       /* takabe/sepia.c               */
+extern NEWCHARA NewMonotone;                    /* takabe/sepia.c               */
 extern NEWCHARA NewShakeModelGCL;               /* takabe/shakemdl.c            */
 extern NEWCHARA NewShutter;                     /* takabe/shuter.c              */
 extern NEWCHARA NewSpark2;                      /* takabe/spark2.c              */
-extern NEWCHARA NewSubEfct_800CCB10;            /* takabe/sub_efct.c            */
+extern NEWCHARA NewSubEffect;                   /* takabe/sub_efct.c            */
 extern NEWCHARA NewTelop2;                      /* takabe/telop.c               */
 extern NEWCHARA NewTelopSet;                    /* takabe/telop.c               */
 extern NEWCHARA NewTelop;                       /* takabe/telop.c               */

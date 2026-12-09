@@ -774,7 +774,7 @@ void NewAnime_8005E1A0(MATRIX *arg0)
     NewAnime( NULL, 0, anm );
 }
 
-void NewAnime_8005E258(MATRIX *pMatrix)
+void AN_MissileSmoke(MATRIX *pMatrix)
 {
     SVECTOR   vec1, vec2;
     MATRIX    m;
@@ -890,7 +890,7 @@ void AN_RecoilSmoke(SVECTOR *pos)
     NewAnime( NULL, 0, anm );
 }
 
-void NewAnime_8005E574(MATRIX *pMtx)
+void AN_RevolverFlash(MATRIX *pMtx)
 {
     ANIMATION *anm;
     SVECTOR    vec;
@@ -921,7 +921,7 @@ void NewAnime_8005E574(MATRIX *pMtx)
     NewAnime( NULL, 0, anm );
 }
 
-void NewAnime_8005E6A4(SVECTOR *pos)
+void AN_RevolverSmoke(SVECTOR *pos)
 {
     ANIMATION *anm;
     SVECTOR    rot;

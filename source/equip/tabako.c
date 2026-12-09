@@ -60,7 +60,7 @@ static void Act(Work *work)
         if (GV_Time % 150 >= 121 && tabako_dword_8009F2C0 == 1 &&
             (GM_PlayerStatus & PLAYER_MOVE) == 0)
         {
-            NewAnime_8005E6A4(&vec);
+            AN_RevolverSmoke(&vec);
         }
     }
 

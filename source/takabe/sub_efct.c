@@ -182,7 +182,7 @@ void SubEfctDie_800CCAF0(Work *work)
     SubEfct_800CCA58(work);
 }
 
-void *NewSubEfct_800CCB10(OBJECT *parent, SVECTOR *rotation)
+void *NewSubEffect(OBJECT *parent, SVECTOR *rotation)
 {
     Work *work;
     DG_OBJS     *objs;

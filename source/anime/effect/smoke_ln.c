@@ -337,7 +337,7 @@ static ANIMATION d16e_dword_800C3670 = {
 
 /*---------------------------------------------------------------------------*/
 
-void AN_Smoke_800CE08C(SVECTOR *pos)
+void AN_Smoke(SVECTOR *pos)
 {
     PRESCRIPT  pre;
     ANIMATION *anm;
@@ -351,7 +351,7 @@ void AN_Smoke_800CE08C(SVECTOR *pos)
     NewAnime(NULL, 0, anm);
 }
 
-void AN_Smoke_800CE0F8(SVECTOR *pos)
+void AN_BlackSmoke(SVECTOR *pos)
 {
     PRESCRIPT  pre;
     ANIMATION *anm;
@@ -365,7 +365,7 @@ void AN_Smoke_800CE0F8(SVECTOR *pos)
     NewAnime(NULL, 0, anm);
 }
 
-void AN_Smoke_800CE164(SVECTOR *pos, SVECTOR *speed, int index, int script)
+void AN_BlackSmoke2(SVECTOR *pos, SVECTOR *speed, int index, int script)
 {
     PRESCRIPT  pre;
     ANIMATION *anm;

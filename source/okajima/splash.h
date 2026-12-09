@@ -5,6 +5,6 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-void *NewSplash_800C8D6C(MATRIX *mat, int rgb);
+void *NewSplash(MATRIX *mat, int rgb);
 
 #endif // __MGS_OKAJIMA_SPLASH_H__

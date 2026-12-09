@@ -3,6 +3,6 @@
 
 #include "game.h"       // for OBJECT
 
-void *NewEnvmap3_800CA3A4(OBJECT *object, unsigned int name);
+void *NewEnvironmentMap(OBJECT *object, unsigned int name);
 
 #endif // __MGS_TAKABE_ENVMAP3_H__

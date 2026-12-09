@@ -182,7 +182,7 @@ int     SECTION(".bss") revolver_used_bul;
 
 /*---------------------------------------------------------------------------*/
 
-void NewAnime_8005E574(MATRIX *);
+void AN_RevolverFlash(MATRIX *);
 void *AN_HeadMark(MATRIX *mat, int mark);
 
 void Voicesys_800CE2D0(void);
@@ -1128,8 +1128,8 @@ void s04c_revolver_800D0A94(Work* work, STATE *state)
         ReadRotMatrix(&world);
         NewRevolverBullet(&world, work->route.count);
         GM_SeSetPan(&work->control.mov, 178, 63);
-        NewAnime_8005E574(&world);
-        NewAnime_8005E6A4(&work->control.mov);
+        AN_RevolverFlash(&world);
+        AN_RevolverSmoke(&work->control.mov);
         work->field_87C = 1;
         state->time = 2;
         break;
@@ -1552,7 +1552,7 @@ void s04c_revolver_800D168C(Work* work)
             pos.vy = mat.t[1];
             pos.vz = mat.t[2];
 
-            NewAnime_8005E6A4(&pos);
+            AN_RevolverSmoke(&pos);
             work->field_87C++;
         }
         else

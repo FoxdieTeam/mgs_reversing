@@ -33,7 +33,7 @@ extern int   s05a_dword_800C3634;
 extern int   s05a_dword_800C3638;
 
 extern void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
-extern void AN_Smoke_800CE08C(SVECTOR *pos);
+extern void AN_Smoke(SVECTOR *pos);
 extern void *NewM1E1Shell(int nName, MATRIX *lpWorld, int nSide, SVECTOR *lpsvectTarget, int nVital, int nLength, int nSpeed, int *lpnResult);
 extern void *NewM1E1Soldier(LPM1E1ACT lpParent);
 
@@ -1846,20 +1846,20 @@ void s05a_800D9754(LPM1E1ACT lpAct)
         vec.vy = *(u_short *)&lpAct->bbox[1].vy;
         vec.vz = (short)*(u_short *)&lpAct->bbox[0].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
-        AN_Smoke_800CE08C(&vec);
+        AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
         vec.vy = *(u_short *)&lpAct->bbox[1].vy;
         vec.vz = (short)*(u_short *)&lpAct->bbox[1].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
-        AN_Smoke_800CE08C(&vec);
+        AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
         vec.vx = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x20);
         vec.vy = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x24) + (*(u_short *)&lpAct->bbox[9].vy - *(u_short *)&lpAct->bbox[8].vy);
         vec.vz = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x28);
         DG_PutVector(&vec, &vec, 1);
-        AN_Smoke_800CE08C(&vec);
+        AN_Smoke(&vec);
     }
     s0 = lpAct->field_F58 - 0xA;
     {

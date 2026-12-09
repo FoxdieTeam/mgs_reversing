@@ -139,7 +139,7 @@ char s03b_dword_800C32D8[] =
 
 char SECTION(".bss") s03b_dword_800D32F0[16];
 
-void *NewPlasma_800CD1A4(OBJECT *, int, int, int, int, int);
+void *NewPlasma(OBJECT *, int, int, int, int, int);
 void *NewBlurSet(int, int, int); /* in okajima/blur.c */
 
 void s03b_torture_800C4C48(Work *work, int);
@@ -756,7 +756,7 @@ void s03b_torture_800C4AB0(Work *work, int arg1)
         for (i = 0; i < work->f8B8; i++)
         {
             rnd = GV_RandU(64) % 15;
-            NewPlasma_800CD1A4(&work->body, rnd, rnd + 1, 16, 0, 1000);
+            NewPlasma(&work->body, rnd, rnd + 1, 16, 0, 1000);
         }
     }
 }
@@ -1152,7 +1152,7 @@ void s03b_torture_800C5420(Work *work, int arg1)
             for (var_s0 = 0; var_s0 < work->f8B8; var_s0++)
             {
                 randval = GV_RandU(64) % 15;
-                NewPlasma_800CD1A4(&work->body, randval, randval + 1, 16, 0, 1000);
+                NewPlasma(&work->body, randval, randval + 1, 16, 0, 1000);
             }
         }
 

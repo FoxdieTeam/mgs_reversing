@@ -409,7 +409,7 @@ void *NewRedAlert(int name, int where, int argc, char **argv)
     return (void *)work;
 }
 
-void *NewRedAlert2(int name, int length, SVECTOR *color1, SVECTOR *color2, int arg4, int arg5)
+void *NewEnvironmentLight(int name, int length, SVECTOR *color1, SVECTOR *color2, int arg4, int arg5)
 {
     Work *work;
 
@@ -428,7 +428,7 @@ void *NewRedAlert2(int name, int length, SVECTOR *color1, SVECTOR *color2, int a
     return (void *)work;
 }
 
-void RedAlert_800C4F48(void)
+void NewEnvironmentLight2(void)
 {
     if (d03a_dword_800C3270)
     {

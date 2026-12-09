@@ -160,7 +160,7 @@ int SplashGetResources_800C8C6C(Work *work, MATRIX *mat, int rgb)
     return 0;
 }
 
-void *NewSplash_800C8D6C(MATRIX *mat, int rgb)
+void *NewSplash(MATRIX *mat, int rgb)
 {
     Work *work;
 

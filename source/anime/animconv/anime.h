@@ -36,7 +36,7 @@ void *AN_FamasFlash(MATRIX *pMtx);
 
 void NewAnime_8005DF50(SVECTOR *v1, SVECTOR *v2);
 void AN_HeavyFlash(MATRIX *pMtx);
-void NewAnime_8005E6A4(SVECTOR *pVec);
+void AN_RevolverSmoke(SVECTOR *pVec);
 void NewAnime_8005DE70(MATRIX *pMtx);
 void AN_BulletSmoke(MATRIX *pMtx, int a2);
 void AN_SocomFlash(MATRIX *a1, MATRIX *a2, int a3);

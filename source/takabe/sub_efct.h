@@ -6,6 +6,6 @@
 #include <libgpu.h>
 #include "game.h"       // for OBJECT
 
-void *NewSubEfct_800CCB10(OBJECT *parent, SVECTOR *rotation);
+void *NewSubEffect(OBJECT *parent, SVECTOR *rotation);
 
 #endif // __MGS_TAKABE_SUB_EFCT_H__
