@@ -18,7 +18,7 @@ typedef struct _Work
 } Work;
 
 void *NewPlasma_800CD30C(SVECTOR *arg0, SVECTOR *arg1, int arg2, int arg3);
-void AN_Smoke_800CE164(SVECTOR *pos, SVECTOR *speed, int index, int script);
+void AN_BlackSmoke2(SVECTOR *pos, SVECTOR *speed, int index, int script);
 
 int WallSpaGetSvecs_800CB080(char *opt, SVECTOR *out)
 {
@@ -142,7 +142,7 @@ void WallSpaAct_800CB300(Work *work)
         speed.vy = 10;
         speed.vz = 0;
 
-        AN_Smoke_800CE164(&pos, &speed, 1, 0);
+        AN_BlackSmoke2(&pos, &speed, 1, 0);
     }
 }
 

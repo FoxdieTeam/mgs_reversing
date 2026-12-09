@@ -42,7 +42,7 @@ static ANIMATION anm_800C330C = {
 
 /*---------------------------------------------------------------------------*/
 
-void s08c_800C4194(MATRIX *pos)
+void AN_NinjaEye(MATRIX *pos)
 {
     PRESCRIPT pre;
     MATRIX    mat;

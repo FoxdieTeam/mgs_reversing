@@ -233,7 +233,7 @@ static int GetResources(Work *work, SVECTOR *arg1, SVECTOR *arg2, int arg3)
 
 /*---------------------------------------------------------------------------*/
 
-void *NewBubbleP_800D9D94(SVECTOR *arg0, SVECTOR *arg1, int arg2)
+void *NewBubbleP(SVECTOR *arg0, SVECTOR *arg1, int arg2)
 {
     Work *work;
 
@@ -254,7 +254,7 @@ void *NewBubbleP_800D9D94(SVECTOR *arg0, SVECTOR *arg1, int arg2)
     return (void *)work;
 }
 
-void *NewBubbleP_800D9E40(SVECTOR *arg0, SVECTOR *arg1, int arg2)
+void *NewBubbleP2(SVECTOR *arg0, SVECTOR *arg1, int arg2)
 {
     Work *work;
 

@@ -14,7 +14,8 @@
 
 /*---------------------------------------------------------------------------*/
 
-#define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
+#define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER \
+                    | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
 
 typedef struct _Work {
     /* 0x00 */ GV_ACT actor;
@@ -34,7 +35,7 @@ typedef struct _Work {
     /* 0x834 */ u_long trigger;           // weapon trigger flags
     /* 0x838 */ short field_838;
     /* 0x83A */ short field_83A;
-    /* 0x83C */ void *sepia;              // sepia screen effect (NewSepia_800C5214), s07b_800C4A18
+    /* 0x83C */ void *sepia;              // sepia screen effect (NewMonotone), s07b_800C4A18
     /* 0x840 */ u_short field_840;        // 2 or 3: s07b_800C50D8 sends "go_motion"
     /* 0x842 */ char  pad842[ 0x2 ];
     /* 0x844 */ short state;
@@ -262,7 +263,7 @@ static void s07b_800C4A18( Work *work, int on )
     {
         if ( GM_Item != IT_NVG && GM_Item != IT_ThermG && !work->sepia )
         {
-            work->sepia = NewSepia_800C5214();
+            work->sepia = NewMonotone();
         }
     }
     else
@@ -2643,7 +2644,7 @@ static void s07b_800C8BB4( Work *work, int time )
         {
             if ( !work->sepia )
             {
-                work->sepia = NewSepia_800C5214();
+                work->sepia = NewMonotone();
             }
             else
             {

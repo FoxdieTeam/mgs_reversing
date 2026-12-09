@@ -671,7 +671,7 @@ void *NewPlasmaGcl(int name, int where)
     return (void *)work;
 }
 
-void *NewPlasma_800CD1A4(OBJECT *parent, int arg1, int arg2, int arg3, int arg4, int arg5)
+void *NewPlasma(OBJECT *parent, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     Work *work;
 

@@ -13,7 +13,7 @@
 extern int amissile_alive_8009F490;
 
 extern void AN_Blast_Rand( SVECTOR *pos );
-extern void AN_Smoke_800CE164( SVECTOR *pos, SVECTOR *speed, int index, int script );
+extern void AN_BlackSmoke2( SVECTOR *pos, SVECTOR *speed, int index, int script );
 extern void *NewBlastoff( SVECTOR *arg0, int arg1, int arg2, int *arg3 );
 
 static inline int RandBase(int range, int base)
@@ -287,19 +287,19 @@ static void s11g_hind_800D66F0(LPHINDACT lpAct)
 
     if (lpAct->field_66C < 819)
     {
-        AN_Smoke_800CE164(&pos, &speed, 1, 0);
+        AN_BlackSmoke2(&pos, &speed, 1, 0);
     }
     else if (lpAct->field_66C < 1024)
     {
-        AN_Smoke_800CE164(&pos, &speed, 1, 1);
+        AN_BlackSmoke2(&pos, &speed, 1, 1);
     }
     else if (lpAct->field_66C < 1365)
     {
-        AN_Smoke_800CE164(&pos, &speed, 1, 2);
+        AN_BlackSmoke2(&pos, &speed, 1, 2);
     }
     else
     {
-        AN_Smoke_800CE164(&pos, &speed, 1, 3);
+        AN_BlackSmoke2(&pos, &speed, 1, 3);
     }
 }
 

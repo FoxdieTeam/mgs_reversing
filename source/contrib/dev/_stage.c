@@ -35,7 +35,7 @@ CHARA _StageCharacterEntries[] = {
 
     DEMO_FADEIN,
     DEMO_FADEOUT,
-    { 0x0028, NewSepia_800C4F9C }, // WRONG!! 0x0028 is NewSepia_800C5214
+    { 0x0028, NewSepia }, // WRONG!! 0x0028 is NewMonotone
 
     CHARA_END
 };

@@ -8,7 +8,8 @@
 #define N_PACKS     (N_OBJECTS * N_SEGMENTS)
 
 #define BODY_DATA   GV_StrCode("stn_fr")
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND \
+                    | DG_FLAG_ONEPIECE )
 
 typedef struct _Work {
     GV_ACT   actor;
@@ -43,7 +44,7 @@ typedef struct _Work {
     int      se_index;
 } Work;
 
-extern void  NewAnime_8005E774(SVECTOR *pos);
+extern void NewAnime_8005E774(SVECTOR *pos);
 extern void *NewBlastLine(int arg0, int arg1, int arg2, SVECTOR *arg3, SVECTOR *arg4);
 
 static VECTOR BodyScale = {4096, 4096, 4096};
@@ -108,25 +109,25 @@ static int InitPrim(Work *work)
     return 0;
 }
 
-static void GetRotation(SVECTOR *a, SVECTOR *b, SVECTOR *out)
+static void GetDirXY(SVECTOR *from, SVECTOR *to, SVECTOR *dir)
 {
     SVECTOR diff;
     int dy;
 
-    GV_SubVec3(b, a, &diff);
-    out->vy = ratan2(diff.vx, diff.vz) & 0xFFF;
+    GV_SubVec3(to, from, &diff);
+    dir->vy = ratan2(diff.vx, diff.vz) & 4095;
     dy = diff.vy;
     diff.vy = 0;
 
-    out->vx = ratan2(GV_VecLen3(&diff), dy) & 0xFFF;
-    out->vz = 0;
+    dir->vx = ratan2(GV_VecLen3(&diff), dy) & 4095;
+    dir->vz = 0;
 }
 
-static void Approach(SVECTOR *vec, SVECTOR *pos, int len)
+static void Approach(SVECTOR *from, SVECTOR *to, int len)
 {
-    vec->vx = (vec->vx * (len - 1) + pos->vx) / len;
-    vec->vy = (vec->vy * (len - 1) + pos->vy) / len;
-    vec->vz = (vec->vz * (len - 1) + pos->vz) / len;
+    from->vx = (from->vx * (len - 1) + to->vx) / len;
+    from->vy = (from->vy * (len - 1) + to->vy) / len;
+    from->vz = (from->vz * (len - 1) + to->vz) / len;
 }
 
 static void SetCamera(Work *work)
@@ -138,13 +139,13 @@ static void SetCamera(Work *work)
     gUnkCameraStruct2.target = work->center;
 }
 
-static void RedAlert(void)
+static void Flash(void)
 {
-    SVECTOR col0, col1;
+    SVECTOR from, to;
 
-    setVector(&col0, 32, 32, 32);
-    setVector(&col1, 8, 8, 8);
-    NewRedAlert2(0, 1, &col0, &col1, 1, 15);
+    setVector(&from, 32, 32, 32);
+    setVector(&to, 8, 8, 8);
+    NewEnvironmentLight(0, 1, &from, &to, 1, 15);
 }
 
 static void PlaySound(SVECTOR *pos, int se_id)
@@ -380,7 +381,7 @@ static void Act(Work *work)
 
             pos2.vy -= 50;
 
-            GetRotation(&pos2, pos, &rot2);
+            GetDirXY(&pos2, pos, &rot2);
 
             DG_SetPos2(&pos2, &rot2);
             GM_ActObject2(body);
@@ -405,7 +406,7 @@ static void Act(Work *work)
             {
                 *state = 2;
 
-                RedAlert();
+                Flash();
                 DG_InvisibleObjs(body->objs);
 
                 vec.vx = ((i * 1348) % 2048) + 4000;
@@ -426,13 +427,13 @@ static void Act(Work *work)
                 work->vibtime = GV_RandU(16) + 20;
 
                 PlaySound(pos, 192);
-                PlaySound(pos, 41);
+                PlaySound(pos, SE_EXPLOSION);
             }
             else if (pos->vz < 6800)
             {
                 *state = 2;
 
-                RedAlert();
+                Flash();
                 DG_InvisibleObjs(body->objs);
 
                 vec.vx = ((i * 1433) % 1024) - 512;

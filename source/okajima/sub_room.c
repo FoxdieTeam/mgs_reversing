@@ -508,7 +508,7 @@ int SubRoomGetResources_800C7B94(Work *work)
     return 0;
 }
 
-void *NewSubRoom_800C815C(void)
+void *NewSubRoom(void)
 {
     Work *work;
 
