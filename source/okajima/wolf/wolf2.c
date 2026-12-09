@@ -13,15 +13,11 @@ extern SVECTOR          svector_8009F478;
 static RECT wolf2_prim_rect = {0, 0, 2, 2};
 
 static char SECTION(".bss") wolf2_name[16];
-SVECTOR SECTION(".bss") wolf2_position;
 
 void  AN_Breath(MATRIX *world);
 
-void s12a_wolf2_800CED18(Wolf2Work *work);
-void s12a_wolf2_800CED38(Wolf2Work *work);
-
-void s12a_wolf2_800D1EBC(Wolf2Work *work);
-void s12a_wolf2_800D2E0C(Wolf2Work *work);
+void WOLF_Init(Work *work);
+void WOLF_Act(Work *work);
 
 #define MOTION_DATA     GV_StrCode("sniper")
 #define BODY_DATA       GV_StrCode("sniper")
@@ -32,7 +28,7 @@ void s12a_wolf2_800D2E0C(Wolf2Work *work);
 #define BODY_FLAG       (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND | DG_FLAG_SHADE | DG_FLAG_IRTEXTURE)
 #define WEAPON_FLAG     (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND | DG_FLAG_SHADE | DG_FLAG_ONEPIECE)
 
-void wolf2_ExecProcC(Wolf2Work *work)
+void wolf2_ExecProcC(Work *work)
 {
     GCL_ARGS args;
     u_long   data[3];
@@ -50,7 +46,7 @@ void wolf2_ExecProcC(Wolf2Work *work)
     }
 }
 
-void wolf2_ExecProcJ(Wolf2Work *work)
+void wolf2_ExecProcJ(Work *work)
 {
     GCL_ARGS args;
     u_long   data[5];
@@ -140,7 +136,7 @@ void wolf2_GetSvec(char *opt, SVECTOR *out)
     }
 }
 
-void wolf2_DrawLifebar(Wolf2Work *work)
+void wolf2_DrawLifebar(Work *work)
 {
     int cur;
     int life;
@@ -181,7 +177,7 @@ void wolf2_DrawLifebar(Wolf2Work *work)
     }
 }
 
-void wolf2_SetLifebar(Wolf2Work *work)
+void wolf2_SetLifebar(Work *work)
 {
     MENU_BAR_CONF *lifebar;
 
@@ -198,7 +194,7 @@ void wolf2_SetLifebar(Wolf2Work *work)
     lifebar->right[2] = 127;
 }
 
-void wolf2_SetCamera(Wolf2Work *work)
+void wolf2_SetCamera(Work *work)
 {
     SVECTOR eye;
     SVECTOR center;
@@ -223,7 +219,7 @@ void wolf2_SetCamera(Wolf2Work *work)
     gUnkCameraStruct2.target = center;
 }
 
-void wolf2_Act(Wolf2Work *work)
+void wolf2_Act(Work *work)
 {
     SVECTOR  pos;
     CONTROL *control;
@@ -358,7 +354,7 @@ void wolf2_Act(Wolf2Work *work)
     }
     else
     {
-        s12a_wolf2_800CED38(work);
+        WOLF_Act(work);
     }
 
     if ((GV_Time % 128) == 0)
@@ -380,7 +376,7 @@ void wolf2_Act(Wolf2Work *work)
     }
 }
 
-int wolf2_GetResources2(Wolf2Work *work, int name, int where)
+int wolf2_GetResources2(Work *work, int name, int where)
 {
     SVECTOR     sp20[2];
     CONTROL    *control;
@@ -613,7 +609,7 @@ int wolf2_GetResources2(Wolf2Work *work, int name, int where)
     GM_ConfigObjectLight(weapon, work->light);
     GM_ConfigObjectRoot(weapon, body, 4);
 
-    s12a_wolf2_800CED18(work);
+    WOLF_Init(work);
 
     work->lsight_prim = prim = GM_MakePrim(DG_PRIM_LINE_FT2, 8, work->lsight_verts, NULL);
     if (!prim)
@@ -686,7 +682,7 @@ int wolf2_GetResources2(Wolf2Work *work, int name, int where)
     return 0;
 }
 
-void wolf2_Die(Wolf2Work *work)
+void wolf2_Die(Work *work)
 {
     Wolf2Alloc *alloc;
 
@@ -718,7 +714,7 @@ void wolf2_Die(Wolf2Work *work)
     }
 }
 
-int wolf2_CreateTargets(Wolf2Work *work)
+int wolf2_CreateTargets(Work *work)
 {
     SVECTOR size;
     TARGET *target;
@@ -749,7 +745,7 @@ int wolf2_CreateTargets(Wolf2Work *work)
     return 0;
 }
 
-int wolf2_GetResources(Wolf2Work *work, int name, int where)
+int wolf2_GetResources(Work *work, int name, int where)
 {
     int ticks;
     int i;
@@ -776,9 +772,9 @@ int wolf2_GetResources(Wolf2Work *work, int name, int where)
 
 void *NewWolf2(int name, int where)
 {
-    Wolf2Work *work;
+    Work *work;
 
-    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Wolf2Work));
+    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work)
     {
         GV_SetNamedActor(work, wolf2_Act, wolf2_Die, "wolf2.c");
@@ -797,34 +793,4 @@ void *NewWolf2(int name, int where)
     }
 
     return work;
-}
-
-void s12a_wolf2_800CECB4(Wolf2Work *work)
-{
-    CONTROL *control;
-
-    work->f65C->class = TARGET_SEEK | TARGET_POWER | TARGET_AVAIL;
-    work->f660->class = TARGET_SEEK | TARGET_POWER | TARGET_AVAIL;
-
-    control = &work->control;
-    control->height = work->body.height;
-
-    if (work->f6BC < 0 && control->grounded != 0)
-    {
-        work->f6BC = 0;
-    }
-
-    work->f6BC -= 16;
-    control->step.vy = work->f6BC;
-}
-
-void s12a_wolf2_800CED18(Wolf2Work *work)
-{
-    s12a_wolf2_800D2E0C(work);
-}
-
-void s12a_wolf2_800CED38(Wolf2Work *work)
-{
-    s12a_wolf2_800D1EBC(work);
-    s12a_wolf2_800CECB4(work);
 }

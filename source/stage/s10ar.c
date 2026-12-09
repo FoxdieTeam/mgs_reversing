@@ -8,16 +8,16 @@ CHARA _StageCharacterEntries[] = {
     CHARA_CAMERAGUN,    /* chara カメラ付随ガン */
     CHARA_FADEIO,       /* chara フェードイン・アウト */
     CHARA_TEXTURE,      /* chara テクスチャ */
-    { 0x8e64, (NEWCHARA *)0x800ceee4 }, //  CHARA_ZAKO10COM,    /* chara ざこ１０コマンダー */
-    { 0x31e3, (NEWCHARA *)0x800ca2dc }, //  CHARA_ZAKO10,       /* chara ざこ１０ */
+    CHARA_ZAKO10COM,    /* chara ざこ１０コマンダー */
+    CHARA_ZAKO10,       /* chara ざこ１０ */
     CHARA_CINEMA,       /* chara シネマスクリーン */
     CHARA_CLAYMORE,     /* chara クレイモア地雷 */
     CHARA_DEMODOLL,     /* chara デモ人形 */
     CHARA_WOLF,         /* chara ウルフ */
-    { 0x1158, (NEWCHARA *)0x800dcfdc }, //  CHARA_BLOODY_MERYL, /* chara 血まみれメリル */
+    CHARA_BLOODY_MERYL, /* chara 血まみれメリル */
     CHARA_BLOOD_POOL,   /* chara 血溜り */
     CHARA_MOUSE,        /* chara ネズミ */
-    { 0x40e9, (NEWCHARA *)0x800d6654 }, //  CHARA_10A_DEMO,
+    CHARA_10A_DEMO,
     CHARA_WALL,         /* chara 障害物 */
     CHARA_LIFEUP,       /* chara ライフ増加 */
     CHARA_SNEBREATH,    /* chara スネーク息 */
