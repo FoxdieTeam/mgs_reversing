@@ -40,7 +40,7 @@
 #define CHARA_BREAK_OBJECT      { 0x32fc, NewBreakObject }          // GV_StrCode("破壊オブジェクト") takabe/breakobj.c
 #define CHARA_BUTTONCHECK       { 0x6471, NewButtonCheckerSet }     // GV_StrCode("ボタンチェッカー") takabe/btn_chk.c
 #define CHARA_BUBBLE            { 0x1a02, NewBubbleS }              // GV_StrCode("泡") okajima/bubble_s.c
-#define CHARA_B_SELECT          { 0x93b6, ? }                       // onoda/brf/b_select.c
+#define CHARA_B_SELECT          { 0x93b6, NewBriefingSelect }       // onoda/brf/b_select.c
 #define CHARA_C4WIRE            { 0x7eca, NewWire }                 // GV_StrCode("ワイヤ") onoda/s04b/wire.c
 #define CHARA_CAMERA            { 0x6e90, NewCameraSet }            // GV_StrCode("カメラ") enemy/camera.c
 #define CHARA_CAMERA2           { 0x56cc, NewCamera2Set }           // GV_StrCode("カメラ２") enemy/camera2.c
@@ -541,6 +541,7 @@ extern NEWCHARA NewAbstractChange;              /* onoda/abst/ab_ch.c           
 extern NEWCHARA NewAbstractDemo1;               /* onoda/abst/ab_demo1.c        */
 extern NEWCHARA NewAbstractDemo2;               /* onoda/abst/ab_demo2.c        */
 extern NEWCHARA NewAbstract;                    /* onoda/abst/abst.c            */
+extern NEWCHARA NewBriefingSelect;              /* onoda/brf/b_select.c         */
 extern NEWCHARA NewCdChange;                    /* onoda/change/change.c        */
 extern NEWCHARA NewSafetyCheck;                 /* onoda/change/safety.c (?)    */
 extern NEWCHARA NewDemoSelect;                  /* onoda/demosel/demosel.c      */
