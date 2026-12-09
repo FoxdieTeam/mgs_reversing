@@ -14,7 +14,8 @@
 
 /*---------------------------------------------------------------------------*/
 
-#define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
+#define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER \
+                    | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
 
 typedef struct _Work {
     /* 0x00 */ GV_ACT actor;
