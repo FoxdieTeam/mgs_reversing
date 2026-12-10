@@ -576,7 +576,6 @@ int Hind2_800C54C8( Hind2Work *work )
     DG_TEX   *tex;
     int       i;
     POLY_FT4 *poly;
-    int       x, y, w, h;
 
     prim_rect = &work->prim_rect;
     prim_rect->x = 400;
@@ -601,21 +600,9 @@ int Hind2_800C54C8( Hind2Work *work )
         setPolyFT4( poly );
         setRGB0( poly, 128, 128, 128 );
         setSemiTrans( poly, 1 );
-
-        x = tex->off_x;
-        w = tex->w + 1;
-        poly->u0 = poly->u2 = x;
-        poly->u1 = poly->u3 = x + w / 2 - 1;
-
-        y = tex->off_y;
-        h = tex->h + 1;
-        poly->v0 = poly->v1 = y;
-        poly->v2 = poly->v3 = y + h / 2 - 1;
-
-        poly->tpage = tex->tpage;
-        poly->clut = tex->clut;
-
-        poly->tpage = ( poly->tpage & ~0x60 ) | 0x20;
+        DG_SetPacketTextureUV( poly, tex );
+        poly->tpage &= ~(3<<5);
+        poly->tpage |= 1<<5;
     }
 
     DG_InvisiblePrim( prim );

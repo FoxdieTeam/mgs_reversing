@@ -829,29 +829,9 @@ static int InitFuelBar(Work *work)
 
 static inline void set_poly_tex(POLY_FT4 *poly, DG_TEX *tex)
 {
-    int u, v, w, h;
-
     setPolyFT4(poly);
     setSemiTrans(poly, 1);
-
-    u = tex->off_x;
-    w = (tex->w + 1) / 2;
-    poly->u2 = u;
-    poly->u0 = u;
-    u += w;
-    poly->u3 = u - 1;
-    poly->u1 = u - 1;
-
-    v = tex->off_y;
-    h = (tex->h + 1) / 2;
-    poly->v1 = v;
-    poly->v0 = v;
-    v += h;
-    poly->v3 = v - 1;
-    poly->v2 = v - 1;
-
-    poly->tpage = tex->tpage;
-    poly->clut = tex->clut;
+    DG_SetPacketTextureUV(poly, tex);
 }
 
 static void SetPolyTexture(POLY_FT4 *poly, DG_TEX *tex, int n_poly)
