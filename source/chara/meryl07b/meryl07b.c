@@ -2822,7 +2822,7 @@ static void s07b_800C9304( Work *work )
                     work->flags2 |= 0x100;
                 }
                 break;
-            case 0xA7DE:
+            case 0xA7DE: /* destroy */
                 work->next_state = none;
                 work->flags2 |= 0x100;
                 break;

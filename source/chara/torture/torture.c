@@ -1512,7 +1512,7 @@ void s03b_torture_800C5EC4(Work *work)
     {
         switch (msg->message[0])
         {
-        case 0xE530:
+        case 0xE530: /* 回数 */
             work->f85C = 0;
             work->f85E = msg->message[1];
             work->f802 |= 0x40;
@@ -1524,7 +1524,7 @@ void s03b_torture_800C5EC4(Work *work)
             }
             work->f802 |= 0x40;
             break;
-        case 0xE314:
+        case 0xE314: /* ダメージ */
             for (i = 1; i < msg->message_len; i++)
             {
                 work->f860[1][i - 1] = msg->message[i];

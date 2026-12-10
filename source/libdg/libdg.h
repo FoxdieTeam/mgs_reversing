@@ -523,7 +523,31 @@ static inline void DG_SetPacketTexture( POLY_FT4 *packs, DG_TEX *tex )
 
 static inline void DG_SetPacketTexture4( POLY_FT4 *packs, DG_TEX *tex )
 {
-    DG_SetPacketTexture( packs, tex ) ;
+    int x, y, w, h;
+    x = tex->off_x ;
+    w = tex->w ;
+    y = tex->off_y ;
+    h = tex->h ;
+
+    setUVWH( packs, x, y, w, h ) ;
+    packs->tpage = tex->tpage ;
+    packs->clut = tex->clut ;
+}
+
+static inline void DG_SetPacketTextureUV( POLY_FT4 *packs, DG_TEX *tex )
+{
+    int x, y, w, h;
+
+    x = tex->off_x ;
+    w = ( tex->w + 1 ) / 2;
+    packs->u0 = packs->u2 = x ;
+    packs->u1 = packs->u3 = x + w - 1 ;
+
+    y = tex->off_y ;
+    h = ( tex->h + 1 ) / 2 ;
+    packs->v0 = packs->v1 = y ;
+    packs->v2 = packs->v3 = y + h - 1 ;
+
     packs->tpage = tex->tpage ;
     packs->clut = tex->clut ;
 }
@@ -552,9 +576,9 @@ static inline void DG_SetPacketTexture4( POLY_FT4 *packs, DG_TEX *tex )
 // gte_CompMatrix but without updating the current matrices
 #define DG_CompMatrix(r1, r2)    \
 {                                \
-	gte_ldlv0((char *)r1 + 20);  \
-	gte_rt();		             \
-	gte_stlvnl((char *)r2 + 20); \
+    gte_ldlv0((char *)r1 + 20);  \
+    gte_rt();		             \
+    gte_stlvnl((char *)r2 + 20); \
     DG_MulRotMatrix0(r1, r2);    \
 }
 // clang-format on

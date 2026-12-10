@@ -18,25 +18,26 @@ typedef struct _Work {
     /* 0x3594 */ SVECTOR  f3594[18];
     /* 0x3624 */ int      f3624[18];
     /* 0x366C */ int      f366C[18];
-    /* 0x36B4 */ int      f36B4[288];
+    /* 0x36B4 */ int      missile_color[288];
     /* 0x3B34 */ SVECTOR  f3B34;
     /* 0x3B3C */ SVECTOR  f3B3C;
     /* 0x3B44 */ SVECTOR  f3B44;
     /* 0x3B4C */ SVECTOR  f3B4C;
     /* 0x3B54 */ SVECTOR  f3B54;
-    /* 0x3B5C */ SVECTOR  f3B5C;
-    /* 0x3B64 */ char     pad3B64[8];
-    /* 0x3B6C */ int      f3B6C;
-    /* 0x3B70 */ int      f3B70;
-    /* 0x3B74 */ int      f3B74;
-    /* 0x3B78 */ int      f3B78;
-    /* 0x3B7C */ int      f3B7C;
-    /* 0x3B80 */ char     pad3B80[8];
-    /* 0x3B88 */ int      f3B88;
-    /* 0x3B8C */ int      proc_id;
-    /* 0x3B90 */ int      f3B90;
-    /* 0x3B94 */ int      last_time;
-    /* 0x3B98 */ int      f3B98;
+    /* 0x3B5C */ SVECTOR  calc_f;
+    /* 0x3B64 */ SVECTOR  pos2;
+    /* 0x3B6C */ int      think;
+    /* 0x3B70 */ int      count1;
+    /* 0x3B74 */ int      count2;
+    /* 0x3B78 */ int      count3;
+    /* 0x3B7C */ int      count4;
+    /* 0x3B80 */ int      width;
+    /* 0x3B84 */ int      mode;
+    /* 0x3B88 */ int      time;
+    /* 0x3B8C */ long     end_proc;
+    /* 0x3B90 */ int      vib_count;
+    /* 0x3B94 */ int      se_tick_count;
+    /* 0x3B98 */ int      se_count;
 } Work;
 
 #define BODY_DATA   GV_StrCode("stn_fr")
@@ -47,45 +48,44 @@ VECTOR body_scale = {4096, 4096, 4096};
 void  NewAnime_8005E774(SVECTOR *pos);
 void *NewBlastLine(int arg0, int arg1, int arg2, SVECTOR *arg3, SVECTOR *arg4);
 
-void s11g_11g_demo_800CB41C(Work *work, POLY_FT4 *packs, int n_packs, DG_TEX *tex)
+static void InitPacks( Work *work, POLY_FT4 *packs, int n_packs, DG_TEX *tex )
 {
-    int *f36B4;
-
-    f36B4 = work->f36B4;
-    while (--n_packs >= 0)
+    int *pl;
+    pl = work->missile_color;
+    while ( --n_packs >= 0 )
     {
-        *f36B4++ = 0;
-
-        setPolyFT4(packs);
-        setSemiTrans(packs, 1);
-        setRGB0(packs, 0, 0, 0);
-        DG_SetPacketTexture4(packs, tex);
-        packs->tpage |= (1 << 5);
+        *pl = 0;
+        setPolyFT4( packs );
+        setSemiTrans( packs, 1 );
+        setRGB0( packs, 0, 0, 0 );
+        DG_SetPacketTexture4( packs, tex );
+        packs->tpage |= ( 1 << 5 );
         packs++;
+        pl++;
     }
 }
 
-void s11g_11g_demo_800CB4B4(Work *work)
+static void ShadePacks( Work *work )
 {
     POLY_FT4 *packs;
     int       i;
-    int       shade;
+    int       bright;
 
-    packs = work->prim->packs[GV_Clock];
-    for (i = 0; i < 288; i++)
+    packs = work->prim->packs[ GV_Clock ];
+    for ( i = 0; i < 288; i++ )
     {
-        if (work->f36B4[i] <= 0)
+        if ( work->missile_color[ i ] <= 0 )
         {
-            work->f36B4[i] = 0;
-            shade = 0;
+            work->missile_color[ i ] = 0;
+            bright = 0;
         }
         else
         {
-            shade = (work->f36B4[i] * 255) / 16;
-            work->f36B4[i]--;
+            bright = work->missile_color[ i ] * 255 / 16;
+            work->missile_color[ i ]--;
         }
 
-        setRGB0(packs, shade, shade, shade);
+        setRGB0( packs, bright, bright, bright );
         packs++;
     }
 }
@@ -109,8 +109,8 @@ int s11g_11g_demo_800CB534(Work *work)
 
     prim->raise = 200;
 
-    s11g_11g_demo_800CB41C(work, prim->packs[0], 288, tex);
-    s11g_11g_demo_800CB41C(work, prim->packs[1], 288, tex);
+    InitPacks(work, prim->packs[0], 288, tex);
+    InitPacks(work, prim->packs[1], 288, tex);
     return 0;
 }
 
@@ -138,11 +138,11 @@ void s11g_11g_demo_800CB67C(SVECTOR *vec, SVECTOR *pos, int len)
 
 void s11g_11g_demo_800CB764(Work *work)
 {    
-    DG_MakeCameraMatrix(DG_Chanl(0), &work->f3B54, &work->f3B5C, 320);
+    DG_MakeCameraMatrix(DG_Chanl(0), &work->f3B54, &work->calc_f, 320);
     GM_Camera.interp_mode = 0;
     GM_Camera.zoom = 320;
     gUnkCameraStruct2.position = work->f3B54;
-    gUnkCameraStruct2.target = work->f3B5C;
+    gUnkCameraStruct2.target = work->calc_f;
 }
 
 void s11g_11g_demo_800CB7FC(void)
@@ -168,7 +168,7 @@ void s11g_11g_demo_800CB878(Work *work, SVECTOR *pos, int index)
     int count, i;
 
     count = work->f242C[index];
-    work->f36B4[index * 16 + count] = 16;
+    work->missile_color[index * 16 + count] = 16;
 
     i = (index * 16 + count) * 4;
     verts = &work->vertices[i];
@@ -221,28 +221,28 @@ void s11g_11g_demo_800CB994(Work *work)
 
     if ((GV_Time % 16) == 0)
     {
-        switch (work->f3B98)
+        switch (work->se_count)
         {
         case 0:
             s11g_11g_demo_800CB858(&work->f3B4C, 188);
-            work->f3B98++;
+            work->se_count++;
             break;
         case 1:
             s11g_11g_demo_800CB858(&work->f3B4C, 193);
-            work->f3B98++;
+            work->se_count++;
             break;
         case 2:
             s11g_11g_demo_800CB858(&work->f3B4C, 194);
-            work->f3B98 = 0;
+            work->se_count = 0;
             break;
         }
     }
 
-    switch (work->f3B6C)
+    switch (work->think)
     {
     case 0:
-        work->f3B6C = 1;
-        work->f3B70 = 150;
+        work->think = 1;
+        work->count1 = 150;
 
         work->f3B44.vx = 8000;
         work->f3B44.vy = 0;
@@ -254,29 +254,29 @@ void s11g_11g_demo_800CB994(Work *work)
         work->f3B54.vy = 8000;
         work->f3B54.vz = 9000;
 
-        work->f3B5C = work->f3B4C;
+        work->calc_f = work->f3B4C;
 
         s11g_11g_demo_800CB858(&work->f3B4C, 188);
         s11g_11g_demo_800CB858(&work->f3B4C, 190);
         /* fallthrough */
     case 1:
-        if (work->f3B70 > 20)
+        if (work->count1 > 20)
         {
             GM_PadVibration = GV_RandU(2);
-            GM_PadVibration2 = (work->f3B70 - 20) * 12;
+            GM_PadVibration2 = (work->count1 - 20) * 12;
         }
 
-        if (((work->f3B70 % 4) == 0) && (work->f3B7C < 18))
+        if (((work->count1 % 4) == 0) && (work->count4 < 18))
         {
-            work->f34BC[work->f3B7C] = 1;
+            work->f34BC[work->count4] = 1;
 
             if (GV_RandU(4) == 0)
             {
-                s11g_11g_demo_800CB858(&work->f3504[work->f3B7C], 180);
+                s11g_11g_demo_800CB858(&work->f3504[work->count4], 180);
             }
 
-            work->f242C[work->f3B7C] = 0;
-            work->f3B7C++;
+            work->f242C[work->count4] = 0;
+            work->count4++;
         }
 
         if (GV_RandU(128) == 0)
@@ -285,28 +285,28 @@ void s11g_11g_demo_800CB994(Work *work)
         }
 
         s11g_11g_demo_800CB67C(&work->f3B54, &work->f3B44, 32);
-        s11g_11g_demo_800CB67C(&work->f3B5C, &work->f3B4C, 32);
+        s11g_11g_demo_800CB67C(&work->calc_f, &work->f3B4C, 32);
         s11g_11g_demo_800CB764(work);
         
-        if (work->f3B70 < 0)
+        if (work->count1 < 0)
         {
-            work->f3B6C = 2;
-            work->f3B70 = 50;
+            work->think = 2;
+            work->count1 = 50;
         }
         break;
     case 2:
-        if (work->f3B70 > 20)
+        if (work->count1 > 20)
         {
             GM_PadVibration = GV_RandU(2);
-            GM_PadVibration2 = (work->f3B70 - 20) * 12;
+            GM_PadVibration2 = (work->count1 - 20) * 12;
         }
 
-        if (((work->f3B70 % 10) == 0) && (work->f3B7C < 18))
+        if (((work->count1 % 10) == 0) && (work->count4 < 18))
         {                    
-            work->f34BC[work->f3B7C] = 1;
-            s11g_11g_demo_800CB858(&work->f3504[work->f3B7C], 180);
-            work->f242C[work->f3B7C] = 0;
-            work->f3B7C++;
+            work->f34BC[work->count4] = 1;
+            s11g_11g_demo_800CB858(&work->f3504[work->count4], 180);
+            work->f242C[work->count4] = 0;
+            work->count4++;
         }
 
         if (GV_RandU(128) == 0)
@@ -406,7 +406,7 @@ void s11g_11g_demo_800CB994(Work *work)
                 DG_PutVector(&sp18, (SVECTOR* ) &sp18, 1);
                 NewBlastLine(4, 16, 4000, var_s3, &sp18);
 
-                work->f3B90 = GV_RandU(16) + 20;
+                work->vib_count = GV_RandU(16) + 20;
             }
             else if (var_s3->vx < -3000)
             {
@@ -475,22 +475,22 @@ void s11g_11g_demo_800CB994(Work *work)
         sp44++;
     }
 
-    s11g_11g_demo_800CB4B4(work);
+    ShadePacks(work);
 
-    if (work->f3B90 > 0)
+    if (work->vib_count > 0)
     {
-        work->f3B90--;
+        work->vib_count--;
 
         GM_PadVibration = GV_RandU(2);
-        GM_PadVibration2 = (work->f3B90 * 255) / 42;
+        GM_PadVibration2 = (work->vib_count * 255) / 42;
     }
 
-    work->f3B88++;
-    work->f3B70--;
+    work->time++;
+    work->count1--;
 
-    if ((mts_get_tick_count() - work->last_time) >= 8)
+    if ((mts_get_tick_count() - work->se_tick_count) >= 8)
     {
-        work->last_time = mts_get_tick_count();
+        work->se_tick_count = mts_get_tick_count();
         GM_SeSetMode(&work->f3B34, 181, 1);
     }
 }
@@ -508,9 +508,9 @@ static void Die(Work *work)
 
     GM_GameStatus &= ~STATE_PADRELEASE;
 
-    if (work->proc_id != -1)
+    if (work->end_proc != -1)
     {
-        GCL_ForceExecProc(work->proc_id, NULL);
+        GCL_ForceExecProc(work->end_proc, NULL);
     }
 }
 
@@ -539,7 +539,7 @@ static int GetResources(Work *work, int name, int map)
     sp48 = work->f34BC;
     sp4C = work->f3624;
     sp50 = work->f366C;
-    sp54 = work->f36B4;
+    sp54 = work->missile_color;
 
     GM_CurrentMap = map;
 
@@ -620,20 +620,20 @@ static int GetResources(Work *work, int name, int map)
     opt = GCL_GetOption('p');
     if (opt)
     {
-        work->proc_id = GCL_StrToInt(opt);
+        work->end_proc = GCL_StrToInt(opt);
     }
     else
     {
-        work->proc_id = -1;
+        work->end_proc = -1;
     }
 
-    work->f3B88 = 0;
-    work->f3B6C = 0;
-    work->f3B70 = 0;
-    work->f3B74 = 0;
-    work->f3B78 = 0;
-    work->f3B7C = 0;
-    work->f3B90 = 0;
+    work->time = 0;
+    work->think = 0;
+    work->count1 = 0;
+    work->count2 = 0;
+    work->count3 = 0;
+    work->count4 = 0;
+    work->vib_count = 0;
 
     GM_GameStatus |= STATE_PADRELEASE;
 
@@ -663,10 +663,10 @@ static int GetResources(Work *work, int name, int map)
         GM_Weapon = WP_None;
     }
 
-    work->f3B98 = 0;
+    work->se_count = 0;
 
     s11g_11g_demo_800CB858(&work->f3B4C, 188);
-    work->f3B98++;
+    work->se_count++;
 
     return 0;
 }
