@@ -15,21 +15,21 @@ typedef struct _Work {
     CONTROL  control;
     OBJECT   body;
     MATRIX   light[2];
-    int      field_1C0; // unused
-    int      field_1C4;
+    int      unused;
+    int      shot_num;
     int      flag;
     u_short  attack;
     u_short  attack_mode;
     SVECTOR  trg;
     SVECTOR  gun;
-    short    field_1E0;
-    short    field_1E2;
-    short    field_1E4;
+    short    height_start;
+    short    height_end;
+    short    height_step;
     char     pad1[2];
-    short    field_1E8;
-    short    field_1EA;
-    short    height;
-    short    field_1EE;
+    short    hover_state;
+    short    hover_init;
+    short    hover_height;
+    short    shot_sweep;
     short    speed;
     short    roll;
     short    wind_x;
@@ -43,20 +43,20 @@ typedef struct _Work {
     u_short  point_no;
     int      next_point;
     int      avoid;
-    int      end_proc; // unused
+    int      end_proc; /* unused */
     DG_PRIM *prim;
     SVECTOR  vert;
     RECT     rect;
     DG_TEX  *tex;
-    int      field_93C[7];
-    int      field_958;
+    int      hover_data[7];
+    int      hover_time;
     int      turn_x;
     int      turn_y;
-    int      turn_z;
+    int      cur_roll;
     SVECTOR  next_dir;
     char     pad2[8];
-    short    se_count;
-    short    se_id;
+    short    se_tick_count;
+    short    se_num;
 } Work;
 
 /*---------------------------------------------------------------------------*/
@@ -68,29 +68,29 @@ static SVECTOR GunPos = {0, -1440, 2980};
 
 /*---------------------------------------------------------------------------*/
 
-static int s11d_hind_800C976C( short *val, int trg, int range )
+static int Approach( short *cur, int trg, int range )
 {
     int dis;
 
-    dis = trg - *val;
+    dis = trg - *cur;
 
     if ( dis < -range )
     {
-        *val -= range;
+        *cur -= range;
     }
     else if ( dis > range )
     {
-        *val += range;
+        *cur += range;
     }
     else
     {
-        *val += dis;
+        *cur += dis;
     }
 
-    return *val == trg;
+    return *cur == trg;
 }
 
-static void s11d_hind_800C97B8( Work *work )
+static void UpdateWind( Work *work )
 {
     OBJECT *body;
     int rot;
@@ -106,15 +106,15 @@ static void s11d_hind_800C97B8( Work *work )
     body->rots[ 2 ].vx = rot;
 }
 
-static void s11d_hind_800C97F0( Work *work )
+static void UpdateFlybySound( Work *work )
 {
-    if ( work->se_count > 0 && --work->se_count == 0 )
+    if ( work->se_tick_count > 0 && --work->se_tick_count == 0 )
     {
-        GM_SeSetMode( &work->control.mov, work->se_id, GM_SEMODE_BOMB );
+        GM_SeSetMode( &work->control.mov, work->se_num, GM_SEMODE_BOMB );
     }
 }
 
-static void s11d_hind_800C9838( Work *work )
+static void UpdateRotorSound( Work *work )
 {
     SVECTOR pos;
 
@@ -122,11 +122,12 @@ static void s11d_hind_800C9838( Work *work )
 
     if ( ( GV_Time & 3 ) == 0 )
     {
+        /* Rotor sound */
         GM_SeSetMode( &work->control.mov, 182, GM_SEMODE_BOMB );
     }
 }
 
-static void s11d_hind_800C9870(Work *work)
+static void CheckRouteEvent(Work *work)
 {
     int dir;
 
@@ -148,18 +149,18 @@ static void s11d_hind_800C9870(Work *work)
         {
             work->attack = 0;
             work->attack_mode = 0xFFFF;
-            work->field_1C4 = 0;
+            work->shot_num = 0;
         }
     }
     else if (dir == 2)
     {
         work->attack = 0;
         work->attack_mode = 0xFFFF;
-        work->field_1C4 = 0;
+        work->shot_num = 0;
     }
 }
 
-static void s11d_hind_800C9908(Work *work, int index)
+static void SetRoute(Work *work, int index)
 {
     SVECTOR *event;
     int act;
@@ -181,10 +182,10 @@ static void s11d_hind_800C9908(Work *work, int index)
     if (work->flag & 0x10)
     {
         work->flag |= 0x20;
-        work->field_958 = 0;
-        work->field_1EA = 0;
-        work->field_1E8 = 0;
-        work->height = work->control.mov.vy;
+        work->hover_time = 0;
+        work->hover_init = 0;
+        work->hover_state = 0;
+        work->hover_height = work->control.mov.vy;
     }
 
     work->flag &= ~0x80;
@@ -194,17 +195,17 @@ static void s11d_hind_800C9908(Work *work, int index)
     }
 }
 
-static void s11d_hind_800C99A8(Work *work)
+static void SetNextRoute(Work *work)
 {
     int con;
 
     con = (work->cur_route->pad & 0x1C00) >> 10;
     if (con == 0) con = work->route_no + 1;
 
-    s11d_hind_800C9908(work, con);
+    SetRoute(work, con);
 }
 
-static void s11d_hind_800C99F4( Work *work )
+static void UpdateRouteMovement( Work *work )
 {
     SVECTOR dir, pos, trg, step;
     int dis, turn, max;
@@ -243,8 +244,8 @@ static void s11d_hind_800C99F4( Work *work )
     GV_LenVec3( &dir, &step, dis, work->speed );
 
     max = work->speed / 8;
-    s11d_hind_800C976C( &work->control.step.vx, step.vx, max );
-    s11d_hind_800C976C( &work->control.step.vz, step.vz, max );
+    Approach( &work->control.step.vx, step.vx, max );
+    Approach( &work->control.step.vz, step.vz, max );
 
     if ( work->flag & 0x1 )
     {
@@ -259,7 +260,7 @@ static void s11d_hind_800C99F4( Work *work )
     }
 }
 
-static void s11d_hind_800C9B94( Work *work )
+static void UpdateRoll( Work *work )
 {
     CONTROL *ctrl;
     int dir, dis;
@@ -269,56 +270,56 @@ static void s11d_hind_800C9B94( Work *work )
 
     if ( dir == 0 )
     {
-        if ( work->turn_z < -4 )
+        if ( work->cur_roll < -4 )
         {
-            work->turn_z += 4;
+            work->cur_roll += 4;
         }
-        else if ( work->turn_z > 4 )
+        else if ( work->cur_roll > 4 )
         {
-            work->turn_z -= 4;
+            work->cur_roll -= 4;
         }
         else
         {
-            work->turn_z = 0;
+            work->cur_roll = 0;
         }
     }
     else if ( dir > 0 )
     {
-        dis = work->roll - work->turn_z;
+        dis = work->roll - work->cur_roll;
         if ( dis < -16 )
         {
-            work->turn_z -= 16;
+            work->cur_roll -= 16;
         }
         else if ( dis > 16 )
         {
-            work->turn_z += 16;
+            work->cur_roll += 16;
         }
         else
         {
-            work->turn_z += dis;
+            work->cur_roll += dis;
         }
     }
     else
     {
-        dis = -work->roll - work->turn_z;
+        dis = -work->roll - work->cur_roll;
         if ( dis < -16 )
         {
-            work->turn_z -= 16;
+            work->cur_roll -= 16;
         }
         else if ( dis > 16 )
         {
-            work->turn_z += 16;
+            work->cur_roll += 16;
         }
         else
         {
-            work->turn_z += dis;
+            work->cur_roll += dis;
         }
     }
 
-    ctrl->turn.vz += work->turn_z;
+    ctrl->turn.vz += work->cur_roll;
 }
 
-static void s11d_hind_800C9C7C( Work *work )
+static void UpdateCruiseMotion( Work *work )
 {
     int time, step;
 
@@ -334,18 +335,18 @@ static void s11d_hind_800C9C7C( Work *work )
     work->control.turn.vz = step;
 }
 
-static void s11d_hind_800C9D60( Work *work )
+static void UpdateHover( Work *work )
 {
     SVECTOR dir, pos, trg;
     int *adjust;
     SVECTOR *step, *turn;
     int phase, freq, valid, act, time, dis;
 
-    adjust = work->field_93C;
+    adjust = work->hover_data;
     step = &work->control.step;
     turn = &work->control.turn;
 
-    if ( work->field_1E8 > 0 )
+    if ( work->hover_state > 0 )
     {
         phase = GV_Time % adjust[ 3 ];
         freq = 4096 / adjust[ 3 ];
@@ -354,7 +355,7 @@ static void s11d_hind_800C9D60( Work *work )
         turn->vz = phase;
     }
 
-    if ( work->field_1E8 < 2 )
+    if ( work->hover_state < 2 )
     {
         phase = GV_Time % adjust[ 1 ];
         freq = 4096 / adjust[ 1 ];
@@ -363,10 +364,10 @@ static void s11d_hind_800C9D60( Work *work )
         step->vy = phase;
     }
 
-    switch ( work->field_1E8 )
+    switch ( work->hover_state )
     {
     case 0:
-        if ( work->field_1EA == 0 )
+        if ( work->hover_init == 0 )
         {
             trg = GM_PlayerPosition;
             pos = work->control.mov;
@@ -384,33 +385,33 @@ static void s11d_hind_800C9D60( Work *work )
             GV_SubVec3( &trg, &pos, &dir );
             work->turn_y = turn->vy + GV_DiffDirS( turn->vy, GV_VecDir2( &dir ) );
             GV_LenVec3( &dir, &work->next_dir, GV_VecLen3( &dir ), work->speed );
-            work->field_1EA = 1;
+            work->hover_init = 1;
         }
 
-        valid = s11d_hind_800C976C( &step->vx, 0, work->speed / 8 );
-        valid += s11d_hind_800C976C( &step->vz, 0, work->speed / 8 );
-        valid += s11d_hind_800C976C( &turn->vx, 0, 8 );
-        valid += s11d_hind_800C976C( &turn->vy, work->turn_y, 24 );
-        valid += s11d_hind_800C976C( &turn->vz, 0, 8 );
+        valid = Approach( &step->vx, 0, work->speed / 8 );
+        valid += Approach( &step->vz, 0, work->speed / 8 );
+        valid += Approach( &turn->vx, 0, 8 );
+        valid += Approach( &turn->vy, work->turn_y, 24 );
+        valid += Approach( &turn->vz, 0, 8 );
 
         if ( valid == 5 )
         {
-            work->field_1EA = 0;
-            work->field_1E8++;
+            work->hover_init = 0;
+            work->hover_state++;
         }
         break;
     case 1:
-        if ( work->field_1EA == 0 )
+        if ( work->hover_init == 0 )
         {
-            s11d_hind_800C9870( work );
-            work->field_1EA++;
+            CheckRouteEvent( work );
+            work->hover_init++;
         }
 
-        if ( ++work->field_958 == adjust[ 0 ] )
+        if ( ++work->hover_time == adjust[ 0 ] )
         {
-            work->field_958 = 0;
-            work->field_1EA = 0;
-            work->field_1E8++;
+            work->hover_time = 0;
+            work->hover_init = 0;
+            work->hover_state++;
         }
 
         phase = GV_Time % adjust[ 2 ];
@@ -420,7 +421,7 @@ static void s11d_hind_800C9D60( Work *work )
         turn->vx = work->turn_x + phase;
         break;
     case 2:
-        if ( work->field_1EA == 0 )
+        if ( work->hover_init == 0 )
         {
             trg = work->cur_route[ 1 ];
             pos = work->control.mov;
@@ -434,11 +435,11 @@ static void s11d_hind_800C9D60( Work *work )
             GV_SubVec3( &trg, &pos, &dir );
             work->turn_y = turn->vy + GV_DiffDirS( turn->vy, GV_VecDir2( &dir ) );
             GV_LenVec3( &dir, &work->next_dir, GV_VecLen3( &dir ), work->speed );
-            work->field_1EA = 1;
+            work->hover_init = 1;
         }
 
-        valid = s11d_hind_800C976C( &turn->vx, work->turn_x, 8 );
-        valid += s11d_hind_800C976C( &turn->vy, work->turn_y, 16 );
+        valid = Approach( &turn->vx, work->turn_x, 8 );
+        valid += Approach( &turn->vy, work->turn_y, 16 );
 
         if ( valid == 2 )
         {
@@ -463,8 +464,9 @@ static void s11d_hind_800C9D60( Work *work )
 
             if ( work->flag & 0x200 )
             {
-                work->se_id = ( work->control.mov.vx < 0 ) ? 187 : 188;
-                work->se_count = 16;
+                /* Fly-by from left or right */
+                work->se_num = ( work->control.mov.vx < 0 ) ? 187 : 188;
+                work->se_tick_count = 16;
             }
 
             work->flag |= 0x200;
@@ -474,28 +476,29 @@ static void s11d_hind_800C9D60( Work *work )
 
     if ( work->flag & 0x1 )
     {
-        dis = GM_PlayerPosition.vy - ( work->height + work->gun.vy );
+        dis = GM_PlayerPosition.vy - ( work->hover_height + work->gun.vy );
         if ( dis < -128 ) dis = -128;
         if ( dis > 128 ) dis = 128;
         step->vy += dis;
-        work->height += dis;
+        work->hover_height += dis;
     }
 }
 
-static void s11d_hind_800CA424(Work *work)
+static void UpdateHeading(Work *work)
 {
-    SVECTOR dis, pos;
+    SVECTOR dir, pos;
 
+    /* FIXME: this should be flag & 0x80 */
     if ((work->flag >> 7) & 0x1)
     {
         pos = GM_PlayerPosition;
         pos.vx = 0;
-        GV_SubVec3(&pos, &work->control.mov, &dis);
-        work->control.turn.vy = GV_VecDir2(&dis);
+        GV_SubVec3(&pos, &work->control.mov, &dir);
+        work->control.turn.vy = GV_VecDir2(&dir);
     }
 }
 
-static void s11d_hind_800CA49C(Work *work)
+static void CheckVisible(Work *work)
 {
     if (work->control.mov.vz < -14000
         && work->control.mov.vx > -4000
@@ -509,7 +512,7 @@ static void s11d_hind_800CA49C(Work *work)
     }
 }
 
-static void s11d_hind_800CA504( Work *work )
+static void CheckEvent( Work *work )
 {
     int mes1, mes2, mes3;
     int n_msg, arg;
@@ -520,7 +523,7 @@ static void s11d_hind_800CA504( Work *work )
     if ( GM_Weapon == WP_Stinger )
     {
         work->attack = 0;
-        s11d_hind_800C9908( work, work->avoid );
+        SetRoute( work, work->avoid );
         work->flag |= 0x4;
         return;
     }
@@ -540,7 +543,7 @@ static void s11d_hind_800CA504( Work *work )
             {
                 if ( msg->message[ 1 ] == 0 )
                 {
-                    // FIXME: duplicated
+                    /* FIXME: duplicated */
                     work->flag &= ~0x2;
                     work->flag &= ~0x2;
                 }
@@ -553,7 +556,7 @@ static void s11d_hind_800CA504( Work *work )
             {
                 if ( msg->message[ 1 ] == 0 )
                 {
-                    // FIXME: duplicated
+                    /* FIXME: duplicated */
                     work->flag &= ~0x11;
                     work->flag &= ~0x11;
                 }
@@ -568,20 +571,20 @@ static void s11d_hind_800CA504( Work *work )
                 if ( arg >= 0 || arg < work->n_routes )
                 {
                     work->attack = 0;
-                    s11d_hind_800C9908( work, arg );
+                    SetRoute( work, arg );
                 }
             }
             else if ( msg->message[ 0 ] == 0xFFFA ) /* "height" */
             {
-                work->field_1E0 = msg->message[ 1 ];
-                work->field_1E2 = msg->message[ 2 ];
+                work->height_start = msg->message[ 1 ];
+                work->height_end = msg->message[ 2 ];
                 work->flag |= 0x100;
             }
         }
     }
 }
 
-static void s11d_hind_800CA6D8( Work *work, int count )
+static void UpdateTarget( Work *work, int num )
 {
     SVECTOR trg;
     int dis, len;
@@ -595,18 +598,18 @@ static void s11d_hind_800CA6D8( Work *work, int count )
         DG_PutVector( &trg, &work->trg, 1 );
         break;
     case 1:
-        if ( count == 0 )
+        if ( num == 0 )
         {
             work->flag &= ~0x8;
 
             if ( ( work->control.rot.vy & 4095 ) < 2048 )
             {
-                work->field_1EE = 160;
+                work->shot_sweep = 160;
                 work->trg.vx = work->bound.vx;
             }
             else
             {
-                work->field_1EE = -160;
+                work->shot_sweep = -160;
                 work->trg.vx = work->bound.vy;
             }
 
@@ -614,15 +617,15 @@ static void s11d_hind_800CA6D8( Work *work, int count )
 
             if ( work->flag & 0x100 )
             {
-                work->trg.vy = work->field_1E0;
-                dis = work->field_1E2 - work->field_1E0;
+                work->trg.vy = work->height_start;
+                dis = work->height_end - work->height_start;
 
                 if ( dis != 0 )
                 {
                     work->flag |= 0x40;
 
                     len = ABS( work->bound.vy - work->bound.vx );
-                    work->field_1E4 = -dis / ( len / 160 );
+                    work->height_step = -dis / ( len / 160 );
                 }
             }
             else
@@ -637,7 +640,7 @@ static void s11d_hind_800CA6D8( Work *work, int count )
                 work->flag |= 0x40;
 
                 len = ABS( work->trg.vx - GM_PlayerPosition.vx );
-                work->field_1E4 = 64;
+                work->height_step = 64;
                 work->trg.vy += ( len / 160 ) * 64;
             }
 
@@ -647,14 +650,14 @@ static void s11d_hind_800CA6D8( Work *work, int count )
         {
             if ( work->flag & 0x40 )
             {
-                work->trg.vy -= work->field_1E4;
+                work->trg.vy -= work->height_step;
             }
 
-            work->trg.vx += work->field_1EE;
+            work->trg.vx += work->shot_sweep;
         }
         break;
     case 2:
-        if ( count == 0 )
+        if ( num == 0 )
         {
             work->flag |= 0x8;
 
@@ -690,7 +693,7 @@ static void s11d_hind_800CA6D8( Work *work, int count )
         }
         break;
     case 3:
-        if ( count == 0 )
+        if ( num == 0 )
         {
             work->flag |= 0x8;
 
@@ -731,7 +734,7 @@ static void s11d_hind_800CA6D8( Work *work, int count )
     }
 }
 
-static void s11d_hind_800CABA8( Work *work, int count )
+static void FireGun( Work *work, int shot )
 {
     MATRIX rot;
     SVECTOR pos;
@@ -739,7 +742,7 @@ static void s11d_hind_800CABA8( Work *work, int count )
     int sx, sy, x, y, w, h;
     POLY_FT4 *packs;
 
-    s11d_hind_800CA6D8( work, count );
+    UpdateTarget( work, shot );
 
     prim = work->prim;
     DG_InvisiblePrim( work->prim );
@@ -773,24 +776,25 @@ static void s11d_hind_800CABA8( Work *work, int count )
             pos.vz = rot.t[ 2 ];
 
             NewHindBullet( &pos, &work->trg, (work->flag & 0x8) <= 0, BulletDamage );
+
+            /* Bullet sound */
             GM_SeSetMode( &work->control.mov, 180, 1 );
         }
     }
 }
 
-static void s11d_hind_800CAD9C(Work *work)
+static void UpdateRoute(Work *work)
 {
     int act;
 
-    s11d_hind_800C99F4(work);
-
+    UpdateRouteMovement(work);
     if (work->next_point == 0) return;
 
-    s11d_hind_800C9870(work);
+    CheckRouteEvent(work);
 
     if (work->point_no == work->route_len[work->route_no])
     {
-        s11d_hind_800C99A8(work);
+        SetNextRoute(work);
         return;
     }
 
@@ -812,35 +816,35 @@ static void s11d_hind_800CAD9C(Work *work)
     }
 }
 
-static void s11d_hind_800CAE6C(Work *work)
+static void UpdateMain(Work *work)
 {
-    int count;
+    int shot;
 
-    s11d_hind_800CA49C(work);
-    s11d_hind_800CA504(work);
+    CheckVisible(work);
+    CheckEvent(work);
 
     if (work->flag & 0x20)
     {
-        s11d_hind_800C9D60(work);
+        UpdateHover(work);
     }
     else
     {
-        s11d_hind_800CAD9C(work);
-        s11d_hind_800C9C7C(work);
-        s11d_hind_800C9B94(work);
+        UpdateRoute(work);
+        UpdateCruiseMotion(work);
+        UpdateRoll(work);
     }
 
-    s11d_hind_800CA424(work);
+    UpdateHeading(work);
     DG_InvisiblePrim(work->prim);
 
     if (work->attack == 1)
     {
-        count = work->field_1C4;
-        work->field_1C4 = count + 1;
-        s11d_hind_800CABA8(work, count);
+        shot = work->shot_num;
+        work->shot_num = shot + 1;
+        FireGun(work, shot);
     }
 
-    s11d_hind_800C97F0(work);
+    UpdateFlybySound(work);
 }
 
 static void Act(Work *work)
@@ -856,9 +860,9 @@ static void Act(Work *work)
     GM_ActObject2(body);
     DG_GetLightMatrix(&ctrl->mov, work->light);
 
-    s11d_hind_800C97B8(work);
-    s11d_hind_800C9838(work);
-    s11d_hind_800CAE6C(work);
+    UpdateWind(work);
+    UpdateRotorSound(work);
+    UpdateMain(work);
 }
 
 static void Die(Work *work)
@@ -910,7 +914,7 @@ static int InitRoute( Work *work )
 
     if ( GCL_GetOption( 'r' ) != NULL )
     {
-        s11d_hind_800C9908( work, GCL_StrToInt( GCL_NextStr() ) );
+        SetRoute( work, GCL_StrToInt( GCL_NextStr() ) );
 
         turn = work->control.mov.vy;
         work->control.mov = *work->cur_route;
@@ -957,7 +961,7 @@ static int InitPrim( Work *work )
     return 0;
 }
 
-static void s11d_hind_800CB310(Work *work)
+static void ReadHoverData(Work *work)
 {
     int i, *data;
     char *str;
@@ -965,7 +969,7 @@ static void s11d_hind_800CB310(Work *work)
     if (GCL_GetOption('h') == NULL) return;
 
     i = 0;
-    data = work->field_93C;
+    data = work->hover_data;
     while ((str = GCL_NextStr()) != NULL)
     {
         if (i == 7) break;
@@ -1005,12 +1009,12 @@ static int GetResources( Work *work, int name, int where )
     work->attack_mode = 1;
     work->trg = DG_ZeroVector;
     work->flag = 0;
-    work->field_1C0 = 0;
-    work->field_1C4 = 0;
-    work->field_1EA = 0;
-    work->field_1E8 = 0;
-    work->field_1EE = 0;
-    work->height = 0;
+    work->unused = 0;
+    work->shot_num = 0;
+    work->hover_init = 0;
+    work->hover_state = 0;
+    work->shot_sweep = 0;
+    work->hover_height = 0;
 
     if ( GCL_GetOption( 'w' ) != NULL )
     {
@@ -1082,7 +1086,7 @@ static int GetResources( Work *work, int name, int where )
     if ( InitRoute( work ) < 0 ) return -1;
     if ( InitPrim( work ) < 0 ) return -1;
 
-    s11d_hind_800CB310( work );
+    ReadHoverData( work );
 
     level = GM_GameLevel;
     if ( level < GM_LEVEL_EASY ) level = GM_LEVEL_EASY;
