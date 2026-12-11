@@ -413,7 +413,7 @@ void DG_ShadowMatrix( MATRIX *out, MATRIX *in, int param_3 );
 void DG_ReflectVector( SVECTOR *in, SVECTOR *translation, SVECTOR *out );
 void DG_ReflectMatrix( SVECTOR *svec, MATRIX *in, MATRIX *out );
 
-/* o.c */
+/* obj.c */
 DG_OBJS *DG_MakeObjs( DG_DEF *def, int flag, int chanl );
 void     DG_FreeObjs( DG_OBJS *objs );
 void     DG_SetJointFrame( DG_OBJS *objs, SVECTOR *rots );
