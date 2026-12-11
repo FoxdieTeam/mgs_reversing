@@ -1,5 +1,3 @@
-#include "shakemdl.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"
@@ -149,7 +147,7 @@ static int GetResources( Work *work, int model )
 
 /*----------------------------------------------------------------*/
 
-void *NewShakeModelGCL( int name, int where, int argc, char **argv )
+void *NewShakeModelSet( int name, int where, int argc, char **argv )
 {
     Work   *work;
     int     model;

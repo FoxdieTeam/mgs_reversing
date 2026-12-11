@@ -1,5 +1,3 @@
-#include "p_lamp.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

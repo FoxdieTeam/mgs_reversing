@@ -1,5 +1,3 @@
-#include "scn_mark.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "game.h"

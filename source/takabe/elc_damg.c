@@ -1,5 +1,3 @@
-#include "elc_damg.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"

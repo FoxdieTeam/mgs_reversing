@@ -1,5 +1,3 @@
-#include "o2_damge.h"
-
 #include "mgstype.h"
 #include "chara/snake/sna_init.h"
 #include "libgcl.h"

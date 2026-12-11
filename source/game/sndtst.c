@@ -1,5 +1,3 @@
-#include "sndtst.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "libgv.h"

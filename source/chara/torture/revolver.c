@@ -1,5 +1,3 @@
-#include "revolver.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "chara/snake/sna_init.h"

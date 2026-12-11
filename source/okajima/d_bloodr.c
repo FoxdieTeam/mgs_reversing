@@ -1,5 +1,3 @@
-#include "d_bloodr.h"
-
 #include "mgstype.h"
 #include "libdg.h"
 #include "libgv.h"

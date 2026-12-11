@@ -1,9 +1,19 @@
-#include "d_bloods.h"
-
-#include "mgstype.h"
-#include "libdg.h"
-#include "libgv.h"
+// clang-format off
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+#include "libgv.h"
+
+/*----------------------------------------------------------------*/
+#define TEXTURE     GV_StrCode( "ketchap" )
+#define MAX_BLOOD   (2)
+#define PRIM_TYPE   //...
+
+// clang-format on
+/*----------------------------------------------------------------*/
 
 typedef struct _Work
 {
@@ -21,6 +31,8 @@ typedef struct _Work
 } Work;
 
 static int blood_count;
+
+/*----------------------------------------------------------------*/
 
 static void Die(Work *work)
 {
@@ -347,7 +359,7 @@ static int InitPrim(Work *work, int type)
 
     DG_RaisePrim(prim, -500);
 
-    tex = DG_GetTexture(GV_StrCode("ketchap"));
+    tex = DG_GetTexture(TEXTURE);
     if (tex == NULL) return -1;
 
     InitPacks(prim->packs[0], prim->packs[1], 2, tex, type);
@@ -367,6 +379,8 @@ static int GetResources(Work *work, SVECTOR *pos, int type, int size, int speed)
 
     return 0;
 }
+
+/*----------------------------------------------------------------*/
 
 void *NewKetchap_s(SVECTOR *pos, int type, int size, int speed)
 {

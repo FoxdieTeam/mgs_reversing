@@ -1,5 +1,3 @@
-#include "ripples.h"
-
 #include <rand.h>
 #include "mgstype.h"
 #include "libgv.h"

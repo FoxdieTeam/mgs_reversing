@@ -1,5 +1,3 @@
-#include "life_up.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"

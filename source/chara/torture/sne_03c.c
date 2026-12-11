@@ -1,5 +1,3 @@
-#include "sne_03c.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

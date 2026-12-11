@@ -1,5 +1,3 @@
-#include "motse.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"

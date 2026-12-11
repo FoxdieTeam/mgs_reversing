@@ -1,5 +1,3 @@
-#include "snowarea.h"
-
 #include <rand.h>
 #include "game.h"
 #include "strcode.h"

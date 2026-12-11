@@ -1,5 +1,3 @@
-#include "melt_die.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "game.h"

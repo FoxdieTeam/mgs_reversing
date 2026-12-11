@@ -1,5 +1,3 @@
-#include "env_snd.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "game.h"

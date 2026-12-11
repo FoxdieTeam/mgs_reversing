@@ -1,5 +1,3 @@
-#include "hd_bul2.h"
-
 #include "libdg.h"
 #include "libgv.h"
 #include "game.h"

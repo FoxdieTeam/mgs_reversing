@@ -1,5 +1,3 @@
-#include "pad_demo.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "libgv.h"

@@ -1,5 +1,3 @@
-#include "splash3.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

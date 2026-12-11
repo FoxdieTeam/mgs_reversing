@@ -1,5 +1,4 @@
-#include "johnny2.h"
-#include "otacom.h"
+// "It stands for Otaku Comvention."
 
 #include "mgstype.h"
 #include "libgv.h"
@@ -7,11 +6,13 @@
 #include "libgcl.h"
 #include "game.h"
 #include "game/navi.h"
+
+#include "johnny2.h"
+
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
 #include "equip/equip.h"
 
-// "It stands for Otaku Comvention."
 typedef struct _Work
 {
     GV_ACT         actor;

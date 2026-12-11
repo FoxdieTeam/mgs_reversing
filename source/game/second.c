@@ -47,7 +47,7 @@ void *NewSecond(int name, int where, int argc, char **argv)
     return (void *)work;
 }
 
-int GM_SetSecondAvailable(void)
+int NewSecondAvailable(void)
 {
     GM_PlayerStatus |= PLAYER_SECOND_AVAILABLE;
     return 1;

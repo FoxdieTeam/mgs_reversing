@@ -1,5 +1,3 @@
-#include "intr_cam.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"

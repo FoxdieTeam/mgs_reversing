@@ -1,5 +1,3 @@
-#include "glass.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

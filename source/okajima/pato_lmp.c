@@ -1,5 +1,3 @@
-#include "pato_lmp.h"
-
 #include "mgstype.h"
 #include "mts.h"
 #include "libgv.h"

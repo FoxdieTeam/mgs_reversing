@@ -1,6 +1,6 @@
 #include "equip/equip.h"
 #include "game.h"
-#include "okajima/plasma.h"
+#include "okajima/plasma.h"     // for NewPlasma_800CD268
 
 /*---------------------------------------------------------------------------*/
 

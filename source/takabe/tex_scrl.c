@@ -1,5 +1,3 @@
-#include "tex_scrl.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

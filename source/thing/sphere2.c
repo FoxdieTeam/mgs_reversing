@@ -1,5 +1,3 @@
-#include "sphere2.h"
-
 #include "libgcl.h"
 #include "game.h"
 

@@ -1,5 +1,3 @@
-#include "cat_in.h"
-
 #include "mgstype.h"
 #include "strcode.h"
 #include "libdg.h"

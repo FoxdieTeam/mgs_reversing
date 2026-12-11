@@ -1,5 +1,3 @@
-#include "ductmous.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

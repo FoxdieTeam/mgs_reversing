@@ -1,5 +1,3 @@
-#include "wt_area.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"
@@ -8,7 +6,7 @@
 #include "strcode.h"
 
 #include "takabe/thing.h"       // for THING_*
-#include "takabe/wt_view.h"     // for NewWaterView2
+#include "takabe/wt_view.h"     // for NewWaterView
 #include "takabe/ripple.h"      // for NewRipple
 
 extern CONTROL         *tenage_ctrls_800BDD30[16];
@@ -253,7 +251,7 @@ static int GetResources( Work *work, int name, int where )
     work->field_44 = THING_Gcl_GetInt('s');
     work->proc_id  = THING_Gcl_GetInt('e');
 
-    NewWaterView2( name, where, work->bound, &work->color );
+    NewWaterView( name, where, work->bound, &work->color );
     return 0;
 }
 

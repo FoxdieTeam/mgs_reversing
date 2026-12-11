@@ -1,5 +1,3 @@
-#include "wt_area2.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"
@@ -8,7 +6,7 @@
 #include "strcode.h"
 
 #include "takabe/thing.h"       // for THING_*
-#include "takabe/wt_view.h"     // for NewWaterView2
+#include "takabe/wt_view.h"     // for NewWaterView
 
 extern void NewSplash2_800DB6F0( int angy, SVECTOR *pos, int noripple );
 
@@ -213,7 +211,7 @@ static int GetResources( Work *work, int name, int where )
     work->field_44 = THING_Gcl_GetInt('s');
     work->proc_id  = THING_Gcl_GetInt('e');
 
-    NewWaterView2( name, where, work->bound, &work->color );
+    NewWaterView( name, where, work->bound, &work->color );
     return 0;
 }
 

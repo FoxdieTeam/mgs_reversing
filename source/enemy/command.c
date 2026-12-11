@@ -1,4 +1,3 @@
-#include "command.h"
 #include "enemy.h"
 
 #include <stdio.h>

@@ -1,5 +1,3 @@
-#include "mouse.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

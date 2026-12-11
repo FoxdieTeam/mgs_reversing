@@ -1,11 +1,8 @@
-#include "asioto.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"
 #include "game.h"
-#include "asioto.h"
 
 typedef struct _Work
 {
