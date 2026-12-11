@@ -415,9 +415,9 @@ void DG_ReflectMatrix( SVECTOR *svec, MATRIX *in, MATRIX *out );
 
 /* obj.c */
 DG_OBJS *DG_MakeObjs( DG_DEF *def, int flag, int chanl );
-void     DG_FreeObjs( DG_OBJS *objs );
-void     DG_SetJointFrame( DG_OBJS *objs, SVECTOR *rots );
-void     DG_SetSlideFrame( DG_OBJS *objs, SVECTOR *movs );
+void DG_FreeObjs( DG_OBJS *objs );
+void DG_SetJointFrame( DG_OBJS *objs, SVECTOR *rots );
+void DG_SetSlideFrame( DG_OBJS *objs, SVECTOR *movs );
 
 /* opack.c */
 void DG_WriteObjPacketUV( DG_OBJ* obj, int idx );
