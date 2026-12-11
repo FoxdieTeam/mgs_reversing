@@ -1,5 +1,3 @@
-#include "bubble_t.h"
-
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>

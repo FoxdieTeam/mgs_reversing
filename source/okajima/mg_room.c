@@ -1,5 +1,3 @@
-#include "mg_room.h"
-
 #include "mgstype.h"
 #include "libdg.h"
 #include "libgv.h"

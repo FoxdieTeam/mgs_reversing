@@ -1,11 +1,9 @@
-#include "furnace.h"
-#include "wt_view.h"    // for NewWaterView2
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"
 #include "game.h"
 #include "takabe/thing.h"
+#include "wt_view.h"    // for NewWaterView
 
 extern int      tenage_ctrls_count_800BDD70;
 extern CONTROL *tenage_ctrls_800BDD30[16];
@@ -145,7 +143,7 @@ static int GetResources(Work *work, int name, int where)
 
     work->proc_id = THING_Gcl_GetInt('e');
 
-    NewWaterView2(name, where, work->bound, &work->color);
+    NewWaterView(name, where, work->bound, &work->color);
     return 0;
 }
 

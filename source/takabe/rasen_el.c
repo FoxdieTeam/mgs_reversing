@@ -1,5 +1,3 @@
-#include "rasen_el.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "libgv.h"

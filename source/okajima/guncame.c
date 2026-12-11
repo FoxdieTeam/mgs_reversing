@@ -1,5 +1,3 @@
-#include "guncame.h"
-
 #include "mgstype.h"
 #include "libdg.h"
 #include "libgcl.h"

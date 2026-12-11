@@ -1,5 +1,3 @@
-#include "wall_spa.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libgcl.h"

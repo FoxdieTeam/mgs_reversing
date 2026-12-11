@@ -18,7 +18,7 @@
 #include "libgcl.h"
 #include "memcard/memcard.h"
 
-#include "game/over.h"
+#include "game/over.h"          // for NewGameOver
 #include "menu/menuman.h"
 
 /* in sound.lib */

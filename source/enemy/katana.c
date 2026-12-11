@@ -1,5 +1,3 @@
-#include "katana.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "strcode.h"

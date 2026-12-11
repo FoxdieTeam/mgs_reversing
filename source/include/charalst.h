@@ -19,7 +19,7 @@
 #define CHARA_S11_OBJS          { 0xe068, NewStage11Objects }       // GV_StrCode("コントロールＳ１１物") okajima/s11_objs.c
 #define CHARA_11B_DEMO          { 0xd53c, NewStage11BDemo }         // okajima/11b_demo.c
 #define CHARA_11G_DEMO          { 0x153e, NewStage11GDemo }         // okajima/11g_demo.c
-#define CHARA_9FFD_2ND          { 0x9ffd, GM_SetSecondAvailable }   // game/second.c
+#define CHARA_9FFD_2ND          { 0x9ffd, NewSecondAvailable }      // game/second.c
 #define CHARA_2D0A_2ND          { 0x2d0a, NewSecond }               // game/second.c
 #define CHARA_ABST              { 0x566f, NewAbstract }             // GV_StrCode("アブスト") onoda/abst/abst.c
 #define CHARA_ABST_DEMO1        { 0x4974, NewAbstractDemo1 }        // GV_StrCode("アブストデモ１") onoda/abst/ab_demo1.c
@@ -212,7 +212,7 @@
 #define CHARA_SCN_BOMB          { 0x600d, ? }                       // okajima/scn_bomb.c (PC-ONLY)
 #define CHARA_SCN_MARK          { 0xee63, NewScnHeadMark }          // okajima/scn_mark.c
 #define CHARA_SEARCHLIGHT       { 0xf50f, NewSearchlight }          // GV_StrCode("サーチライト") enemy/searchli.c
-#define CHARA_SHAKEMODEL        { 0xba52, NewShakeModelGCL }        // takabe/shakemdl.c
+#define CHARA_SHAKEMODEL        { 0xba52, NewShakeModelSet }        // takabe/shakemdl.c
 #define CHARA_SHUTTER           { 0x03d9, NewShutter }              // GV_StrCode("シャッター") takabe/shuter.c
 #define CHARA_SMOKE             { 0x170c, NewSmoke }                // GV_StrCode("煙") enemy/smoke.c
 #define CHARA_SNAKE             { 0x21ca, NewSnake }                // GV_StrCode("スネーク") chara/snake/sna_init.c
@@ -277,7 +277,7 @@
 #define CHARA_WT_AREA           { 0xdba3, NewWaterArea }            // GV_StrCode("水領域") takabe/wt_area.c
 #define CHARA_WT_AREA2          { 0xa480, NewWaterArea2 }           // GV_StrCode("水領域２") takabe/wt_area2.c
 #define CHARA_WT_OBJ            { 0x69ad, ? }                       // takabe/wt_obj.c (PC-ONLY)
-#define CHARA_WT_VIEW           { 0x8e45, NewWaterView }            // GV_StrCode("水中主観") takabe/wt_view.c
+#define CHARA_WT_VIEW           { 0x8e45, NewWaterViewSet }         // GV_StrCode("水中主観") takabe/wt_view.c
 #define CHARA_ZAKO              { 0xed87, NewZako }                 // GV_StrCode("ざこ") animal/zako/zako.c
 #define CHARA_ZAKO10            { 0x31e3, NewZako10 }               // GV_StrCode("ざこ１０") animal/zako10/zako10.c
 #define CHARA_ZAKO10COM         { 0x8e64, NewZako10Commander }      // GV_StrCode("ざこ１０コマンダー") animal/zako10/zk10com.c
@@ -473,7 +473,7 @@ extern NEWCHARA NewMovieGCL;                    /* game/movie.c                 
 extern NEWCHARA NewPadControl;                  /* game/pad.c                   */
 extern NEWCHARA NewPoint;                       /* game/point.c                 */
 extern NEWCHARA NewSecond;                      /* game/second.c                */
-extern NEWCHARA GM_SetSecondAvailable;          /* game/second.c                */
+extern NEWCHARA NewSecondAvailable;             /* game/second.c                */
 extern NEWCHARA NewSelect;                      /* game/select.c                */
 extern NEWCHARA NewSoundTest;                   /* game/sndtst.c                */
 extern NEWCHARA NewToBeContinued;               /* game/tobcnt.c                */
@@ -609,7 +609,7 @@ extern NEWCHARA NewRipples;                     /* takabe/ripples.c             
 extern NEWCHARA NewRippleSurface;               /* takabe/rsurface.c            */
 extern NEWCHARA NewSepia;                       /* takabe/sepia.c               */
 extern NEWCHARA NewMonotone;                    /* takabe/sepia.c               */
-extern NEWCHARA NewShakeModelGCL;               /* takabe/shakemdl.c            */
+extern NEWCHARA NewShakeModelSet;               /* takabe/shakemdl.c            */
 extern NEWCHARA NewShutter;                     /* takabe/shuter.c              */
 extern NEWCHARA NewSpark2;                      /* takabe/spark2.c              */
 extern NEWCHARA NewSubEffect;                   /* takabe/sub_efct.c            */
@@ -624,7 +624,7 @@ extern NEWCHARA NewWindCircle;                  /* takabe/windcrcl.c            
 extern NEWCHARA NewWaterSurface;                /* takabe/wsurface.c            */
 extern NEWCHARA NewWaterArea;                   /* takabe/wt_area.c             */
 extern NEWCHARA NewWaterArea2;                  /* takabe/wt_area2.c            */
-extern NEWCHARA NewWaterView;                   /* takabe/wt_view.c             */
+extern NEWCHARA NewWaterViewSet;                /* takabe/wt_view.c             */
 extern NEWCHARA NewDoor;                        /* thing/door.c                 */
 extern NEWCHARA NewEmitter;                     /* thing/emitter.c              */
 extern NEWCHARA NewSnow;                        /* thing/snow.c                 */

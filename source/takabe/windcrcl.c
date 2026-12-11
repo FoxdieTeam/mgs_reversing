@@ -1,5 +1,3 @@
-#include "windcrcl.h"
-
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>

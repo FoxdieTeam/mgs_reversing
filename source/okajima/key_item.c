@@ -1,5 +1,3 @@
-#include "key_item.h"
-
 #include "mgstype.h"
 #include "mts.h"
 #include "libgcl.h"

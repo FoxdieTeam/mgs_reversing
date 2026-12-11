@@ -2,7 +2,7 @@
 #include "bullet/blast.h"
 #include "game.h"
 #include "okajima/blurpure.h"
-#include "okajima/red_alrt.h"
+#include "okajima/red_alrt.h"   // for NewEnvironmentLight
 
 typedef struct _Work {
     /* 0x0000 */ GV_ACT   actor;

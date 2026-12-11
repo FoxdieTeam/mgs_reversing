@@ -1,5 +1,3 @@
-#include "kiken.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "enemy/enemy.h"

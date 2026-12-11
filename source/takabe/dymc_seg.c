@@ -1,5 +1,3 @@
-#include "dymc_seg.h"
-
 #include "mgstype.h"
 #include "strcode.h"
 #include "libgcl.h"

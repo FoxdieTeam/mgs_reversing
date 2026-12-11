@@ -1,5 +1,3 @@
-#include "mirror.h"
-
 #include "mgstype.h"
 #include "strcode.h"
 #include "libgv.h"

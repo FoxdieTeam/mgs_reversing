@@ -1,5 +1,3 @@
-#include "item_dot.h"
-
 #include "mgstype.h"
 #include "libgcl.h"
 #include "libgv.h"

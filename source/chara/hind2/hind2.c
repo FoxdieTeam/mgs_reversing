@@ -1,6 +1,3 @@
-#include "hind2.h"
-#include "hd_bul2.h"    // for NewHdBul2
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "libdg.h"
@@ -8,6 +5,8 @@
 #include "libgcl.h"
 #include "game.h"
 #include "strcode.h"
+
+extern void *NewHdBul2( SVECTOR *arg0, SVECTOR *arg1, int enable );
 
 typedef struct _Hind2Work
 {

@@ -4,8 +4,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "takabe/pfall.h"       // for NewPaperFall
-#include "takabe/thing.h"       // for THING_Gcl_GetSVector
+#include "thing.h"
 
 // clang-format off
 
@@ -65,6 +64,7 @@ static void Act( Work *work )
             if (work->count == 0)
             {
                 MATRIX world;
+                extern void *NewPaperFall(MATRIX *world);
 
                 GM_SeSet(&work->set, SE_PAPER);
 

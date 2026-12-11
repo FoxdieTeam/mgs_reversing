@@ -1,5 +1,3 @@
-#include "object.h"
-
 #include <stdio.h>
 #include "mgstype.h"
 #include "mts.h"        // for fprintf

@@ -1,7 +1,7 @@
 #include "mel10.h"
 
 #include "okajima/blood.h"      // for NewBlood
-#include "okajima/d_bloods.h"   // NewKetchap_s
+#include "okajima/d_blood.h"    // for NewKetchap_s
 
 /*---------------------------------------------------------------------------*/
 

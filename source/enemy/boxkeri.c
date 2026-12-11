@@ -1,5 +1,3 @@
-#include "boxkeri.h"
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

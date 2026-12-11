@@ -1,15 +1,14 @@
-#include "info.h"
-#include "torture.h"
-
 #include "mgstype.h"
 #include "chara/snake/sna_init.h"
 #include "libgcl.h"
 #include "libgv.h"
 #include "libdg.h"
 #include "game.h"
-#include "game/over.h"
-#include "game/vibrate.h"
+#include "game/over.h"          // for NewGameOver
+#include "game/vibrate.h"       // for NewPadVibration
 #include "strcode.h"
+
+#include "info.h"
 
 #include "takabe/fadeio.h"      // for NewFadeInOut
 #include "takabe/cineutil.h"    // for OpenCinemaScreen, etc.

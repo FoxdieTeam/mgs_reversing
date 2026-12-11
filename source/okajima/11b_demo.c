@@ -1,6 +1,6 @@
 #include "bullet/blast.h"
 #include "game.h"
-#include "okajima/red_alrt.h"
+#include "okajima/red_alrt.h"   // for NewEnvironmentLight
 #include "takabe/fadeio.h"
 
 #define N_OBJECTS   16

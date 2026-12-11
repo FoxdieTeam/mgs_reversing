@@ -1,5 +1,3 @@
-#include "bub_d_sn.h"
-
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>

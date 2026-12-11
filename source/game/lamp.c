@@ -1,5 +1,3 @@
-#include "lamp.h"
-
 #include <stdio.h>
 #include <sys/types.h>
 #include <libgte.h>
