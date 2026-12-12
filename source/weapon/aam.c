@@ -1,13 +1,12 @@
 #include "weapon.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
 #include "game.h"
+
 #include "game/vibrate.h"
 #include "bullet/amissile.h"
 

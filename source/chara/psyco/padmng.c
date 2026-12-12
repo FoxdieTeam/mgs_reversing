@@ -1,4 +1,9 @@
-#include "game.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "libgv.h"
 
 static int     padmng_alive = 0;
 static u_short padmng_mask;

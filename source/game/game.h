@@ -1,10 +1,6 @@
 #ifndef __MGS_GAME_H__
 #define __MGS_GAME_H__
 
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
-
 #include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"

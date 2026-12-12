@@ -1,5 +1,12 @@
 #include "zako.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 void s10a_zk10action_800CAF50( Zako10Work *work, int time )
 {
     /* do nothing */

@@ -1,5 +1,12 @@
 #include "meryl72.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 extern void  AN_Breath( MATRIX * ) ;
 extern void  AN_PunchFog( SVECTOR *pos ) ;
 extern void  NewBlood( MATRIX *, int ) ;

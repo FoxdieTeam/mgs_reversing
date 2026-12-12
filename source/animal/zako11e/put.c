@@ -1,5 +1,12 @@
 #include "enemy/enemy.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "anime/animconv/anime.h"
 #include "enemy/l_sight.h"
 #include "game/item.h"

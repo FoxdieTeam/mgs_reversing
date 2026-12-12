@@ -1,9 +1,10 @@
-#include "mgstype.h"
-#include "mts.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+#include "mts.h"        // for mts_get_tick_count
 
 typedef struct _PatoLmpPrims
 {

@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "mgstype.h"
+
 #include "libhzd.h"     // for HZD_HDL
 #include "game.h"       // for CONTROL
 

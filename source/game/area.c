@@ -1,6 +1,8 @@
-#include "mgstype.h"
-#include "menu/menuman.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
 #include "game.h"
+#include "menu/menuman.h"
 
 #define MAX_HISTORY 8
 

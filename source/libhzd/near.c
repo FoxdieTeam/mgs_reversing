@@ -1,9 +1,6 @@
 #include "libhzd.h"
 #include "private.h"
 
-#include "mgstype.h"
-#include "inline_n.h"
-
 /*---------------------------------------------------------------------------*/
 
 typedef struct {

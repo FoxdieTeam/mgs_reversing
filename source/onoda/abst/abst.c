@@ -1,9 +1,12 @@
-#include "game.h"
-#include "libgcl.h"
-#include "libfs.h"
-#include "mts.h"
-
 #include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
+#include "mts.h"        // for mts_wait_vbl
+#include "libfs.h"      // for FS_LoadFileRequest/Sync
 
 // FIXME: it's the same struct as in change.c (in change overlay)
 typedef struct _Unknown

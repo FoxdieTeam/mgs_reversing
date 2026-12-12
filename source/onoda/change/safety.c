@@ -1,11 +1,13 @@
 #include "safety.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libcd.h>
 #include <libetc.h>
 
 #include "mts.h"
+#include "mgstype.h"
 #include "libfs.h"
 #include "libgcl.h"
 

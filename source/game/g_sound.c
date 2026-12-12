@@ -1,11 +1,16 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 
 #include "sd_cli.h"
 #include "g_sound.h"
 
 #include "mgstype.h"
-#include "libdg.h"
 #include "libgv.h"
+#include "libdg.h"      // for DG_Chanl
 
 typedef struct _SEPARAM
 {

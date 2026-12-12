@@ -1,7 +1,6 @@
 #ifndef __MGS_ANIMAL_MERYL72_H__
 #define __MGS_ANIMAL_MERYL72_H__
 
-#include "mgstype.h"
 #include "game.h"
 #include "game/vibrate.h"
 #include "anime/animconv/anime.h"

@@ -10,10 +10,11 @@
 #ifndef __MGS_LIBGV_H__
 #define __MGS_LIBGV_H__
 
-#include "mgstype.h"
 #include <sys/types.h>
 #include <libgte.h>
+#include <libgpu.h>
 #include <libetc.h>     // for PADxxx
+#include "mgstype.h"
 
 /*---------------------------------------------------------------------------*/
 

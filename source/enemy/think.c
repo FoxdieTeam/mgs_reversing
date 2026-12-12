@@ -2,16 +2,12 @@
 #include "enemy/eyeflash.h"     // for NewEyeflash
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "mts.h"        // for fprintf
-#include "libgv.h"
-#include "libdg.h"
-#include "libhzd.h"
 #include "game.h"
+#include "mts.h"        // for fprintf
 
 #define SEGMENT_ATR ( HZD_SEG_NO_NAVIGATE )
 

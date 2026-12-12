@@ -1,5 +1,11 @@
-#include "bullet/blast.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
+#include "bullet/blast.h"
 #include "okajima/red_alrt.h"   // for NewEnvironmentLight
 #include "takabe/fadeio.h"
 

@@ -1,11 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <libcd.h>
 
-#include "mgstype.h"
 #include "mts.h"
 #include "taskid.h"
+#include "mgstype.h"
 #include "libfs.h"
 
 #define CDBIOS_STACK_SIZE 1024

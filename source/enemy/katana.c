@@ -1,9 +1,10 @@
 #include <stdio.h>
-#include "mgstype.h"
-#include "strcode.h"
-#include "libgv.h"
-#include "libdg.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+#include "strcode.h"
 
 typedef struct _Work
 {

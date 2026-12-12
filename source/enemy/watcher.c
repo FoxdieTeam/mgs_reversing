@@ -1,18 +1,14 @@
 #include "enemy.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "mts.h"        // for fprintf
-#include "libgv.h"
-#include "libgcl.h"
-#include "libhzd.h"
 #include "game.h"
 #include "strcode.h"
 
+#include "mts.h" // for fprintf
 #include "chara/snake/shadow.h" // for NewHumanShadow2
 #include "enemy/glight.h"       // for NewGunLight
 

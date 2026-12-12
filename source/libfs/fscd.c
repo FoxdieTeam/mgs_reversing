@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "mgstype.h"
 #include "mts.h"            // for mts_wait_vbl
 #include "libgv.h"          // for MEM_ADDR

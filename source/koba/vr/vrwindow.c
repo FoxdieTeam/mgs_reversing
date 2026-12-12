@@ -4,11 +4,6 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
 #include "game.h"
 
 /*---------------------------------------------------------------------------*/

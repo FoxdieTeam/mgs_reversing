@@ -1,5 +1,9 @@
 #include "libdg.h"
 
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+
 typedef struct _SCRATCHPAD_UNK {
     u_int **buf;
     u_long *ot;

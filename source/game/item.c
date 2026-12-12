@@ -1,17 +1,14 @@
 #include "item.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <kernel.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "mts.h"        // for fprintf
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
 #include "game.h"
+
+#include "mts.h"        // for fprintf
 #include "strcode.h"
 
 /*---------------------------------------------------------------------------*/

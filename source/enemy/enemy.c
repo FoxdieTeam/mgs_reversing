@@ -1,9 +1,13 @@
 #include "enemy.h"
 
-#include "libgv.h"
-#include "libdg.h"
-#include "anime/animconv/anime.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
+#include "anime/animconv/anime.h"
 #include "strcode.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_PLAYER )

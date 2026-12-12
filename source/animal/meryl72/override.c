@@ -1,5 +1,12 @@
 #include "meryl72.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 /****Inlines**********************************************************************************************/
 static inline void UnsetAction( Meryl72Work *work, int n_action )
 {

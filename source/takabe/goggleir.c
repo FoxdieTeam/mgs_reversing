@@ -1,10 +1,13 @@
 #include "goggleir.h"
 #include "goggle.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
 #include "equip/equip.h"
 #include "scn_mask.h"
 

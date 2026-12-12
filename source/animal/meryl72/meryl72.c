@@ -1,14 +1,15 @@
+#include "meryl72.h"
+
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "mts.h" // for fprintf
 #include "chara/snake/shadow.h"
-#include "libgv.h"
-#include "libgcl.h"
-#include "libhzd.h"
-#include "game.h"
 #include "strcode.h"
-
-#include "meryl72.h"
 
 extern SVECTOR KORE_GuestPosition;
 

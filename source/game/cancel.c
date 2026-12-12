@@ -1,9 +1,8 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
 #include "game.h"
-#include "mts.h"
+#include "mts.h"        // for mts_read_pad
 
 /*---------------------------------------------------------------------------*/
 

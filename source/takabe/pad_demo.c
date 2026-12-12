@@ -1,9 +1,10 @@
 #include <stdio.h>
-#include "mgstype.h"
-#include "libgv.h"
-#include "libgcl.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
-#include "mts.h"
+#include "mts.h"    // for mts_read_pad
 
 extern void MENU_ResetItemPos(void);
 extern void MENU_ResetWeaponPos(void);

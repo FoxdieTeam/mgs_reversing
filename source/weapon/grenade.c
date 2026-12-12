@@ -1,16 +1,15 @@
 #include "weapon.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libpad.h>
+#include "game.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
 #include "bullet/blast.h"
 #include "bullet/tenage.h"
-#include "game.h"
 #include "okajima/chafgrnd.h"
 #include "okajima/stngrnd.h"
 #include "strcode.h"

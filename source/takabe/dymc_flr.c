@@ -1,12 +1,10 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libgcl.h"
-#include "libhzd.h"
 #include "game.h"
+
 #include "strcode.h"
 #include "takabe/thing.h"
 

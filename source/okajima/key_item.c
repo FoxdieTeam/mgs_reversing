@@ -1,8 +1,10 @@
-#include "mgstype.h"
-#include "mts.h"
-#include "libgcl.h"
-#include "libgv.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+#include "mts.h"        // for mts_get_tick_count
 
 void *NewEventmouse_800CA6F4(HZD_PTP *points, int n_points, int, int, int, int);
 

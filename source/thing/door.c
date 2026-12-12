@@ -1,11 +1,11 @@
 #include <stdio.h>
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libhzd.h"
-#include "mts.h"        // for fprintf
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
+#include "mts.h"        // for fprintf
 #include "strcode.h"
 
 extern int dword_8009F470;

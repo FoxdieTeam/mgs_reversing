@@ -1,5 +1,4 @@
 #include "libhzd.h"
-#include "mgstype.h"
 
 int HZD_QueueDynamicSegment2( HZD_HDL *hzd, HZD_SEG *seg, int flag )
 {

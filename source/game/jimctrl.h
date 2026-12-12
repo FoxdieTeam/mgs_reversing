@@ -1,9 +1,9 @@
 #ifndef __MGS_GAME_JIMCTRL_H__
 #define __MGS_GAME_JIMCTRL_H__
 
-#define PAKU_MAX 7
+#include <sys/types.h>
 
-#include "libgv.h"
+#define PAKU_MAX 7
 
 typedef struct
 {

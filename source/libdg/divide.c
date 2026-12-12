@@ -1,5 +1,8 @@
 #include "libdg.h"
-#include "mgstype.h"
+
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 extern M_Sys MemorySystems[MAX_MEMSYS];
 

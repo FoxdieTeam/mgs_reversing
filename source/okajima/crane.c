@@ -1,11 +1,11 @@
-#include "mgstype.h"
-#include "mts.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libhzd.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "game/vibrate.h"
+#include "mts.h" // for mts_get_tick_count
 
 #define SEGMENT_ATR ( HZD_SEG_NO_BEHIND | HZD_SEG_NO_HARITSUKI | HZD_SEG_NO_PLAYER | HZD_SEG_NO_NAVIGATE | HZD_SEG_NO_COLLIDE )
 

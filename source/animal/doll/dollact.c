@@ -1,10 +1,14 @@
 #include "doll.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "chara/snake/sna_init.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "game/jimctrl.h"
+#include "chara/snake/sna_init.h"
 
 void Demodoll_800DDD84(DollWork *work);
 void Demodoll_800DEA04(DollWork *work);

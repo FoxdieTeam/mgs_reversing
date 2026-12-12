@@ -1,9 +1,16 @@
-#include "mgstype.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "inline_n.h"
+#include <gtemac.h>
+
+#include "mgstype.h"
 #include "inline_x.h"
 #include "libdg.h"
-#include "libgcl.h"
-#include "game.h"
+#include "libgv.h"      // for GV_Clock, etc.
+#include "game.h"       // for GM_GameStatus
 
 // Modified versions of functions from libdg
 

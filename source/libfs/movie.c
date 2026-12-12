@@ -1,6 +1,9 @@
 #include "libfs.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "mgstype.h"
 #include "libgv.h"
 #include "mts.h"        // for mts_wait_vbl

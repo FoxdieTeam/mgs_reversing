@@ -1,17 +1,17 @@
 #include "johnny.h"
 #include "jfamas.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libhzd.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "game/navi.h"
 #include "game/vibrate.h"
-#include "chara/snake/sna_init.h"
-#include "strcode.h"
 
+#include "strcode.h"
+#include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h" // for NewHumanShadow
 #include "enemy/glight.h"       // for NewGunLight
 #include "okajima/blood.h"      // for NewBlood

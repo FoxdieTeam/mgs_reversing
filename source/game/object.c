@@ -1,11 +1,10 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <kernel.h>
 #include <libapi.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 
 /*----------------------------------------------------------------*/

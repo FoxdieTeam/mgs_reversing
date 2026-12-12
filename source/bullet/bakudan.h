@@ -5,8 +5,8 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-#include "libgv.h"
-#include "game.h"
+#include "libgv.h"      // for GV_ACT, GV_PAD
+#include "game.h"       // for CONTROL, OBJECT_NO_ROTS
 
 // C4 bomb (armed)
 

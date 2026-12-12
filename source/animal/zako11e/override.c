@@ -1,5 +1,12 @@
 #include "enemy/enemy.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 /*---------------------------------------------------------------------------*/
 
 extern void AN_Unknown_800C3B7C( MATRIX *world );

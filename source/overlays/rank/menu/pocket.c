@@ -1,6 +1,10 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+
 #include "mts.h"
-#include "libgcl.h"
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"

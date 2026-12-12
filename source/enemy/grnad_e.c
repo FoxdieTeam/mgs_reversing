@@ -4,12 +4,9 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
 #include "game.h"
-#include "strcode.h"
 
+#include "strcode.h"
 #include "bullet/tenage.h"      // for NewTenage3
 #include "weapon/weapon.h"      // for GRD_*
 

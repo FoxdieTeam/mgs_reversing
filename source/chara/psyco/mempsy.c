@@ -1,14 +1,11 @@
 #include <stdio.h>
-#include <stddef.h>
-#include "mts.h"        // for cprintf
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libhzd.h"
-#include "libgcl.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 
+#include "mts.h" // for cprintf
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"         // for NewHumanShadow
 #include "okajima/blurpure.h"           // for NewBlurPure

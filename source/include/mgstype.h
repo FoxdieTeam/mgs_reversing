@@ -1,7 +1,7 @@
 #ifndef __MGS_MGSTYPE_H__
 #define __MGS_MGSTYPE_H__
 
-#include <stddef.h>     // for NULL
+#include <stddef.h>
 #include <sys/types.h>
 #include "psxdefs.h"
 

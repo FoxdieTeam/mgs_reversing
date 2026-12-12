@@ -1,14 +1,16 @@
 #define __LIBGV_PAD_C__
 #include "libgv.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "mts.h"            // for mts_get_pad
 #include "mts/private.h"    // for mts_PadRead
-#include "game.h"
+#include "game.h"           // for GM_GameStatus
 
-/***bss****************************************************************/
 static int SECTION(".bss") dword_800B05A8[ 6 ];
 GV_PAD SECTION(".bss") GV_PadData[ 4 ];
-/*********************************************************************/
 
 #define ANALOG_MARGIN 64
 

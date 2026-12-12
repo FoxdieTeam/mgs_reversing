@@ -1,12 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 
-#include "mgstype.h"
+#include "mts.h"
 #include "libdg.h"
 #include "libgv.h"
-#include "mts.h"
 #include "game.h"
 
 extern GV_PAD *GM_CurrentPadData;

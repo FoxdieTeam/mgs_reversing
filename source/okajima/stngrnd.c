@@ -1,15 +1,14 @@
 #include "stngrnd.h"
 #include "stgfd_io.h"   // for NewStnFade
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "anime/animconv/anime.h"
 #include "game.h"
+
+#include "anime/animconv/anime.h"
 #include "strcode.h"
 
 static SVECTOR stru_800BDF90;

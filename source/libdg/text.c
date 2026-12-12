@@ -1,5 +1,8 @@
 #include "libdg.h"
-#include "mgstype.h"
+
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 
 /*** bss ***/
 DG_TEX TexSets[ DG_MAX_TEXTURES ];

@@ -1,5 +1,7 @@
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "libgv.h"
 #include "libgcl.h"
 #include "menu/menuman.h"

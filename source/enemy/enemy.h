@@ -1,7 +1,6 @@
 #ifndef __MGS_ENEMY_H__
 #define __MGS_ENEMY_H__
 
-#include "mgstype.h"
 #include "game.h"
 #include "weapon/weapon.h"
 
