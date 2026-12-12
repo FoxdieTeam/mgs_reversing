@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <sys/types.h>
 
+#include "libfs.h"
 #include "game.h"
 #include "game/jimctrl.h"
 
