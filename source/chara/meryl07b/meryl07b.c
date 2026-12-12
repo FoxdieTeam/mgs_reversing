@@ -359,12 +359,12 @@ static void s07b_800C4B58( Work *work )
         GM_SnakeCamera.position.vx = work->body.objs->objs[ 6 ].world.t[ 0 ];
         GM_SnakeCamera.position.vy = work->body.objs->objs[ 6 ].world.t[ 1 ];
         GM_SnakeCamera.position.vz = work->body.objs->objs[ 6 ].world.t[ 2 ];
-        GM_SnakeCamera.rotate2 = work->control.rot;
+        GM_SnakeCamera.subject_rotate = work->control.rot;
         if ( work->body.objs->adjust )
         {
-            GM_SnakeCamera.rotate2.vx += work->adjust[ 6 ].vx;
+            GM_SnakeCamera.subject_rotate.vx += work->adjust[ 6 ].vx;
         }
-        GM_SnakeCamera.rotate2.vy = GV_VecDir2( &work->turn_dir );
+        GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &work->turn_dir );
         GM_Camera.zoom = 320;
 
         player = GM_PlayerControl;
@@ -1740,7 +1740,7 @@ static void s07b_800C714C( Work *work, int time )
     if ( GM_Camera.first_person == 0 && GM_Vitality != 0 )
     {
         GM_SnakeCamera.position = work->control.mov;
-        GM_CameraSetTrack( 2500 );
+        GM_SetCameraTrack( 2500 );
         rot.vx = 640;
         rot.vy = 0x800;
         rot.vz = 0;
@@ -1748,7 +1748,7 @@ static void s07b_800C714C( Work *work, int time )
         {
             rot.vy = 0;
         }
-        GM_CameraSetRotation( &rot );
+        GM_SetCameraRotate( &rot );
     }
 
     if ( time == 53 )
@@ -1818,7 +1818,7 @@ static void s07b_800C73F0( Work *work, int time )
     if ( GM_Camera.first_person == 0 && GM_Vitality != 0 )
     {
         GM_SnakeCamera.position = work->control.mov;
-        GM_CameraSetTrack( 2500 );
+        GM_SetCameraTrack( 2500 );
         rot.vx = 640;
         rot.vy = 0x800;
         rot.vz = 0;
@@ -1826,7 +1826,7 @@ static void s07b_800C73F0( Work *work, int time )
         {
             rot.vy = 0;
         }
-        GM_CameraSetRotation( &rot );
+        GM_SetCameraRotate( &rot );
     }
 
     if ( work->field_8C4 == 0 && ++work->field_8C6 > 64 && GM_GameOverTimer == -2 )

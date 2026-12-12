@@ -234,12 +234,12 @@ static void s07b_800CAD54( Work *work, int se_id )
 
     if ( GM_Camera.first_person )
     {
-        turn = GM_SnakeCamera.rotate2.vy;
+        turn = GM_SnakeCamera.subject_rotate.vy;
         ang = dir + 1024;
     }
     else
     {
-        turn = gUnkCameraStruct2.rotate.vy;
+        turn = GM_RenderCamera.rotate.vy;
         ang = dir + 1024;
     }
 
@@ -472,14 +472,14 @@ static void s07b_800CB2A4( Work *work )
         GM_SnakeCamera.position.vx = work->body.objs->objs[ 6 ].world.t[ 0 ];
         GM_SnakeCamera.position.vy = work->body.objs->objs[ 6 ].world.t[ 1 ];
         GM_SnakeCamera.position.vz = work->body.objs->objs[ 6 ].world.t[ 2 ];
-        GM_SnakeCamera.rotate2 = work->control.rot;
-        GM_SnakeCamera.rotate2.vx = 360;
+        GM_SnakeCamera.subject_rotate = work->control.rot;
+        GM_SnakeCamera.subject_rotate.vx = 360;
         GM_Camera.zoom = 320;
         GM_SnakeCamera.position.vy += 480;
 
         yaw = work->control.turn.vy;
         s07b_800CB224( work );
-        GM_SnakeCamera.rotate2.vy = work->control.turn.vy;
+        GM_SnakeCamera.subject_rotate.vy = work->control.turn.vy;
         work->control.turn.vy = yaw;
 
         player = GM_PlayerControl;
@@ -968,17 +968,17 @@ static void s07b_800CC578( SVECTOR *pos, SVECTOR *target, int len, short *dir_ba
     GV_LenVec3( &diff, &vec, GV_VecLen3( &diff ), len );
     GV_SubVec3( pos, &vec, &eye );
     GM_Camera.first_person = 1;
-    GM_SnakeCamera.rotate2.vy = GV_VecDir2( &diff );
+    GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &diff );
     GM_SnakeCamera.position = eye;
 
     if ( dir_back )
     {
-        *dir_back = ( GM_SnakeCamera.rotate2.vy + 0x800 ) & 0xFFF;
+        *dir_back = ( GM_SnakeCamera.subject_rotate.vy + 0x800 ) & 0xFFF;
     }
 
     if ( dir )
     {
-        *dir = GM_SnakeCamera.rotate2.vy;
+        *dir = GM_SnakeCamera.subject_rotate.vy;
     }
 }
 static void s07b_800CC67C( Work *work )
@@ -2964,7 +2964,7 @@ static void s07b_800CFBF8( Work *work, int time )
         if ( !( work->flags2 & 0x800 ) )
         {
             s07b_800CC578( &work->head_pos, &work->player_head_pos, 2000, &work->control.turn.vy, &GM_PlayerControl->turn.vy );
-            GM_SnakeCamera.rotate2.vx = -160;
+            GM_SnakeCamera.subject_rotate.vx = -160;
             GM_SnakeCamera.position.vy -= 750;
         }
         else
@@ -2972,7 +2972,7 @@ static void s07b_800CFBF8( Work *work, int time )
             GM_Camera.first_person = 1;
             s07b_800CC970( &DG_ZeroVector, &work->control.mov, 2000 );
             GM_SnakeCamera.position.vy = 1500;
-            GM_SnakeCamera.rotate2.vy = GV_VecDir2( &work->control.mov );
+            GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &work->control.mov );
         }
         s07b_800CC790( work, 1 );
         if ( ++work->field_A66 == 194 )
@@ -3007,7 +3007,7 @@ static void s07b_800CFBF8( Work *work, int time )
             GV_AddVec3( &to, &ofs, &to );
             DG_SetPos( &mat );
             s07b_800CC578( &from, &to, 2000, NULL, NULL );
-            GM_SnakeCamera.rotate2.vx = 300;
+            GM_SnakeCamera.subject_rotate.vx = 300;
             GM_SnakeCamera.position.vy += 750;
         }
         else
@@ -3015,8 +3015,8 @@ static void s07b_800CFBF8( Work *work, int time )
             GM_Camera.first_person = 1;
             s07b_800CC970( &DG_ZeroVector, &s07b_dword_800E5BB8, 1000 );
             GM_SnakeCamera.position.vy = 1500;
-            GM_SnakeCamera.rotate2.vx = 720;
-            GM_SnakeCamera.rotate2.vy = GV_VecDir2( &s07b_dword_800E5BB8 );
+            GM_SnakeCamera.subject_rotate.vx = 720;
+            GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &s07b_dword_800E5BB8 );
         }
         s07b_800CC790( work, 0 );
         s07b_800CC790( work, 1 );
@@ -3048,7 +3048,7 @@ static void s07b_800CFBF8( Work *work, int time )
             GV_AddVec3( &to, &ofs, &to );
             DG_SetPos( &mat );
             s07b_800CC578( &from, &to, 1000, NULL, NULL );
-            GM_SnakeCamera.rotate2.vx = -420;
+            GM_SnakeCamera.subject_rotate.vx = -420;
             GM_SnakeCamera.position.vy -= 300;
         }
         else
@@ -3056,7 +3056,7 @@ static void s07b_800CFBF8( Work *work, int time )
             GM_Camera.first_person = 1;
             s07b_800CC970( &DG_ZeroVector, &s07b_dword_800E5BB8, 750 );
             GM_SnakeCamera.position.vy = 1500;
-            GM_SnakeCamera.rotate2.vy = GV_VecDir2( &s07b_dword_800E5BB8 );
+            GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &s07b_dword_800E5BB8 );
         }
         s07b_800CC790( work, 0 );
         s07b_800CC790( work, 1 );
@@ -3098,7 +3098,7 @@ static void s07b_800CFBF8( Work *work, int time )
             GM_Camera.first_person = 1;
             s07b_800CC970( &DG_ZeroVector, &GM_PlayerPosition, 750 );
             GM_SnakeCamera.position.vy = 1500;
-            GM_SnakeCamera.rotate2.vy = GV_VecDir2( &GM_PlayerPosition );
+            GM_SnakeCamera.subject_rotate.vy = GV_VecDir2( &GM_PlayerPosition );
         }
         s07b_800CC790( work, 0 );
         DG_VisibleObjs( GM_PlayerBody->objs );

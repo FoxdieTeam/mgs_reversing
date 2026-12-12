@@ -278,19 +278,19 @@ void s07c_meryl72_800C7194( Meryl72Work *work )
 
 void s07c_meryl72_800C722C( void )
 {
-    printf( " type=0x%x\n", gUnkCameraStruct2.type );
+    printf( " type=0x%x\n", GM_RenderCamera.type );
     printf( " rotate x=%d y=%d z=%d\n",
-            gUnkCameraStruct2.rotate.vx,
-            gUnkCameraStruct2.rotate.vy,
-            gUnkCameraStruct2.rotate.vz );
-    printf( " track=%d\n", gUnkCameraStruct2.track );
+            GM_RenderCamera.rotate.vx,
+            GM_RenderCamera.rotate.vy,
+            GM_RenderCamera.rotate.vz );
+    printf( " track=%d\n", GM_RenderCamera.track );
 
     memcpy( &meryl72_camera_800D5278, &GM_Camera, sizeof(GM_Camera) );
 
     GM_Camera.rotate.vx = 480;
     GM_Camera.type = 2;
-    GM_Camera.interp_mode = 2;
-    GM_Camera.interp = 0;
+    GM_Camera.mode = 2;
+    GM_Camera.time = 0;
     GM_Camera.flag |= 0x2;
 }
 

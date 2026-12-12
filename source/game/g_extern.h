@@ -24,7 +24,7 @@ extern int GM_PadResetDisable;
 #ifndef __GAME_GAMED_C__
 //extern char    *GM_StageName;
 //extern GV_PAD  *GM_CurrentPadData;
-extern int      dword_800AB9D4;
+extern int      GM_PlayerFrame;
 extern short    GM_WeaponChanged;
 extern int      GM_ClaymoreMap;
 extern int      GM_AlertMax;

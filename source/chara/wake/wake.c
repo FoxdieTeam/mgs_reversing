@@ -148,7 +148,7 @@ static void CheckPad(Work *work)
         work->field_30.vx = -1000;
     }
 
-    GV_NearExp4PV(&GM_SnakeCamera.rotate2.vx, &work->field_30.vx, 3);
+    GV_NearExp4PV(&GM_SnakeCamera.subject_rotate.vx, &work->field_30.vx, 3);
     GM_SnakeCamera.position = work->player_pos;
 }
 
@@ -204,7 +204,7 @@ static int GetResources(Work *work, int where)
     work->where = where;
 
     GM_Camera.first_person = 2;
-    GM_SnakeCamera.rotate2 = work->field_30;
+    GM_SnakeCamera.subject_rotate = work->field_30;
 
     GM_PlayerStatus |= PLAYER_MENU_DISABLE;
 

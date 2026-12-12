@@ -56,7 +56,7 @@ static void Act(Work *work)
     DG_GetLightMatrix(&work->control.mov, work->light);
 
     GM_SnakeCamera.position = work->control.mov;
-    GM_SnakeCamera.rotate2 = work->control.rot;
+    GM_SnakeCamera.subject_rotate = work->control.rot;
     GM_SnakeCamera.track = 4000;
 
     work->control.height = work->body.height;

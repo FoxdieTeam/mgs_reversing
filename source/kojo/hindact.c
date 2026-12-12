@@ -22,9 +22,9 @@ static char SECTION(".bss") LifebarName[16];
 static void MakeCameraMatrix( SVECTOR *from, SVECTOR *to )
 {
     DG_MakeCameraMatrix( DG_Chanl( 0 ), from, to, 320 );
-    GM_Camera.interp_mode = 0;
-    gUnkCameraStruct2.position = *from;
-    gUnkCameraStruct2.target = *to;
+    GM_Camera.mode = 0;
+    GM_RenderCamera.position = *from;
+    GM_RenderCamera.target = *to;
 }
 
 static void DrawRadarDot( LPHINDACT lpAct )
@@ -142,9 +142,9 @@ static void UpdateMissile( LPHINDACT lpAct )
         return;
     }
 
-    vect1.vx = ( lpAct->move_missile_pos_v.vx - gUnkCameraStruct2.position.vx ) >> 2;
-    vect1.vy = ( lpAct->move_missile_pos_v.vy - gUnkCameraStruct2.position.vy ) >> 2;
-    vect1.vz = ( lpAct->move_missile_pos_v.vz - gUnkCameraStruct2.position.vz ) >> 2;
+    vect1.vx = ( lpAct->move_missile_pos_v.vx - GM_RenderCamera.position.vx ) >> 2;
+    vect1.vy = ( lpAct->move_missile_pos_v.vy - GM_RenderCamera.position.vy ) >> 2;
+    vect1.vz = ( lpAct->move_missile_pos_v.vz - GM_RenderCamera.position.vz ) >> 2;
     scale = SquareRoot0( vect1.vx * vect1.vx + vect1.vy * vect1.vy + vect1.vz * vect1.vz ) * 4;
 
     PlaneTest( &vect2, &ray, plane );
@@ -153,9 +153,9 @@ static void UpdateMissile( LPHINDACT lpAct )
     lpAct->move_missile_pos.vy = vect2.vy;
     lpAct->move_missile_pos.vz = vect2.vz;
 
-    vect1.vx = vect2.vx - gUnkCameraStruct2.position.vx;
-    vect1.vy = vect2.vy - gUnkCameraStruct2.position.vy;
-    vect1.vz = vect2.vz - gUnkCameraStruct2.position.vz;
+    vect1.vx = vect2.vx - GM_RenderCamera.position.vx;
+    vect1.vy = vect2.vy - GM_RenderCamera.position.vy;
+    vect1.vz = vect2.vz - GM_RenderCamera.position.vz;
 
     len = SquareRoot0( vect1.vx * vect1.vx + vect1.vy * vect1.vy + vect1.vz * vect1.vz );
     if ( scale == 0 )
@@ -469,7 +469,7 @@ void HindAct(LPHINDACT lpAct)
 
     if (amissile_alive_8009F490 != 1)
     {
-        lpAct->field_A78 = gUnkCameraStruct2.position;
+        lpAct->field_A78 = GM_RenderCamera.position;
     }
 
     scale.vx = lpAct->field_A78.vx;

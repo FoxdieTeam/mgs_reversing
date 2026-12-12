@@ -401,7 +401,7 @@ void PatrolLampAct_800D6678(Work *work)
                 }
                 else
                 {
-                    work->field_110C[i] = GV_DiffVec3(field_FA4_iter, &gUnkCameraStruct2.position);
+                    work->field_110C[i] = GV_DiffVec3(field_FA4_iter, &GM_RenderCamera.position);
                     if (work->field_110C[i] < sp30)
                     {
                         sp30 = work->field_110C[i];

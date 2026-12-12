@@ -339,8 +339,8 @@ static void s03e_evpanel_800C39F8(Work *work)
     work->field_4A = work->field_48;
 
     GM_Camera.flag = 0x2;
-    GM_Camera.interp_mode = 2;
-    GM_Camera.interp = 30;
+    GM_Camera.mode = 2;
+    GM_Camera.time = 30;
 
     GM_PlayerStatus |= PLAYER_PAD_OFF;
 
@@ -360,8 +360,8 @@ static void s03e_evpanel_800C39F8(Work *work)
 static void s03e_evpanel_800C3AD0(Work *work)
 {
     GM_Camera.flag = work->field_4C;
-    GM_Camera.interp_mode = 2;
-    GM_Camera.interp = 30;
+    GM_Camera.mode = 2;
+    GM_Camera.time = 30;
 
     GM_SetCameraCallbackFunc(1, NULL);
 }
@@ -431,8 +431,8 @@ static void Act(Work *work)
             work->field_4A = work->f8C.vy;
         }
 
-        GM_Camera.interp_mode = 0;
-        GM_Camera.interp = -1;
+        GM_Camera.mode = 0;
+        GM_Camera.time = -1;
 
         work->field_36 = 25;
         work->field_2E = 9;
@@ -647,7 +647,7 @@ static void Act(Work *work)
         break;
 
     case 11:
-        if (GM_Camera.interp < 24)
+        if (GM_Camera.time < 24)
         {
             work->field_42 = 2;
             DG_VisibleObjs(GM_PlayerBody->objs);

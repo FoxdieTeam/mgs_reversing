@@ -52,11 +52,11 @@ int asioto_800C396C(Work *work)
     if (asioto_800C394C() == 0)
         return -1;
 
-    if (dword_800AB9D4 == 8)
+    if (GM_PlayerFrame == 8)
     {
         return 0;
     }
-    if (dword_800AB9D4 == 0x10)
+    if (GM_PlayerFrame == 0x10)
     {
         return 1;
     }
@@ -65,9 +65,9 @@ int asioto_800C396C(Work *work)
 
 int asioto_800C39B8(void)
 {
-    if (dword_800AB9D4 == 0xC)
+    if (GM_PlayerFrame == 0xC)
         return 0;
-    if (dword_800AB9D4 == 0x18)
+    if (GM_PlayerFrame == 0x18)
         return 1;
     return -1;
 }

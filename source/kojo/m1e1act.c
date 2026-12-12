@@ -3,7 +3,7 @@
  * Computer : PlayStation
  * OS       : PlayStation
  * Compiler : psyq
- * Module   : 
+ * Module   :
  */
 
 /******************************************************************************
@@ -2025,17 +2025,6 @@ void s05a_800D9A14(LPM1E1ACT lpAct)
     lpAct->field_E54.vz = route->points[cnt].z;
 }
 
-#define HZD_FLOOR(v)                                            \
-    if (HZD_LevelHazardCheck(lpAct->control.map->hzd, (v), HZD_CHK_F_FLOOR) != 1) \
-    {                                                           \
-        (v)->vy = 0;                                            \
-    }                                                           \
-    else                                                        \
-    {                                                           \
-        HZD_GetLevelHeight(levels);                             \
-        (v)->vy = levels[0];                                    \
-    }
-
 void s05a_800DA02C(LPM1E1ACT lpAct)
 {
     int     levels[2];
@@ -2064,10 +2053,46 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
     }
     else
     {
-        HZD_FLOOR(&verts[0]);
-        HZD_FLOOR(&verts[1]);
-        HZD_FLOOR(&verts[3]);
-        HZD_FLOOR(&verts[4]);
+        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[0], HZD_CHK_F_FLOOR) != 1)
+        {
+            verts[0].vy = 0;
+        }
+        else
+        {
+            HZD_GetLevelHeight(levels);
+            verts[0].vy = levels[0];
+        }
+
+        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[1], HZD_CHK_F_FLOOR) != 1)
+        {
+            verts[1].vy = 0;
+        }
+        else
+        {
+            HZD_GetLevelHeight(levels);
+            verts[1].vy = levels[0];
+        }
+
+        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[3], HZD_CHK_F_FLOOR) != 1)
+        {
+            verts[3].vy = 0;
+        }
+        else
+        {
+            HZD_GetLevelHeight(levels);
+            verts[3].vy = levels[0];
+        }
+
+        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[4], HZD_CHK_F_FLOOR) != 1)
+        {
+            verts[4].vy = 0;
+        }
+        else
+        {
+            HZD_GetLevelHeight(levels);
+            verts[4].vy = levels[0];
+        }
+
         lpAct->field_EF0[0].vy = verts[0].vy;
         lpAct->field_EF0[1].vy = verts[1].vy;
         lpAct->field_EF0[2].vy = verts[2].vy;
@@ -2096,9 +2121,37 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
                 HZD_GetLevelHeight(levels);
                 verts[5].vy = levels[0];
             }
-            HZD_FLOOR(&verts[6]);
-            HZD_FLOOR(&verts[8]);
-            HZD_FLOOR(&verts[9]);
+
+            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[6], HZD_CHK_F_FLOOR) != 1)
+            {
+                verts[6].vy = 0;
+            }
+            else
+            {
+                HZD_GetLevelHeight(levels);
+                verts[6].vy = levels[0];
+            }
+
+            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[8], HZD_CHK_F_FLOOR) != 1)
+            {
+                verts[8].vy = 0;
+            }
+            else
+            {
+                HZD_GetLevelHeight(levels);
+                verts[8].vy = levels[0];
+            }
+
+            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[9], HZD_CHK_F_FLOOR) != 1)
+            {
+                verts[9].vy = 0;
+            }
+            else
+            {
+                HZD_GetLevelHeight(levels);
+                verts[9].vy = levels[0];
+            }
+
             lpAct->field_EF0[5].vy = verts[5].vy;
             lpAct->field_EF0[6].vy = verts[6].vy;
             lpAct->field_EF0[7].vy = verts[7].vy;
@@ -2245,8 +2298,6 @@ void s05a_800DA62C(LPM1E1ACT lpAct)
     *(int *)&lpAct->field_EA4 = v;
 }
 
-#define WMDL(off) (*(u_short *)((char *)lpAct->objBody.objs->objs[0].model + (off)))
-
 void s05a_800DA940(LPM1E1ACT lpAct)
 {
     SVECTOR vec;
@@ -2285,38 +2336,38 @@ void s05a_800DA940(LPM1E1ACT lpAct)
     s1 = (lpAct->field_95C * 3) >> 2;
 
     vec.vx = 0;
-    vec.vz = WMDL(0x1C) - s0;
-    vec.vy = WMDL(0x18);
+    vec.vz = lpAct->objBody.objs->objs[0].model->uz - s0;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target0, &vec);
 
     vec.vx = 0;
-    vec.vz = WMDL(0x10) + s0;
-    vec.vy = WMDL(0x18);
+    vec.vz = lpAct->objBody.objs->objs[0].model->lz + s0;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target1, &vec);
 
-    vec.vx = WMDL(0x08) + s1;
-    vec.vz = WMDL(0x1C) - s1;
-    vec.vy = WMDL(0x18);
+    vec.vx = lpAct->objBody.objs->objs[0].model->lx + s1;
+    vec.vz = lpAct->objBody.objs->objs[0].model->uz - s1;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target2, &vec);
 
-    vec.vx = WMDL(0x08) + s1;
-    vec.vz = WMDL(0x10) + s1;
-    vec.vy = WMDL(0x18);
+    vec.vx = lpAct->objBody.objs->objs[0].model->lx + s1;
+    vec.vz = lpAct->objBody.objs->objs[0].model->lz + s1;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target3, &vec);
 
-    vec.vx = WMDL(0x14) - s1;
-    vec.vz = WMDL(0x1C) - s1;
-    vec.vy = WMDL(0x18);
+    vec.vx = lpAct->objBody.objs->objs[0].model->ux - s1;
+    vec.vz = lpAct->objBody.objs->objs[0].model->uz - s1;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target4, &vec);
 
-    vec.vx = WMDL(0x14) - s1;
-    vec.vz = WMDL(0x10) + s1;
-    vec.vy = WMDL(0x18);
+    vec.vx = lpAct->objBody.objs->objs[0].model->ux - s1;
+    vec.vz = lpAct->objBody.objs->objs[0].model->lz + s1;
+    vec.vy = lpAct->objBody.objs->objs[0].model->uy;
     DG_PutVector(&vec, &vec, 1);
     GM_MoveTarget(&lpAct->target5, &vec);
 }

@@ -67,7 +67,7 @@ static int CameraCmd(char *top)
 {
     int     isEnabled, param_p, camera_id;
     SVECTOR vec1, vec2;
-    CAMERA *cam;
+    GM_EventCamera *cam;
 
     isEnabled = GCL_GetOption('e') != 0; // enabled
 
@@ -75,25 +75,25 @@ static int CameraCmd(char *top)
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec1);
         GCL_StrToSV(GCL_NextStr(), (short *)&vec2);
-        GM_CameraSetBound(&vec1, &vec2, isEnabled);
+        GM_SetCameraBound(&vec1, &vec2, isEnabled);
     }
 
     if (GCL_GetOption('t')) // track
     {
-        GM_CameraSetTrack(GCL_GetNextInt());
+        GM_SetCameraTrack(GCL_GetNextInt());
     }
 
     if (GCL_GetOption('l')) // limit
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec1);
         GCL_StrToSV(GCL_NextStr(), (short *)&vec2);
-        GM_CameraSetLimit(&vec1, &vec2, isEnabled);
+        GM_SetCameraLimit(&vec1, &vec2, isEnabled);
     }
 
     if (GCL_GetOption('r')) // rotate
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec1);
-        GM_CameraSetRotation(&vec1);
+        GM_SetCameraRotate(&vec1);
     }
 
     param_p = GCL_GetOption('p') != 0;
@@ -106,8 +106,8 @@ static int CameraCmd(char *top)
             printf("set camera %d\n", camera_id);
             cam = &GM_CameraList[camera_id];
 
-            cam->field_10_param1 = GCL_GetNextInt();
-            cam->interp = GCL_GetNextInt();
+            cam->flag = GCL_GetNextInt();
+            cam->mode = GCL_GetNextInt();
             cam->type = GCL_GetNextInt();
             cam->pad_type = param_p;
 

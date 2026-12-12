@@ -70,7 +70,7 @@ int GM_PadResetDisable = FALSE;
 
 int          SECTION(".sbss") dword_800AB9CC;
 int          SECTION(".sbss") reset_timer;
-int          SECTION(".sbss") dword_800AB9D4;
+int          SECTION(".sbss") GM_PlayerFrame;
 short        SECTION(".sbss") GM_WeaponChanged;
 short        SECTION(".sbss") word_800AB9DA;
 int          SECTION(".sbss") GM_ClaymoreMap;
@@ -257,7 +257,7 @@ static void GM_TogglePauseScreen(void)
 
 static void GM_ActInit(Work *work)
 {
-    GM_Reset_helper3_80030760();
+    GM_ResetCamera();
     GM_InitWhereSystem();
     GM_InitTargetSystem();
     GM_InitHomingSystem();
@@ -409,7 +409,7 @@ static void Act(Work *work)
         }
 
         GM_ResetMap();
-        NewCameraSystem();
+        GM_StartCamera();
         DG_StorePalette();
         GM_AlertReset();
 

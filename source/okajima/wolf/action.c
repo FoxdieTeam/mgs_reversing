@@ -1416,11 +1416,11 @@ void s12a_wolf2_800D1BE8(Work *work)
 
     DG_MakeCameraMatrix(DG_Chanl(0), &eye, &center, 3721);
 
-    GM_Camera.interp_mode = 0;
+    GM_Camera.mode = 0;
     GM_Camera.zoom = 3721;
 
-    gUnkCameraStruct2.position = eye;
-    gUnkCameraStruct2.target = center;
+    GM_RenderCamera.position = eye;
+    GM_RenderCamera.target = center;
 }
 
 static inline int InBox(void)

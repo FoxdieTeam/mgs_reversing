@@ -492,8 +492,8 @@ static void Die( Zako10CommanderWork* work )
 void s10a_zk10com_800CEC44( SVECTOR *pos )
 {
     Zako10CameraPos = *pos;
-    GM_Camera.interp_mode = 2;
-    GM_Camera.interp = 4;
+    GM_Camera.mode = 2;
+    GM_Camera.time = 4;
 }
 
 static void GetResources( Zako10CommanderWork *work, int name, int where )

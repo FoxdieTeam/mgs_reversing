@@ -207,7 +207,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
 
             GM_GameStatus |= (STATE_PADRELEASE | STATE_PAUSE_ONLY);
             GM_Camera.flag |= 0x202;
-            sub_800309B4(0, 0);
+            GM_SetCameraInterpMode(0, 0);
             GM_SetCameraCallbackFunc(0, M1E1CameraCallback1);
             GM_SetCameraCallbackFunc(1, M1E1CameraCallback1);
         }
@@ -244,7 +244,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
 
             GM_GameStatus |= (STATE_PADRELEASE | STATE_PAUSE_ONLY);
             GM_Camera.flag |= 0x202;
-            sub_800309B4(0, 0);
+            GM_SetCameraInterpMode(0, 0);
             GM_SetCameraCallbackFunc(0, M1E1CameraCallback2);
             GM_SetCameraCallbackFunc(1, M1E1CameraCallback2);
         }
@@ -302,7 +302,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
                 }
                 GM_GameStatus &= ~(STATE_PADRELEASE | STATE_PAUSE_ONLY);
                 GM_Camera.flag = (GM_Camera.flag | 2) & ~0x200;
-                sub_800309B4(0, -1);
+                GM_SetCameraInterpMode(0, -1);
                 GM_SetCameraCallbackFunc(0, NULL);
                 GM_SetCameraCallbackFunc(1, M1E1CameraCallback3);
             }
@@ -311,7 +311,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
                 lpAct->bInterp = TRUE;
             }
 
-            if(GM_Camera.interp > 0)
+            if(GM_Camera.time > 0)
                 lpAct->bLimit = FALSE;
             else if(lpAct->nState != 1)
                 lpAct->bLimit = FALSE;
@@ -342,7 +342,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
             }
             GM_GameStatus &= ~(STATE_PADRELEASE | STATE_PAUSE_ONLY);
             GM_Camera.flag = (GM_Camera.flag | 2) & ~0x200;
-            sub_800309B4(0, -1);
+            GM_SetCameraInterpMode(0, -1);
             GM_SetCameraCallbackFunc(0, NULL);
             GM_SetCameraCallbackFunc(1, M1E1CameraCallback4);
         }
@@ -351,7 +351,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
             lpAct->bInterp = TRUE;
         }
 
-        if(GM_Camera.interp > 0)
+        if(GM_Camera.time > 0)
             lpAct->bLimit = FALSE;
         else if(lpAct->nState != 2)
             lpAct->bLimit = FALSE;

@@ -372,7 +372,7 @@ void sna_8004EE28(SnaInitWork *snake)
     SetRotMatrix(&mat1);
 
     vx = (vec.vx / 16) * 16;
-    GM_SnakeCamera.rotate2.vx = vx;
+    GM_SnakeCamera.subject_rotate.vx = vx;
 }
 
 void sub_8004EEB0(SnaInitWork *work)
@@ -7500,7 +7500,7 @@ void sna_init_main_logic_800596FC(SnaInitWork *work)
     }
 
     GM_PlayerAction = work->body.action;
-    dword_800AB9D4 = work->m_ctrl.info1.frame;
+    GM_PlayerFrame = work->m_ctrl.info1.frame;
     GM_PlayerStance = work->field_A26_stance;
 
     if ( GM_TranquilizerTimer > 0 )
@@ -7550,7 +7550,7 @@ static inline int sna_act_helper_8005AD10(SnaInitWork *work)
         {
             sna_act_unk2_80051170(work->field_89C_pTarget);
 
-            dword_800AB9D4 = 0;
+            GM_PlayerFrame = 0;
             DG_SetPos2(&work->control.mov, &work->control.rot);
             DG_PutObjs(work->body.objs);
             return 1;
@@ -7708,8 +7708,8 @@ static void Act(SnaInitWork *work)
 
     work->field_A60 = vec2;
 
-    GM_SnakeCamera.rotate2 = work->control.rot;
-    GM_SnakeCamera.rotate2.vy &= 0xFFF;
+    GM_SnakeCamera.subject_rotate = work->control.rot;
+    GM_SnakeCamera.subject_rotate.vy &= 0xFFF;
 
     sna_init_main_logic_800596FC(work);
 

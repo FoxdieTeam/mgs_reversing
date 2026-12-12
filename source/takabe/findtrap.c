@@ -37,7 +37,7 @@ SVECTOR       SECTION(".bss") s12c_dword_800DAA60;
 SVECTOR       SECTION(".bss") s12c_dword_800DAA68;
 GV_PAD        SECTION(".bss") s12c_dword_800DAA70[2];
 int           SECTION(".bss") s12c_dword_800DAA90;
-TGMCameraFunc SECTION(".bss") s12c_dword_800DAA94;
+CAMERAFUNC SECTION(".bss") s12c_dword_800DAA94;
 
 /*---------------------------------------------------------------------------*/
 
@@ -115,9 +115,9 @@ static void Act(Work *work)
                     s12c_dword_800DAA50.vx =
                         ratan2(-svec.vy, SquareRoot0(svec.vx * svec.vx + svec.vz * svec.vz)) & 0xFFF;
                     s12c_dword_800DAA5C = 0;
-                    GM_SnakeCamera.rotate2.vy &= 0xFFF;
+                    GM_SnakeCamera.subject_rotate.vy &= 0xFFF;
                     wait = work->wait;
-                    s12c_dword_800DAA60 = GM_SnakeCamera.rotate2;
+                    s12c_dword_800DAA60 = GM_SnakeCamera.subject_rotate;
                     s12c_dword_800DAA68 = GM_PlayerControl->rot;
                     s12c_dword_800DAA70[0] = GV_PadData[0];
                     s12c_dword_800DAA70[1] = GV_PadData[1];
@@ -209,7 +209,7 @@ static void FindEvent2(void)
         s12c_dword_800DAA58--;
         GM_Camera.rotate.vy &= 0xFFF;
         GM_Camera.rotate.vx &= 0xFFF;
-        GV_NearTimePV(&GM_Camera.rotate.vx, &GM_SnakeCamera.rotate2.vx, temp_a3, 3);
+        GV_NearTimePV(&GM_Camera.rotate.vx, &GM_SnakeCamera.subject_rotate.vx, temp_a3, 3);
     }
     GM_PlayerControl->rot = s12c_dword_800DAA68;
     GM_Camera.type = 1;

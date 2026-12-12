@@ -74,11 +74,11 @@ static void Act(Work *work)
     {
         if (work->time >= 27)
         {
-            GM_SnakeCamera.rotate2.vx += (30 - work->time) * -36;
+            GM_SnakeCamera.subject_rotate.vx += (30 - work->time) * -36;
         }
         else if (work->time > 14)
         {
-            GM_SnakeCamera.rotate2.vx += (work->time - 12) * -12;
+            GM_SnakeCamera.subject_rotate.vx += (work->time - 12) * -12;
         }
 
         work->time--;

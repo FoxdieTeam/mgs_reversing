@@ -471,13 +471,13 @@ BOOL FrameRunDemo(
             return 0;
     }
 
-    gUnkCameraStruct2.position.vx = lpDFrame->svectCamera.vx;
-    gUnkCameraStruct2.position.vy = lpDFrame->svectCamera.vy;
-    gUnkCameraStruct2.position.vz = lpDFrame->svectCamera.vz;
+    GM_RenderCamera.position.vx = lpDFrame->svectCamera.vx;
+    GM_RenderCamera.position.vy = lpDFrame->svectCamera.vy;
+    GM_RenderCamera.position.vz = lpDFrame->svectCamera.vz;
 
-    gUnkCameraStruct2.target.vx = lpDFrame->svectTarget.vx;
-    gUnkCameraStruct2.target.vy = lpDFrame->svectTarget.vy;
-    gUnkCameraStruct2.target.vz = lpDFrame->svectTarget.vz;
+    GM_RenderCamera.target.vx = lpDFrame->svectTarget.vx;
+    GM_RenderCamera.target.vy = lpDFrame->svectTarget.vy;
+    GM_RenderCamera.target.vz = lpDFrame->svectTarget.vz;
 
     DG_Chanl(0)->screen = lpDFrame->nScreen;
 

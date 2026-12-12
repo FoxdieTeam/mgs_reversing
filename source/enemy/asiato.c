@@ -356,9 +356,9 @@ static int asiato_800D17BC(Work2 *work)
         return 0;
     }
 
-    if (dword_800AB9D4 != 2)
+    if (GM_PlayerFrame != 2)
     {
-        return dword_800AB9D4 == 10 ? 2 : 0;
+        return GM_PlayerFrame == 10 ? 2 : 0;
     }
     return 1;
 }

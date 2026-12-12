@@ -1036,7 +1036,7 @@ static void Act(Work *work)
 static void Die(Work *work)
 {
     GM_Camera.zoom = 320;
-    GM_SnakeCamera.rotate2 = work->field_54_vec;
+    GM_SnakeCamera.subject_rotate = work->field_54_vec;
 
     GM_GameStatus &= ~STATE_CAMERA_ACTIVE;
     GM_GameStatus &= ~STATE_TAKING_PHOTO;

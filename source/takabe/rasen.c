@@ -618,8 +618,8 @@ void Rasen_800CB34C()
         GM_Camera.type = 0;
         GV_SubVec3(&GM_Camera.target, &GM_Camera.position, &svec);
         GV_OriginPadSystem(GV_VecDir2(&svec) + 2048);
-        GM_CameraSetBound(&rasen_800C3418, &rasen_800C3420, 0);
-        GM_CameraSetLimit(&rasen_800C3418, &rasen_800C3420, 0);
+        GM_SetCameraBound(&rasen_800C3418, &rasen_800C3420, 0);
+        GM_SetCameraLimit(&rasen_800C3418, &rasen_800C3420, 0);
         GM_Camera.rotate.vy = rasen_800D2C84.field_18;
     }
     else if (rasen_800C340C == 1)

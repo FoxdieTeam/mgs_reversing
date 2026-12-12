@@ -213,10 +213,10 @@ void wolf2_SetCamera(Work *work)
 
     DG_MakeCameraMatrix(DG_Chanl(0), &eye, &center, 320);
 
-    GM_Camera.interp_mode = 0;
+    GM_Camera.mode = 0;
     GM_Camera.zoom = 320;
-    gUnkCameraStruct2.position = eye;
-    gUnkCameraStruct2.target = center;
+    GM_RenderCamera.position = eye;
+    GM_RenderCamera.target = center;
 }
 
 void wolf2_Act(Work *work)

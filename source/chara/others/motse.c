@@ -32,7 +32,7 @@ static void Act(Work *work)
     {
         for (i = 0, elem = work->elems; i < work->n_elems; i++, elem++)
         {
-            if (elem->param1 == dword_800AB9D4)
+            if (elem->param1 == GM_PlayerFrame)
             {
                 GM_SeSetMode(&GM_PlayerControl->mov, elem->sound, GM_SEMODE_BOMB);
                 return;

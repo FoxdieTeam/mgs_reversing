@@ -73,7 +73,7 @@ static void s11g_hind_800D5E54(int arg0, SVECTOR *arg1, int se_id)
     {
         s11g_hind_800D5CD8(&GM_PlayerPosition, arg1, &sp10);
         ang = sp10.vy + 1024;
-        sp10.vy = ang - gUnkCameraStruct2.rotate.vy;
+        sp10.vy = ang - GM_RenderCamera.rotate.vy;
     }
     else
     {
@@ -423,9 +423,9 @@ static void s11g_hind_800D6848(LPHINDACT lpAct)
         lpAct->field_5FC = lpAct->field_60C;
         lpAct->field_4BC = lpAct->field_5FC;
 
-        lpAct->field_62C.vx = gUnkCameraStruct2.position.vx;
-        lpAct->field_62C.vy = gUnkCameraStruct2.position.vy;
-        lpAct->field_62C.vz = gUnkCameraStruct2.position.vz;
+        lpAct->field_62C.vx = GM_RenderCamera.position.vx;
+        lpAct->field_62C.vy = GM_RenderCamera.position.vy;
+        lpAct->field_62C.vz = GM_RenderCamera.position.vz;
         lpAct->nMissileDemoMode2 = 11;
 
         lpAct->move_missile_pos_v = lpAct->field_4BC;
@@ -453,9 +453,9 @@ static void s11g_hind_800D6848(LPHINDACT lpAct)
     case 21:
         s11g_hind_800D62BC(&lpAct->field_5FC, &lpAct->field_60C, 32);
 
-        lpAct->field_62C.vx = gUnkCameraStruct2.position.vx;
-        lpAct->field_62C.vy = gUnkCameraStruct2.position.vy;
-        lpAct->field_62C.vz = gUnkCameraStruct2.position.vz;
+        lpAct->field_62C.vx = GM_RenderCamera.position.vx;
+        lpAct->field_62C.vy = GM_RenderCamera.position.vy;
+        lpAct->field_62C.vz = GM_RenderCamera.position.vz;
         lpAct->nMissileDemoMode2 = 11;
 
         if (lpAct->field_5E4 > 0)
@@ -888,9 +888,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
             NewSpark2(&mat);
         }
 
-        lpAct->field_62C.vx = gUnkCameraStruct2.position.vx;
-        lpAct->field_62C.vy = gUnkCameraStruct2.position.vy;
-        lpAct->field_62C.vz = gUnkCameraStruct2.position.vz;
+        lpAct->field_62C.vx = GM_RenderCamera.position.vx;
+        lpAct->field_62C.vy = GM_RenderCamera.position.vy;
+        lpAct->field_62C.vz = GM_RenderCamera.position.vz;
         lpAct->nMissileDemoMode2 = 12;
 
         if (lpAct->field_5E4 > 0)
@@ -1208,9 +1208,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
                 lpAct->field_920 = lpAct->field_918;
 
                 DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &lpAct->field_908, 320);
-                GM_Camera.interp_mode = 0;
-                gUnkCameraStruct2.position = lpAct->field_918;
-                gUnkCameraStruct2.target = lpAct->field_908;
+                GM_Camera.mode = 0;
+                GM_RenderCamera.position = lpAct->field_918;
+                GM_RenderCamera.target = lpAct->field_908;
                 s11g_hind_800D619C(lpAct, 9);
             }
             else if (lpAct->field_5E4 < 80)
@@ -1222,9 +1222,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
                 lpAct->field_4BC = lpAct->field_5FC;
 
                 DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &lpAct->field_908, 320);
-                GM_Camera.interp_mode = 0;
-                gUnkCameraStruct2.position = lpAct->field_918;
-                gUnkCameraStruct2.target = lpAct->field_908;
+                GM_Camera.mode = 0;
+                GM_RenderCamera.position = lpAct->field_918;
+                GM_RenderCamera.target = lpAct->field_908;
 
                 if (!(GV_Time & 3))
                 {
@@ -1268,9 +1268,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
             DG_SetPos2(&lpAct->field_918, &cam_rot);
             DG_PutVector(&cam_vec, &cam_vec, 1);
             DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &cam_vec, 320);
-            GM_Camera.interp_mode = 0;
-            gUnkCameraStruct2.position = lpAct->field_918;
-            gUnkCameraStruct2.target = lpAct->field_908;
+            GM_Camera.mode = 0;
+            GM_RenderCamera.position = lpAct->field_918;
+            GM_RenderCamera.target = lpAct->field_908;
 
             if (lpAct->field_8EC != -1)
             {
@@ -1322,9 +1322,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
             DG_SetPos2(&lpAct->field_918, &cam_rot);
             DG_PutVector(&cam_vec, &cam_vec, 1);
             DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &cam_vec, (150 - lpAct->field_5E4) * 4 + 320);
-            GM_Camera.interp_mode = 0;
-            gUnkCameraStruct2.position = lpAct->field_918;
-            gUnkCameraStruct2.target = lpAct->field_908;
+            GM_Camera.mode = 0;
+            GM_RenderCamera.position = lpAct->field_918;
+            GM_RenderCamera.target = lpAct->field_908;
             s11g_hind_800D62BC(&lpAct->field_5FC, &lpAct->field_60C, 32);
 
             if (lpAct->field_5E4 == 30)
@@ -1354,9 +1354,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
             DG_SetPos2(&lpAct->field_918, &cam_rot);
             DG_PutVector(&cam_vec, &cam_vec, 1);
             DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &cam_vec, (150 - lpAct->field_5E4) * 6 + 320);
-            GM_Camera.interp_mode = 0;
-            gUnkCameraStruct2.position = lpAct->field_918;
-            gUnkCameraStruct2.target = lpAct->field_908;
+            GM_Camera.mode = 0;
+            GM_RenderCamera.position = lpAct->field_918;
+            GM_RenderCamera.target = lpAct->field_908;
             s11g_hind_800D62BC(&lpAct->field_5FC, &lpAct->field_60C, 32);
 
             lpAct->field_5C8 = 10;
@@ -1385,9 +1385,9 @@ static void s11g_hind_800D7644(LPHINDACT lpAct)
             DG_SetPos2(&lpAct->field_918, &cam_rot);
             DG_PutVector(&cam_vec, &cam_vec, 1);
             DG_MakeCameraMatrix(DG_Chanl(0), &lpAct->field_918, &cam_vec, 1220);
-            GM_Camera.interp_mode = 0;
-            gUnkCameraStruct2.position = lpAct->field_918;
-            gUnkCameraStruct2.target = lpAct->field_908;
+            GM_Camera.mode = 0;
+            GM_RenderCamera.position = lpAct->field_918;
+            GM_RenderCamera.target = lpAct->field_908;
         }
         else
         {
@@ -2255,7 +2255,7 @@ void s11g_hind_800DAAC8(LPHINDACT lpAct)
             lpAct->field_5FC.vy = 20000;
         }
 
-        if (gUnkCameraStruct2.position.vy < 10000)
+        if (GM_RenderCamera.position.vy < 10000)
         {
             if (lpAct->field_93C == 0)
             {
@@ -2281,9 +2281,9 @@ void s11g_hind_800DAAC8(LPHINDACT lpAct)
 
     if (GM_GameStatus & STATE_CAM_CHANGE)
     {
-        pos.vx = (gUnkCameraStruct2.position.vx * 31 + lpAct->field_4BC.vx) / 32;
-        pos.vy = gUnkCameraStruct2.position.vy;
-        pos.vz = (gUnkCameraStruct2.position.vz * 31 + lpAct->field_4BC.vz) / 32;
+        pos.vx = (GM_RenderCamera.position.vx * 31 + lpAct->field_4BC.vx) / 32;
+        pos.vy = GM_RenderCamera.position.vy;
+        pos.vz = (GM_RenderCamera.position.vz * 31 + lpAct->field_4BC.vz) / 32;
     }
     else
     {

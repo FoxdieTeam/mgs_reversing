@@ -564,9 +564,9 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
 
     if (GM_GameStatus & STATE_BEHIND_CAMERA)
     {
-        pos.vx = (gUnkCameraStruct2.position.vx * 7 + lpAct->field_4BC.vx) / 8;
-        pos.vy = gUnkCameraStruct2.position.vy;
-        pos.vz = (gUnkCameraStruct2.position.vz * 7 + lpAct->field_4BC.vz) / 8;
+        pos.vx = (GM_RenderCamera.position.vx * 7 + lpAct->field_4BC.vx) / 8;
+        pos.vy = GM_RenderCamera.position.vy;
+        pos.vz = (GM_RenderCamera.position.vz * 7 + lpAct->field_4BC.vz) / 8;
     }
     else
     {

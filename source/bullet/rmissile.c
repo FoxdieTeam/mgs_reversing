@@ -48,39 +48,39 @@ extern int              dword_8009F604;
 
 typedef struct _Work
 {
-    GV_ACT          actor;
-    CONTROL         control;
-    OBJECT_NO_ROTS  object;
-    MATRIX          light[2];
-    SVECTOR         field_100_svector;  // work->control.mov
-    SVECTOR         field_108_svector;  // work->control.mov
-    char            field_110;
-    char            boost_delay;
-    char            field_112;
-    char            fpv_mode;
-    char            hud_delay;
-    char            field_115;
-    char            field_116;
-    char            field_117;
-    short           field_118;
-    short           speed;
-    int             field_11C;
-    TARGET          target;
-    short           enemy_time;
-    short           cam_interp;
-    SVECTOR         cam_pos;
-    POLY_F4        *fuel_bar[2];
-    GM_CameraSystemWork       saved_camera;
-    GM_SnakeCameraWork saved_camera_unk;
-    CAMERA          saved_camera_list[8];
-    int             saved_camera_track;
-    SVECTOR         saved_camera_rotate;
-    int             saved_camera_event;
-    DG_PRIM        *flame;
-    DG_TEX         *flame_tex;
-    char            field_2E0_pad[4];
-    SVECTOR         flame_vec[8];
-    int             flame_delay;
+    GV_ACT              actor;
+    CONTROL             control;
+    OBJECT_NO_ROTS      object;
+    MATRIX              light[2];
+    SVECTOR             field_100_svector;  // work->control.mov
+    SVECTOR             field_108_svector;  // work->control.mov
+    char                field_110;
+    char                boost_delay;
+    char                field_112;
+    char                fpv_mode;
+    char                hud_delay;
+    char                field_115;
+    char                field_116;
+    char                field_117;
+    short               field_118;
+    short               speed;
+    int                 field_11C;
+    TARGET              target;
+    short               enemy_time;
+    short               cam_interp;
+    SVECTOR             cam_pos;
+    POLY_F4            *fuel_bar[2];
+    GM_CameraSystemWork saved_camera;
+    GM_SnakeCameraWork  saved_camera_unk;
+    GM_EventCamera      saved_camera_list[8];
+    int                 saved_camera_track;
+    SVECTOR             saved_camera_rotate;
+    int                 saved_camera_event;
+    DG_PRIM            *flame;
+    DG_TEX             *flame_tex;
+    char                field_2E0_pad[4];
+    SVECTOR             flame_vec[8];
+    int                 flame_delay;
 } Work;
 
 /*---------------------------------------------------------------------------*/
@@ -116,7 +116,7 @@ static void ResetCameraState(Work *work)
     GM_CameraTrackSave = work->saved_camera_track;
     GM_event_camera_flag = work->saved_camera_event;
 
-    sub_800309B4(2, 30);
+    GM_SetCameraInterpMode(2, 30);
     GM_CameraEventReset();
 }
 
@@ -254,9 +254,9 @@ static void rmissile_act_helper_8006BD24(Work *work, int pad_status)
     {
         SetFirstPersonView(work);
 
-        GM_SnakeCamera.rotate2.vx = 0;
-        GM_SnakeCamera.rotate2.vy = work->control.rot.vy;
-        GM_SnakeCamera.rotate2.vz = 0;
+        GM_SnakeCamera.subject_rotate.vx = 0;
+        GM_SnakeCamera.subject_rotate.vy = work->control.rot.vy;
+        GM_SnakeCamera.subject_rotate.vz = 0;
 
         DG_InvisibleObjs(work->object.objs);
 

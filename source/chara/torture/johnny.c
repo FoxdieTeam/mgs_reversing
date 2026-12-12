@@ -2309,15 +2309,15 @@ static void Johnny_800C7BF8(Work *work, int action)
         GM_SnakeCamera.position = GM_PlayerPosition;
         GM_SnakeCamera.position.vy += 500;
 
-        GM_SnakeCamera.rotate2.vz = 0;
-        GM_SnakeCamera.rotate2.vx = 0;
+        GM_SnakeCamera.subject_rotate.vz = 0;
+        GM_SnakeCamera.subject_rotate.vx = 0;
 
         campos.vx = 5500;
         campos.vz = 750;
         campos.vy = 0;
 
         GV_SubVec3(&campos, &GM_PlayerPosition, &diff);
-        GM_SnakeCamera.rotate2.vy = GV_VecDir2(&diff);
+        GM_SnakeCamera.subject_rotate.vy = GV_VecDir2(&diff);
 
         if (work->unkB4C == 2)
         {
@@ -2416,9 +2416,9 @@ static void Johnny_800C7F78(Work *work, int action)
 
     GV_SubVec3(&GM_PlayerPosition, &GM_SnakeCamera.position, &diff);
 
-    GM_SnakeCamera.rotate2.vx = 320;
-    GM_SnakeCamera.rotate2.vz = 0;
-    GM_SnakeCamera.rotate2.vy = GV_VecDir2(&diff);
+    GM_SnakeCamera.subject_rotate.vx = 320;
+    GM_SnakeCamera.subject_rotate.vz = 0;
+    GM_SnakeCamera.subject_rotate.vy = GV_VecDir2(&diff);
 
     if (work->unkB1C & 0x4000000)
     {

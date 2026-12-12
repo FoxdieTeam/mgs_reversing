@@ -145,10 +145,10 @@ void s11g_11g_demo_800CB67C(SVECTOR *vec, SVECTOR *pos, int len)
 void s11g_11g_demo_800CB764(Work *work)
 {    
     DG_MakeCameraMatrix(DG_Chanl(0), &work->f3B54, &work->calc_f, 320);
-    GM_Camera.interp_mode = 0;
+    GM_Camera.mode = 0;
     GM_Camera.zoom = 320;
-    gUnkCameraStruct2.position = work->f3B54;
-    gUnkCameraStruct2.target = work->calc_f;
+    GM_RenderCamera.position = work->f3B54;
+    GM_RenderCamera.target = work->calc_f;
 }
 
 void s11g_11g_demo_800CB7FC(void)

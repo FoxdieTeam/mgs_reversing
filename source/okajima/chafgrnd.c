@@ -171,14 +171,14 @@ static void Act(Work* work)
     {
         work->field_24 = 1;
 
-        CalcParticlePosition(&gUnkCameraStruct2.position, &gUnkCameraStruct2.target, &sp18);
+        CalcParticlePosition(&GM_RenderCamera.position, &GM_RenderCamera.target, &sp18);
 
         pVec = (SVECTOR *)getScratchAddr(0);
         pVec->vx = 0;
         pVec->vy = 0;
         pVec->vz = 2000;
 
-        DG_SetPos2(&gUnkCameraStruct2.position, &sp18);
+        DG_SetPos2(&GM_RenderCamera.position, &sp18);
         DG_PutVector(pVec, pVec, 1);
 
         sp20 = 1;
@@ -195,7 +195,7 @@ static void Act(Work* work)
     {
         if (work->field_a40[i])
         {
-            *var_s7 = gUnkCameraStruct2.position;
+            *var_s7 = GM_RenderCamera.position;
             continue;
         }
 

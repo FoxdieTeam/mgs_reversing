@@ -5,142 +5,163 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "game/vibrate.h"
-#include "okajima/blood.h"
+#include "chara/snake/shadow.h" // for NewHumanShadow
+#include "game/vibrate.h"       // for NewPadVibration
+#include "okajima/blood.h"      // for NewBlood
 
-typedef struct _Work
-{
-    GV_ACT      actor;
-    CONTROL     control;
-    OBJECT      object;
-    char        pad_obj[0x186 - 0x9C - sizeof(OBJECT)];
-    short       field_186;
-    char        pad2b[0x7DC - 0x186 - sizeof(short)];
-    DG_PRIM    *field_7DC;
-    char        pad2c[0x800 - 0x7DC - sizeof(DG_PRIM *)];
-    void       *field_800;
-    TARGET     *target;
-    char        pad3a0[0x810 - 0x804 - sizeof(TARGET *)];
-    DG_PRIM    *field_810;
-    char        pad3a1[0xA14 - 0x810 - sizeof(DG_PRIM *)];
-    DG_PRIM    *field_A14;
-    char        pad3a2[0xEA0 - 0xA14 - sizeof(DG_PRIM *)];
-    int         field_EA0;
-    short      *field_EA4;
-    GV_PAD     *pad;
-    int         field_EAC;
-    int         field_EB0;
-    int         field_EB4;
-    int         field_EB8;
-    char        pad3c0[0xEBC - 0xEB8 - sizeof(int)];
-    short       field_EBC;
-    short       field_EBE;
-    char        pad3c[0xEC8 - 0xEBC - sizeof(short) * 2];
-    int         field_EC8;
-    int         field_ECC;
-    int         field_ED0;
-    int         field_ED4;
-    int         field_ED8;
-    int         field_EDC;
-    int         field_EE0;
-    int         field_EE4;
-    int         field_EE8;
-    int         field_EEC;
-    int         field_EF0;
-    int         field_EF4;
-    int         field_EF8;
-    int         field_EFC;
-    int         field_F00;
-    int         field_F04;
-    int         field_F08;
-    int         field_F0C;
-    int         field_F10;
-    int         field_F14;
-    int         field_F18;
-    int         field_F1C;
-    int         field_F20;
-    int         field_F24;
-    int         field_F28;
-    int         field_F2C;
-    int         field_F30;
-    int         field_F34;
-    int         field_F38;
-    int         field_F3C;
-    char        pad3d00a[0xF44 - 0xF3C - sizeof(int)];
-    short       field_F44;
-    char        pad3d00b[0xF50 - 0xF44 - sizeof(short)];
-    SVECTOR     field_F50;
-    SVECTOR     field_F58;
-    char        pad3d01[0xF60 - 0xF58 - sizeof(SVECTOR)];
-    int         field_F60;
-    int         field_F64;
-    int         field_F68;
-    char        pad3d1[0xF6C - 0xF68 - sizeof(int)];
-    int         field_F6C;
-    int         field_F70;
-    int         field_F74;
-    int         field_F78;
-    int         field_F7C;
-    char        pad5[0xF84 - 0xF7C - sizeof(int)];
-    short       field_F84;
-    short       field_F86;
-    short       field_F88;
-    char        pad6a0[0xF8C - 0xF88 - sizeof(short)];
-    short       field_F8C;
-    short       field_F8E;
-    char        pad6a1[0xF94 - 0xF8E - sizeof(short)];
-    short       field_F94;
-    short       field_F96;
-    short       field_F98;
-    char        pad6a3[0xF9C - 0xF98 - sizeof(short)];
-    int         field_F9C;
-    int         field_FA0;
-    int         field_FA4[16];
-    SVECTOR     field_FE4[16];
-    char        pad6a4[0x107C - 0xFE4 - sizeof(SVECTOR) * 16];
-    int         field_107C[3];
-    int         field_1088[4];
-} Work;
+/*---------------------------------------------------------------------------*/
+
+#define MOTION_DATA GV_StrCode( "sne_11d" )
+#define BODY_DATA   GV_StrCode( "snake" )
 
 #define TARGET_FLAG ( TARGET_AVAIL | TARGET_POWER | TARGET_SEEK )
+#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                    | DG_FLAG_GBOUND )
 
-static u_char s11d_dword_800C32B4[] = { 0x7F, 0x01, 0x00, 0x00 };
-static u_char s11d_dword_800C32B8[] = { 0xD2, 0x02, 0x00, 0x00 };
-static SVECTOR s11d_dword_800C32BC = { 0, 0, 100 };
-static SVECTOR s11d_dword_800C32C4 = { -1024, 0, 0 };
-static SVECTOR target_size = { 300, 900, 300 };
+typedef struct _RopeAxis {
+    int speed;
+    int saved_angle;
+    int dir;
+    int step;
+    int f10;
+    int dx;
+    int dz;
+    int angle;
+    int f20;
+    int f24;
+    int f28;
+    int f2C;
+    int target;
+    short *pos;
+    short *rot;
+} RopeAxis;
 
-extern int s11d_dword_800D1F7C;
-extern int s11d_dword_800D1F80;
-extern int s11d_dword_800D1F84;
+struct _Work;
 
-extern const char s11d_aTosi_800D1D5C[]; // "to_s11i"
+typedef void (*ACTION)(struct _Work *, int);
+
+typedef struct _Work {
+    GV_ACT         actor;
+    CONTROL        control;
+    OBJECT         body;
+    MOTION_CONTROL m_ctrl;
+    MOTION_SEGMENT m_segs1[17];
+    MOTION_SEGMENT m_segs2[17];
+    SVECTOR        rots[16];
+    SVECTOR        adjust[16];
+
+    char           pad_798[4];
+
+    MATRIX         light[2];
+    DG_PRIM       *prim;
+
+    char           pad2c[0x20];
+
+    void          *shadow;
+    TARGET        *target;
+    SVECTOR        field_808;
+    DG_PRIM       *field_810;
+
+    char           pad3a1[0x200];
+
+    DG_PRIM       *field_A14;
+
+    char           pad3a2[0x488];
+
+    int            field_EA0;
+    short         *field_EA4;
+    GV_PAD        *pad;
+    ACTION         action;
+    int            time;
+    int            field_EB4;
+    int            field_EB8;
+    short          field_EBC;
+    short          field_EBE;
+
+    char           pad3c[0x8];
+
+    RopeAxis       axis[2];
+    int            field_F40;
+    short          field_F44;
+
+    char           pad3d00b[0x2];
+
+    int            field_F48;
+    int            field_F4C;
+    SVECTOR        field_F50;
+    SVECTOR        field_F58;
+    int            field_F60;
+    int            field_F64;
+    int            field_F68;
+    int            field_F6C;
+    int            field_F70;
+    int            field_F74;
+    int            field_F78;
+    int            field_F7C;
+
+    char           pad5[0x4];
+
+    SVECTOR        field_F84[3];
+    int            field_F9C;
+    int            field_FA0;
+    int            field_FA4[16];
+    SVECTOR        field_FE4[16];
+
+    char           pad6a4[0x14];
+
+    int            end_proc;
+    int            field_107C[3];
+    int            field_1088[4];
+} Work;
 
 extern void TortureInfoKill(void);
 
-extern void s11d_rope_800C44A4(Work *work);
-extern void s11d_rope_800C44F0(Work *work);
-extern void s11d_rope_800C4574(Work *work);
-extern void s11d_rope_800C45F8(Work *work);
-extern void s11d_rope_800C4648(Work *work);
-extern void s11d_rope_800C481C(Work *work);
-extern void s11d_rope_800C48EC(Work *work);
-extern void s11d_rope_800C4B78(Work *work);
-extern void s11d_rope_800C4ECC(Work *work);
-extern void s11d_rope_800C502C(Work *work);
-extern void s11d_rope_800C5348(Work *work);
-extern void s11d_rope_800C5410(void);
-extern void s11d_rope_800C5B10(Work *work);
-extern void s11d_rope_800C5E74(Work *work);
-extern void s11d_rope_800C6478(Work *work);
-extern void s11d_rope_800C650C(void);
-extern void s11d_rope_800C6834(Work *work);
+extern const char s11d_aTosi_800D1D5C[]; // "to_s11i"
 
-extern void s11d_rope_800C7138(Work *work);
-extern void s11d_rope_800C766C(Work *work);
-extern void s11d_rope_800C8364(Work *work);
-extern void s11d_rope_800C868C(Work *work);
-extern int  s11d_rope_800C91AC(Work *work, int arg1, int arg2);
+extern u_char s11d_dword_800C328C[];
+extern u_char s11d_dword_800C3290[];
+
+void s11d_rope_800C44A4(Work *work);
+void s11d_rope_800C44F0(Work *work);
+void s11d_rope_800C4574(Work *work);
+void s11d_rope_800C45F8(Work *work);
+void s11d_rope_800C4648(Work *work);
+void s11d_rope_800C481C(Work *work);
+void s11d_rope_800C48EC(Work *work);
+void s11d_rope_800C4B78(Work *work);
+void s11d_rope_800C4ECC(Work *work);
+void s11d_rope_800C502C(Work *work);
+void s11d_rope_800C5348(Work *work);
+void s11d_rope_800C5410(void);
+void s11d_rope_800C5B10(Work *work);
+void s11d_rope_800C5E74(Work *work);
+void s11d_rope_800C6478(Work *work);
+void s11d_rope_800C650C(void);
+void s11d_rope_800C6834(Work *work, int time);
+void s11d_rope_800C7138(Work *work, int time);
+void s11d_rope_800C766C(Work *work, int time);
+void s11d_rope_800C8364(Work *work);
+void s11d_rope_800C868C(Work *work);
+void s11d_rope_800C6CD4(Work *work, int time);
+void s11d_rope_800C7530(Work *work, int time);
+void s11d_rope_800C7EC4(Work *work, int time);
+void s11d_rope_800C7F8C(Work *work, int time);
+void s11d_rope_800C7320(Work *work, int time);
+void s11d_rope_800C6F28(Work *work, int time);
+
+static u_char s11d_dword_800C32B4[] = {127, 1, 0, 0};
+static u_char s11d_dword_800C32B8[] = {210, 2, 0, 0};
+
+static SVECTOR BloodPos = {0, 0, 100};
+static SVECTOR BloodRot = {-1024, 0, 0};
+static SVECTOR TargetSize = {300, 900, 300};
+
+int SECTION(".bss") s11d_dword_800D1F78;
+short SECTION(".bss") s11d_dword_800D1F7C[2];
+short SECTION(".bss") s11d_dword_800D1F80[2];
+int SECTION(".bss") s11d_dword_800D1F84;
+
+/*---------------------------------------------------------------------------*/
 
 int s11d_rope_800C3D50(CONTROL *control, int arg1)
 {
@@ -155,16 +176,19 @@ int s11d_rope_800C3D50(CONTROL *control, int arg1)
     if (control->vecs[0].vx != 0)
     {
         arg1--;
+
         if (arg1 == 1)
         {
             control->vecs[0] = control->vecs[1];
             control->segs[0] = control->segs[1];
+
             if (control->vecs[0].vx != 0)
             {
                 arg1 = 0;
             }
         }
     }
+
     return arg1;
 }
 
@@ -234,7 +258,7 @@ void s11d_rope_800C4404(Work *work)
     {
         return;
     }
-    if (work->field_EAC == (int)s11d_rope_800C7138)
+    if (work->action == s11d_rope_800C7138)
     {
         return;
     }
@@ -277,7 +301,7 @@ void s11d_rope_800C44A4(Work *work)
     {
         return;
     }
-    if (work->field_EA4[2] > work->field_F88)
+    if (work->field_EA4[2] > work->field_F84[0].vz)
     {
         work->field_F74 = flag | 2;
     }
@@ -291,14 +315,14 @@ void s11d_rope_800C44F0(Work *work)
         {
             if (GM_Camera.first_person == 0 && --work->field_F78 == 0)
             {
-                DG_VisibleObjs(work->object.objs);
+                DG_VisibleObjs(work->body.objs);
             }
         }
         else
         {
             if (GM_Camera.first_person != 0 && ++work->field_F78 == 0)
             {
-                DG_InvisibleObjs(work->object.objs);
+                DG_InvisibleObjs(work->body.objs);
             }
         }
     }
@@ -355,8 +379,8 @@ void s11d_rope_800C45F8(Work *work)
 
 void s11d_rope_800C481C(Work *work)
 {
-    GM_SnakeCamera.rotate.vy = work->field_EDC / 48 + 2048;
-    GM_CameraSetRotation(&GM_SnakeCamera.rotate);
+    GM_SnakeCamera.rotate.vy = work->axis[0].dx / 48 + 2048;
+    GM_SetCameraRotate(&GM_SnakeCamera.rotate);
 }
 
 void s11d_rope_800C486C(Work *work)
@@ -453,7 +477,7 @@ void s11d_rope_800C4ECC(Work *work)
             work->field_F70 = flags | 0x1000;
             work->field_F78 = -4;
             GM_Camera.first_person = 1;
-            work->field_F50 = GM_SnakeCamera.rotate2;
+            work->field_F50 = GM_SnakeCamera.subject_rotate;
         }
     }
     else
@@ -618,48 +642,50 @@ void s11d_rope_800C54CC(Work *work)
 
 void s11d_rope_800C5538(Work *work)
 {
-    int *cluster1 = &work->field_EC8;  /* offsets EC8..EF4 */
-    int *cluster2 = &work->field_F04;  /* offsets F04..F30 */
+    RopeAxis *axis1;
+    RopeAxis *axis2;
 
-    cluster2[1]  = 0;  /* field_F08 */
-    cluster1[1]  = 0;  /* field_ECC */
-    cluster1[8]  = 0;  /* field_EE8 */
-    cluster1[4]  = 0;  /* field_ED8 */
-    cluster1[2]  = 0;  /* field_ED0 */
-    cluster1[0]  = 0;  /* field_EC8 */
-    cluster2[8]  = 0;  /* field_F24 */
-    cluster2[4]  = 0;  /* field_F14 */
-    cluster2[2]  = 0;  /* field_F0C */
-    cluster2[0]  = 0;  /* field_F04 */
-    cluster1[11] = 0;  /* field_EF4 */
-    cluster1[10] = 0;  /* field_EF0 */
-    cluster1[9]  = 0;  /* field_EEC */
-    cluster2[11] = 0;  /* field_F30 */
-    cluster2[10] = 0;  /* field_F2C */
-    cluster2[9]  = 0;  /* field_F28 */
+    axis1 = &work->axis[0];
+    axis2 = &work->axis[1];
+
+    axis2->saved_angle = 0;
+    axis1->saved_angle = 0;
+    axis1->f20 = 0;
+    axis1->f10 = 0;
+    axis1->dir = 0;
+    axis1->speed = 0;
+    axis2->f20 = 0;
+    axis2->f10 = 0;
+    axis2->dir = 0;
+    axis2->speed = 0;
+    axis1->f2C = 0;
+    axis1->f28 = 0;
+    axis1->f24 = 0;
+    axis2->f2C = 0;
+    axis2->f28 = 0;
+    axis2->f24 = 0;
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C5584.s")
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C5B10.s")
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C5E74.s")
 
-void s11d_rope_800C61D8(Work *work, int index)
+void s11d_rope_800C61D8(Work *work, int unit)
 {
-    MATRIX *mat;
-    MATRIX  sp10;
+    MATRIX *world;
+    MATRIX local;
 
-    mat = &work->object.objs->objs[index].world;
-
-    DG_SetPos(mat);
-    DG_MovePos(&s11d_dword_800C32BC);
-    DG_RotatePos(&s11d_dword_800C32C4);
-    ReadRotMatrix(&sp10);
-    NewBlood(&sp10, 1);
+    world = &work->body.objs->objs[unit].world;
+    DG_SetPos(world);
+    DG_MovePos(&BloodPos);
+    DG_RotatePos(&BloodRot);
+    ReadRotMatrix(&local);
+    NewBlood(&local, 1);
 }
 
 void s11d_rope_800C6240(Work *work)
 {
-    work->control.turn.vy = 0x800;
+    work->control.turn.vy = 2048;
     work->control.rot.vz = 0;
     work->control.rot.vx = 0;
     work->field_F70 &= ~0x80;
@@ -667,22 +693,24 @@ void s11d_rope_800C6240(Work *work)
 
 void s11d_rope_800C6264(Work *work)
 {
-    int *cluster = &work->field_EC8;   /* [0]=EC8 [1]=ECC [2]=ED0 [5]=EDC [7]=EE4 */
-    int  val = cluster[7];
+    RopeAxis *axis = &work->axis[0];
+    int  val = axis->angle;
     int  abs_val = (val < 0) ? -val : val;
     int  flag;
 
-    if (abs_val < 0x21)
+
+    if (abs_val <= 32)
     {
         return;
     }
 
-    cluster[2] = (cluster[5] > 0) ? -1 : 1;
-    cluster[0] = 0x18;
-    cluster[1] = cluster[7];
+    axis->dir = (axis->dx > 0) ? -1 : 1;
+    axis->speed = 0x18;
+    axis->saved_angle = axis->angle;
     work->field_F60 = -8;
     flag = work->field_F74 | 0x100;
     work->field_F74 = flag;
+
     if (flag & 0x1000)
     {
         work->field_F64 = -8;
@@ -691,18 +719,24 @@ void s11d_rope_800C6264(Work *work)
 
 void s11d_rope_800C62E0(Work *work)
 {
-    int *p_F04 = &work->field_F04;
+    RopeAxis *axis;
+
+    axis = &work->axis[1];
 
     if (work->field_F74 & 0x4000)
     {
         return;
     }
-    p_F04[2] = (work->field_F74 & 0x10) ? 1 : -1;
-    p_F04[0] = 0x30;
+
+    axis->dir = (work->field_F74 & 0x10) ? 1 : -1;
+    axis->speed = 48;
     work->field_F74 |= 0x200;
-    p_F04[1] = p_F04[7];
+    axis->saved_angle = axis->angle;
+
+
     work->field_F60 = -8;
     work->field_F68 = -8;
+
     if (work->field_F74 & 0x1000)
     {
         work->field_F64 = -8;
@@ -741,41 +775,42 @@ void s11d_rope_800C650C(void)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C6544.s")
+void s11d_rope_800C6544(Work *work, int time);
+
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C6834.s")
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C697C.s")
 
-extern void s11d_rope_800C6CD4(Work *work);
-extern void s11d_rope_800C7530(Work *work, int arg1);
-void s11d_rope_800C6B18(Work *work, int arg1)
+void s11d_rope_800C6B18(Work *work, int time)
 {
-    if (arg1 == 0)
+    if (time == 0)
     {
         work->field_F74 |= 0x10000;
-        work->field_F70 = (work->field_F70 & ~0xFF) | 1;
 
-    if (work->object.action != 7)
+        work->field_F70 &= ~0xFF;
+        work->field_F70 |= 0x1;
+
+        if (work->body.action != 7)
        {
-            GM_ConfigObjectAction(&work->object, 7, 0, 4);
+            GM_ConfigObjectAction(&work->body, 7, 0, 4);
         }
 
         work->field_EB8 = 0;
         work->field_EB4 = 0;
-
-        work->target->size.vy = 0xC8;
-        work->control.turn.vy  = 0x800;
-        work->field_F44 = 0x1C2;
+        work->target->size.vy = 200;
+        work->control.turn.vy = 2048;
+        work->field_F44 = 450;
     }
 
-    if (arg1 < 4)
+    if (time < 4)
     {
-        (work->field_EBC)++;
-        work->control.step.vy += 0x50;
+        work->field_EBC++;
+        work->control.step.vy += 80;
     }
 
-    if (work->object.is_end != 0)
+    if (work->body.is_end != 0)
     {
-        work->field_EAC = (int)s11d_rope_800C6CD4;
-        work->field_EB0 = 0;
+        work->action = s11d_rope_800C6CD4;
+        work->time = 0;
         work->field_EBE = 0;
         work->field_EBC = 0;
         return;
@@ -784,69 +819,456 @@ void s11d_rope_800C6B18(Work *work, int arg1)
     if (!(work->pad->status & PAD_CIRCLE))
     {
         work->field_F68 = -4;
-        if (work->field_EBC >= 5)
+
+        if (work->field_EBC > 4)
         {
             work->field_EBC = 4;
         }
+
         work->field_EBE = 1;
     }
 
     if (work->field_EBE == 1)
     {
-        int ebc;
+        work->control.step.vy -= 80;
 
-        work->control.step.vy -= 0x50;
-        ebc = (unsigned short)work->field_EBC - 1;
-        work->field_EBC = ebc;
-
-        if ((short)ebc == 0)
+        if (--work->field_EBC == 0)
         {
-            work->target->size.vy = 0x384;
+            work->target->size.vy = 900;
 
-            if ( work->field_F74 & 0x2000)
+            if (work->field_F74 & 0x2000)
             {
-                GM_SeSetMode(&work->control.mov, 0xb2, 1);
+                GM_SeSetMode(&work->control.mov, 178, 1);
                 s11d_rope_800C650C();
-                work->field_EAC = (int)s11d_rope_800C6834;
+                work->action = s11d_rope_800C6834;
+                work->time = 0;
+                work->field_EBE = 0;
+                work->field_EBC = 0;
             }
             else
             {
-                work->field_EAC = (int)s11d_rope_800C7530;
+                work->action = s11d_rope_800C7530;
+                work->time = 0;
+                work->field_EBE = 0;
+                work->field_EBC = 0;
+            }
+        }
+    }
+
+    work->control.step.vz -= 108;
+}
+
+void s11d_rope_800C6CD4(Work *work, int time)
+{
+    int up;
+    int down;
+    int mask_up = PAD_UP;
+    int mask_down = PAD_DOWN;
+
+    if (time == 0)
+    {
+        if (work->body.action != 8)
+        {
+            GM_ConfigObjectAction(&work->body, 8, 0, 4);
+        }
+        work->field_EB8 = 0;
+        work->field_EB4 = 0;
+        work->field_F74 |= 0x10000;
+        work->target->size.vy = 0xC8;
+        work->control.turn.vy = 0x800;
+        work->field_EBC = 4;
+        work->field_F44 = 0x1C2;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        work->target->size.vy = 0x384;
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        work->field_F74 &= 0xFFBFFFFF;
+        return;
+    }
+
+    up = work->field_F74;
+    if (up & 0x1000)
+    {
+        up = 0;
+    }
+    else
+    {
+        up = (work->pad->status & mask_up) != 0;
+    }
+    if (up)
+    {
+        work->target->size.vy = 0x384;
+        work->action = s11d_rope_800C7138;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    down = work->field_F74;
+    if (down & 0x2000)
+    {
+        down = 0;
+    }
+    else
+    {
+        down = (work->pad->status & mask_down) != 0;
+    }
+    if (down)
+    {
+        work->target->size.vy = 0x384;
+        work->action = s11d_rope_800C7320;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C52F0(work))
+    {
+        work->target->size.vy = 0x384;
+        work->action = s11d_rope_800C6F28;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (!(work->pad->status & PAD_CIRCLE))
+    {
+        work->field_F68 = -4;
+        work->field_EBE = 1;
+    }
+
+    if (work->field_EBE == 1)
+    {
+        work->field_EBC--;
+        if (work->field_EBC == 0)
+        {
+            work->target->size.vy = 0x384;
+
+            if (work->field_F74 & 0x2000)
+            {
+                GM_SeSetMode(&work->control.mov, 0xb2, 1);
+                s11d_rope_800C650C();
+                work->action = s11d_rope_800C6834;
+            }
+            else
+            {
+                work->action = s11d_rope_800C7530;
             }
 
-            work->field_EB0 = 0;
+            work->time = 0;
             work->field_EBE = 0;
             work->field_EBC = 0;
         }
     }
 
-work->control.step.vz -= 0x6C;
+    work->control.step.vz -= 0x6C;
 }
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C6CD4.s")
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C6F28.s")
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C7138.s")
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C7320.s")
 
-void s11d_rope_800C7530(Work *work, int arg1)
+void s11d_rope_800C6F28(Work *work, int time)
 {
-    void *state_fn;
+    SVECTOR pos;
+    int     dir;
+    int     action;
+    int     outside;
+    int     pad;
+    int     dx;
 
-    if (arg1 == 0)
+    dir = work->field_EB4;
+
+    if (time == 0)
+    {
+        work->field_F74 |= 0x10000;
+        work->field_F70 = (work->field_F70 & ~0xFF) | 0x10;
+        action = 3;
+        if (dir == 1)
+        {
+            action = 2;
+        }
+        if (work->body.action != action)
+        {
+            GM_ConfigObjectAction(&work->body, action, 0, 4);
+        }
+        work->field_F44 = 0x1C2;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (!s11d_rope_800C52F0(work))
+    {
+        if (work->field_F74 & 0x2000)
+        {
+            GM_SeSetMode(&work->control.mov, 0xb2, 1);
+            s11d_rope_800C650C();
+            work->action = s11d_rope_800C6834;
+        }
+        else
+        {
+            work->action = s11d_rope_800C6CD4;
+        }
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    dir = work->field_EB4;
+    action = 3;
+    if (dir == 1)
+    {
+        action = 2;
+    }
+    if (work->body.action != action)
+    {
+        GM_ConfigObjectAction(&work->body, action, 0, 4);
+    }
+
+    if (!(work->pad->status & PAD_CIRCLE))
+    {
+        work->action = s11d_rope_800C7530;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (!(work->field_F74 & 0x1000))
+    {
+        dx = dir * 64;
+        pos.vx = work->control.mov.vx + dx;
+        if (pos.vx < work->field_F84[0].vx || work->field_F84[1].vx < pos.vx)
+        {
+            outside = 1;
+        }
+        else
+        {
+            outside = 0;
+        }
+        if (!outside)
+        {
+            work->control.step.vx += dx;
+            work->control.step.vz -= 0x6C;
+            pad = work->pad->status;
+            if (pad & PAD_UP)
+            {
+                work->control.step.vy += 12;
+            }
+            else if (pad & PAD_DOWN)
+            {
+                work->control.step.vy -= 12;
+            }
+        }
+    }
+}
+
+void s11d_rope_800C7138(Work *work, int time)
+{
+    int up;
+    int mask = PAD_UP;
+    int dir;
+    int angle;
+    int scale;
+
+    if (time == 0)
+    {
+        work->field_F74 |= 0x10000;
+        work->field_F70 = (work->field_F70 & ~0xFF) | 0x20;
+        if (work->body.action != 0x10)
+        {
+            GM_ConfigObjectAction(&work->body, 0x10, 0, 4);
+        }
+        work->field_F44 = 0;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C52F0(work))
+    {
+        work->action = s11d_rope_800C6F28;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    up = work->field_F74;
+    if (up & 0x1000)
+    {
+        up = 0;
+    }
+    else
+    {
+        up = (work->pad->status & mask) != 0;
+    }
+    if (!up)
+    {
+        work->action = s11d_rope_800C6CD4;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (!(work->pad->status & PAD_CIRCLE))
+    {
+        if (work->field_F74 & 0x2000)
+        {
+            GM_SeSetMode(&work->control.mov, 0xb2, 1);
+            s11d_rope_800C650C();
+            work->action = s11d_rope_800C6834;
+        }
+        else
+        {
+            work->action = s11d_rope_800C7530;
+        }
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    dir = work->axis[0].dir;
+    angle = work->axis[0].angle;
+    scale = 12;
+    if (work->field_F40 > 0x2710)
+    {
+        work->control.step.vx += dir * scale * rsin(angle) / 4096;
+        work->control.step.vy += rcos(angle) * scale / 4096;
+    }
+    work->control.step.vz -= 0x6C;
+}
+
+void s11d_rope_800C7320(Work *work, int time)
+{
+    int down;
+    int mask = PAD_DOWN;
+    int dir;
+    int angle;
+    int scale;
+
+    if (time == 0)
+    {
+        work->field_F74 |= 0x10000;
+        work->field_F70 = (work->field_F70 & ~0xFF) | 0x20;
+        if (work->body.action != 0x11)
+        {
+            GM_ConfigObjectAction(&work->body, 0x11, 0, 4);
+        }
+        work->field_F44 = 0;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C52F0(work))
+    {
+        work->action = s11d_rope_800C6F28;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    down = work->field_F74;
+    if (down & 0x2000)
+    {
+        down = 0;
+    }
+    else
+    {
+        down = (work->pad->status & mask) != 0;
+    }
+
+    if (!down)
+    {
+        if (work->field_F74 & 0x2000)
+        {
+            GM_SeSetMode(&work->control.mov, 0xb2, 1);
+            s11d_rope_800C650C();
+            work->action = s11d_rope_800C6834;
+        }
+        else
+        {
+            work->action = s11d_rope_800C6CD4;
+        }
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (!(work->pad->status & PAD_CIRCLE))
+    {
+        if (s11d_rope_800C4DE0(work))
+        {
+            work->target->size.vy = 0x384;
+            work->action = s11d_rope_800C766C;
+        }
+        else
+        {
+            work->action = s11d_rope_800C7530;
+        }
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    angle = work->axis[0].angle / 2;
+    dir = work->axis[0].dir;
+    scale = 12;
+    work->control.step.vx += dir * scale * rsin(angle) / 4096;
+    work->control.step.vy -= rcos(angle) * scale / 4096;
+    work->control.step.vz -= 0x6C;
+}
+
+void s11d_rope_800C7530(Work *work, int time)
+{
+    if (time == 0)
     {
         work->field_F74 &= ~0x10000;
         work->field_F70 &= ~0xFF;
-        if (work->object.action != 1)
+
+        if (work->body.action != 1)
         {
-            GM_ConfigObjectAction(&work->object, 1, 0, 4);
+            GM_ConfigObjectAction(&work->body, 1, 0, 4);
         }
+
         work->field_F44 = 0;
     }
 
     if (!(work->field_F74 & 0x300))
     {
-        if (work->object.action != 1)
+        if (work->body.action != 1)
         {
-            GM_ConfigObjectAction(&work->object, 1, 0, 4);
+            GM_ConfigObjectAction(&work->body, 1, 0, 4);
         }
 
         if (work->pad->status & PAD_LEFT)
@@ -861,79 +1283,254 @@ void s11d_rope_800C7530(Work *work, int arg1)
 
     if (work->field_F74 & 0x2000)
     {
-        GM_SeSetMode(&work->control.mov, 0xb2, 1);
+        GM_SeSetMode(&work->control.mov, 178, GM_SEMODE_BOMB);
         s11d_rope_800C650C();
-        state_fn = s11d_rope_800C6834;
-    }
-    else if (s11d_rope_800C5298(work))
-    {
-        state_fn = s11d_rope_800C6B18;
-    }
-    else if (s11d_rope_800C4DE0(work))
-    {
-        state_fn = s11d_rope_800C766C;
-    }
-    else
-    {
+        work->action = s11d_rope_800C6834;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
         return;
     }
 
-    work->field_EAC = (int)state_fn;
-    work->field_EB0 = 0;
-    work->field_EBE = 0;
-    work->field_EBC = 0;
+    if (s11d_rope_800C5298(work))
+    {
+        work->action = s11d_rope_800C6B18;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+    }
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C766C.s")
 
-void s11d_rope_800C7A4C(Work *work, int arg1)
+void s11d_rope_800C7A4C(Work *work, int time)
 {
-    if (arg1 == 0)
+    if (time == 0)
     {
-        work->field_F74 = (work->field_F74 & 0xFF9FFFFF) | 0x00010000;
-        GM_SeSetMode(&work->control.mov, 25, 1);
+        work->field_F74 &= ~0x600000;
+        work->field_F74 |= 0x10000;
+
+        GM_SeSetMode(&work->control.mov, SE_PLAYER_DAMAGE2, GM_SEMODE_BOMB);
+
         work->field_F70 |= 0x100;
-        if (work->object.action != 9)
+
+        if (work->body.action != 9)
         {
-            GM_ConfigObjectAction(&work->object, 9, 0, 4);
+            GM_ConfigObjectAction(&work->body, 9, 0, 4);
         }
-        work->control.turn.vy = 0x800;
+
+        work->control.turn.vy = 2048;
         s11d_rope_800C4898(work, 0);
     }
-    if (work->object.is_end != 0)
+
+    if (work->body.is_end != 0)
     {
         s11d_rope_800C486C(work);
-        work->field_EAC = (int)s11d_rope_800C6834;
-        work->field_EB0 = 0;
+        work->action = s11d_rope_800C6834;
+        work->time = 0;
         work->field_EBE = 0;
         work->field_EBC = 0;
         work->field_F70 &= ~0x100;
     }
-    work->control.step.vy -= 0x80;
+
+    work->control.step.vy -= 128;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C7B2C.s")
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C7D20.s")
-
-void s11d_rope_800C7EC4(Work *work, int arg1)
+void s11d_rope_800C7B2C(Work *work, int time)
 {
-    if (arg1 == 0)
+    if (time == 0)
     {
-        work->field_F74 |= 0x02000000;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
-        GM_Vitality = 0;
-        if (work->object.action != 14)
+        work->field_F74 &= ~0x600000;
+        work->field_F74 &= ~0x10000;
+
+        GM_SeSetMode(&work->control.mov, SE_PLAYER_DAMAGE2, GM_SEMODE_BOMB);
+
+        work->field_F70 |= 0x100;
+
+        if (work->body.action != 9)
         {
-            GM_ConfigObjectAction(&work->object, 14, 0, 4);
+            GM_ConfigObjectAction(&work->body, 9, 0, 4);
+        }
+
+        work->control.turn.vy = 2048;
+        s11d_rope_800C4898(work, 0);
+    }
+
+    if (work->field_F74 & 0x2000)
+    {
+        if (work->field_EBC == 0)
+        {
+            work->field_EBC = 1;
         }
     }
-    work->control.step.vy -= 0x20;
-    if (arg1 == 8)
+
+    if (work->field_EBC == 1)
+    {
+        work->field_EBC = 2;
+        work->field_F74 |= 0x10000;
+        work->control.step.vy -= 128;
+    }
+
+    if (work->field_F74 & 0x2000)
+    {
+        s11d_rope_800C486C(work);
+        work->field_F70 &= ~0x100;
+
+        GM_SeSetMode(&work->control.mov, 178, GM_SEMODE_BOMB);
+
+        s11d_rope_800C650C();
+        work->action = s11d_rope_800C6834;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C5298(work))
+    {
+        s11d_rope_800C486C(work);
+        work->field_F70 &= ~0x100;
+
+        GM_SeSetMode(&work->control.mov, 183, GM_SEMODE_BOMB);
+
+        work->action = s11d_rope_800C6B18;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        return;
+    }
+
+    if (s11d_rope_800C4DE0(work))
+    {
+        s11d_rope_800C486C(work);
+        work->action = s11d_rope_800C766C;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        work->field_F70 &= ~0x100;
+        return;
+    }
+
+    if (work->body.is_end)
+    {
+        s11d_rope_800C486C(work);
+        work->action = s11d_rope_800C7530;
+        work->time = 0;
+        work->field_EBE = 0;
+        work->field_EBC = 0;
+        work->field_F70 &= ~0x100;
+    }
+}
+
+void s11d_rope_800C7D20(Work *work, int time)
+{
+    if (time == 0)
+    {
+        if (work->body.action != 13)
+        {
+            GM_ConfigObjectAction(&work->body, 13, 0, 4);
+        }
+
+        work->field_F44 = 450;
+
+        if (work->control.mov.vy < -6000)
+        {
+            GM_SeSetMode(&work->control.mov, 179, GM_SEMODE_BOMB);
+        }
+        else
+        {
+            GM_SeSetMode(&work->control.mov, 177, GM_SEMODE_BOMB);
+        }
+
+        NewPadVibration(s11d_dword_800C328C, 1);
+        NewPadVibration(s11d_dword_800C3290, 2);
+        work->field_F74 |= 0x2000000;
+    }
+
+    if (work->control.mov.vy > -14000)
+    {
+        work->control.step.vz = 48;
+    }
+    else
+    {
+        work->control.step.vz = 0;
+    }
+
+    if (time >= 10)
+    {
+        work->control.step.vy = -128;
+    }
+    else
+    {
+        work->control.step.vy = -32;
+    }
+
+    if (!(work->control.grounded & 0x1))
+    {
+        work->control.turn.vx = -1024;
+    }
+
+    if (work->body.height < -work->control.step.vy)
+    {
+        work->control.step.vy = 8 - work->body.height;
+    }
+
+    if (time == 16)
+    {
+        if (work->control.mov.vy < -16000)
+        {
+            work->action = s11d_rope_800C7EC4;
+            work->time = 0;
+            work->field_EBE = 0;
+            work->field_EBC = 0;
+        }
+        else
+        {
+            work->action = s11d_rope_800C7F8C;
+            work->time = 0;
+            work->field_EBE = 0;
+            work->field_EBC = 0;
+            work->field_F74 &= ~0x2000000;
+        }
+    }
+
+    work->control.step.vy /= 2;
+}
+
+void s11d_rope_800C7EC4(Work *work, int time)
+{
+    if (time == 0)
+    {
+        work->field_F74 |= 0x2000000;
+
+        work->control.turn.vz = 0;
+        work->control.turn.vx = 0;
+
+        GM_Vitality = 0;
+
+        if (work->body.action != 14)
+        {
+            GM_ConfigObjectAction(&work->body, 14, 0, 4);
+        }
+    }
+
+    work->control.step.vy -= 32;
+
+    if (time == 8)
     {
         GM_PlayerPosition = work->control.mov;
     }
-    if (arg1 == 24)
+
+    if (time == 24)
     {
         GM_GameOver();
     }
@@ -941,20 +1538,18 @@ void s11d_rope_800C7EC4(Work *work, int arg1)
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C7F8C.s")
 
-void s11d_rope_800C8200(Work *work, int arg1)
+void s11d_rope_800C8200(Work *work, int enable)
 {
-    if (arg1 == 0)
+    if (enable == 0)
     {
-        DG_InvisibleObjs(work->object.objs);
-        DG_InvisiblePrim(work->field_7DC);
+        DG_InvisibleObjs(work->body.objs);
+        DG_InvisiblePrim(work->prim);
         GM_GameOver();
     }
 }
 
 void s11d_rope_800C8250(Work *work)
 {
-    void (*state_fn)(Work *, int);
-
     work->control.step = DG_ZeroVector;
 
     s11d_rope_800C54CC(work);
@@ -971,15 +1566,16 @@ void s11d_rope_800C8250(Work *work)
     s11d_rope_800C6478(work);
     s11d_rope_800C5B10(work);
 
-    state_fn = (void (*)(Work *, int))work->field_EAC;
-    state_fn(work, work->field_EB0++);
+    work->action(work, work->time++);
 
     s11d_rope_800C5E74(work);
     s11d_rope_800C502C(work);
 
     s11d_dword_800D1F84 = (work->field_F70 & 2) > 0;
-    GM_PlayerAction = work->object.action;
-    dword_800AB9D4 = work->field_186;
+
+    GM_PlayerAction = work->body.action;
+    GM_PlayerFrame = work->m_ctrl.info1.frame;
+
     s11d_rope_800C5410();
 }
 
@@ -989,14 +1585,13 @@ void s11d_rope_800C868C(Work *work)
 {
     TortureInfoKill();
 
-    GV_DestroyActor(work->field_800);
+    GV_DestroyActor(work->shadow);
     GM_FreeControl(&work->control);
-    GM_FreeObject(&work->object);
+    GM_FreeObject(&work->body);
     GM_FreeTarget(work->target);
-
     GM_FreePrim(work->field_810);
     GM_FreePrim(work->field_A14);
-    GM_FreePrim(work->field_7DC);
+    GM_FreePrim(work->prim);
 
     GM_GameStatus &= ~STATE_MENU_DISABLE;
 
@@ -1005,7 +1600,7 @@ void s11d_rope_800C868C(Work *work)
         GM_PlayerControl = NULL;
     }
 
-    if (GM_PlayerBody == &work->object)
+    if (GM_PlayerBody == &work->body)
     {
         GM_PlayerBody = NULL;
     }
@@ -1016,192 +1611,266 @@ void s11d_rope_800C868C(Work *work)
 int s11d_rope_800C879C(Work *work)
 {
     TARGET *target;
-    int     vital;
+    int vital;
 
     work->target = target = GM_AllocTarget();
-    if (target == NULL)
-    {
-        return -1;
-    }
+    if (work->target == NULL) return -1;
 
-    GM_SetTarget(target, TARGET_FLAG, PLAYER_SIDE, &target_size);
+    GM_SetTarget(target, TARGET_FLAG, PLAYER_SIDE, &TargetSize);
     vital = GM_VitalityMax;
     GM_SetPowerTarget(target, POWER_DECREASE, -1, vital, 0, &DG_ZeroVector);
     GM_Vitality = vital;
-
     return 0;
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C882C.s")
+int s11d_rope_800C882C(Work *work);
 
 void s11d_rope_800C8C04(Work *work)
 {
-    int *cluster1;
-    int *cluster2;
+    RopeAxis *axis1;
+    RopeAxis *axis2;
 
     s11d_rope_800C5538(work);
 
-    cluster1 = &work->field_EC8;
-    cluster2 = &work->field_F04;
+    axis1 = &work->axis[0];
+    axis2 = &work->axis[1];
 
-    cluster1[6]  = 0;                           /* field_EE0 */
-    cluster1[5]  = 0;                           /* field_EDC */
-    cluster2[6]  = 0;                           /* field_F1C */
-    cluster2[5]  = 0;                           /* field_F18 */
-    cluster1[3]  = 0x18;                        /* field_ED4 */
-    cluster2[3]  = 0x40;                        /* field_F10 */
-    cluster1[12] = work->field_F94;             /* field_EF8 */
-    cluster2[12] = work->field_F98;             /* field_F34 */
-    cluster1[13] = (int)&work->control.mov;     /* field_EFC */
-    cluster2[13] = (int)&work->control.mov.vz;  /* field_F38 */
-    cluster1[14] = (int)&work->control.turn.vz; /* field_F00 */
-    cluster2[14] = (int)&work->control.turn.vx; /* field_F3C */
+    axis1->dz = 0;
+    axis1->dx = 0;
+    axis2->dz = 0;
+    axis2->dx = 0;
+    axis1->step = 24;
+    axis2->step = 64;
+    axis1->target = work->field_F84[2].vx;
+    axis2->target = work->field_F84[2].vz;
+    axis1->pos = &work->control.mov.vx;
+    axis2->pos = &work->control.mov.vz;
+    axis1->rot = &work->control.turn.vz;
+    axis2->rot = &work->control.turn.vx;
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C8C88.s")
+int s11d_rope_800C8C88(Work *work);
 
 void s11d_rope_800C8EE4(Work *work)
 {
-    short  *base = (short *)&work->field_F84;
-    u_char *param;
+    SVECTOR *vec;
+    char *opt;
 
-    param = GCL_GetOption('a');
-    if (param)
+    vec = work->field_F84;
+
+    opt = GCL_GetOption('a');
+    if (opt)
     {
-        GCL_StrToSV(param, &base[4]);
+        GCL_StrToSV(opt, (short *)&vec[1]);
     }
     else
     {
-        base[4] = 0x1770;
-        base[5] = 0x6590;
+        vec[1].vx = 6000;
+        vec[1].vy = 26000;
     }
-    ((short *)&s11d_dword_800D1F7C)[0] = base[5];
-    ((short *)&s11d_dword_800D1F80)[0] = base[4];
 
-    param = GCL_GetOption('i');
-    if (param)
+    s11d_dword_800D1F7C[0] = vec[1].vy;
+    s11d_dword_800D1F80[0] = vec[1].vx;
+
+    opt = GCL_GetOption('i');
+    if (opt != NULL)
     {
-        GCL_StrToSV(param, base);
+        GCL_StrToSV(opt, (short *)&vec[0]);
     }
     else
     {
-        base[0] = -0x1B58;
-        base[1] = -0x30D4;
-        base[2] = 0;
+        vec[0].vx = -7000;
+        vec[0].vy = -12500;
+        vec[0].vz = 0;
     }
-    ((short *)&s11d_dword_800D1F7C)[1] = base[1];
-    ((short *)&s11d_dword_800D1F80)[1] = base[0];
 
-    param = GCL_GetOption('r');
-    if (param)
+    s11d_dword_800D1F7C[1] = vec[0].vy;
+    s11d_dword_800D1F80[1] = vec[0].vx;
+
+    opt = GCL_GetOption('r');
+    if (opt)
     {
-        GCL_StrToSV(param, (short *)&base[8]);
+        GCL_StrToSV(opt, (short *)&vec[2]);
     }
     else
     {
-        base[8] = -0xBB8;
-        base[9] = 0x7530;
-        base[10] = 0x258;
+        vec[2].vx = -3000;
+        vec[2].vy = 30000;
+        vec[2].vz = 600;
     }
 }
 
-int s11d_rope_800C8FDC(Work *work)
+static int s11d_rope_800C8FDC(Work *work)
 {
-    int      i;
-    int      j;
+    int i, j, *p2;
     SVECTOR *p1;
-    int     *p2;
+    char *str;
 
-    i = 0;
-    j = 0;
+    i = j = 0;
 
     if (GCL_GetOption('c'))
     {
         p1 = work->field_FE4;
         while (GCL_NextStr())
         {
-            if (j == 16)
-            {
-                break;
-            }
+            if (i == 16) break;
             GCL_StrToSV(GCL_NextStr(), (short *)p1);
             p1++;
-            j++;
+            i++;
         }
     }
 
     if (GCL_GetOption('h'))
     {
-        u_char *param;
         p2 = work->field_FA4;
-        while ((param = GCL_NextStr()))
+        while ((str = GCL_NextStr()) != NULL)
         {
-            if (i == 16)
-            {
-                break;
-            }
-            *p2 = GCL_StrToInt(param);
+            if (j == 16) break;
+            *p2 = GCL_StrToInt(str);
             p2++;
-            i++;
+            j++;
         }
     }
 
-    work->field_F9C = j;
+    work->field_F9C = i;
     work->field_FA0 = 0;
     return 0;
 }
 
-void s11d_rope_800C90BC(Work *work)
+static void s11d_rope_800C90BC(Work *work)
 {
-    int  *p;
-    int   i;
-    u_char *param;
+    int i, *p;
+    char *str;
 
-    if (!GCL_GetOption('w'))
-    {
-        return;
-    }
+    if (GCL_GetOption('w') == NULL) return;
 
     i = 0;
     p = work->field_107C;
-    while ((param = GCL_NextStr()))
+    while ((str = GCL_NextStr()) != NULL)
     {
-        if (i == 3)
-        {
-            return;
-        }
-        *p = GCL_StrToInt(param);
+        if (i == 3) break;
+        *p = GCL_StrToInt(str);
         p++;
         i++;
     }
 }
 
-void s11d_rope_800C9134(Work *work)
+static void s11d_rope_800C9134(Work *work)
 {
-    int  *p;
-    int   i;
-    u_char *param;
+    int i, *p;
+    char *str;
 
-    if (!GCL_GetOption('v'))
-    {
-        return;
-    }
+    if (GCL_GetOption('v') == NULL) return;
 
     i = 0;
     p = work->field_1088;
-    while ((param = GCL_NextStr()))
+    while ((str = GCL_NextStr()) != NULL)
     {
-        if (i == 4)
-        {
-            return;
-        }
-        *p = GCL_StrToInt(param);
+        if (i == 4) break;
+        *p = GCL_StrToInt(str);
         p++;
         i++;
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s11d/s11d_rope_800C91AC.s")
+static int GetResources(Work *work, int name, int where)
+{
+    SVECTOR indices;
+    CONTROL *ctrl;
+    OBJECT *body;
+
+    work->pad = &GV_PadData[2];
+
+    ctrl = &work->control;
+    if (GM_InitControl(ctrl, name, where) < 0) return -1;
+
+    GM_ConfigControlString(ctrl, GCL_GetOption('p'), GCL_GetOption('d'));
+    GM_ConfigControlHazard(ctrl, 0, 450, 450);
+    work->field_F44 = 450;
+    ctrl->seg_flag = HZD_SEG_NO_COLLIDE;
+    GM_ConfigControlAttribute(ctrl, RADAR_VISIBLE);
+    GM_ConfigControlTrapCheck(ctrl);
+
+    GM_PlayerControl = ctrl;
+    GM_PlayerPosition = work->control.mov;
+
+    body = &work->body;
+    GM_InitObject(body, BODY_DATA, BODY_FLAG, MOTION_DATA);
+    GM_ConfigObjectJoint(body);
+    GM_ConfigMotionControl(body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2, ctrl, work->rots);
+    GM_ConfigObjectLight(body, work->light);
+    GM_ConfigObjectAction(body, 0, 0, 0);
+    work->body.objs->objs[0].raise = 500;
+    work->body.objs->objs[1].raise = 500;
+
+    if (s11d_rope_800C879C(work) < 0) return -1;
+    if (s11d_rope_800C882C(work) < 0) return -1;
+    if (s11d_rope_800C8C88(work) < 0) return -1;
+    if (s11d_rope_800C8FDC(work) < 0) return -1;
+
+    s11d_rope_800C8EE4(work);
+    s11d_rope_800C90BC(work);
+    s11d_rope_800C9134(work);
+
+    if (GCL_GetOption('n') != NULL)
+    {
+        work->field_EA0 = GCL_StrToInt(GCL_NextStr());
+    }
+    else
+    {
+        work->field_EA0 = 0;
+    }
+
+    if (GCL_GetOption('e') != 0)
+    {
+        work->end_proc = GCL_StrToInt(GCL_NextStr());
+    }
+    else
+    {
+        work->end_proc = -1;
+    }
+
+    GM_PlayerBody = body;
+
+    work->action = s11d_rope_800C6544;
+    work->time = 0;
+    work->field_EB8 = 0;
+    work->field_EB4 = 0;
+    work->field_EBE = 0;
+    work->field_EBC = 0;
+
+    s11d_rope_800C8C04(work);
+
+    work->field_F50 = DG_ZeroVector;
+    work->field_808 = work->control.mov;
+    work->field_F40 = 10000;
+    work->field_F44 = 450;
+    work->field_F4C = -1;
+    work->field_F48 = 0;
+    work->field_F70 = 0;
+    work->field_F74 = 0;
+    work->field_F78 = 0;
+    work->field_F7C = 0;
+    work->field_F60 = 0;
+    work->field_F64 = 0;
+    work->field_F68 = 0;
+
+    indices.vx = 0;
+    indices.vy = 6;
+    indices.vz = 12;
+    indices.pad = 15;
+
+    work->shadow = NewHumanShadow(ctrl, body, indices);
+    if (work->shadow == NULL) return -1;
+
+    s11d_dword_800D1F84 = 0;
+    GM_GameStatus |= STATE_NOSLOW;
+    return 0;
+}
+
+/*---------------------------------------------------------------------------*/
 
 void *NewRope(int name, int where)
 {
@@ -1212,7 +1881,7 @@ void *NewRope(int name, int where)
 
     GV_SetNamedActor(work, s11d_rope_800C8364, s11d_rope_800C868C, "rope.c");
 
-    if (s11d_rope_800C91AC(work, name, where) < 0)
+    if (GetResources(work, name, where) < 0)
     {
         GV_DestroyActor(work);
         return NULL;

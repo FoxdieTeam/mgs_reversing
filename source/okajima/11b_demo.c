@@ -139,10 +139,10 @@ static void Approach(SVECTOR *from, SVECTOR *to, int len)
 static void SetCamera(Work *work)
 {
     DG_MakeCameraMatrix(DG_Chanl(0), &work->eye, &work->center, 320);
-    GM_Camera.interp_mode = 0;
+    GM_Camera.mode = 0;
     GM_Camera.zoom = 320;
-    gUnkCameraStruct2.position = work->eye;
-    gUnkCameraStruct2.target = work->center;
+    GM_RenderCamera.position = work->eye;
+    GM_RenderCamera.target = work->center;
 }
 
 static void Flash(void)
@@ -230,8 +230,8 @@ static void Act(Work *work)
 
         work->mode = 1;
 
-        work->eye = gUnkCameraStruct2.position;
-        work->center = gUnkCameraStruct2.target;
+        work->eye = GM_RenderCamera.position;
+        work->center = GM_RenderCamera.target;
 
         PlaySound(&work->center_goal, 190);
         /* fallthrough */

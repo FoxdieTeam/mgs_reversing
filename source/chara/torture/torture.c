@@ -1098,14 +1098,14 @@ void s03b_torture_800C5420(Work *work, int arg1)
 
         GCL_ExecProc(work->f844, NULL);
 
-        GM_CameraSetTrack(work->f89C.vz);
-        GM_CameraSetRotation(&work->f8AC);
+        GM_SetCameraTrack(work->f89C.vz);
+        GM_SetCameraRotate(&work->f8AC);
 
         GM_SnakeCamera.position.vx = work->body.objs->objs[6].world.t[0];
         GM_SnakeCamera.position.vy = work->body.objs->objs[6].world.t[1];
         GM_SnakeCamera.position.vz = work->body.objs->objs[6].world.t[2];
 
-        sub_8003081C();
+        GM_ResetSubjectCamera();
 
         work->f81C = 0;
     }
@@ -1254,7 +1254,7 @@ void s03b_torture_800C5420(Work *work, int arg1)
             }
             break;
         }
-        GM_CameraSetRotation(&work->f8AC);
+        GM_SetCameraRotate(&work->f8AC);
         if (work->body.is_end != 0)
         {
             work->control.mov = work->f824;
@@ -1832,11 +1832,11 @@ void TortureAct_800C6600(Work *work)
     f800 = work->f800;
     if (f800 & 0x1)
     {
-        GV_NearExp2PV((short *)&cam->rotate2, (short *)&work->f82C, 3);
+        GV_NearExp2PV((short *)&cam->subject_rotate, (short *)&work->f82C, 3);
     }
     else
     {
-        cam->rotate2 = work->control.rot;
+        cam->subject_rotate = work->control.rot;
     }
 }
 
@@ -2079,7 +2079,7 @@ int TortureGetResources_800C6B3C(Work *work, int name, int map)
     GM_PlayerControl = control;
     GM_PlayerBody = body;
 
-    GM_SnakeCamera.rotate2 = control->rot;
+    GM_SnakeCamera.subject_rotate = control->rot;
     GM_SnakeCamera.position = control->mov;
 
     work->body.objs->objs[6].world.t[0] = GM_SnakeCamera.position.vx;

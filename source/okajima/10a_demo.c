@@ -53,11 +53,11 @@ static void SetCamera( Work *work )
 
     DG_MakeCameraMatrix( DG_Chanl( 0 ), &pos, &trg, 5000 );
 
-    GM_Camera.interp_mode = 0;
+    GM_Camera.mode = 0;
     GM_Camera.zoom = 5000;
 
-    gUnkCameraStruct2.position = pos;
-    gUnkCameraStruct2.target = trg;
+    GM_RenderCamera.position = pos;
+    GM_RenderCamera.target = trg;
 }
 
 static void Act( Work *work )

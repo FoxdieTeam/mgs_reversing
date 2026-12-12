@@ -221,9 +221,9 @@ static void Act(
 
     if(GM_PlayerStatus & PLAYER_WATCH)
     {
-        svectSpeed.vx = gUnkCameraStruct2.target.vx - gUnkCameraStruct2.position.vx;
-        svectSpeed.vy = gUnkCameraStruct2.target.vy - gUnkCameraStruct2.position.vy;
-        svectSpeed.vz = gUnkCameraStruct2.target.vz - gUnkCameraStruct2.position.vz;
+        svectSpeed.vx = GM_RenderCamera.target.vx - GM_RenderCamera.position.vx;
+        svectSpeed.vy = GM_RenderCamera.target.vy - GM_RenderCamera.position.vy;
+        svectSpeed.vz = GM_RenderCamera.target.vz - GM_RenderCamera.position.vz;
 
         svectRotate.vx = -ratan2(svectSpeed.vy, SquareRoot0(svectSpeed.vx * svectSpeed.vx + svectSpeed.vz * svectSpeed.vz));
         svectRotate.vy = ratan2(svectSpeed.vx, svectSpeed.vz);
