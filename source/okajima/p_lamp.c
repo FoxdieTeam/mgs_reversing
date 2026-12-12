@@ -1,11 +1,12 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
 #include "anime/animconv/anime.h"
 #include "bullet/blast.h"
-
 #include "okajima/spark.h"      // for NewSpark
 #include "takabe/cinema.h"      // for NewCinemaScreen, NewCinemaScreenClose
 #include "takabe/spark2.h"      // for NewSpark2

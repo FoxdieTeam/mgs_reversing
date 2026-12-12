@@ -1,9 +1,14 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "navi.h"
-#include "strcode.h"
 #include "vibrate.h"
+
+#include "strcode.h"
 #include "anime/animconv/anime.h"
 #include "chara/snake/shadow.h"
 #include "chara/snake/sna_init.h"

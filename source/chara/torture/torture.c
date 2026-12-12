@@ -1,8 +1,8 @@
-#include "mgstype.h"
-#include "chara/snake/sna_init.h"
-#include "libgcl.h"
-#include "libgv.h"
-#include "libdg.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "game/over.h"          // for NewGameOver
 #include "game/vibrate.h"       // for NewPadVibration
@@ -10,6 +10,7 @@
 
 #include "info.h"
 
+#include "chara/snake/sna_init.h"
 #include "takabe/fadeio.h"      // for NewFadeInOut
 #include "takabe/cineutil.h"    // for OpenCinemaScreen, etc.
 

@@ -1,7 +1,9 @@
-#include "mgstype.h"
 #include "libfs.h"
+
 #include <stdio.h>
-#include <stddef.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include "mgstype.h"
 
 typedef struct {
     int id;

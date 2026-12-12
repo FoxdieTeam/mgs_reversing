@@ -1,9 +1,10 @@
 #include <stdio.h>
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
 #include "game/vibrate.h"
 #include "bullet/blast.h"
 #include "takabe/thing.h"

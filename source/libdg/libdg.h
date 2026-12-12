@@ -12,6 +12,7 @@
 #include "inline_n.h"
 #include <gtemac.h>
 
+#include "mgstype.h"
 #include "libgv.h"
 #include "fmt_img.h"
 #include "fmt_kmd.h"

@@ -1,12 +1,14 @@
-#include "mgstype.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "strcode.h"
 #include "anime/animconv/anime.h"
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
-#include "game.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libgv.h"
 #include "menu/menuman.h"
 #include "okajima/blood.h"
 #include "takabe/revbullt.h"

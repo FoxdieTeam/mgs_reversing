@@ -3,7 +3,6 @@
 #include <libgpu.h>
 
 #include "libdg.h"
-#include "mgstype.h"
 #include "libgv.h"
 #include "fmt_sgt.h"
 

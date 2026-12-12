@@ -1,12 +1,10 @@
 //#include "revbullt.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libdg.h"
-#include "libgv.h"
 #include "game.h"
 
 #include "anime/animconv/anime.h"

@@ -1,13 +1,13 @@
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
+#include "strcode.h"
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "game.h"
-#include "strcode.h"
-
 #include "takabe/fadeio.h"      // for NewFadeInOut
 #include "takabe/cineutil.h"    // for OpenCinemaScreen, etc.
 

@@ -10,8 +10,8 @@
 #include <libpad.h>
 #include <libspu.h>
 
-#include "mgstype.h"
 #include "mts.h"
+#include "mgstype.h"
 #include "libgv.h"
 #include "libdg.h"
 #include "libfs.h"

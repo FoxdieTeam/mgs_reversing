@@ -1,5 +1,12 @@
 #include "zako.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 /*---------------------------------------------------------------------------*/
 
 static SVECTOR s11i_dword_800C34C4[] = {

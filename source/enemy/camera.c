@@ -1,7 +1,12 @@
-#include "mts.h"        // for mts_get_tick_count
-
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "strcode.h"
+
+#include "mts.h"        // for mts_get_tick_count
 
 #include "enemy/enemy.h"
 #include "bullet/blast.h"       // for AN_Blast_Mini

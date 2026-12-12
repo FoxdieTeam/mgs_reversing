@@ -1,11 +1,12 @@
 #include "jimctrl.h"
 
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "libfs.h"
 #include "game.h"
 #include "menu/menuman.h"
-#include "sd_cli.h"
 
 typedef struct {
     GV_ACT actor;

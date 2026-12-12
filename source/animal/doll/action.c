@@ -1,10 +1,14 @@
 #include "doll.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "chara/snake/sna_init.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "game/jimctrl.h"
+#include "chara/snake/sna_init.h"
 
 short s01a_dword_800C3CE4[] = {
     0x0000, 0x0001, 0x0002, 0x0003,

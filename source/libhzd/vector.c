@@ -2,8 +2,7 @@
 #include "private.h"
 
 #include "mgstype.h"
-#include "inline_n.h"
-#include "libgv.h"      // for GV_VecLen3
+#include "libgv.h"
 
 /*---------------------------------------------------------------------------*/
 

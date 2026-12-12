@@ -1,8 +1,10 @@
-#include "mgstype.h"
-#include "libdg.h"
-#include "libgv.h"
-#include "libgcl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
 #include "takabe/thing.h"
 
 typedef struct _Work

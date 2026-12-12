@@ -1,16 +1,14 @@
 #include "rmissile.h"
 #include "blast.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libhzd.h"
-#include "takabe/prim.h"
 #include "game.h"
+
+#include "takabe/prim.h"
 #include "menu/menuman.h"
 #include "thing/sgtrect3.h"
 #include "thing/sight.h"

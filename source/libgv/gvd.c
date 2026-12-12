@@ -2,9 +2,10 @@
 #include "libgv.h"
 
 #include <stdio.h>
-#include <libsn.h>
-#include "mgstype.h"
-#include "mts.h"
+#include <stdlib.h>
+#include <sys/types.h>
+
+#include "mts.h"        // for mts_get_tick_count
 #include "libdg.h"      // for DG_HikituriFlag
 
 extern unsigned char *GV_ResidentMemoryBottom;

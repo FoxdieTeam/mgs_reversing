@@ -1,13 +1,14 @@
 #include "tenage.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "game.h"
 
-#include "mgstype.h"
 #include "chara/snake/sna_init.h"
 #include "bullet/blast.h"
-#include "game.h"
 #include "okajima/chafgrnd.h"
 #include "okajima/stngrnd.h"
 #include "weapon/weapon.h"

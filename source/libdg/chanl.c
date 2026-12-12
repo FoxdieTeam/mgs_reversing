@@ -1,12 +1,10 @@
 #define __LIBDG_CHANL_C__
-
 #include "libdg.h"
 
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libapi.h>
-#include "mgstype.h"
 
 /*---------------------------------------------------------------------------*/
 

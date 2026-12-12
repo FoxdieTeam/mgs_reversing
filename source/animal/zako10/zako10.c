@@ -1,8 +1,14 @@
 #include "zako.h"
 
 #include <stdio.h>
-#include "mts.h"                // for fprintf
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
 #include "strcode.h"
+
+#include "mts.h"                // for fprintf
 #include "chara/snake/shadow.h" // for NewHumanShadow2
 #include "enemy/glight.h"       // for NewGunLight
 

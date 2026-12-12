@@ -1,19 +1,14 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libcd.h>
-
-#include "mts.h"
-#include "sd_cli.h"
-
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libfs.h"
-#include "libgcl.h"
-#include "font/font.h"
 #include "game.h"
+
+#include "mts.h"        // for mts_wait_vbl
+#include "libfs.h"      // for FS_ResetCdFilePosition
+#include "font/font.h"
 #include "menu/menuman.h"
 
 typedef struct _Unknown

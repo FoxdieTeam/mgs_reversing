@@ -1,6 +1,9 @@
-#include "mgstype.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
-#include "libgv.h"
 
 short word_8009D69C[15][64] = {
     { 0x01EE, 0x0428, 0x056E, 0x0666, 0x072E, 0x07DA, 0x086E, 0x08F4,

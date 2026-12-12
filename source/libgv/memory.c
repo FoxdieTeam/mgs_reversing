@@ -1,6 +1,8 @@
 #include "libgv.h"
+
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
 
 M_Sys SECTION(".bss") MemorySystems[ MAX_MEMSYS ];
 

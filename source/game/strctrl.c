@@ -2,14 +2,13 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "mgstype.h"
-#include "sd_cli.h"
-#include "libdg.h"
+#include <sys/types.h>
+
 #include "libfs.h"
-#include "libgcl.h"
 #include "game.h"
 #include "game/jimctrl.h"
-#include "kojo/demo.h"
+
+#include "kojo/demo.h"  // for DM_ThreadStream
 
 /*---------------------------------------------------------------------------*/
 

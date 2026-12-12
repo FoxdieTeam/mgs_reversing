@@ -1,8 +1,14 @@
 #define __ANIMAL_ZAKO14_ZAKOCOM_C__
 #include "zako.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "mts.h"        // for fprintf
-#include "libgcl.h"
 
 /*---------------------------------------------------------------------------*/
 

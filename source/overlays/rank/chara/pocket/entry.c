@@ -1,6 +1,5 @@
 #include "game.h"
 #include "menu/radio.h"
-#include "libgcl.h"
 
 extern int rank_dword_800E1978;
 extern int rank_dword_800CB454;

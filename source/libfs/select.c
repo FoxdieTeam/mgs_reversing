@@ -1,6 +1,7 @@
 #include "libfs.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libapi.h>
 #include <libcd.h>

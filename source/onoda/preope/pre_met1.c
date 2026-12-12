@@ -1,16 +1,15 @@
 // CAUTION: this file is nearly identical to pre_met2.c
 // If you make any changes, also modify pre_met2.c
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "game.h"
 
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
 #include "font/font.h"
 #include "menu/menuman.h"
-#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 

@@ -1,13 +1,14 @@
 #include "doll.h"
 
 #include <stdio.h>
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libhzd.h"
-#include "chara/snake/sna_init.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "game/jimctrl.h"
+#include "chara/snake/sna_init.h"
 
 int s01a_dword_800C3D04[] = {
     0x00000000, 0x00000001, 0x00000002, 0x00000004,

@@ -1,7 +1,6 @@
 #ifndef __MGS_ANIMAL_DOLL_H__
 #define __MGS_ANIMAL_DOLL_H__
 
-#include "libgv.h"
 #include "game.h"
 
 struct _DollWork;

@@ -10,9 +10,12 @@
  */
 
 #define __LIBGV_ACTOR_C__
-#include <stdio.h>
-#include <libsn.h>
 #include "libgv.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "mts.h"        // for cprintf
 
 // 0x0 No pause

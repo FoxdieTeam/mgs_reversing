@@ -3,20 +3,17 @@
 #include "sna_init.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "game.h"
+#include "game/vibrate.h"
 
-#include "mgstype.h"
 #include "chara/snake/afterse.h"
 #include "chara/snake/shadow.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "game.h"
 #include "okajima/blood.h"
 #include "bullet/bakudan.h"
-#include "game/vibrate.h"
 #include "anime/animconv/anime.h"
 #include "equip/equip.h"
 #include "okajima/d_blood.h"

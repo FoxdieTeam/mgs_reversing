@@ -1,16 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
-
-#include "mgstype.h"
-#include "charadef.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
 #include "game/item.h"
 #include "game/delay.h"
 #include "menu/menuman.h"
-#include "kojo/demo.h"
+#include "kojo/demo.h"      // for DM_ThreadFile/Stream
 #include "strcode.h"
 
 static HZD_BND gBindsArray_800b58e0[ 128 ];

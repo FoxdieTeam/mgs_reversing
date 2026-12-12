@@ -1,6 +1,10 @@
 #include "equip.h"
 
-#include "mgstype.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 
 extern short snake_weapon_idx_800BDCBA;

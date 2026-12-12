@@ -1,15 +1,16 @@
-#include "mgstype.h"
-#include "takabe/cinema.h"
-#include "chara/snake/sna_init.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+
+#include "mts.h"        // for fprintf
 #include "game.h"
 #include "game/jimctrl.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libgv.h"
-#include "menu/menuman.h"
-#include "mts.h" // for fprintf
 
-#include <stdio.h>
+#include "takabe/cinema.h"
+#include "chara/snake/sna_init.h"
+#include "menu/menuman.h"
 
 struct _Work;
 typedef void (*NinjaFunc)(struct _Work *);

@@ -1,5 +1,7 @@
 #include <stdio.h>
-#include "mgstype.h"
+#include <stdlib.h>
+#include <sys/types.h>
+
 #include "libgv.h"
 #include "libdg.h"
 #include "libfs.h"

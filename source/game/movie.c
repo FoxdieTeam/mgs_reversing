@@ -1,11 +1,15 @@
 #include "movie.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include <libcd.h>
 #include <libpress.h>
+
+#include "mts.h"
+#include "sd_cli.h"
 
 #include "mgstype.h"
 #include "libgv.h"
@@ -13,8 +17,6 @@
 #include "libdg.h"
 #include "libgcl.h"
 #include "game.h"
-#include "sd_cli.h"
-#include "mts.h"
 
 /*---------------------------------------------------------------------------*/
 

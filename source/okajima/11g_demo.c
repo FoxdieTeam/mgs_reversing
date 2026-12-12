@@ -1,7 +1,13 @@
-#include "mts.h"
-#include "bullet/blast.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
-#include "okajima/blurpure.h"
+
+#include "mts.h"                // for mts_get_tick_count
+#include "bullet/blast.h"
+#include "okajima/blurpure.h"   // for NewBlurPure
 #include "okajima/red_alrt.h"   // for NewEnvironmentLight
 
 typedef struct _Work {

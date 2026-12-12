@@ -4,7 +4,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "game.h"
+#include "game.h"       // for CONTROL, OBJECT
 
 /* d_blood.c */
 void *NewKetchap(CONTROL *root_ctrl, OBJECT *root_obj, int unit);

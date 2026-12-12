@@ -1,5 +1,12 @@
 #include "navi.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 void NagivateInit(NAVIGATE *nav, HZD_HDL *hzd, SVECTOR *pos)
 {
     nav->addr = HZD_GetAddress(hzd, pos, -1);

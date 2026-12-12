@@ -1,14 +1,15 @@
 #include "doll.h"
 
 #include <stdio.h>
-#include "mgstype.h"
-#include "mts.h"        // for fprintf
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "libhzd.h"
-#include "strcode.h"
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
 
+#include "mts.h"        // for fprintf
+
+#include "strcode.h"
 #include "chara/snake/shadow.h" // for NewHumanShadow
 #include "enemy/asiato2.h"      // for NewAsiato2
 #include "enemy/glight.h"       // for NewGunLight

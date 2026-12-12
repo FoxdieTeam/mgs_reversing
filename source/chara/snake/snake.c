@@ -1,12 +1,15 @@
-#include "mgstype.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
 
 #ifdef VR_EXE
 #include "chara/snake_vr/sna_init.h"
 #else
 #include "chara/snake/sna_init.h"
 #endif
-
-#include "game.h"
 
 #define SEGMENT_ATR ( HZD_SEG_NO_COLLIDE )
 

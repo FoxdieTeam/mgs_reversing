@@ -3,9 +3,8 @@
 #include <libgpu.h>
 
 #include "libdg.h"
-#include "mgstype.h"
 #include "libgv.h"
-#include "game.h"
+#include "game.h"       // for GM_GameStatus
 
 /*---------------------------------------------------------------------------*/
 

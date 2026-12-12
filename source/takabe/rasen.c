@@ -1,10 +1,12 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "bullet/bakudan.h"
 #include "bullet/jirai.h"
-#include "game.h"
 
 // Actor created by NewRasen
 typedef struct _Work

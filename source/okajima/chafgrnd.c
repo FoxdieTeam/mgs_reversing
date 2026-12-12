@@ -1,16 +1,14 @@
 #include "chafgrnd.h"
 
-#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "mts.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "bullet/blast.h"
 #include "game.h"
+
+#include "mts.h"
+#include "bullet/blast.h"
 #include "strcode.h"
 
 static int SECTION(".bss") dword_800BDF98;

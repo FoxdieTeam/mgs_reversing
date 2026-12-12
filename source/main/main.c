@@ -3,12 +3,12 @@
 #include <libcd.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "mgstype.h"
 
 #include "mts.h"
 #include "taskid.h"
 #include "sd_cli.h"
 
+#include "mgstype.h"
 #include "libgv.h"
 #include "libfs.h"
 #include "libdg.h"

@@ -2,9 +2,8 @@
 #include "private.h"
 
 #include "mgstype.h"
-#include "libdg.h"
 #include "libgv.h"
-#include "inline_n.h"
+#include "libdg.h"
 
 /*---------------------------------------------------------------------------*/
 

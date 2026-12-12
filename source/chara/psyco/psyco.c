@@ -1,11 +1,15 @@
-#include "chara/psyco/psyco.h"
+#include "psyco.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
 #include "navi.h"
+
 #include "strcode.h"
-#include "strctrl.h"
 #include "chara/snake/sna_init.h"
 #include "chara/snake/shadow.h"
 #include "equip/equip.h"

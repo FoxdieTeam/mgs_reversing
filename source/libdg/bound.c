@@ -1,6 +1,9 @@
 #include "libdg.h"
-#include "mgstype.h"
-#include "game.h"
+
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"       // for GM_GameStatus
 
 static void UpdateThermalTexture( DG_CHANL *chanl, int index );
 

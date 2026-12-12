@@ -1,9 +1,11 @@
-#include "mgstype.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
-#include "anime/animconv/anime.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
 #include "game.h"
+
+#include "anime/animconv/anime.h"
 #include "takabe/thing.h"
 #include "bullet/bakudan.h"
 

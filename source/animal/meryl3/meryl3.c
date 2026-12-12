@@ -1,5 +1,12 @@
 #include "meryl3.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
 #include "chara/snake/shadow.h"
 #include "enemy/glight.h"
 

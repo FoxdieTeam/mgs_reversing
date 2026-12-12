@@ -1,11 +1,11 @@
 #ifndef __MGS_CHARA_SNA_INIT_H__
 #define __MGS_CHARA_SNA_INIT_H__
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "libgv.h"
 #include "game.h"
 #include "game/navi.h"
 
