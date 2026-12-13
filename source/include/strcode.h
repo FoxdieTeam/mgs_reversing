@@ -118,6 +118,8 @@
 #define KMD_KAGE                0x117c // GV_StrCode( "kage" )
 #define KMD_IPPANHEI            0x96b6 // GV_StrCode( "ippanhei" )
 #define KMD_BOX_01              0x4d5f // GV_StrCode( "box_01" )
+#define KMD_BOX_04              0x4d62 // GV_StrCode( "box_04" )
+#define KMD_BOX_05              0x4d63 // GV_StrCode( "box_05" )
 #define KMD_LOW_109P            0xff15 // GV_StrCode( "low_109p" )
 #define KMD_LOPRYHEI            0xd7e3 // GV_StrCode( "lopryhei" )
 #define KMD_LOWHEI              0x0c37 // GV_StrCode( "lowhei" )
