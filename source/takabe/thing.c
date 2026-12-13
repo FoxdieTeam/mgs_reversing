@@ -31,7 +31,7 @@ int THING_Gcl_GetInt(char param)
     return THING_Gcl_GetIntDefault(param, 0);
 }
 
-unsigned short THING_Gcl_GetShortDefault(char param, unsigned short def)
+u_short THING_Gcl_GetShortDefault(char param, u_short def)
 {
     char *param2;
 
@@ -44,7 +44,7 @@ unsigned short THING_Gcl_GetShortDefault(char param, unsigned short def)
     return def;
 }
 
-unsigned short THING_Gcl_GetShort(char param)
+u_short THING_Gcl_GetShort(char param)
 {
     return THING_Gcl_GetShortDefault(param, 0);
 }
@@ -69,7 +69,7 @@ void THING_Gcl_GetSVector(char param, SVECTOR *vec)
 
 /*---------------------------------------------------------------------------*/
 
-int THING_Msg_CheckMessage(unsigned short name, int hash_count, unsigned short *hashes)
+int THING_Msg_CheckMessage(u_short name, int hash_count, u_short *hashes)
 {
     GV_MSG *msg;
     int     msg_count;
@@ -102,7 +102,7 @@ int THING_Msg_GetResult(void)
     return THING_msg_result[0];
 }
 
-void THING_Msg_SendMessage(unsigned short address, unsigned short message)
+void THING_Msg_SendMessage(u_short address, u_short message)
 {
     GV_MSG msg;
 
