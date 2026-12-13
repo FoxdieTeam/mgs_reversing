@@ -702,10 +702,8 @@ void *NewAnime( MATRIX *world, int map, ANIMATION *animation )
             GV_DestroyActor( work );
             return NULL;
         }
-        else
-        {
-            work->world = world;
-        }
+
+        work->world = world;
     }
 
     return (void *)work;
@@ -715,7 +713,7 @@ void *NewAnime2( MATRIX *world, int map, ANIMATION *animation )
 {
     Work *work;
 
-    work = (Work *)NewAnime( NULL, map, animation );
+    work = NewAnime( NULL, map, animation );
     if ( work != NULL && world != NULL )
     {
         work->prim->world = *world;
