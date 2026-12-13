@@ -81,6 +81,7 @@ typedef struct _Work
     int            field_28C;
 } Work;
 
+#undef TARGET_FLAG
 #define TARGET_FLAG ( TARGET_POWER | TARGET_SEEK )
 
 #define SEGMENT_ATR ( HZD_SEG_NO_NAVIGATE )
