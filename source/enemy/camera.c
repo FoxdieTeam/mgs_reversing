@@ -30,7 +30,7 @@ typedef struct _Work
     int            field_128;
     int            field_12C;
     int            field_130;
-    SVECTOR        rots[1]; // TODO: are there 2 rots?
+    SVECTOR        rot[1]; // TODO: are there 2 rots?
     int            field_13C;
     int            field_140;
     MATRIX         light;
@@ -81,14 +81,16 @@ typedef struct _Work
     int            field_28C;
 } Work;
 
+#define TARGET_FLAG ( TARGET_POWER | TARGET_SEEK )
+
 #define SEGMENT_ATR ( HZD_SEG_NO_NAVIGATE )
 
 #define LENS_DX     0
 #define LENS_DY     175
 #define LENS_DZ     600
 
-RECT    camera_rect_800C3B68 = {120, 120, 240, 240};
-SVECTOR Size_800C3B70 = {300, 300, 300, 0};
+static RECT Rect = {120, 120, 240, 240};
+static SVECTOR Size = {300, 300, 300, 0};
 
 extern char s01a_dword_800E44CC[];
 
@@ -947,7 +949,7 @@ int s01a_camera_800D61AC(Work *work, int arg1, int arg2)
     return 0;
 }
 
-int InitArm_800D640C(Work *work)
+static int InitArm(Work *work)
 {
     OBJECT_NO_ROTS *obj;
 
@@ -986,7 +988,7 @@ void s01a_camera_800D648C(POLY_FT4 *poly, DG_TEX *tex, int col)
     poly->clut = (unsigned short)tex->clut;
 }
 
-int InitLed_800D6504(Work *work)
+static int InitLed(Work *work)
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
@@ -994,7 +996,7 @@ int InitLed_800D6504(Work *work)
     work->field_184.vx = 50;
     work->field_184.vy = 300;
     work->field_184.vz = 350;
-    prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &work->field_184, &camera_rect_800C3B68);
+    prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &work->field_184, &Rect);
     work->field_194 = prim;
     if (prim != NULL)
     {
@@ -1050,34 +1052,34 @@ int CameraGetResources_800D65EC(Work *work, int arg1, int arg2)
     }
     GM_InitObjectNoRots(body, GV_StrCode(opt), 0x32D, 0);
 
-    body->objs->rots = work->rots;
-    GM_ConfigObjectLight((OBJECT *)body, &work->light);
-    GM_ConfigObjectStep((OBJECT *)body, &work->control.step);
-    DG_GetLightMatrix2(&ctrl->mov, &work->light);
+// clang-format off
+/*...リ稼ぎ */
+    body->objs->rots = work->rot ;
+//#else
+//    GM_ConfigObjectJoint( body ) ;
+//#endif
+    GM_ConfigObjectLight( (OBJECT*)body, &work->light ) ;
+    GM_ConfigObjectStep( (OBJECT*)body, &( work->control.step ) ) ;
+    DG_GetLightMatrix2( &(ctrl->mov), &work->light ) ;
 
-    work->lens_shift.vx = LENS_DX;
-    work->lens_shift.vy = LENS_DY;
-    work->lens_shift.vz = LENS_DZ;
+    work->lens_shift.vx = LENS_DX ;
+    work->lens_shift.vy = LENS_DY ;
+    work->lens_shift.vz = LENS_DZ ;
 
-    InitArm_800D640C(work);
-    InitLed_800D6504(work);
-
-/*
+    InitArm( work );
+    InitLed( work );
 #ifdef DEBUGVIEW
-	InitView( work );
+    InitView( work );
 #endif
-*/
 
 /* ターゲット確保 */
-    work->target = target = GM_AllocTarget();
-    if (target)
-    {
-        GM_SetTarget(target, 20, ENEMY_SIDE, &Size_800C3B70);
-    }
-    else
-    {
+    work->target = target = GM_AllocTarget() ;
+    if( target != NULL ){
+        GM_SetTarget( target, TARGET_FLAG, ENEMY_SIDE, &Size ) ;
+    }else{
         return -1;
     }
+// clang-format on
 
     work->field_284 = 1;
     work->field_286 = 0;
