@@ -1271,7 +1271,7 @@ void Think1_Phase3_800CE970( Meryl72Work* work )
     }
 }
 
-void	Meryl72Think_800CEA04( Meryl72Work* work )
+void	Meryl72Think( Meryl72Work* work )
 {
 	int	i ;
 
