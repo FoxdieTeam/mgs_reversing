@@ -4,7 +4,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-typedef	struct
+typedef struct
 {
     MATRIX eye;
     MATRIX world;
@@ -13,13 +13,13 @@ typedef	struct
     MATRIX world2;
 } ScrPad;
 
-#define	SCRPAD  ((ScrPad *)SCRPAD_ADDR)
+#define SCRPAD  ((ScrPad *)SCRPAD_ADDR)
 
-#define	EYE     (&(SCRPAD->eye))
-#define	WORLD   (&(SCRPAD->world))
-#define	TEMP    (SCRPAD->temp)
-#define	ROOT    (&(SCRPAD->root))
-#define	WORLD2  (&(SCRPAD->world2))
+#define EYE     (&(SCRPAD->eye))
+#define WORLD   (&(SCRPAD->world))
+#define TEMP    (SCRPAD->temp)
+#define ROOT    (&(SCRPAD->root))
+#define WORLD2  (&(SCRPAD->world2))
 
 STATIC void DG_ScreenModelsSingle( DG_OBJS *objs, int n_models )
 {

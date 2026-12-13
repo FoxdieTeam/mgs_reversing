@@ -7,14 +7,14 @@
 #include "inline_n.h"
 #include <gtemac.h>
 
-#define	ZONE_HEIGHT (2000)
+#define ZONE_HEIGHT (2000)
 
-#define	MAX_ROUTE	(255)
+#define MAX_ROUTE   (255)
 
 #define SCRPAD ((ScrPad *)SCRPAD_ADDR)
 
-#define	VECTOR (&(SCRPAD->vector))
-#define	RESULT (&(SCRPAD->result))
+#define VECTOR (&(SCRPAD->vector))
+#define RESULT (&(SCRPAD->result))
 
 static inline void Add2D( DVECTOR *v0, DVECTOR *v1, DVECTOR *v2 )
 {
@@ -44,9 +44,9 @@ static inline long InnerProduct2D( DVECTOR *v1, DVECTOR *v2 )
 
     VECTOR->vx = -v2->vy;
     VECTOR->vy = v2->vx;
-	gte_ldsxy3( 0, *(long *)v1, *(long *)VECTOR );
-	gte_nclip();
-	gte_stopz( RESULT );
+    gte_ldsxy3( 0, *(long *)v1, *(long *)VECTOR );
+    gte_nclip();
+    gte_stopz( RESULT );
     return *(long *)RESULT;
 }
 
@@ -58,9 +58,9 @@ static inline long OuterProduct2D( DVECTOR *v1, DVECTOR *v2 )
         long    result;
     } ScrPad;
 
-	gte_ldsxy3( 0, *(long *)v1, *(long *)v2 );
-	gte_nclip();
-	gte_stopz( RESULT );
+    gte_ldsxy3( 0, *(long *)v1, *(long *)v2 );
+    gte_nclip();
+    gte_stopz( RESULT );
     return *(long *)RESULT;
 }
 

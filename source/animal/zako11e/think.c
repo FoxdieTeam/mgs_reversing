@@ -468,7 +468,7 @@ int s11e_zk11ecom_800D937C( ZakoWork *work )
             if ( work->sn_dis < ATTACKNEAR_DIS && GM_PlayerStance == 0 )
             {
                 return 10;
-    	    }
+            }
             return 14;
         }
     }

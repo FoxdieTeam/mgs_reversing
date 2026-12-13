@@ -7,7 +7,7 @@
 
 static void UpdateThermalTexture( DG_CHANL *chanl, int index );
 
-typedef	struct {
+typedef struct {
     VECTOREX bound_min;
     VECTOREX bound_max;
     SVECTOR  clip[ 3 ];
@@ -17,11 +17,11 @@ typedef	struct {
 
 #define SCRPAD      ((ScrPad *)SCRPAD_ADDR)
 
-#define	BOUND_MIN   (&(SCRPAD->bound_min))
-#define	BOUND_MAX   (&(SCRPAD->bound_max))
-#define	CLIP        (SCRPAD->clip)
-#define	VXY         (SCRPAD->vxy)
-#define	VZP         (SCRPAD->vzp)
+#define BOUND_MIN   (&(SCRPAD->bound_min))
+#define BOUND_MAX   (&(SCRPAD->bound_max))
+#define CLIP        (SCRPAD->clip)
+#define VXY         (SCRPAD->vxy)
+#define VZP         (SCRPAD->vzp)
 
 void DG_BoundStart( void )
 {
