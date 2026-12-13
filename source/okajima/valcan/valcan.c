@@ -11,7 +11,6 @@ SVECTOR ShadowPos[2] = {{500, 0, 1000}, {-500, 0, 1000}};
 SVECTOR s15c_dword_800C35F0 = {500, 1000, 500};
 SVECTOR s15c_dword_800C35F8 = {800, 2000, 800};
 
-int SECTION(".bss") s15c_dword_800E345C[4];
 int SECTION(".bss") s15c_dword_800E346C;
 int SECTION(".bss") s15c_dword_800E3470;
 SVECTOR SECTION(".bss") s15c_dword_800E3474;
