@@ -417,7 +417,7 @@ Individual overlay progress:
             <td><b>s11d</b></td>
             <td>60 KB</td>
             <td>Communication Tower A Wall</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s11e</b></td>
