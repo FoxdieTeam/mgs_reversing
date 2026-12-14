@@ -5,10 +5,10 @@
 #include <libgpu.h>
 #include <libspu.h> // for SpuVoiceAttr
 
-#include "mts/private.h"
-#include "mts/terminal.h"
-#include "sound/sd_cli.h"
-#include "sound/sd_incl.h"
+#include "../../module/mts/private.h"
+#include "../../module/mts/terminal.h"
+#include "../../module/sound/sd_cli.h"
+#include "../../module/sound/sd_incl.h"
 
 #include "mgstype.h" // for SECTION
 
