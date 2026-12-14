@@ -417,7 +417,7 @@ Individual overlay progress:
             <td><b>s11d</b></td>
             <td>60 KB</td>
             <td>Communication Tower A Wall</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s11e</b></td>
@@ -477,7 +477,7 @@ Individual overlay progress:
             <td><b>s15a</b></td>
             <td>89 KB</td>
             <td>Warehouse</td>
-            <td>❌ Work not started</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s15b</b></td>
@@ -489,7 +489,7 @@ Individual overlay progress:
             <td><b>s15c</b></td>
             <td>129 KB</td>
             <td>Warehouse</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s16a</b></td>

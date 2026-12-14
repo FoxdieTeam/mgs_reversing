@@ -1526,14 +1526,11 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
     include "{{OBJ_DIR}}\enemy\glight.obj", overlay
     include "{{OBJ_DIR}}\okajima\blood_cl.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s15c\overlay2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s15c\okajima\valcan\dyncon.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s15c\okajima\valcan\valcan.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s15c\okajima\valcan\valcact.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s15c\okajima\valcan\think.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s15c\okajima\valcan\crow.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\dyncon.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\valcan.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\valcact.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\think.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\crow.obj", overlay
     include "{{OBJ_DIR}}\takabe\gas_efct.obj", overlay
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
@@ -1842,10 +1839,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 {% elif OVERLAY == "s11d" %}
     include "{{OBJ_DIR}}\stage\s11d.obj", overlay
     include "{{OBJ_DIR}}\game\lamp.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s11d\overlay2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s11d\chara\rope\rope.obj", overlay
+    include "{{OBJ_DIR}}\chara\rope\rope.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\rope.obj", overlay
     include "{{OBJ_DIR}}\chara\hind\hind.obj", overlay
     include "{{OBJ_DIR}}\chara\hind\hind_bul.obj", overlay
@@ -2778,6 +2772,45 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+;------------------------------------------------------------------------------
+{% elif OVERLAY == "s15a" %}
+    include "{{OBJ_DIR}}\stage\s15a.obj", overlay
+    include "{{OBJ_DIR}}\game\lamp.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\breath.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
+    include "{{OBJ_DIR}}\chara\snake\breath.obj", overlay
+    include "{{OBJ_DIR}}\enemy\wall.obj", overlay
+    include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\okajima\splash.obj", overlay
+    include "{{OBJ_DIR}}\okajima\d_bloods.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blood_cl.obj", overlay
+    include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blur.obj", overlay
+    include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\valcan.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\valcact.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\think.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\mark.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\dyncon.obj", overlay
+    include "{{OBJ_DIR}}\okajima\valcan\crow.obj", overlay
+    include "{{OBJ_DIR}}\takabe\gas_efct.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\takabe\object.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\life_up.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
+    include "{{OBJ_DIR}}\takabe\focus.obj", overlay
+    include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
+    include "{{OBJ_DIR}}\takabe\dymc_flr.obj", overlay
+
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% endif %}
