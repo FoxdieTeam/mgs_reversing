@@ -47,7 +47,9 @@ def parse_arguments():
     elif args.variant == 'dev_exe':
         args.obj_directory = 'obj_dev'
 
-    args.defines = ['INTEGRAL']
+    args.defines = ['PSX']
+    args.defines += ['NTSC']
+    args.defines += ['INTEGRAL']
     if args.variant == 'vr_exe':
         args.defines += ['VR_EXE']
     elif args.variant == 'dev_exe':
