@@ -1215,7 +1215,7 @@ void s07c_meryl72_unk2_800CE824(Meryl72Work *work)
     }
 }
 
-void Think1_Phase0_800CE874( Meryl72Work* work )
+static void Think1_Phase0( Meryl72Work* work )
 {
     if (work->think2 == 0)
     {
@@ -1223,7 +1223,7 @@ void Think1_Phase0_800CE874( Meryl72Work* work )
     }
 }
 
-void Think1_Phase1_800CE8A4( Meryl72Work* work )
+static void Think1_Phase1( Meryl72Work* work )
 {
     switch (work->think2)
     {
@@ -1236,7 +1236,7 @@ void Think1_Phase1_800CE8A4( Meryl72Work* work )
     }
 }
 
-void Think1_Phase2_800CE8F4( Meryl72Work* work )
+static void Think1_Phase2( Meryl72Work* work )
 {
     switch ( work->think2 )
     {
@@ -1252,7 +1252,7 @@ void Think1_Phase2_800CE8F4( Meryl72Work* work )
     }
 }
 
-void Think1_Phase3_800CE970( Meryl72Work* work )
+static void Think1_Phase3( Meryl72Work* work )
 {
     switch ( work->think2 )
     {
@@ -1271,7 +1271,7 @@ void Think1_Phase3_800CE970( Meryl72Work* work )
     }
 }
 
-void	Meryl72Think_800CEA04( Meryl72Work* work )
+void	Meryl72Think( Meryl72Work* work )
 {
 	int	i ;
 
@@ -1287,16 +1287,16 @@ void	Meryl72Think_800CEA04( Meryl72Work* work )
 
 	switch ( work->think1 ) {
 	    case TH1_PHASE0 :		/* トイレから出る */
-			Think1_Phase0_800CE874( work ) ;
+			Think1_Phase0( work ) ;
 		break ;
 	    case TH1_PHASE1 :		/* スネークが準備するまで待つ */
-			Think1_Phase1_800CE8A4( work ) ;
+			Think1_Phase1( work ) ;
 		break ;
 	    case TH1_PHASE2 :		/* スネークについていく */
-			Think1_Phase2_800CE8F4( work ) ;
+			Think1_Phase2( work ) ;
 		break ;
 	    case TH1_PHASE3 :		/* 所.. */
-            Think1_Phase3_800CE970( work ) ;
+            Think1_Phase3( work ) ;
         break ;
     }
 

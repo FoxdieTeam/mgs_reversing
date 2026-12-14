@@ -142,10 +142,10 @@ enum {
 // TODO: BULLET_* enum goes here.
 
 enum {
-	GM_SEMODE_NORMAL,
-	GM_SEMODE_BOMB,		/**/
-	GM_SEMODE_REAL,		/**/
-	GM_SEMODE_CAMERA	/**/
+    GM_SEMODE_NORMAL,
+    GM_SEMODE_BOMB,     /**/
+    GM_SEMODE_REAL,     /**/
+    GM_SEMODE_CAMERA    /**/
 } ;
 
 enum {

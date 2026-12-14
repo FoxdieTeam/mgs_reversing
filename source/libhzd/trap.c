@@ -4,7 +4,7 @@
 #include "strcode.h"
 #include "game.h"
 
-typedef	struct {
+typedef struct {
     HZD_VEC from;
     HZD_SEG current;
     u_int   n_inside;
@@ -13,10 +13,10 @@ typedef	struct {
 
 #define SCRPAD      ((ScrPad *)SCRPAD_ADDR)
 
-#define	FROM		(&(SCRPAD->from))
-#define	CURRENT		(&(SCRPAD->current))
-#define	N_INSIDE    (&(SCRPAD->n_inside))
-#define	INSIDE      (SCRPAD->inside)
+#define FROM        (&(SCRPAD->from))
+#define CURRENT     (&(SCRPAD->current))
+#define N_INSIDE    (&(SCRPAD->n_inside))
+#define INSIDE      (SCRPAD->inside)
 
 /*----------------------------------------------------------------*/
 

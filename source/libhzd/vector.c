@@ -16,8 +16,8 @@ typedef struct {
 
 #define SCRPAD ((ScrPad *)SCRPAD_ADDR)
 
-#define	VEC1   (&(SCRPAD->vec1))
-#define	VEC2   (&(SCRPAD->vec2))
+#define VEC1   (&(SCRPAD->vec1))
+#define VEC2   (&(SCRPAD->vec2))
 #define REACT1 (&(SCRPAD->react1))
 #define REACT2 (&(SCRPAD->react2))
 

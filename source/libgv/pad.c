@@ -6,8 +6,10 @@
 #include <sys/types.h>
 
 #include "mts.h"            // for mts_get_pad
-#include "mts/private.h"    // for mts_PadRead
 #include "game.h"           // for GM_GameStatus
+
+/* in mts_pad.c */
+extern long mts_PadRead( int );
 
 static int SECTION(".bss") dword_800B05A8[ 6 ];
 GV_PAD SECTION(".bss") GV_PadData[ 4 ];

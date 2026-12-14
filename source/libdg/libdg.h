@@ -578,7 +578,7 @@ static inline void DG_SetPacketTextureUV( POLY_FT4 *packs, DG_TEX *tex )
 #define DG_CompMatrix(r1, r2)    \
 {                                \
     gte_ldlv0((char *)r1 + 20);  \
-    gte_rt();		             \
+    gte_rt();                    \
     gte_stlvnl((char *)r2 + 20); \
     DG_MulRotMatrix0(r1, r2);    \
 }

@@ -475,7 +475,7 @@ void FogSortChanl_800D4E98(DG_CHANL *chanl, int idx)
     gte_strgb_s0(*(void **)0x1F800018);
 }
 
-typedef	struct {
+typedef struct {
     /* +0x00 */ VECTOREX bound_min;
     /* +0x0C */ VECTOREX bound_max;
     /* +0x18 */ /* TODO */
@@ -483,12 +483,12 @@ typedef	struct {
 
 #define SCRPAD      ((ScrPad *)SCRPAD_ADDR)
 
-#define	BOUND_MIN   (SCRPAD->bound_min)
-#define	BOUND_MAX   (SCRPAD->bound_max)
+#define BOUND_MIN   (SCRPAD->bound_min)
+#define BOUND_MAX   (SCRPAD->bound_max)
 
-// #define	CURRENT		(&(SCRPAD->current))
-// #define	N_INSIDE    (&(SCRPAD->n_inside))
-// #define	INSIDE      (SCRPAD->inside)
+// #define CURRENT     (&(SCRPAD->current))
+// #define N_INSIDE    (&(SCRPAD->n_inside))
+// #define INSIDE      (SCRPAD->inside)
 
 static inline void CopyBounds( int *input )
 {

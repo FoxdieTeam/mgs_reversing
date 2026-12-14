@@ -13,3 +13,6 @@ b8f30f69fdcc2123b24c526f230f780a8dff8a15
 
 # libgcl: trim prototype whitespace
 c7b15d2517b3e8c4ff4ec1db46bbeb3981e44876
+
+# Convert stray tabs to spaces
+09d64a2e3f23bc1182a373a679b0f957ec4f8246

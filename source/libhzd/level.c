@@ -20,14 +20,14 @@ typedef struct {
 
 #define SCRPAD      ((ScrPad *)SCRPAD_ADDR)
 
-#define	SIDE		(&(SCRPAD->side))
-#define	FROM		(&(SCRPAD->from))
-#define	P1_FROM		(&(SCRPAD->p1_from))
-#define	NORMAL		(&(SCRPAD->normal))
-#define	FLOOR_PTR   (SCRPAD->flrs[ 0 ])
-#define	CEIL_PTR    (SCRPAD->flrs[ 1 ])
-#define	FLOOR_LVL   (SCRPAD->lvls[ 0 ])
-#define	CEIL_LVL    (SCRPAD->lvls[ 1 ])
+#define SIDE        (&(SCRPAD->side))
+#define FROM        (&(SCRPAD->from))
+#define P1_FROM     (&(SCRPAD->p1_from))
+#define NORMAL      (&(SCRPAD->normal))
+#define FLOOR_PTR   (SCRPAD->flrs[ 0 ])
+#define CEIL_PTR    (SCRPAD->flrs[ 1 ])
+#define FLOOR_LVL   (SCRPAD->lvls[ 0 ])
+#define CEIL_LVL    (SCRPAD->lvls[ 1 ])
 
 static inline int CheckFloorBound( HZD_FLR *flr, HZD_VEC *from )
 {
