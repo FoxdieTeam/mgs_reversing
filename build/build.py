@@ -448,6 +448,7 @@ def gen_build_target(targetName):
     print("Got " + str(len(asmFiles)) + " asm files")
 
     cFiles = get_files_recursive("../source", ".c")
+    cFiles += get_files_recursive("../module", ".c")
     print("Got " + str(len(cFiles)) + " source files")
 
     linkerDeps = []
@@ -467,7 +468,12 @@ def gen_build_target(targetName):
     # build .c files
     for cFile in cFiles:
         cFile = cFile.replace("\\", "/")
-        cOFile = cFile.replace("/source/", f"/{args.obj_directory}/")
+
+        if "/module/" in cFile:
+            cOFile = cFile.replace("/module/", f"/{args.obj_directory}/")
+        else:
+            cOFile = cFile.replace("/source/", f"/{args.obj_directory}/")
+
         cPreProcHeadersFile = cOFile.replace(".c", ".c.preproc.headers")
         cPreProcHeadersFixedFile = cOFile.replace(".c", ".c.preproc.headers_fixed")
         cConvertedFile = cOFile.replace(".c", ".c.eucjp")
