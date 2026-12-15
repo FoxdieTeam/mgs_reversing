@@ -10162,8 +10162,17 @@ void brf_800DDBC8(Work *work)
     printf("Memory for Texture Free Finish!\n");
 }
 
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800DDC40.s")
-void brf_800DDC40(Work *work); // Act
+void brf_800DDC40(Work *work)
+{
+    void (**func)(Work *);
+
+    brf_800DD6DC(work);
+    brf_800DD77C(work);
+    brf_800DD830(work);
+    func = &brf_scene_funcs[work->index];
+    (*func)(work);
+    brf_800CD164(work);
+}
 
 void brf_800DDCA8(Work *work)
 {
