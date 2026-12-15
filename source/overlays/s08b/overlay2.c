@@ -102,57 +102,6 @@ SVECTOR s08b_dword_800C358C = {-2000, 2000, -1250, 0};
 int     s08b_dword_800C3594 = 74;
 
 const char s08b_aNinja_800E3714[] = "NINJA";
-/* jump table (code addresses inside an asm function) */
-const int s08b_jt_800E371C[] = {
-    0x800C8054, 0x800C8064, 0x800C80C4, 0x800C8074, 0x800C80CC, 0x800C8084,
-    0x800C8094, 0x800C80A4, 0x800C80B4,
-};
-const char s08b_aNjafist_800E3740[] = "nja_fist";
-const char s08b_aNjab_800E374C[] = "nja_08b";
-const char s08b_aKatana_800E3754[] = "katana";
-const char s08b_aShadow_800E375C[] = "shadow";
-const char s08b_aErrerrerrsoundbuffover_800E3764[] = "Err Err Err Sound Buff Over !!\n";
-const char s08b_aNumd_800E3784[] = "@@@@ num=%d \n";
-const char s08b_aPunchdamaged_800E3794[] = " punch damage=%d \n";
-const char s08b_aKickdamaged_800E37A8[] = " kick damage=%d \n";
-const char s08b_aSlashdamaged_800E37BC[] = " slash damage=%d \n";
-const char s08b_aJumpdamaged_800E37D0[] = " jump damage=%d \n";
-const char s08b_aEledamaged_800E37E4[] = " ele damage=%d \n";
-const char s08b_aNinjac_800E37F8[] = "ninja.c";
-
-/* jump table (code addresses inside an asm function) */
-const int s08b_jt_800E3800[] = {
-    0x800C9154, 0x800C9174, 0x800C9184, 0x800C9194, 0x800C91A4, 0x800C91B4,
-    0x800C91C4, 0x800C91D4, 0x800C91E4, 0x800C9204, 0x800C9334, 0x800C9244,
-    0x800C9254, 0x800C9264, 0x800C9274, 0x800C9284, 0x800C9294, 0x800C92A4,
-    0x800C92B4, 0x800C92C4, 0x800C91F4, 0x800C9214, 0x800C9224, 0x800C9234,
-    0x800C92D4, 0x800C92E4, 0x800C92F4, 0x800C9304, 0x800C9314, 0x800C9324,
-};
-const char s08b_aWeaponxxamodexx_800E3878[] = "WEAPON=0x%x a_mode=0x%x \n";
-const SVECTOR s08b_dword_800E3894 = {-200, 200, 200, 0};
-const SVECTOR s08b_dword_800E389C = {-200, -500, 400, 0};
-const SVECTOR s08b_dword_800E38A4 = {0, -500, 0, 0};
-const SVECTOR s08b_dword_800E38AC = {500, 400, 800, 0};
-const SVECTOR s08b_dword_800E38B4 = {3000, 2000, 3000, 0};
-const SVECTOR s08b_dword_800E38BC = {1000, 2000, 1000, 0};
-const SVECTOR s08b_dword_800E38C4 = {1500, 2000, 1500, 0};
-const SVECTOR s08b_dword_800E38CC = {2000, 2000, 2000, 0};
-const int     s08b_dword_800E38D4 = 5;
-const char s08b_a_800E38D8[] = "2";
-const char s08b_dword_800E38DC[] = {0x0, 0x0, 0x0, 0x0}; /* jump table alignment */
-/* jump table (code addresses inside an asm function) */
-const int s08b_jt_800E38E0[] = {
-    0x800C9828, 0x800C9854, 0x800C986C, 0x800C9898, 0x800C98C4, 0x800C98DC,
-    0x800C98DC,
-};
-const char s08b_dword_800E38FC[] = {0x0, 0x0, 0x0, 0x0}; /* jump table alignment */
-/* jump table (code addresses inside an asm function) */
-const int s08b_jt_800E3900[] = {
-    0x800C99CC, 0x800C99DC, 0x800C9A04, 0x800C9A14, 0x800C9A24, 0x800C9A44,
-    0x800C9A44, 0x800C9A44,
-};
-const char s08b_aJumpfctrlturnvyd_800E3920[] = " jumpf ctrl turn vy =%d \n";
-const char s08b_aPunchdamagelifedcombod_800E393C[] = "Punch Damage life = %d combo %d\n";
 
 CONTROL *SECTION(".bss") s08b_dword_800E4314; /* ninja control */
 int     *SECTION(".bss") s08b_dword_800E4318;
