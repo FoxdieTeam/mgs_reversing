@@ -2813,6 +2813,57 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
+{% elif OVERLAY == "s19a" or OVERLAY == "s19ar" %}
+    include "{{OBJ_DIR}}\stage\s19a.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\menu\countdwn.obj", overlay
+    include "{{OBJ_DIR}}\chara\others\motse.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\enemy\timer.obj", overlay
+    include "{{OBJ_DIR}}\enemy\camera2.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\socom.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\mark.obj", overlay
+    include "{{OBJ_DIR}}\enemy\command.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\doll.obj", overlay
+    include "{{OBJ_DIR}}\enemy\glight.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asiato2.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\action.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\dollact.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\breath.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\think.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\zako19.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\action.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\override.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\put.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\zk19act.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\fog.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\sleep.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asiato.obj", overlay
+    include "{{OBJ_DIR}}\enemy\l_sight.obj", overlay
+    include "{{OBJ_DIR}}\enemy\grnad_e.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\think.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\animal\zako19\zk19com.obj", overlay
+    include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\drum.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\pjeep.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\pkjp_sne.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\pkjp_mrl.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\anime\effect\pkflash.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\pk_gate.obj", overlay
+    include "{{OBJ_DIR}}\takabe\object.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
+    include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\drumsmke.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s19a\takabe\drumfire.obj", overlay
+
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_01.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_04.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_03.OBJ", overlay
+;------------------------------------------------------------------------------
 {% endif %}
 
 {% else %}
