@@ -69,7 +69,10 @@ typedef struct _Work {
 /*---------------------------------------------------------------------------*/
 
 extern TEXT_LOC    rank_dword_800CBA70[];
-extern u_char      rank_dword_800CBA7C[ 4 ];
+extern u_char      rank_dword_800CBA7C[];
+extern int         rank_dword_800CBAAC[];
+extern signed char rank_dword_800CBB6C[];
+extern signed char rank_dword_800CBB74[];
 
 const char rank_dword_800E09A0[] = "PLAY TIME /";
 const char rank_dword_800E09AC[] = "%d";
@@ -169,8 +172,105 @@ void rank_800D4E2C( Work *work, int index )
     work->text[ index ].visible = 1;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D4F70.s")
-void rank_800D4F70( Work *work, u_long *ot );
+#define RANK_MAX_TEXTS 1
+
+void rank_800D4F70( Work *work, u_long *ot )
+{
+    int       index;
+    int       i, j, k;
+    int       found;
+    SPRT     *sprt;
+    SPRT     *sprt2;
+    DR_TPAGE *tpage;
+    DR_TPAGE *tpage2;
+
+    index = 0;
+
+    for ( i = 0; i < RANK_MAX_TEXTS / 12; i++ )
+    {
+        found = 0;
+
+        for ( j = 0; j < 12; j++ )
+        {
+            if ( work->text[ index ].visible != 1 )
+            {
+                continue;
+            }
+
+            found = 1;
+
+            sprt = &work->text[ index ].sprt[ GV_Clock ];
+            LSTORE( 0x00808080, &sprt->r0 );
+            LCOPY( &work->text[ index ].x, &sprt->x0 );
+            LCOPY( &work->text[ index ].w, &sprt->w );
+            setUV0( sprt, 0, work->text[ index ].font_y );
+            setClut( sprt, work->text[ index ].clut_x, work->text[ index ].clut_y );
+            setSprt( sprt );
+            addPrim( ot, sprt );
+
+            sprt2 = work->text[ index ].outline[ GV_Clock ];
+            for ( k = 0; k < 8; k += 2 )
+            {
+                *sprt2 = *sprt;
+                LSTORE( 0x64000000, &sprt2->r0 );
+                sprt2->x0 += rank_dword_800CBB6C[ k ];
+                sprt2->y0 += rank_dword_800CBB6C[ k + 1 ];
+                addPrim( ot, sprt2 );
+                sprt2++;
+            }
+
+            index++;
+        }
+
+        if ( found != 0 )
+        {
+            tpage = &work->tpage + i;
+            setDrawTPage( tpage, 1, 0, getTPage( 0, 0, 896 + i * 64, 256 ) );
+            addPrim( ot, tpage );
+        }
+    }
+
+    found = 0;
+
+    for ( j = 0; j < RANK_MAX_TEXTS % 12; j++ )
+    {
+        if ( work->text[ index ].visible != 1 )
+        {
+            continue;
+        }
+
+        found = 1;
+
+        sprt = &work->text[ index ].sprt[ GV_Clock ];
+        LSTORE( 0x00808080, &sprt->r0 );
+        LCOPY( &work->text[ index ].x, &sprt->x0 );
+        LCOPY( &work->text[ index ].w, &sprt->w );
+        setUV0( sprt, 0, work->text[ index ].font_y );
+        setClut( sprt, work->text[ index ].clut_x, work->text[ index ].clut_y );
+        setSprt( sprt );
+        addPrim( ot, sprt );
+
+        sprt2 = work->text[ index ].outline[ GV_Clock ];
+        for ( k = 0; k < 8; k += 2 )
+        {
+            *sprt2 = *sprt;
+            LSTORE( 0x64000000, &sprt2->r0 );
+            sprt2->x0 += rank_dword_800CBB74[ k ];
+            sprt2->y0 += rank_dword_800CBB74[ k + 1 ];
+            addPrim( ot, sprt2 );
+            sprt2++;
+        }
+
+        index++;
+    }
+
+    if ( found != 0 )
+    {
+        tpage2 = &work->tpage + i;
+        setDrawTPage( tpage2, 1, 0, getTPage( 0, 0, 896 + i * 64, 256 ) );
+        addPrim( ot, tpage2 );
+    }
+}
 
 void rank_800D51EC( Work *work, int index, int color )
 {
@@ -1431,6 +1531,7 @@ const int rank_dword_800E0D30 = 0x800D9688;
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D8EE4.s")
 void rank_800D8EE4( Work *work );
+
 
 void rank_800D98D4( Work *work, int x, int y, int w, int h, int color, int kind )
 {
