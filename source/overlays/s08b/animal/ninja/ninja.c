@@ -3066,7 +3066,62 @@ int s08b_bunsin2_800CD2C0(int a, int b, int c)
     return c;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CD2E8.s")
+void s08b_bunsin2_800CD2E8(Work *work)
+{
+    SVECTOR  vecs[4];
+    SVECTOR  rot;
+    int      dz, dx;
+    int      extent;
+    SVECTOR *corners;
+
+    vecs[0].vx = work->body.objs->objs[0].world.t[0];
+    vecs[0].vy = work->body.objs->objs[0].world.t[1];
+    vecs[0].vz = work->body.objs->objs[0].world.t[2];
+    vecs[1].vx = work->body.objs->objs[6].world.t[0];
+    vecs[1].vy = work->body.objs->objs[6].world.t[1];
+    vecs[1].vz = work->body.objs->objs[6].world.t[2];
+    vecs[2].vx = work->body.objs->objs[12].world.t[0];
+    vecs[2].vy = work->body.objs->objs[12].world.t[1];
+    vecs[2].vz = work->body.objs->objs[12].world.t[2];
+    vecs[3].vx = work->body.objs->objs[15].world.t[0];
+    vecs[3].vy = work->body.objs->objs[15].world.t[1];
+    vecs[3].vz = work->body.objs->objs[15].world.t[2];
+
+    vecs[0].vy = vecs[1].vy = vecs[2].vy = vecs[3].vy = 0;
+
+    rot = DG_ZeroVector;
+    rot.vy = -work->control.rot.vy;
+
+    DG_SetPos2(&vecs[0], &rot);
+    DG_RotVector(&vecs[1], &vecs[1], 3);
+
+    extent = s08b_bunsin2_800CD298(vecs[1].vz, vecs[2].vz, vecs[3].vz);
+    dz = (extent - s08b_bunsin2_800CD2C0(vecs[1].vz, vecs[2].vz, vecs[3].vz)) / 2;
+    extent = s08b_bunsin2_800CD298(vecs[1].vx, vecs[2].vx, vecs[3].vx);
+    dx = (extent - s08b_bunsin2_800CD2C0(vecs[1].vx, vecs[2].vx, vecs[3].vx)) / 2;
+
+    corners = work->shadow_verts;
+
+    if (dz >= 501)
+    {
+        dx += 100;
+
+        corners[0].vx = corners[2].vx = -dx;
+        corners[1].vx = corners[3].vx = dx;
+        corners[0].vz = corners[1].vz = 10 - dz;
+        corners[2].vz = corners[3].vz = dz + 50;
+    }
+    else
+    {
+        dx += 200;
+        dz += 200;
+
+        corners[0].vx = corners[2].vx = -dx;
+        corners[1].vx = corners[3].vx = dx;
+        corners[0].vz = corners[1].vz = -dz;
+        corners[2].vz = corners[3].vz = dz;
+    }
+}
 void s08b_bunsin2_800CD544(Work *work, int index)
 {
     MATRIX mat;
