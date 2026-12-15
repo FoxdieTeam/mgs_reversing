@@ -2531,7 +2531,39 @@ void brf_800CDAA8(Work *work, int idx)
         setRGB0(&base[idx], v, v, v);
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800CDAEC.s")
+void brf_800CDAEC(POLY_FT4 *base, int n, BrfPolyRect *tbl, int x, int y, int m, int d)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+    {
+        int xl, yt, xr, yb;
+        int idx;
+
+        xl = tbl[i].x0;
+        xl = (xl + x) * m / d;
+        yt = tbl[i].y0;
+        yt = (yt + y) * m / d;
+        xr = tbl[i].x1;
+        xr = (xr + x) * m / d;
+        yb = tbl[i].y1;
+        yb = (yb + y) * m / d;
+        idx = tbl[i].index;
+
+        xl -= x;
+        base[idx].x0 = xl;
+        base[idx].x2 = xl;
+        yt -= y;
+        base[idx].y0 = yt;
+        base[idx].y1 = yt;
+        xr -= x;
+        base[idx].x1 = xr;
+        base[idx].x3 = xr;
+        yb -= y;
+        base[idx].y2 = yb;
+        base[idx].y3 = yb;
+    }
+}
 void brf_800CDC8C(Work *work, POLY_FT4 *poly)
 {
     int n = work->field_AD2C;
