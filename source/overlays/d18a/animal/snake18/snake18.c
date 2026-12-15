@@ -2044,7 +2044,113 @@ void d18a_snake18_800CCF30(Snake18Work *work)
 
     work->actpack = &snake18_weapon_actions[GM_Weapon];
 }
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CD040.s")
+static inline int d18a_snake18_CanSwitchWeapon(Snake18Work *work)
+{
+    int status = GM_PlayerStatus;
+
+    if (status & (PLAYER_CB_BOX | PLAYER_DAMAGED | PLAYER_ACT_ONLY))
+    {
+        return 0;
+    }
+
+    if (work->flags & 0x10)
+    {
+        return 0;
+    }
+
+    if (!(work->weapon_flags & 0x200) && (status & PLAYER_WATCH))
+    {
+        return 0;
+    }
+
+    if (dword_8009F46C[0])
+    {
+        return 0;
+    }
+
+    if (GM_Weapon == WP_Stinger && (status & (PLAYER_INTRUDE | PLAYER_GROUND)))
+    {
+        return 0;
+    }
+
+    if ((GM_Weapon == WP_Stinger || GM_Weapon == WP_Rifle) && work->item == IT_Scope)
+    {
+        return 0;
+    }
+
+    if (GM_PlayerStatus & PLAYER_CAUTION)
+    {
+        if (GM_Weapon == WP_Rifle)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+void d18a_snake18_800CD040(Snake18Work *work)
+{
+    int flags;
+
+    if (!GM_WeaponChanged)
+    {
+        return;
+    }
+
+    if (!d18a_snake18_CanSwitchWeapon(work))
+    {
+        return;
+    }
+
+    GM_WeaponChanged = 0;
+    d18a_snake18_800CCF30(work);
+
+    flags = work->weapon_flags;
+    if (flags & 0x200)
+    {
+        d18a_snake18_800CB34C(work);
+    }
+    else if (!(GM_PlayerStatus & PLAYER_INTRUDE))
+    {
+        d18a_snake18_800CB378(work);
+    }
+
+    if (flags & 0x20)
+    {
+        d18a_snake18_StartAnim(work, work->weapon_state);
+    }
+    else if (GM_PlayerStatus & PLAYER_INTRUDE)
+    {
+        d18a_snake18_StartAnim(work, d18a_snake18_800CEEAC);
+    }
+    else if (GM_PlayerStatus & PLAYER_CAUTION)
+    {
+        d18a_snake18_StartAnim(work, d18a_dword_800C37F0[work->stance]);
+    }
+    else
+    {
+        d18a_snake18_StartAnim(work, d18a_dword_800C37E4[work->stance]);
+    }
+
+    GM_PlayerStatus &= ~(PLAYER_CHECK_WALL | PLAYER_ATTACK | PLAYER_MOVE);
+    d18a_snake18_SetOverride(work, 0, 4, 0);
+    DG_InvisiblePrim(work->lsight_prim);
+    work->flags &= ~4;
+    work->flags &= ~2;
+
+    if (work->victim)
+    {
+        work->victim->damaged &= ~2;
+        work->victim = NULL;
+        work->f924 = 0;
+    }
+
+    if (!(GM_PlayerStatus & PLAYER_CAUTION))
+    {
+        GM_ExitBehindCamera();
+    }
+}
 typedef void *(*Snake18EquipFn)(CONTROL *, OBJECT *, int);
 
 void d18a_snake18_800CD2C4(Snake18Work *work, int item)
