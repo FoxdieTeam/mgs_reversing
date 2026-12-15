@@ -2660,8 +2660,55 @@ void brf_800CDF34(Work *work)
         break;
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800CDFE4.s")
 void brf_800CDAEC();
+
+void brf_800CDFE4(Work *work)
+{
+    POLY_FT4 *base = work->polys;
+    int x, scale, y, denom;
+
+    switch (work->view_mode)
+    {
+    case 1:
+    case 4:
+        denom = 200;
+        x = work->view[0].x;
+        y = work->view[0].y;
+        scale = work->view[0].scale;
+        brf_800CDAEC(base, 2, brf_800C357C, x, y, scale, denom);
+        brf_800CDAEC(base, 2, brf_800C3594, x * 12 / 10, y, scale, denom);
+        brf_800CDAEC(base, 2, brf_800C35AC, x * 14 / 10, y, scale, denom);
+        if (work->zoom_count & 3)
+        {
+            GM_SeSet2(0, 0x30, 0x24);
+        }
+        break;
+    case 2:
+    case 5:
+        denom = 200;
+        x = work->view[1].x;
+        y = work->view[1].y;
+        scale = work->view[1].scale;
+        brf_800CDAEC(base, 2, brf_800C35C4, x, y, scale, denom);
+        if (work->zoom_count & 3)
+        {
+            GM_SeSet2(0, 0x30, 0x24);
+        }
+        break;
+    case 3:
+    case 6:
+        denom = 200;
+        x = work->view[2].x;
+        y = work->view[2].y;
+        scale = work->view[2].scale;
+        brf_800CDAEC(base, 2, brf_800C35DC, x, y, scale, denom);
+        if (work->zoom_count & 3)
+        {
+            GM_SeSet2(0, 0x30, 0x24);
+        }
+        break;
+    }
+}
 
 void brf_800CE1C4(Work *work)
 {
@@ -3013,11 +3060,6 @@ void brf_800CEB4C(Work *work, int a1, int a2)
         break;
     }
 }
-
-/* jump table of brf_800CDFE4 */
-const int brf_jt_800E1D84[6] __attribute__((aligned(8))) = {
-    0x800CE04C, 0x800CE110, 0x800CE13C, 0x800CE04C, 0x800CE110, 0x800CE13C,
-};
 
 void brf_800CEC68(Work *work)
 {
