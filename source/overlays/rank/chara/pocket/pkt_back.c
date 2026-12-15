@@ -95,8 +95,68 @@ void *rank_800CEF28( int count, int flag )
     return GV_Malloc( count * size );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CEF5C.s")
-int rank_800CEF5C( void *poly, int gouraud, int tex_id, int x, int y, int abe );
+static inline void set_tex_ft4( POLY_FT4 *poly, DG_TEX *tex )
+{
+    int u, v, w, h;
+
+    u = tex->off_x;
+    w = tex->w;
+    v = tex->off_y;
+    h = tex->h;
+    setUV4( poly, u, v, u + w + 1, v, u, v + h + 1, u + w + 1, v + h + 1 );
+    poly->tpage = tex->tpage;
+    poly->clut = tex->clut;
+}
+
+static inline void set_tex_gt4( POLY_GT4 *poly, DG_TEX *tex )
+{
+    int u, v, w, h;
+
+    u = tex->off_x;
+    w = tex->w;
+    v = tex->off_y;
+    h = tex->h;
+    setUV4( poly, u, v, u + w + 1, v, u, v + h + 1, u + w + 1, v + h + 1 );
+    poly->tpage = tex->tpage;
+    poly->clut = tex->clut;
+}
+
+int rank_800CEF5C( void *prim, int gouraud, u_short tex_id, int x, int y, int abe )
+{
+    DG_TEX *tex;
+    int     x1;
+    int     y1;
+
+    tex = DG_GetTexture( tex_id );
+    x1 = x + tex->w + 1;
+    y1 = y + tex->h + 1;
+
+    if ( tex == NULL )
+    {
+        return -1;
+    }
+
+    if ( gouraud == 0 )
+    {
+        POLY_FT4 *poly = prim;
+
+        setPolyFT4( poly );
+        set_tex_ft4( poly, tex );
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+    else
+    {
+        POLY_GT4 *poly = prim;
+
+        setPolyGT4( poly );
+        set_tex_gt4( poly, tex );
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+
+    return 0;
+}
 void rank_800CF11C( Work *work, int id, int state )
 {
     if ( work->n_requests != PKT_MAX_REQUESTS )
