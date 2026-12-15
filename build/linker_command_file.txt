@@ -2813,6 +2813,65 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
+{% elif OVERLAY == "s17a" or OVERLAY == "s17ar" %}
+    include "{{OBJ_DIR}}\stage\s17a.obj", overlay
+    include "{{OBJ_DIR}}\game\lamp.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
+    include "{{OBJ_DIR}}\enemy\wall.obj", overlay
+    include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\okajima\splash.obj", overlay
+    include "{{OBJ_DIR}}\okajima\d_bloods.obj", overlay
+    include "{{OBJ_DIR}}\okajima\plasma.obj", overlay
+    include "{{OBJ_DIR}}\okajima\red_alrt.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blst_ln.obj", overlay
+    include "{{OBJ_DIR}}\okajima\crsh_smk.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\socom.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blurpure.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blur.obj", overlay
+    include "{{OBJ_DIR}}\okajima\smke_ln.obj", overlay
+    include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\breakobj.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\takabe\object.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\drum2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
+    include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
+    include "{{OBJ_DIR}}\takabe\windcrcl.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_demo1.obj", overlay
+    include "{{OBJ_DIR}}\takabe\puthzd.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\drumsmke.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\drumfire.obj", overlay
+    include "{{OBJ_DIR}}\kojo\inverlt.obj", overlay
+    include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\ninjalzr.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\rcm.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexlzr.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\bloodhzd.obj", overlay
+    include "{{OBJ_DIR}}\kojo\blooddrp.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrex.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexact.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\spark2l.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_smke1.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_smke2.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexatk.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\hmissile.obj", overlay
+    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mg_laser.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mg_hatch.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexhzd.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexai.obj", overlay
+
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_03.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_04.OBJ", overlay
+    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RMAT_01.OBJ", overlay
+;------------------------------------------------------------------------------
 {% endif %}
 
 {% else %}
