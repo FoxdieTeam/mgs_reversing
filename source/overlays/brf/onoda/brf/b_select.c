@@ -1372,12 +1372,144 @@ void brf_800C7488(Work *work, int a1, int a2)
         break;
     }
 }
-/* jump table of brf_800C75F0 */
-const int brf_jt_800E1184[11] __attribute__((aligned(8))) = {
-    0x800C7648, 0x800C7878, 0x800C7878, 0x800C7878, 0x800C7648, 0x800C7648,
-    0x800C7708, 0x800C7708, 0x800C7708, 0x800C7708, 0x800C7708,
-};
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C75F0.s")
+void brf_800C75F0(Work *work, int first, int last)
+{
+    POLY_FT4 *p = work->polys;
+    int tick = work->time;
+    int w;
+    int y0, y3;
+
+    if (tick < first || last < tick)
+    {
+        return;
+    }
+
+    switch (work->prev_state)
+    {
+    case 5:
+    case 9:
+    case 10:
+        work->flags[9] = 1;
+        w = (tick - first) * 52 / 6;
+        y0 = p[9].y0;
+        y3 = p[9].y3;
+        setXY4(&p[9], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        if (work->viewed[0] == 1)
+        {
+            w = (tick - first) * 14;
+            work->flags[10] = 1;
+            work->flags[27] = 1;
+            work->flags[28] = 1;
+            y0 = p[10].y0;
+            y3 = p[10].y3;
+            setXY4(&p[10], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        break;
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+        work->flags[11] = 1;
+        w = (tick - first) * 10;
+        y0 = p[11].y0;
+        y3 = p[11].y3;
+        setXY4(&p[11], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        w = (tick - first) * 88 / 6;
+        work->flags[13] = 1;
+        y0 = p[13].y0;
+        y3 = p[13].y3;
+        setXY4(&p[13], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        work->flags[15] = 1;
+        w = (tick - first) * 10;
+        y0 = p[15].y0;
+        y3 = p[15].y3;
+        setXY4(&p[15], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        if (work->viewed[2] == 1)
+        {
+            work->flags[12] = 1;
+            work->flags[29] = 1;
+            work->flags[30] = 1;
+            w = (tick - first) * 12;
+            y0 = p[12].y0;
+            y3 = p[12].y3;
+            setXY4(&p[12], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        if (work->viewed[4] == 1)
+        {
+            work->flags[14] = 1;
+            work->flags[31] = 1;
+            work->flags[32] = 1;
+            w = (tick - first) * 6;
+            y0 = p[14].y0;
+            y3 = p[14].y3;
+            setXY4(&p[14], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        break;
+    default:
+        work->flags[16] = 1;
+        w = (tick - first) * 28 / 6;
+        y0 = p[16].y0;
+        y3 = p[16].y3;
+        setXY4(&p[16], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        work->flags[17] = 1;
+        w = (tick - first) * 6;
+        y0 = p[17].y0;
+        y3 = p[17].y3;
+        setXY4(&p[17], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        work->flags[18] = 1;
+        w = (tick - first) * 16;
+        y0 = p[18].y0;
+        y3 = p[18].y3;
+        setXY4(&p[18], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        if (work->viewed[9] == 1)
+        {
+            work->flags[19] = 1;
+            work->flags[33] = 1;
+            work->flags[34] = 1;
+            w = (tick - first) * 64 / 6;
+            y0 = p[19].y0;
+            y3 = p[19].y3;
+            setXY4(&p[19], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        work->flags[20] = 1;
+        w = (tick - first) * 16;
+        y0 = p[20].y0;
+        y3 = p[20].y3;
+        setXY4(&p[20], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        work->flags[21] = 1;
+        w = (tick - first) * 88 / 6;
+        y0 = p[21].y0;
+        y3 = p[21].y3;
+        setXY4(&p[21], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        if (work->viewed[12] == 1)
+        {
+            work->flags[22] = 1;
+            work->flags[35] = 1;
+            work->flags[36] = 1;
+            w = (tick - first) * 88 / 6;
+            y0 = p[22].y0;
+            y3 = p[22].y3;
+            setXY4(&p[22], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        work->flags[23] = 1;
+        w = (tick - first) * 104 / 6;
+        y0 = p[23].y0;
+        y3 = p[23].y3;
+        setXY4(&p[23], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
+        if (work->viewed[14] == 1)
+        {
+            work->flags[24] = 1;
+            work->flags[37] = 1;
+            work->flags[38] = 1;
+            w = (tick - first) * 100 / 6;
+            y0 = p[24].y0;
+            y3 = p[24].y3;
+            setXY4(&p[24], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
+        }
+        break;
+    }
+}
 void brf_800C62B0(Work *work, int x, int y, int w, int h, int a5, int a6);
 
 void brf_800C7B28(Work *work, int arg)
