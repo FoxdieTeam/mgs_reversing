@@ -29,12 +29,9 @@ typedef struct _CheckWork {
     int    proc_id;
 } CheckWork;
 
+#define POCKET_SAVE_TAIL ((int *)( pocket_image + rank_dword_800C3330 - 0x80 ))
+
 const char rank_dword_800E03BC[] = "id::%d\n";
-const char rank_dword_800E03C4[] = "------------\n";
-const char rank_dword_800E03D4[] = "SERIAL:0x%08x=%d(10)\n";
-const char rank_dword_800E03EC[] = "------------CHANGE BIGBOSS\n";
-const char rank_dword_800E0408[] = "------------%08x\n";
-const char rank_dword_800E041C[] = "-----------------------------\n";
 
 /*---------------------------------------------------------------------------*/
 
@@ -71,6 +68,7 @@ extern RadioFileModeStru_800ABB7C *rank_dword_800E189C;
 extern int    rank_dword_800E18A0;
 extern int    rank_dword_800E18A4;
 extern SELECT_INFO *rank_dword_800E18A8;
+extern int    rank_dword_800E196C;
 extern const char *rank_dword_800C330C[];
 
 void rank_800CD1A8( MenuPrim *prim, RadioFileModeStruElem *elem );
@@ -82,6 +80,7 @@ void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
 /* memory card routines in mcx/ */
 int  rank_800DD3C0( int mode, int *cmd, int *result );
 void rank_800DF4E8( int port );
+void rank_800DF358( int port, int *serial );
 void rank_800DEF68( int port, int arg1, int arg2 );
 void rank_800DF098( int port );
 void rank_800DCC24( void );
@@ -93,7 +92,37 @@ extern RECT   rank_dword_800C3304;
 /*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CBD14.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC014.s")
+
+void rank_800CC014( int port )
+{
+    int  serial;
+    int  cmd;
+    int  result;
+    int  flags;
+    int *base;
+
+    rank_800DF358( port, &serial );
+    rank_800DD3C0( 0, &cmd, &result );
+    printf( "------------\n" );
+    printf( "SERIAL:0x%08x=%d(10)\n", serial, serial );
+    printf( "------------\n" );
+
+    base = POCKET_SAVE_TAIL;
+    *( base - 29 ) = serial;
+
+    if ( rank_dword_800E196C == ( serial & 0xFFFFFF ) )
+    {
+        int *p;
+
+        printf( "------------CHANGE BIGBOSS\n" );
+        p = POCKET_SAVE_TAIL;
+        printf( "------------%08x\n", *( p - 27 ) );
+        flags = *( p - 27 ) & 0xFF03FFFF;
+        *( p - 27 ) = flags;
+        base = POCKET_SAVE_TAIL;
+        *( base + 2 ) = flags;
+    }
+}
 int rank_800CC104( int port )
 {
     int cmd;
@@ -193,6 +222,8 @@ int rank_800CC260( MEMCARD *card )
     rank_800DD3C0( 0, &cmd, &result );
     return !result;
 }
+
+const char rank_dword_800E041C[] = "-----------------------------\n";
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC3D4.s")
 int rank_800CC3D4( void );
