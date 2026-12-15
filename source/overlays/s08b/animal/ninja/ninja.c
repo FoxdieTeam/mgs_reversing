@@ -1167,7 +1167,71 @@ void s08b_bunsin2_800CA298(Work *work, int time)
     control->mov.vy = work->body.height;
     control->seg_flag = 4;
 }
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CA414.s")
+void s08b_bunsin2_800CA414(Work *work, int time)
+{
+    CONTROL *control = &work->control;
+    int      frame = work->m_ctrl.info1.frame;
+
+    work->bunsin_state = 1;
+
+    if (time == 0)
+    {
+        work->motion = 20;
+        GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[20], 0, 4);
+        work->origin = control->mov;
+    }
+
+    if (time == 17)
+    {
+        GM_SeSetMode(&control->mov, 188, GM_SEMODE_BOMB);
+        s08b_bunsin2_800C8FF8(work);
+    }
+
+    if (time == 40)
+    {
+        GM_SeSetMode(&control->mov, 188, GM_SEMODE_BOMB);
+        s08b_bunsin2_800C8FF8(work);
+    }
+
+    if (time == 17)
+    {
+        GM_SeSetMode(&control->mov, 182, GM_SEMODE_BOMB);
+    }
+
+    if (time == 8)
+    {
+        GM_SeSetMode(&control->mov, SE_P_SWING1, GM_SEMODE_BOMB);
+    }
+    else if (time == 28)
+    {
+        GM_SeSetMode(&control->mov, SE_P_SWING1, GM_SEMODE_BOMB);
+    }
+
+    if (work->body.is_end != 0)
+    {
+        work->action = s08b_bunsin2_800C9B38;
+        work->time = 0;
+        work->control.turn.vz = 0;
+        work->control.turn.vx = 0;
+        work->actend = 1;
+        return;
+    }
+
+    if (frame >= 7 && frame < 26)
+    {
+        control->step.vx = (work->target_pos.vx - work->origin.vx) / 18;
+        control->step.vz = (work->target_pos.vz - work->origin.vz) / 18;
+        control->mov.vy = work->body.height;
+        control->seg_flag = 4;
+    }
+    else
+    {
+        control->step.vx = 0;
+        control->step.vz = 0;
+        control->mov.vy = work->body.height;
+        control->seg_flag = 4;
+    }
+}
 void s08b_bunsin2_800CA5D8(Work *work, int time)
 {
     CONTROL *control = &work->control;
