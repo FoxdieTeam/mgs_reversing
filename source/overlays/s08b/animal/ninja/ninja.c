@@ -3100,7 +3100,53 @@ void s08b_bunsin2_800CD614(Work *work)
     AN_SocomFlash(world, &mat, 0);
     s08b_bunsin2_800CD95C(work, s08b_bunsin2_800CD614);
 }
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CD690.s")
+void s08b_bunsin2_800CD690(Work *work)
+{
+    int se_left;
+    int se_right;
+    int frame;
+
+    se_left = 185;
+    se_right = 186;
+    frame = work->m_ctrl.info1.frame;
+
+    switch (work->motion)
+    {
+    case 3:
+        if (frame == 27)
+        {
+            GM_SeSetMode(&work->control.mov, se_right, GM_SEMODE_BOMB);
+        }
+        else if (frame == 13)
+        {
+            GM_SeSetMode(&work->control.mov, se_left, GM_SEMODE_BOMB);
+        }
+        break;
+
+    case 1:
+    case 2:
+        if (frame == 9)
+        {
+            GM_SeSetMode(&work->control.mov, se_right, GM_SEMODE_BOMB);
+        }
+        else if (frame == 18)
+        {
+            GM_SeSetMode(&work->control.mov, se_left, GM_SEMODE_BOMB);
+        }
+        break;
+
+    case 4:
+        if (frame == 22 || frame == 74 || frame == 120)
+        {
+            GM_SeSetMode(&work->control.mov, se_right, GM_SEMODE_BOMB);
+        }
+        else if (frame == 44 || frame == 90 || frame == 142)
+        {
+            GM_SeSetMode(&work->control.mov, se_left, GM_SEMODE_BOMB);
+        }
+        break;
+    }
+}
 void s08b_bunsin2_800CD770(Work *work)
 {
     SVECTOR rot;
