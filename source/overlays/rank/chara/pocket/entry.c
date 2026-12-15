@@ -991,7 +991,28 @@ void rank_800D2864( void )
     job->field_13 = 0;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2888.s")
+int rank_800D2888( u_char *str, int n )
+{
+    int i;
+    int found;
+
+    if ( n == 0 )
+    {
+        return 0;
+    }
+
+    found = 0;
+    for ( i = 0; i < n; i++ )
+    {
+        if ( str[ i ] != ' ' )
+        {
+            found = 1;
+        }
+    }
+
+    return found;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D28D4.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3678.s")
 
