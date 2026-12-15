@@ -92,6 +92,7 @@ extern int                         camera_dword_800D0764;
 extern SPRT                        camera_sprt_800D0780;
 extern int                         camera_dword_800D0728;
 
+extern char camera_dword_800C3438[][160];
 extern char camera_dword_800C37F8[];
 extern int camera_dword_800D0728;
 extern void* camera_dword_800D0730;
@@ -483,7 +484,114 @@ const int camera_dword_800CFCEC = 0x800C4524;
 const int camera_dword_800CFCF0 = 0x800C44FC;
 const int camera_dword_800CFCF4 = 0x800C4504;
 
-#pragma INCLUDE_ASM("asm/overlays/camera/camera_800C4790.s")
+int camera_800C4790(MEMCARD *pMemcard)
+{
+    char *buffer, *buffer_copy;
+    int   size;
+    short hours, minutes, seconds;
+    int   file;
+    int   success;
+    int   retries;
+    int   flags1, flags2;
+    int   i, idx;
+
+    GM_PadResetDisable = TRUE;
+
+    size = camera_dword_800D072C->blocks_count * MEMCARD_BLOCK_SIZE;
+    buffer = GV_AllocMemory(2, size);
+    if (!buffer)
+    {
+        printf("NO MEMORY FOR FILE BODY\n");
+    }
+
+    GV_ZeroMemory(buffer, size);
+
+    buffer[0] = 'S';
+    buffer[1] = 'C';
+    buffer[2] = 0x11;
+    buffer[3] = camera_dword_800D072C->blocks_count;
+
+    idx = camera_dword_800D072C->field_0[1];
+    buffer_copy = buffer;
+
+    if (idx == 0)
+    {
+        flags2 = GM_ClearFlag;
+        idx = flags2;
+
+        if (flags2 >= 4)
+        {
+            idx = 3;
+            if (flags2 == 6)
+            {
+                idx = 0;
+            }
+        }
+
+        flags2 |= (GM_Disk - 1) * 8;
+    }
+    else
+    {
+        flags2 = idx;
+    }
+
+    memcpy(buffer_copy + 96, camera_dword_800C3438[idx], 160);
+
+    hours = (unsigned short)GM_PlayTimeHours;
+    seconds = (unsigned short)GM_PlayTimeSeconds;
+    minutes = seconds / 60;
+
+    camera_dword_800D072C->make_title(buffer_copy + 4, pMemcard, hours, minutes);
+    strcpy(camera_dword_800C37F8, MGS_MemoryCardName);
+
+    camera_dword_800C37F8[12] = camera_dword_800D072C->field_0[0];
+    camera_dword_800C37F8[13] = (hours / 10) + '0';
+    camera_dword_800C37F8[14] = (hours % 10) + '0';
+    camera_dword_800C37F8[15] = (minutes / 10) + '0';
+    camera_dword_800C37F8[16] = (minutes % 10) + '0';
+    camera_dword_800C37F8[17] = flags2 + '@';
+    camera_dword_800C37F8[18] = camera_dword_800D072C->field_2 + '@';
+
+    for (i = 0; i < 16; i++)
+    {
+        camera_dword_800C37F8[19] = 'A' + i;
+        flags1 = 0;
+        for (file = 0; file < pMemcard->file_count; file++)
+        {
+            if (!strcmp(pMemcard->files[file].name, camera_dword_800C37F8))
+            {
+                flags1 = 1;
+            }
+        }
+
+        if (!flags1)
+        {
+            break;
+        }
+    }
+
+    success = 0;
+    camera_dword_800D072C->make_game_data(buffer_copy + 256);
+
+    for (retries = 4; retries > 0; retries--)
+    {
+        memcard_write(pMemcard->port, camera_dword_800C37F8, 0, buffer, size);
+        while ((i = memcard_status()) > 0)
+        {
+            mts_wait_vbl(2);
+        }
+
+        if (memcard_status() == 0)
+        {
+            success = 1;
+            break;
+        }
+    }
+
+    GV_FreeMemory(2, buffer);
+    GM_PadResetDisable = FALSE;
+    return success;
+}
 
 int LoadImageData(MEMCARD *card, int index)
 {
@@ -2077,8 +2185,6 @@ const int camera_dword_800D0304 = 0x800CB384;
 const int camera_dword_800D0308 = 0x800CB528;
 const int camera_dword_800D030C = 0x800CB564;
 const int camera_dword_800D0310 = 0x800CB5FC;
-const char camera_a_800D0314[] = "+";
-const char camera_aD_800D0318[] = "%3d";
 
 #pragma INCLUDE_ASM("asm/overlays/camera/camera_800C8AD4.s")
 
@@ -2088,8 +2194,121 @@ void camera_800CA918( Work *work );
 #pragma INCLUDE_ASM("asm/overlays/camera/camera_800CB024.s")
 void camera_800CB024( Work *work );
 
-#pragma INCLUDE_ASM("asm/overlays/camera/camera_800CB8AC.s")
-void camera_800CB8AC( Work *work );
+void camera_800CB8AC(Work *work)
+{
+    POLY_FT4 *p;
+    POLY_FT4 *p2;
+    int       value;
+    int       x0;
+    short     x1;
+
+    p = work->pol_image;
+    p2 = work->pol;
+
+    work->r = (work->field_4980 + 100) * 255 / 200;
+    work->g = (work->field_4984 + 100) * 255 / 200;
+    work->b = (work->field_4988 + 100) * 255 / 200;
+
+    MENU_Locate(41, 166, 0);
+    MENU_Color(86, 137, 116);
+    if (work->field_4980 != 0)
+    {
+        if (work->field_4980 > 0)
+        {
+            MENU_Printf("+");
+        }
+        else
+        {
+            MENU_Printf(camera_a_800D02DC);
+        }
+    }
+
+    MENU_Locate(41, 178, 0);
+    MENU_Color(86, 137, 116);
+    if (work->field_4984 != 0)
+    {
+        if (work->field_4984 > 0)
+        {
+            MENU_Printf("+");
+        }
+        else
+        {
+            MENU_Printf(camera_a_800D02DC);
+        }
+    }
+
+    MENU_Locate(41, 190, 0);
+    MENU_Color(86, 137, 116);
+    if (work->field_4988 != 0)
+    {
+        if (work->field_4988 > 0)
+        {
+            MENU_Printf("+");
+        }
+        else
+        {
+            MENU_Printf(camera_a_800D02DC);
+        }
+    }
+
+    MENU_Locate(46, 166, 0);
+    MENU_Color(86, 137, 116);
+    value = work->field_4980;
+    if (value >= 0)
+    {
+        MENU_Printf("%3d", value);
+    }
+    else
+    {
+        MENU_Printf("%3d", -value);
+    }
+
+    MENU_Locate(46, 178, 0);
+    MENU_Color(86, 137, 116);
+    value = work->field_4984;
+    if (value >= 0)
+    {
+        MENU_Printf("%3d", value);
+    }
+    else
+    {
+        MENU_Printf("%3d", -value);
+    }
+
+    MENU_Locate(46, 190, 0);
+    MENU_Color(86, 137, 116);
+    value = work->field_4988;
+    if (value >= 0)
+    {
+        MENU_Printf("%3d", value);
+    }
+    else
+    {
+        MENU_Printf("%3d", -value);
+    }
+
+    p[0].r0 = work->r;
+    p[0].g0 = work->g;
+    p[0].b0 = work->b;
+    p[1].r0 = work->r;
+    p[1].g0 = work->g;
+    p[1].b0 = work->b;
+    p[2].r0 = work->r;
+    p[2].g0 = work->g;
+    p[2].b0 = work->b;
+
+    x0 = (work->field_4980 + 100) * 88 / 200 - 72;
+    x1 = (work->field_4980 + 100) * 88 / 200 - 68;
+    setXY4(&p2[13], x0, 52, x1, 52, x0, 62, x1, 62);
+
+    x0 = (work->field_4984 + 100) * 88 / 200 - 72;
+    x1 = (work->field_4984 + 100) * 88 / 200 - 68;
+    setXY4(&p2[14], x0, 64, x1, 64, x0, 74, x1, 74);
+
+    x0 = (work->field_4988 + 100) * 88 / 200 - 72;
+    x1 = (work->field_4988 + 100) * 88 / 200 - 68;
+    setXY4(&p2[15], x0, 76, x1, 76, x0, 86, x1, 86);
+}
 
 void camera_800CBCC8(Work *work)
 {
@@ -2736,8 +2955,171 @@ void camera_800CD0A0(MenuPrim *prim, int x, int y, int w, int h)
     radio_draw_face_frame(prim, x, y, w, h);
 }
 
-#pragma INCLUDE_ASM("asm/overlays/camera/camera_800CD198.s")
-void camera_800CD198( Work *work );
+static inline void camera_AddTpage(Work *work)
+{
+    DR_TPAGE *pTpage;
+
+    pTpage = (DR_TPAGE *)work->menu.prim->next;
+    work->menu.prim->next += sizeof(DR_TPAGE);
+    pTpage->code[0] = 0xE100023F;
+    setlen(pTpage, 1);
+    addPrim(work->menu_prim.ot, pTpage);
+}
+
+void camera_800CD198(Work *work)
+{
+    u_short press;
+    int     dt;
+
+    press = work->pad->press;
+
+    switch (work->field_498C)
+    {
+    case 0:
+        if (work->time < 5)
+        {
+            MENU_Locate(100, 90, 16);
+            MENU_Color(86, 137, 116);
+            MENU_Printf(camera_aOverwriteok_800CFF2C);
+            camera_800CD0A0(&work->menu_prim, 92, 85, 130, 15);
+            return;
+        }
+
+        if (work->time < 10)
+        {
+            MENU_Locate(100, 90 - (work->time - 4) * 8, 16);
+            MENU_Color(86, 137, 116);
+            MENU_Printf(camera_aOverwriteok_800CFF2C);
+            camera_800CD0A0(&work->menu_prim, 92, 85, 130, 15);
+            return;
+        }
+
+        if (work->time == 10)
+        {
+            MENU_Locate(100, 50, 16);
+            MENU_Color(86, 137, 116);
+            MENU_Printf(camera_aOverwriteok_800CFF2C);
+            MENU_Locate(100, 105, 16);
+            MENU_Color(46, 72, 61);
+            MENU_Printf("YES");
+            MENU_Locate(200, 105, 16);
+            MENU_Color(192, 192, 192);
+            MENU_Printf("NO");
+            camera_800CD0A0(&work->menu_prim, 92, 85, 130, 15);
+            return;
+        }
+
+        if (work->time < 14)
+        {
+            MENU_Locate(100, 50, 16);
+            MENU_Color(86, 137, 116);
+            MENU_Printf(camera_aOverwriteok_800CFF2C);
+            MENU_Locate(100, 105, 16);
+            MENU_Color(46, 72, 61);
+            MENU_Printf("YES");
+            MENU_Locate(200, 105, 16);
+            MENU_Color(192, 192, 192);
+            MENU_Printf("NO");
+            dt = work->time - 10;
+            camera_800CD0A0(&work->menu_prim, (dt << 5) + 92, dt * 5 + 85, 130 - dt * 30, 15);
+            return;
+        }
+
+        work->field_498C = 2;
+        MENU_Locate(100, 50, 16);
+        MENU_Color(86, 137, 116);
+        MENU_Printf(camera_aOverwriteok_800CFF2C);
+        MENU_Locate(100, 105, 16);
+        MENU_Color(46, 72, 61);
+        MENU_Printf("YES");
+        MENU_Locate(200, 105, 16);
+        MENU_Color(192, 192, 192);
+        MENU_Printf("NO");
+        camera_800CD0A0(&work->menu_prim, 188, 100, 40, 15);
+        drawCaption_800C5EB4(&work->menu, work->field_49E4);
+        work->field_49D0 = 3;
+        return;
+
+    case 1:
+        MENU_Locate(100, 50, 16);
+        MENU_Color(86, 137, 116);
+        MENU_Printf(camera_aOverwriteok_800CFF2C);
+        MENU_Locate(100, 105, 16);
+        MENU_Color(192, 192, 192);
+        MENU_Printf("YES");
+        MENU_Locate(200, 105, 16);
+        MENU_Color(46, 72, 61);
+        MENU_Printf("NO");
+        camera_800CD0A0(&work->menu_prim, 92, 100, 40, 15);
+        camera_800C6054(&work->menu, work->menu_prim.ot, NULL);
+
+        camera_AddTpage(work);
+
+        if (press & PAD_RIGHT)
+        {
+            work->field_498C = 2;
+            GM_SeSet2(0, 63, 31);
+            return;
+        }
+
+        if (press & PAD_CIRCLE)
+        {
+            work->field_28 = 8;
+            work->field_49C8 = 0;
+            GM_SeSet2(0, 63, 32);
+            return;
+        }
+
+        if (press & PAD_CROSS)
+        {
+            GM_SeSet2(0, 63, 33);
+            work->field_28 = 0;
+            GV_FreeMemory(2, camera_dword_800D0704);
+            camera_800C82EC();
+        }
+        return;
+
+    case 2:
+        MENU_Locate(100, 50, 16);
+        MENU_Color(86, 137, 116);
+        MENU_Printf(camera_aOverwriteok_800CFF2C);
+        MENU_Locate(100, 105, 16);
+        MENU_Color(46, 72, 61);
+        MENU_Printf("YES");
+        MENU_Locate(200, 105, 16);
+        MENU_Color(192, 192, 192);
+        MENU_Printf("NO");
+        camera_800CD0A0(&work->menu_prim, 188, 100, 40, 15);
+        camera_800C6054(&work->menu, work->menu_prim.ot, NULL);
+
+        camera_AddTpage(work);
+
+        if (press & PAD_LEFT)
+        {
+            work->field_498C = 1;
+            GM_SeSet2(0, 63, 31);
+            return;
+        }
+
+        if (press & PAD_CIRCLE)
+        {
+            GM_SeSet2(0, 63, 33);
+            work->field_28 = 0;
+            GV_FreeMemory(2, camera_dword_800D0704);
+            camera_800C82EC();
+            return;
+        }
+
+        if (press & PAD_CROSS)
+        {
+            GM_SeSet2(0, 63, 33);
+            work->field_28 = 0;
+            GV_FreeMemory(2, camera_dword_800D0704);
+            camera_800C82EC();
+        }
+        return;
+    }
+}
 
 #pragma INCLUDE_ASM("asm/overlays/camera/camera_800CD790.s")
 void camera_800CD790( Work *work );
