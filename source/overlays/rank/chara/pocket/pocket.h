@@ -29,7 +29,7 @@ struct PKT_JOB
     /* 0x1E */ u_short      flags;
     /* 0x20 */ void        *prims;    /* POLY_FT4[n_prims] or POLY_GT4[n_prims] */
     /* 0x24 */ u_short      id;       /* ids >= 0x80 own no prims */
-    /* 0x26 */ short        state;
+    /* 0x26 */ u_short      state;
     /* 0x28 */ int          field_28;
 };
 

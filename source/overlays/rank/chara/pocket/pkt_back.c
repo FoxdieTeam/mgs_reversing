@@ -21,12 +21,38 @@ typedef struct _Work
 extern int         rank_dword_800E1970; /* number of jobs */
 extern PKT_JOB    *rank_dword_800E1974; /* job list */
 extern const char  rank_dword_800E07DC[];
+extern int         rank_dword_800CB334[];
+
+void rank_800CF938( Work *work, PKT_JOB *job );
+void rank_800CFD00( Work *work, PKT_JOB *job );
+void rank_800D0258( Work *work, PKT_JOB *job );
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CEE0C.s")
 PKT_JOB *rank_800CEE0C( void );
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CEE90.s")
-void rank_800CEE90( PKT_JOB *job );
+void rank_800CEE90( PKT_JOB *job )
+{
+    PKT_JOB *next;
+
+    if ( job == rank_dword_800E1974 )
+    {
+        next = job->next;
+        rank_dword_800E1974 = next;
+        next->prev = NULL;
+    }
+    else
+    {
+        job->prev->next = job->next;
+        job->next->prev = job->prev;
+    }
+
+    if ( job->id < 128 )
+    {
+        GV_DelayedFree( job->prims );
+    }
+    GV_DelayedFree( job );
+    rank_dword_800E1970--;
+}
 
 void *rank_800CEF28( int count, int flag )
 {
@@ -190,17 +216,367 @@ void rank_800CF3C8( Work *work )
     GV_DestroyActor( work );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CF3FC.s")
+void rank_800CF3FC( int num, int den, int unused )
+{
+    PKT_JOB    *job;
+    POLY_GT4   *gt4;
+    POLY_FT4   *ft4;
+    int         i;
+
+    job = rank_dword_800E1974;
+    ft4 = NULL;
+    gt4 = NULL;
+
+    for ( ; job; job = job->next )
+    {
+        if ( !job->field_13 ) continue;
+        if ( !( job->id < 128 ) ) continue;
+
+        if ( job->gouraud == 1 ) gt4 = job->prims;
+        else                      ft4 = job->prims;
+
+        i = job->n_prims;
+        i -= 1;
+        for ( ; i >= 0; i-- )
+        {
+            if ( job->gouraud == 1 )
+            {
+                gt4->r0 = gt4->r0 * num / den;
+                gt4->g0 = gt4->g0 * num / den;
+                gt4->b0 = gt4->b0 * num / den;
+                gt4->r1 = gt4->r1 * num / den;
+                gt4->g1 = gt4->g1 * num / den;
+                gt4->b1 = gt4->b1 * num / den;
+                gt4->r2 = gt4->r2 * num / den;
+                gt4->g2 = gt4->g2 * num / den;
+                gt4->b2 = gt4->b2 * num / den;
+                gt4->r3 = gt4->r3 * num / den;
+                gt4->g3 = gt4->g3 * num / den;
+                gt4->b3 = gt4->b3 * num / den;
+                gt4++;
+            }
+            else
+            {
+                ft4->r0 = ft4->r0 * num / den;
+                ft4->g0 = ft4->g0 * num / den;
+                ft4->b0 = ft4->b0 * num / den;
+                ft4++;
+            }
+        }
+    }
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CF938.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CFBD8.s")
+void rank_800CFBD8( POLY_FT4 *poly, DG_TEX *tex, int div, int w, int h )
+{
+    int qw;
+    int qh;
+    int th;
+    int ox;
+    int oy;
+    int x0;
+    int y0;
+    int tw;
+    int r;
+    int x1;
+    int y1;
+    int r2;
+
+    qw = w / div;
+    qh = h / div;
+
+    tw = tex->w;
+    th = tex->h;
+    ox = tex->off_x;
+    oy = tex->off_y;
+
+    tw += 1;
+    th += 1;
+
+    r  = rank_800CF288( tw - qw );
+    r2 = rank_800CF288( th - qh );
+
+    x0 = ox + r;
+    y0 = oy + r2;
+    x1 = x0 + qw;
+    y1 = y0 + qh;
+
+    setUV4( poly, x0, y0, x1, y0, x0, y1, x1, y1 );
+
+    poly->tpage = tex->tpage;
+    poly->clut = tex->clut;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CFD00.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CFF1C.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D007C.s")
+void rank_800CFF1C( PKT_JOB *job, PKT_JOB *from )
+{
+    POLY_FT4 *d;
+    POLY_FT4 *s;
+    POLY_FT4 *d2;
+    int       left;
+    int       right;
+    int       u0;
+    int       u1;
+
+    d = job->prims;
+    s = from->prims;
+
+    d[ 0 ] = s[ 0 ];
+    d[ 1 ] = s[ 1 ];
+    d[ 2 ] = s[ 2 ];
+
+    left = (u_char)s[ 0 ].x0 + 0xA0;
+    u0 = s[ 0 ].u0 - left;
+    d[ 0 ].x2 = -0xA0;
+    d[ 0 ].x0 = -0xA0;
+    d2 = &d[ 2 ];
+    d[ 0 ].u2 = u0;
+    d[ 0 ].u0 = u0;
+
+    right = (u_char)s[ 2 ].x1 + 0x60;
+    u1 = s[ 2 ].u1 - right;
+    d2->u3 = u1;
+    d[ 2 ].u1 = u1;
+    d2->x3 = 0xA0;
+    d[ 2 ].x1 = 0xA0;
+
+    d[ 0 ].code |= 2;
+    d[ 1 ].code |= 2;
+    d[ 2 ].code |= 2;
+
+    job->field_18 = d[ 0 ].x1;
+}
+
+void rank_800D007C( POLY_FT4 *poly, int age, int x )
+{
+    int scale;
+    int right;
+    int left;
+    int bottom;
+    int top;
+    int mid;
+    int zoom;
+
+    scale = rank_dword_800CB334[ 64 ];
+    zoom = scale + age;
+    right = zoom * 160;
+    left = -right / scale;
+    bottom = zoom * 112;
+    top = -bottom / scale;
+    right /= scale;
+    bottom /= scale;
+    mid = x * zoom / scale;
+    x = ( x + 160 ) * zoom / scale;
+
+    poly[ 0 ].x0 = left;
+    poly[ 0 ].y0 = top;
+    poly[ 0 ].y1 = top;
+    poly[ 0 ].x2 = left;
+    poly[ 0 ].y2 = bottom;
+    poly[ 0 ].y3 = bottom;
+    poly[ 1 ].y0 = top;
+    poly[ 1 ].y1 = top;
+    poly[ 1 ].y2 = bottom;
+    poly[ 1 ].y3 = bottom;
+    poly[ 2 ].y0 = top;
+    poly[ 2 ].x1 = right;
+    poly[ 2 ].y1 = top;
+    poly[ 2 ].y2 = bottom;
+    poly[ 2 ].x3 = right;
+    poly[ 2 ].y3 = bottom;
+    poly[ 0 ].x1 = mid;
+    poly[ 0 ].x3 = mid;
+    poly[ 1 ].x0 = mid;
+    poly[ 1 ].x2 = mid;
+    poly[ 1 ].x1 = x;
+    poly[ 1 ].x3 = x;
+    poly[ 2 ].x0 = x;
+    poly[ 2 ].x2 = x;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0258.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D03E8.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D04A8.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0648.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0820.s")
+void rank_800D03E8( Work *work, PKT_JOB *job )
+{
+    int time = job->time;
+    int fade = time * 4 / 3;
+
+    job->time++;
+    job->time2++;
+
+    rank_800CF3FC( ( -0x80 - fade ) & 0xFF, 0x80, fade );
+
+    if ( time == 0x60 )
+    {
+        rank_800CF3A0( 0 );
+        rank_800CF3A0( 1 );
+        rank_800CF3A0( 2 );
+        rank_800CF1D4( job );
+        GCL_ExecProc( work->procs[ 0 ], NULL );
+        GV_DestroyActor( work );
+    }
+}
+
+void rank_800D04A8( Work *work )
+{
+    int time;
+    int phase;
+
+    time = work->time;
+    phase = work->state;
+
+    if ( time <= 999999 )
+    {
+        work->time = time + 1;
+    }
+
+    switch ( phase )
+    {
+    case 0:
+        if ( time == 0 )
+        {
+            rank_800CF11C( work, 0, 1 );
+        }
+        if ( time == 0x1F )
+        {
+            work->state = 1;
+            work->time = 0;
+        }
+        break;
+    case 1:
+        if ( time == 0 )
+        {
+            rank_800CF11C( work, 0, 1 );
+            rank_800CF11C( work, 1, 1 );
+        }
+        if ( time == 0x5F )
+        {
+            work->state = 2;
+            work->time = 0;
+        }
+        break;
+    case 2:
+        if ( time == 0 )
+        {
+            rank_800CF11C( work, 0, 1 );
+            rank_800CF11C( work, 1, 1 );
+            rank_800CF11C( work, 2, 1 );
+        }
+        break;
+    case 3:
+        if ( time == 0 )
+        {
+            work->field_28 = 0;
+            GM_SetSound( 0x1FFFF0C, 0 );
+            rank_800CF11C( work, 0, 0 );
+            rank_800CF11C( work, 1, 0 );
+            rank_800CF11C( work, 2, 0 );
+            rank_800CF11C( work, 0x80, 1 );
+            rank_800CF36C( 0, 1 );
+        }
+        break;
+    }
+}
+
+void rank_800D0648( Work *work )
+{
+    PKT_JOB    *job;
+    POLY_FT4   *ft4;
+    POLY_GT4   *gt4;
+    POLY_FT4   *out_ft4;
+    POLY_GT4   *out_gt4;
+    int         no_sort;
+    int         z;
+    int         zz;
+    int         i;
+    int         flag;
+
+    job     = rank_dword_800E1974;
+    out_ft4 = work->prim_ft4->packs[ GV_Clock ];
+    out_gt4 = work->prim_gt4->packs[ GV_Clock ];
+    flag    = work->flags & 0x1000000;
+    no_sort = ( flag != 0 );
+
+    if ( job == NULL )
+    {
+        return;
+    }
+
+    do
+    {
+        if ( job->id < 128 )
+        {
+            if ( job->gouraud == 0 )
+            {
+                ft4 = job->prims;
+                z = 0;
+                if ( job->field_13 && !no_sort )
+                {
+                    z = job->field_1C << 8;
+                }
+                for ( i = 0; i < job->n_prims; i++ )
+                {
+                    zz = z;
+                    if ( ( LLOAD( &ft4->r0 ) & 0xFFFFFF ) == 0 )
+                    {
+                        zz = 0;
+                    }
+                    SSTOREL( zz, &ft4->tag );
+                    *out_ft4++ = *ft4++;
+                }
+            }
+            else
+            {
+                gt4 = job->prims;
+                z = 0;
+                if ( job->field_13 && !no_sort )
+                {
+                    z = job->field_1C << 8;
+                }
+                for ( i = 0; i < job->n_prims; i++ )
+                {
+                    SSTOREL( z, &gt4->tag );
+                    *out_gt4++ = *gt4++;
+                }
+            }
+        }
+        job = job->next;
+    } while ( job != NULL );
+}
+
+void rank_800D0820( Work *work )
+{
+    PKT_JOB *job;
+
+    if ( work->flags & 0x10000 )
+    {
+        rank_800CF3C8( work );
+        return;
+    }
+
+    rank_800D04A8( work );
+    rank_800CF160( work );
+
+    job = rank_dword_800E1974;
+    while ( job != NULL )
+    {
+        if ( job->state == 1 )
+        {
+            job->func( work, job );
+
+            if ( job->time >= 0x7531 )
+            {
+                job->time = 0x2710;
+            }
+            if ( job->time2 >= 0x7531 )
+            {
+                job->time2 = 0x2710;
+            }
+        }
+        job = job->next;
+    }
+
+    rank_800D0648( work );
+}
 
 void rank_800D090C( Work *work )
 {
@@ -260,17 +636,61 @@ void rank_800D09AC( Work *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0A24.s")
-int rank_800D0A24( Work *work );
+int rank_800D0A24( Work *work )
+{
+    PKT_JOB *job;
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0A70.s")
-int rank_800D0A70( Work *work );
+    job = rank_800CF1F4( 0, 3, 0, 7 );
+    if ( !job )
+    {
+        return -1;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0ABC.s")
-int rank_800D0ABC( Work *work );
+    job->func = (PKT_JOB_FUNC)rank_800CF938;
+    return 0;
+}
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0B08.s")
-int rank_800D0B08( Work *work );
+int rank_800D0A70( Work *work )
+{
+    PKT_JOB *job;
+
+    job = rank_800CF1F4( 1, 1, 0, 6 );
+    if ( !job )
+    {
+        return -1;
+    }
+
+    job->func = (PKT_JOB_FUNC)rank_800CFD00;
+    return 0;
+}
+
+int rank_800D0ABC( Work *work )
+{
+    PKT_JOB *job;
+
+    job = rank_800CF1F4( 2, 3, 0, 5 );
+    if ( !job )
+    {
+        return -1;
+    }
+
+    job->func = (PKT_JOB_FUNC)rank_800D0258;
+    return 0;
+}
+
+int rank_800D0B08( Work *work )
+{
+    PKT_JOB *job;
+
+    job = rank_800CF1F4( 0x80, 0, 0, 0 );
+    if ( !job )
+    {
+        return -1;
+    }
+
+    job->func = (PKT_JOB_FUNC)rank_800D03E8;
+    return 0;
+}
 
 int rank_800D0B54( Work *work )
 {
@@ -297,9 +717,62 @@ int rank_800D0B54( Work *work )
     return 0;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0BC0.s")
-int  rank_800D0BC0( Work *work );
-void rank_800D0820( Work *work );
+int rank_800D0BC0( Work *work )
+{
+    PKT_JOB *job;
+    int         n_ft4, n_gt4;
+    DG_PRIM    *prim;
+    DG_PRIM    *prim_ft4;
+    DG_PRIM    *prim_gt4;
+
+    n_ft4 = n_gt4 = 0;
+    for ( job = rank_dword_800E1974; job; job = job->next )
+    {
+        if ( job->id < 128 )
+        {
+            if ( job->gouraud == 0 )
+            {
+                n_ft4 += job->n_prims;
+            }
+            else
+            {
+                n_gt4 += job->n_prims;
+            }
+        }
+    }
+
+    prim_ft4 = prim_gt4 = NULL;
+    if ( n_ft4 != 0 )
+    {
+        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_ft4, 0, NULL, NULL );
+        if ( prim != NULL )
+        {
+            DG_QueuePrim( prim );
+            DG_GroupPrim( prim, GM_CurrentMap );
+        }
+        work->prim_ft4 = prim_ft4 = prim;
+    }
+    if ( n_gt4 != 0 )
+    {
+        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_GT4, n_gt4, 0, NULL, NULL );
+        if ( prim != NULL )
+        {
+            DG_QueuePrim( prim );
+            DG_GroupPrim( prim, GM_CurrentMap );
+        }
+        work->prim_gt4 = prim_gt4 = prim;
+    }
+
+    if ( n_ft4 != 0 && prim_ft4 == NULL )
+    {
+        return -1;
+    }
+    if ( n_gt4 == 0 || prim_gt4 != NULL )
+    {
+        return 0;
+    }
+    return -1;
+}
 
 int rank_800D0D24( Work *work, int map )
 {

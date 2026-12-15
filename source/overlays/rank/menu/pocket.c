@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libpad.h>
 
 #include "mts.h"
 #include "game.h"
@@ -38,29 +40,91 @@ const char rank_dword_800E041C[] = "-----------------------------\n";
 
 extern GV_PAD *GM_CurrentPadData;
 
+extern unsigned char pocket_image[];
+
+extern char  rank_dword_800C3260[];
 extern char  rank_dword_800C326C[];
-extern char  rank_dword_800E06D0[];
-extern char  rank_dword_800E06E4[];
+extern const char rank_dword_800E06D0[];
+extern const char rank_dword_800E06E4[];
+
+extern int    rank_dword_800C3278;
+extern int    rank_dword_800C327C;
+extern int    rank_dword_800C3288;
+extern char  *rank_dword_800C328C[];
+extern char  *rank_dword_800C32C4[];
+extern char  *rank_dword_800C32F4[];
+extern char  *rank_dword_800C32FC[];
+extern char  *rank_dword_800C3328[];
+extern int    rank_dword_800C3330;
+
+extern int    rank_dword_800E0F60;
+extern int    rank_dword_800E0F70;
 
 extern int    rank_dword_800E1870;
 extern int    rank_dword_800E1874;
 extern int    rank_dword_800E1878;
 extern int    rank_dword_800E187C;
+extern SELECT_INFO *rank_dword_800E1890;
+extern SELECT_INFO *rank_dword_800E1894;
+extern SELECT_INFO *rank_dword_800E1898;
 extern RadioFileModeStru_800ABB7C *rank_dword_800E189C;
 extern int    rank_dword_800E18A0;
+extern int    rank_dword_800E18A4;
+extern SELECT_INFO *rank_dword_800E18A8;
 extern const char *rank_dword_800C330C[];
 
 void rank_800CD1A8( MenuPrim *prim, RadioFileModeStruElem *elem );
 void rank_800CD230( MenuPrim *prim, RadioFileModeStruElem *elem );
 void rank_800CD32C( MenuPrim *prim, RadioFileModeStruElem *elem );
+void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info );
 void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
+
+/* memory card routines in mcx/ */
+int  rank_800DD3C0( int mode, int *cmd, int *result );
+void rank_800DF4E8( int port );
+void rank_800DEF68( int port, int arg1, int arg2 );
+void rank_800DF098( int port );
+void rank_800DCC24( void );
+void rank_800DCC94( void );
+
+void rank_800CC014( int port );
 extern RECT   rank_dword_800C3304;
 
 /*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CBD14.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC014.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC104.s")
+int rank_800CC104( int port )
+{
+    int cmd;
+    int result;
+    int retries;
+
+    retries = 4;
+    do
+    {
+        rank_800DF4E8( port << 4 );
+        for ( ;; )
+        {
+            if ( rank_800DD3C0( 1, &cmd, &result ) != 0 )
+            {
+                break;
+            }
+            mts_wait_vbl( 1 );
+        }
+        if ( result != 2 )
+        {
+            break;
+        }
+        retries--;
+    } while ( retries > 0 );
+
+    if ( result == 0 || result == 3 )
+    {
+        return 1;
+    }
+    return 0;
+}
 
 extern char *MGS_MemoryCardName;
 
@@ -72,10 +136,85 @@ void rank_800CC19C( char *dst )
     dst[ 13 ] = '0';
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC1E0.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC260.s")
+int rank_800CC1E0( MEMCARD *card, char *name )
+{
+    int i;
+
+    i = 0;
+    if ( card->file_count == 0 )
+    {
+        return -1;
+    }
+
+    do
+    {
+        if ( strncmp( card->files[ i ].name, name, 13 ) == 0 )
+        {
+            return i;
+        }
+        i++;
+    } while ( i < card->file_count );
+
+    return -1;
+}
+
+int rank_800CC260( MEMCARD *card )
+{
+    int cmd;
+    int result;
+    int port;
+
+    port = card->port << 4;
+    rank_800CC014( port );
+    rank_800DEF68( port, 1, 10 );
+    rank_800DD3C0( 0, &cmd, &result );
+    if ( result != 0 )
+    {
+        return 0;
+    }
+
+    memcard_write( card->port, rank_dword_800C3260, 0, (char *)pocket_image, rank_dword_800C3330 );
+
+    while ( memcard_status() > 0 )
+    {
+        rank_dword_800E0F60 = ( rank_dword_800C3330 - memcard_status() ) * 100 / rank_dword_800C3330;
+        mts_wait_vbl( 2 );
+    }
+
+    if ( memcard_status() != 0 )
+    {
+        return 0;
+    }
+
+    rank_dword_800E0F60 = 100;
+    mts_wait_vbl( 2 );
+    mts_wait_vbl( 30 );
+    rank_800DF098( port );
+    rank_800DD3C0( 0, &cmd, &result );
+    return !result;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC3D4.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC658.s")
+int rank_800CC3D4( void );
+
+int rank_800CC658( MEMCARD *card, char *name )
+{
+    printf( (char *)rank_dword_800E041C );
+    printf( (char *)rank_dword_800E041C );
+    printf( (char *)rank_dword_800E041C );
+    memcard_read( card->port, name, rank_dword_800C3330 - 0x100, (char *)&rank_dword_800E0F70, 0x100 );
+
+    while ( memcard_status() > 0 )
+    {
+        mts_wait_vbl( 2 );
+    }
+
+    if ( memcard_status() == 0 )
+    {
+        return rank_800CC3D4();
+    }
+    return 0;
+}
 
 int rank_800CC70C( int arg0 )
 {
@@ -105,8 +244,51 @@ void rank_800CC738( void )
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC798.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC7C0.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CCDC4.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CCEC4.s")
+void rank_800CC798( int mode );
+
+void rank_800CCDC4( void )
+{
+    mts_set_vsync_task();
+    mts_wait_vbl( 1 );
+    PadStopCom();
+    rank_800DCC24();
+    mts_wait_vbl( 1 );
+    PadStartCom();
+
+    while ( rank_dword_800E187C != -1 )
+    {
+        mts_slp_tsk();
+        switch ( rank_dword_800E187C )
+        {
+        case 1:
+            rank_800CC738();
+            break;
+        case 2:
+            rank_800CC798( 0 );
+            break;
+        case 3:
+            rank_800CC798( 1 );
+            break;
+        }
+    }
+
+    mts_wait_vbl( 1 );
+    PadStopCom();
+    rank_800DCC94();
+    mts_wait_vbl( 1 );
+    PadStartCom();
+}
+
+int rank_800CCEC4( void )
+{
+    rank_dword_800E187C = -1;
+    mts_wup_tsk( 8 );
+    while ( mts_get_task_status( 8 ) )
+    {
+        mts_wait_vbl( 2 );
+    }
+    return 1;
+}
 
 void rank_800CCDC4( void );
 
@@ -137,7 +319,25 @@ void rank_800CCF64( CheckWork *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CCFC4.s")
+void *rank_800CCFC4( void )
+{
+    CheckWork *work;
+
+    work = GV_NewActor( 5, sizeof( CheckWork ) );
+    work->proc_id = GCL_GetOption( 'p' ) ? GCL_GetNextInt() : -1;
+    if ( work != NULL )
+    {
+        GV_SetNamedActor( work, rank_800CCF64, NULL, "pocket.c" );
+    }
+    while ( mts_get_task_status( 8 ) == 0 )
+    {
+        mts_wait_vbl( 2 );
+    }
+    rank_dword_800E187C = 1;
+    rank_dword_800E1878 = -1;
+    mts_wup_tsk( 8 );
+    return work;
+}
 
 void rank_800CD074( Work *work )
 {
@@ -267,7 +467,7 @@ void rank_800CD4E4( void )
     rank_dword_800E189C = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof( RadioFileModeStru_800ABB7C ) );
     if ( !rank_dword_800E189C )
     {
-        printf( rank_dword_800E06D0 );
+        printf( (char *)rank_dword_800E06D0 );
     }
 
     for ( i = 11; i >= 0; i-- )
@@ -318,6 +518,7 @@ void rank_800CD568( int idx, int x, int y, int divisor, int idx2 )
     unk->field_18 = 0x748956;
     elem->field_4 = divisor;
 }
+
 void rank_800CD688( int idx, int x, int y, int divisor, SELECT_INFO *info )
 {
     RadioFileModeStru_800ABB7C *rfm;
@@ -467,7 +668,7 @@ void rank_800CDB44( Work *work, char *string )
     font_update( kcb );
 }
 
-void rank_800CDBB0( Work *work, u_long *ot )
+void rank_800CDBB0( Work *work, u_long *ot, SELECT_INFO *info )
 {
     KCB *kcb;
     SPRT *sprt;
@@ -490,7 +691,7 @@ void rank_800CDC98( SELECT_INFO **info, int num )
 {
     if ( *info != NULL ) return;
     *info = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof(SELECT_INFO) + num * sizeof(MENU_CURPOS) );
-    if ( *info == NULL ) printf( rank_dword_800E06E4 );
+    if ( *info == NULL ) printf( (char *)rank_dword_800E06E4 );
 }
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CDCF4.s")
@@ -636,7 +837,420 @@ void rank_800CE260( MenuPrim *prim, u_long *ot )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CE330.s")
+const char rank_dword_800E0448[] = {0x91, 0xb, 0x90, '\''};
+const char rank_dword_800E044C[] = {0x81, 0xd, 0x81, 0x19};
+const char rank_dword_800E0450[] = {0x81, 'K', 0x81, '('};
+const char rank_dword_800E0454[] = {'F', 'O', 'X', 'D'};
+const char rank_dword_800E0458[] = {'I', 'E', 0x81, '/'};
+const char rank_dword_800E045C[] = {0x91, 0x10, 0x91, 0x11};
+const char rank_dword_800E0460[] = {0x90, 'd', 0x81, 0x15};
+const char rank_dword_800E0464[] = {0x81, 'L', 0x81, '>'};
+const char rank_dword_800E0468[] = {0x81, 0x19, 0xd0, 0x3};
+const char rank_dword_800E046C[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E0470[] = {0x81, 0x19, 0x81, '\''};
+const char rank_dword_800E0474[] = {0x81, '+', 'F', 'O'};
+const char rank_dword_800E0478[] = {'X', 'D', 'I', 'E'};
+const char rank_dword_800E047C[] = {0x81, 0xc, 0x82, ' '};
+const char rank_dword_800E0480[] = {0x82, 0x6, 0x82, 'S'};
+const char rank_dword_800E0484[] = {0x82, 'M', 0xd0, 0x6};
+const char rank_dword_800E0488[] = {0x82, ')', 0x81, 0x15};
+const char rank_dword_800E048C[] = {0x81, 'L', 0x81, '&'};
+const char rank_dword_800E0490[] = {0x81, 0x4, 0x81, '>'};
+const char rank_dword_800E0494[] = {0x81, 0x19, 0xd0, 0x3};
+const char rank_dword_800E0498[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E049C[] = {0x82, '5', 0xc2, 0x9};
+const char rank_dword_800E04A0[] = {0xd0, 0x6, 0x82, '>'};
+const char rank_dword_800E04A4[] = {0xc2, '#', 0x82, '('};
+const char rank_dword_800E04A8[] = {0x81, 0x17, 0x81, '&'};
+const char rank_dword_800E04AC[] = {0x81, 0x4, 0x81, '>'};
+const char rank_dword_800E04B0[] = {0x81, 0x19, 0xd0, 0x3};
+const char rank_dword_800E04B4[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E04B8[] = {'P', 'o', 'c', 'k'};
+const char rank_dword_800E04BC[] = {'e', 't', 'S', 't'};
+const char rank_dword_800E04C0[] = {'a', 't', 'i', 'o'};
+const char rank_dword_800E04C4[] = {'n', 0x81, 'R', 0x82};
+const char rank_dword_800E04C8[] = {'!', 0xc2, 0x7, 0xc2};
+const char rank_dword_800E04CC[] = {'#', 0x82, 0xf, 0x81};
+const char rank_dword_800E04D0[] = {0x17, 0x81, '&', 0x81};
+const char rank_dword_800E04D4[] = {0x4, 0x81, '>', 0x81};
+const char rank_dword_800E04D8[] = {0x19, 0xd0, 0x3, 0x0};
+const char rank_dword_800E04DC[] = {0x82, ' ', 0x82, 0x6};
+const char rank_dword_800E04E0[] = {0x82, 'S', 0x82, 'M'};
+const char rank_dword_800E04E4[] = {0xd0, 0x6, 0x82, ')'};
+const char rank_dword_800E04E8[] = {0x90, 0xcd, 0x81, '\''};
+const char rank_dword_800E04EC[] = {0x81, 0x19, 0xd0, 0x3};
+const char rank_dword_800E04F0[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E04F4[] = {'P', 'o', 'c', 'k'};
+const char rank_dword_800E04F8[] = {'e', 't', 'S', 't'};
+const char rank_dword_800E04FC[] = {'a', 't', 'i', 'o'};
+const char rank_dword_800E0500[] = {'n', 0x81, 0xc, 0x81};
+const char rank_dword_800E0504[] = {0x15, 0x81, 0x15, 0x81};
+const char rank_dword_800E0508[] = {'L', 0x81, '&', 0x81};
+const char rank_dword_800E050C[] = {0x4, 0x81, '>', 0x81};
+const char rank_dword_800E0510[] = {0x1b, 0x81, 'S', 0xd0};
+const char rank_dword_800E0514[] = {0x3, 0x0, 0x0, 0x0};
+const char rank_dword_800E0518[] = {0x82, '5', 0xc2, 0x9};
+const char rank_dword_800E051C[] = {0xd0, 0x6, 0x82, '>'};
+const char rank_dword_800E0520[] = {0xc2, '#', 0x82, '('};
+const char rank_dword_800E0524[] = {0x81, '+', 0x91, 0x9};
+const char rank_dword_800E0528[] = {0x91, '\n', 0x81, 0x17};
+const char rank_dword_800E052C[] = {0x81, '>', 0x81, 0x17};
+const char rank_dword_800E0530[] = {0x81, 0x1f, 0xd0, 0x3};
+const char rank_dword_800E0534[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E0538[] = {0x82, ' ', 0x82, 0x6};
+const char rank_dword_800E053C[] = {0x82, 'S', 0x82, 'M'};
+const char rank_dword_800E0540[] = {0xd0, 0x6, 0x82, ')'};
+const char rank_dword_800E0544[] = {0x81, 0x17, 0x81, '>'};
+const char rank_dword_800E0548[] = {0x81, 0x17, 0x81, 0x1f};
+const char rank_dword_800E054C[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E0550[] = {'P', 'o', 'c', 'k'};
+const char rank_dword_800E0554[] = {'e', 't', 'S', 't'};
+const char rank_dword_800E0558[] = {'a', 't', 'i', 'o'};
+const char rank_dword_800E055C[] = {'n', 0x81, 0xc, 0x91};
+const char rank_dword_800E0560[] = {0x10, 0x91, 0x11, 0x90};
+const char rank_dword_800E0564[] = {'d', 0x81, 0x15, 0x81};
+const char rank_dword_800E0568[] = {'L', 0x81, '&', 0x81};
+const char rank_dword_800E056C[] = {0x4, 0x81, '>', 0x81};
+const char rank_dword_800E0570[] = {0x1b, 0x81, 'S', 0xd0};
+const char rank_dword_800E0574[] = {0x3, 0x0, 0x0, 0x0};
+const char rank_dword_800E0578[] = {0x90, 0x92, 0x81, 0xd};
+const char rank_dword_800E057C[] = {0x82, '6', 0x82, 'M'};
+const char rank_dword_800E0580[] = {0xc2, '#', 0x82, 0xf};
+const char rank_dword_800E0584[] = {0x81, 0xc, 0x81, 0x1f};
+const char rank_dword_800E0588[] = {0x81, 'J', 0x81, '>'};
+const char rank_dword_800E058C[] = {0x81, 0x1b, 0x81, 'S'};
+const char rank_dword_800E0590[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E0594[] = {0x82, 0x8, 0x82, 'I'};
+const char rank_dword_800E0598[] = {0xd0, 0x6, 0x81, 0xc};
+const char rank_dword_800E059C[] = {0x90, '~', 0x90, 0xca};
+const char rank_dword_800E05A0[] = {0x81, 0x17, 0x81, '>'};
+const char rank_dword_800E05A4[] = {0x81, 0x17, 0x81, 0x1f};
+const char rank_dword_800E05A8[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E05AC[] = {0x82, ' ', 0x82, 0x6};
+const char rank_dword_800E05B0[] = {0x82, 'S', 0x82, 'M'};
+const char rank_dword_800E05B4[] = {0xd0, 0x6, 0x82, ')'};
+const char rank_dword_800E05B8[] = {0x81, '\'', 0x81, 0xd};
+const char rank_dword_800E05BC[] = {0x81, '>', 0x81, 0x1b};
+const char rank_dword_800E05C0[] = {0x81, 'S', 0x81, '\''};
+const char rank_dword_800E05C4[] = {0x81, 0x17, 0x81, 0x1f};
+const char rank_dword_800E05C8[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E05CC[] = {0x82, ' ', 0x82, 0x6};
+const char rank_dword_800E05D0[] = {0x82, 'S', 0x82, 'M'};
+const char rank_dword_800E05D4[] = {0xd0, 0x6, 0x82, ')'};
+const char rank_dword_800E05D8[] = {0x81, 0xc, 0x91, 0x7};
+const char rank_dword_800E05DC[] = {0x91, 0x8, 0x81, 0x17};
+const char rank_dword_800E05E0[] = {0x81, '>', 0x81, 0x17};
+const char rank_dword_800E05E4[] = {0x81, 0x1f, 0xd0, 0x3};
+const char rank_dword_800E05E8[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E05EC[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E05F0[] = {0x82, '!', 0xc2, 0x7};
+const char rank_dword_800E05F4[] = {0xc2, '#', 0x82, 0xf};
+const char rank_dword_800E05F8[] = {0x90, 0xcd, 0x81, '\''};
+const char rank_dword_800E05FC[] = {0x81, 0x19, 0xd0, 0x3};
+const char rank_dword_800E0600[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E0604[] = {0x82, '!', 0xc2, 0x7};
+const char rank_dword_800E0608[] = {0xc2, '#', 0x82, 0xf};
+const char rank_dword_800E060C[] = {0x81, 0x17, 0x81, '>'};
+const char rank_dword_800E0610[] = {0x81, 0x17, 0x81, 0x1f};
+const char rank_dword_800E0614[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E0618[] = {'F', 'O', 'X', 'D'};
+const char rank_dword_800E061C[] = {'I', 'E', 0x81, 0xc};
+const char rank_dword_800E0620[] = {0x81, '?', 0x81, '$'};
+const char rank_dword_800E0624[] = {0x81, 0xb, 0x81, 'J'};
+const char rank_dword_800E0628[] = {0x81, '>', 0x81, 0x1b};
+const char rank_dword_800E062C[] = {0x81, 'S', 0xd0, 0x3};
+const char rank_dword_800E0630[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E0634[] = {0x82, '!', 0xc2, 0x7};
+const char rank_dword_800E0638[] = {0xc2, '#', 0x82, 0xf};
+const char rank_dword_800E063C[] = {0x81, '\'', 0x81, 0xd};
+const char rank_dword_800E0640[] = {0x81, '>', 0x81, 0x1b};
+const char rank_dword_800E0644[] = {0x81, 'S', 0x81, '\''};
+const char rank_dword_800E0648[] = {0x81, 0x17, 0x81, 0x1f};
+const char rank_dword_800E064C[] = {0xd0, 0x3, 0x0, 0x0};
+const char rank_dword_800E0650[] = {0x82, '!', 0xc2, 0x7};
+const char rank_dword_800E0654[] = {0xc2, '#', 0x82, 0xf};
+const char rank_dword_800E0658[] = {0x81, 0xc, 0x91, 0x7};
+const char rank_dword_800E065C[] = {0x91, 0x8, 0x81, 0x17};
+const char rank_dword_800E0660[] = {0x81, '>', 0x81, 0x17};
+const char rank_dword_800E0664[] = {0x81, 0x1f, 0xd0, 0x3};
+const char rank_dword_800E0668[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E066C[] = {0x82, '5', 0xc2, 0x9};
+const char rank_dword_800E0670[] = {0xd0, 0x6, 0x82, '>'};
+const char rank_dword_800E0674[] = {0xc2, '#', 0x82, '('};
+const char rank_dword_800E0678[] = {0x81, 0x17, 0x81, '>'};
+const char rank_dword_800E067C[] = {0x81, 0x19, 0x81, 0xb};
+const char rank_dword_800E0680[] = {0xc0, '?', 0x0, 0x0};
+const char rank_dword_800E0684[] = {0x91, 0xb, 0x90, '\''};
+const char rank_dword_800E0688[] = {0x81, 0xd, 0x81, 0x17};
+const char rank_dword_800E068C[] = {0x81, '&', 0x81, 'H'};
+const char rank_dword_800E0690[] = {0x81, 'M', 0x81, 0x17};
+const char rank_dword_800E0694[] = {0x81, 0x4, 0x81, '\''};
+const char rank_dword_800E0698[] = {0x81, 0x19, 0x81, 0xb};
+const char rank_dword_800E069C[] = {0xc0, '?', 0x0, 0x0};
+const char rank_dword_800E06A0[] = "FORMAT OK?";
+const char rank_dword_800E06AC[] = "OVERWRITE OK?";
+const char rank_dword_800E06BC[] = "ERROR";
+const char rank_dword_800E06C4[] = "COMPLETE";
+const char rank_dword_800E06D0[] = "NO MEMORY FOR OBJ\n";
+const char rank_dword_800E06E4[] = "NO MEMORY FOR INFO\n";
+const char rank_dword_800E06F8[] = "MEMORY CARD 2";
+const char rank_dword_800E0708[] = "MEMORY CARD 1";
+const char rank_dword_800E0718[] = "NO CARD";
+const char rank_dword_800E0720[] = "DOWNLOAD";
+const char rank_dword_800E072C[] = {0x0, 0x0, 0x0, 0x0};
+const char rank_dword_800E0730[] = "NO SPACE";
+const char rank_dword_800E073C[] = "FOXDIE";
+const char rank_dword_800E0744[] = "CHECKING";
+const char rank_dword_800E0750[] = "NO FILE";
+const char rank_dword_800E0758[] = "SELECT MEMORY CARD";
+const char rank_dword_800E076C[] = "NO";
+const char rank_dword_800E0770[] = "YES";
+const char rank_dword_800E0774[] = "PRESS * TO EXIT";
+const char rank_dword_800E0784[] = "Res %d\n";
+const char rank_dword_800E078C[] = "%d/100";
+const char rank_dword_800E0794[] = "END SAVE MODE\n";
+const char rank_dword_800E07A4[] = "END STATE %d\n";
+
+int rank_800CE330( Work *work, GV_PAD *pad, int mode )
+{
+    TextConfig    config;
+    u_long       *ot;
+    char        **captions;
+    unsigned int  flags;
+    int           card;
+    int           answer;
+    int           divisor;
+    int           initial;
+    DR_TPAGE     *tpage;
+    char          progress[ 32 ];
+
+    ot = work->prim_ptr->ot;
+    if ( mode == 0 )
+    {
+        captions = rank_dword_800C328C;
+        rank_dword_800C330C[ 0 ] = rank_dword_800E0720;
+        rank_dword_800C330C[ 1 ] = rank_dword_800E072C;
+        rank_dword_800C330C[ 3 ] = rank_dword_800E0730;
+    }
+    else
+    {
+        captions = rank_dword_800C32C4;
+        rank_dword_800C330C[ 0 ] = rank_dword_800E073C;
+        rank_dword_800C330C[ 1 ] = rank_dword_800E0744;
+        rank_dword_800C330C[ 3 ] = rank_dword_800E0750;
+    }
+    switch ( rank_dword_800E18A0 )
+    {
+    case 0:
+        sub_80048124();
+        rank_dword_800E18A4 = 0;
+        font_set_color( &work->kcb, 1, 0x19F2, 0 );
+        font_clut_update( &work->kcb );
+        rank_dword_800E18A0 = 1;
+        rank_dword_800E18A8 = 0;
+        rank_dword_800E1898 = 0;
+        rank_dword_800E1894 = 0;
+        rank_dword_800E1890 = 0;
+        rank_800CD568( 0, 0xA0, 0x64, 0, 0 );
+        rank_800CD8F0( 0xA0, 0x67, 0x60, 0xC, 0 );
+        GM_SeSet2( 0, 0x3F, 0x20 );
+        rank_dword_800C3288 = 0;
+        rank_dword_800C327C = -1;
+        break;
+    case 1:
+        rank_800CD568( 3, 0xA0, 0x80, 0, -1 );
+        flags = rank_dword_800E1874;
+        if ( flags == 0 )
+        {
+            break;
+        }
+        if ( flags == 0xC1000001 )
+        {
+            rank_800CD568( 2, 0xA0, 0x80, 0, 2 );
+        }
+        if ( flags == 0x1000009 )
+        {
+            rank_800CD568( 2, 0xA0, 0x80, 0, 1 );
+            rank_800CD8F0( 0xA0, 0x83, 0x60, 0xC, 4 );
+            rank_dword_800E18A0 = 6;
+            rank_dword_800E1874 = 0;
+            mts_wup_tsk( 8 );
+            rank_800CDB44( work, captions[ 9 ] );
+            rank_dword_800E18A4 = 0xF;
+            break;
+        }
+        if ( flags & 0x4000000 )
+        {
+            rank_800CD568( 2, 0xA0, 0x80, 0, 4 );
+            rank_800CD8F0( 0xA0, 0x83, 0x60, 0xC, 4 );
+        }
+        if ( flags & 0x1000000 )
+        {
+            rank_800CDB44( work, captions[ (unsigned char)rank_dword_800E1874 ] );
+            rank_dword_800E18A4 = 0xF;
+        }
+        if ( flags & 0x40000000 )
+        {
+            rank_dword_800E18A0 = 2;
+            rank_dword_800E18A4 = 1;
+        }
+        else if ( flags & 0x20000000 )
+        {
+            rank_dword_800E18A4 = 0;
+            switch ( (unsigned char)rank_dword_800E1874 )
+            {
+            case 1:
+                if ( rank_dword_800E1894 != 0 )
+                {
+                    divisor = 4;
+                }
+                else
+                {
+                    divisor = -4;
+                }
+                if ( rank_dword_800E1890 != 0 )
+                {
+                    rank_800CDC70( rank_dword_800E1890 );
+                    rank_dword_800E1890 = 0;
+                }
+                rank_800CDC98( &rank_dword_800E1894, 3 );
+                rank_dword_800E18A8 = rank_dword_800E1894;
+                rank_800CDCF4( work, rank_dword_800E0758, rank_dword_800E1894 );
+                rank_dword_800E18A0 = 3;
+                rank_800CD568( 0, 0xA0, 0x18, 4, 0 );
+                rank_800CD688( 4, 0xA0, 0x64, divisor, rank_dword_800E1894 );
+                rank_800CD760( 5, 0xA0, 0x1A, 0xA0, 0x1A, divisor );
+                rank_800CD760( 6, 0xA0, 0x20, 0xA0, 0x60, divisor );
+                rank_800CD8D8( 7 );
+                rank_800CD8D8( 8 );
+                break;
+            }
+        }
+        else if ( flags & 0x10000000 )
+        {
+            initial = ( flags & 0x100000 ) == 0;
+            rank_dword_800E18A0 = 5;
+            rank_800CDC98( &rank_dword_800E1898, 2 );
+            rank_dword_800E18A8 = rank_dword_800E1898;
+            rank_800CDEB8( work, rank_dword_800C3328, 2, initial,
+                           rank_dword_800C32FC[ (unsigned char)rank_dword_800E1874 ],
+                           rank_dword_800E1898 );
+            rank_800CDB44( work, rank_dword_800C32F4[ (unsigned char)rank_dword_800E1874 ] );
+            rank_dword_800E18A4 = 1;
+        }
+        else if ( (int)flags < 0 )
+        {
+            rank_dword_800E18A0 = 7;
+            rank_dword_800E1874 = 0;
+            mts_wup_tsk( 8 );
+        }
+        else
+        {
+            rank_dword_800E18A0 = 1;
+            rank_dword_800E1874 = 0;
+            mts_wup_tsk( 8 );
+        }
+        break;
+    case 2:
+        if ( pad->press & 0xF0 )
+        {
+            rank_dword_800E18A4 = 0;
+            if ( rank_dword_800E1874 < 0 )
+            {
+                rank_dword_800E18A0 = 7;
+            }
+            else
+            {
+                rank_dword_800E18A0 = 1;
+            }
+            rank_dword_800E1874 = 0;
+            mts_wup_tsk( 8 );
+            rank_800CD568( 3, 0xA0, 0x80, 0, -1 );
+            rank_800CD568( 2, 0xA0, 0x80, 0, -1 );
+        }
+        else
+        {
+            rank_800CE260( work->prim_ptr, ot );
+        }
+        break;
+    case 3:
+        if ( rank_dword_800C3278 & 0x80 )
+        {
+            rank_800CDCF4( work, rank_dword_800E0758, rank_dword_800E1894 );
+            rank_dword_800C3278 &= ~0x80;
+        }
+        config.xpos  = 0xA0;
+        config.ypos  = 0xC8;
+        config.flags = 0x12;
+        config.color = 0x66748956;
+        _menu_number_draw_string2( work->prim_ptr, &config, rank_dword_800E0774 );
+        if ( rank_800CE148( pad, &card, rank_dword_800E1894 ) != 0 )
+        {
+            printf( (char *)rank_dword_800E0784, card );
+            rank_dword_800E1874 = 0;
+            rank_dword_800E18A0 = 1;
+            rank_dword_800E18A4 = 0;
+            rank_dword_800E1894->enable = 0;
+            rank_dword_800E1878 = card;
+        }
+        break;
+    case 5:
+        if ( rank_800CE148( pad, &answer, rank_dword_800E1898 ) != 0 )
+        {
+            printf( (char *)rank_dword_800E0784, answer );
+            rank_dword_800E1898->enable = 0;
+            if ( answer == -1 )
+            {
+                rank_800CD8D8( 8 );
+            }
+            rank_dword_800E1874 = 0;
+            rank_dword_800E1878 = answer;
+            mts_wup_tsk( 8 );
+            rank_dword_800E18A0 = 1;
+            rank_dword_800E18A4 = 0;
+        }
+        else
+        {
+            rank_800CDFC8( work->prim_ptr, rank_dword_800E18A8 );
+        }
+        break;
+    case 6:
+        if ( mode == 0 )
+        {
+            sprintf( progress, (char *)rank_dword_800E078C, rank_dword_800E0F60 );
+            rank_dword_800E189C->field_c0_array[ 2 ].field_4 = progress;
+        }
+        if ( rank_dword_800E1874 == 0x10000FF )
+        {
+            rank_dword_800E1874 = 0;
+            mts_wup_tsk( 8 );
+            rank_dword_800E18A0 = 1;
+        }
+        break;
+    case 7:
+        printf( (char *)rank_dword_800E0794 );
+        rank_800CDC70( rank_dword_800E1890 );
+        rank_800CDC70( rank_dword_800E1894 );
+        rank_800CDC70( rank_dword_800E1898 );
+        rank_800CD540();
+        printf( (char *)rank_dword_800E07A4, GM_Result );
+        return 1;
+    }
+    if ( rank_dword_800E18A4 >= 2 )
+    {
+        rank_dword_800E18A4--;
+    }
+    else if ( rank_dword_800E18A4 > 0 )
+    {
+        rank_800CDBB0( work, ot, rank_dword_800E18A8 );
+    }
+    _NEW_PRIM( tpage, work->prim_ptr );
+    setDrawTPage( tpage, 0, 1, getTPage( 0, 1, 960, 256 ) );
+    addPrim( ot, tpage );
+    rank_800CDA44( work->prim_ptr );
+    return 0;
+}
+
 int rank_800CE330( Work *work, GV_PAD *pad, int mode );
 
 void rank_800CEBA8( Work *work )

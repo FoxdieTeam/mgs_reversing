@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "game.h"
 #include "menu/radio.h"
 #include "pocket.h"
@@ -19,6 +21,14 @@ typedef struct _TEXT
     /* 0xDC */ short clut_x;
     /* 0xDE */ short clut_y;
 } TEXT;
+
+typedef struct _TEXT_LOC
+{
+    int   align; /* 0: x/y is the top left corner, 1: x/y is the center */
+    short x;
+    short y;
+    int   color;
+} TEXT_LOC;
 
 #define PKT_MAX_TEXTS 24
 
@@ -62,9 +72,152 @@ extern MenuPrim      rank_dword_800E1978;
 extern Menu_Triangle rank_dword_800CB454;
 extern TextConfig    rank_dword_800E1998;
 extern PKT_JOB      *rank_dword_800E59F4; /* job list */
+extern int           rank_dword_800E59F0; /* number of jobs */
+extern char          rank_dword_800CB438[];
+extern TEXT_LOC      rank_dword_800CB464[];
+extern u_char        rank_dword_800E19A8[ 2 ][ 0x2000 ]; /* rank_dword_800E1978 buffers */
+extern SPRT          rank_dword_800E59A8;
+extern POLY_FT4      rank_dword_800E59C8;
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0E4C.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0ECC.s")
+extern const char rank_dword_800E0930[];
+extern const char rank_dword_800E0938[];
+extern const char rank_dword_800E0940[];
+extern const char rank_dword_800E0948[];
+extern const char rank_dword_800E0950[];
+extern const char rank_dword_800E0958[];
+extern const char rank_dword_800E0960[];
+extern const char rank_dword_800E0968[];
+extern const char rank_dword_800E0970[];
+
+void rank_800D0E4C( TextConfig *config )
+{
+    MenuPrim *prim;
+    DR_TPAGE *tpage;
+
+    prim = &rank_dword_800E1978;
+    _NEW_PRIM( tpage, prim );
+    setDrawTPage( tpage, 1, 1, ( ( config->flags >> 3 ) & 0x60 ) | 0x1F );
+    addPrim( prim->ot, tpage );
+}
+
+void rank_800D0ECC( char *str, int flag )
+{
+    char       *p;
+    MenuPrim   *prim;
+    TextConfig *config;
+    int         x;
+    u_long     *ot;
+    int         clut;
+    int         c;
+    int         u;
+    int         v;
+    int         w;
+    int         idx;
+    char       *tbl;
+    SPRT       *sprt;
+    POLY_FT4   *poly;
+
+    p      = str;
+    prim   = &rank_dword_800E1978;
+    config = &rank_dword_800E1998;
+    x      = config->xpos;
+    ot     = prim->ot;
+    clut   = config->color;
+
+    for ( ; *p; p++ )
+    {
+        c = *p | 0x20;
+        if ( (unsigned)( c - '0' ) < 10 )
+        {
+            u = ( c - '0' ) * 8;
+            v = 0xF8;
+            w = 9;
+        }
+        else if ( (unsigned)( c - 'a' ) < 26 )
+        {
+            if ( c == 'i' )
+            {
+                x += ( flag + 1 ) * 3;
+                u = 0x40;
+                v = 0xF2;
+                w = 6;
+            }
+            else
+            {
+                u = ( c - 'a' ) * 8;
+                v = 0xF2;
+                w = 9;
+            }
+        }
+        else if ( c == ' ' )
+        {
+            x += ( flag + 1 ) * 9;
+            continue;
+        }
+        else
+        {
+            idx = 0;
+            for ( tbl = rank_dword_800CB438; ; tbl += 2, idx += 8 )
+            {
+                if ( *tbl == c )
+                {
+                    if ( c == '!' || c == ':' || c == '[' || c == ']' )
+                    {
+                        x += ( flag + 1 ) * 3;
+                        u = idx + 0x50;
+                        v = 0xF8;
+                        w = 6;
+                    }
+                    else
+                    {
+                        u = idx + 0x50;
+                        v = 0xF8;
+                        w = 9;
+                    }
+                    break;
+                }
+            }
+        }
+
+        if ( flag == 0 )
+        {
+            _NEW_PRIM( sprt, prim );
+            *sprt = rank_dword_800E59A8;
+            LSTORE( clut, &sprt->r0 );
+            sprt->x0 = x;
+            sprt->y0 = config->ypos;
+            sprt->u0 = u;
+            sprt->v0 = v;
+            x += w;
+            addPrim( ot, sprt );
+        }
+        else
+        {
+            _NEW_PRIM( poly, prim );
+            *poly = rank_dword_800E59C8;
+            LSTORE( clut, &poly->r0 );
+            poly->x0 = x;
+            poly->y0 = config->ypos;
+            poly->x1 = x + 17;
+            poly->y1 = config->ypos;
+            poly->x2 = x;
+            poly->y2 = config->ypos + 12;
+            poly->x3 = x + 17;
+            poly->y3 = config->ypos + 12;
+            poly->u0 = u;
+            poly->v0 = v;
+            poly->u1 = u + 7;
+            poly->v1 = v;
+            poly->u2 = u;
+            poly->v2 = v + 5;
+            poly->u3 = u + 7;
+            poly->v3 = v + 5;
+            poly->tpage = ( ( config->flags >> 3 ) & 0x60 ) | 0x1F;
+            x += w * 2;
+            addPrim( ot, poly );
+        }
+    }
+}
 
 void rank_800D11EC( void )
 {
@@ -81,7 +234,19 @@ void rank_800D1218( int x, int y, int flags )
     config->flags = flags;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1230.s")
+void rank_800D1230( char *fmt, int flag )
+{
+    char        buf[ 64 ];
+    TextConfig *config;
+
+    sprintf( buf, fmt );
+    config = &rank_dword_800E1998;
+    rank_800D0ECC( buf, flag );
+    if ( flag == 0 )
+    {
+        rank_800D0E4C( config );
+    }
+}
 
 void rank_800D128C( int r, int g, int b, int a3 )
 {
@@ -105,7 +270,38 @@ void rank_800D128C( int r, int g, int b, int a3 )
     config->color = packed | code;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D12D0.s")
+void rank_800D12D0( void )
+{
+    RECT      rect; /* set up but never used */
+    SPRT     *sprt;
+    POLY_FT4 *poly;
+    MenuPrim *prim;
+
+    rect.x = 976;
+    rect.y = 511;
+    rect.w = 16;
+    rect.h = 1;
+
+    sprt = &rank_dword_800E59A8;
+    sprt->v0 = 0xF2;
+    sprt->w = 8;
+    sprt->h = 6;
+    setlen( sprt, 4 );
+    LSTORE( 0x80808080, &sprt->r0 );
+    sprt->u0 = 0;
+    setcode( sprt, 0x64 );
+    sprt->clut = 0x7FFD;
+
+    poly = &rank_dword_800E59C8;
+    setlen( poly, 9 );
+    LSTORE( 0x80808080, &poly->r0 );
+    setcode( poly, 0x2C );
+    poly->clut = 0x7FFD;
+
+    prim = &rank_dword_800E1978;
+    prim->buf[ 0 ] = rank_dword_800E19A8[ 0 ];
+    prim->buf[ 1 ] = rank_dword_800E19A8[ 1 ];
+}
 
 void rank_800D1380( void )
 {
@@ -116,8 +312,78 @@ void rank_800D1380( void )
     prim->next = prim->buf[ GV_Clock ];
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D13B8.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D152C.s")
+void rank_800D13B8( PKT_FONT *font, int index )
+{
+    RECT rect;
+    KCB *kcb;
+
+    kcb = &font->kcb[ index ];
+
+    if ( font->font_y + 21 >= 512 )
+    {
+        font->font_y = 256;
+        font->font_x = 896;
+        font->clut_y = 276;
+        font->clut_x = font->font_x;
+    }
+
+    rect.x = font->font_x;
+    rect.y = font->font_y;
+    rect.w = 64;
+    rect.h = 21;
+
+    font->text[ index ].font_x = font->font_x;
+    font->text[ index ].font_y = font->font_y;
+    font->font_y += 21;
+
+    font_init_kcb( kcb, &rect, font->clut_x, font->clut_y );
+
+    font->text[ index ].clut_x = font->clut_x;
+    font->text[ index ].clut_y = font->clut_y;
+    font->clut_y += 21;
+
+    font_set_kcb( kcb, -1, -1, 0, 6, 2, 0 );
+    font_set_buffer( kcb, GV_AllocMemory( GV_NORMAL_MEMORY, font_get_buffer_size( kcb ) ) );
+    font_set_color( kcb, 0, rank_dword_800CB464[ index ].color, 0 );
+    font_clut_update( kcb );
+}
+
+void rank_800D152C( PKT_FONT *font, int index )
+{
+    char     *string;
+    KCB      *kcb;
+    TEXT_LOC *loc;
+
+    string = font->text[ index ].string;
+    if ( string == NULL )
+    {
+        return;
+    }
+
+    kcb = &font->kcb[ index ];
+    font_print_string( kcb, string );
+    font_update( kcb );
+    font_clut_update( kcb );
+
+    font->text[ index ].w = kcb->max_width;
+    font->text[ index ].h = kcb->max_height - 1;
+
+    loc = &rank_dword_800CB464[ index ];
+    if ( loc->align == 0 )
+    {
+        font->text[ index ].x = loc->x;
+        font->text[ index ].y = loc->y;
+    }
+    else if ( loc->align == 1 )
+    {
+        font->text[ index ].x = loc->x - kcb->max_width / 2;
+        font->text[ index ].y = loc->y - kcb->max_height / 2;
+    }
+
+    font->text[ index ].string = NULL;
+    font->text[ index ].visible = 1;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1670.s")
 
 void rank_800D1988( PKT_FONT *font, int index, int color )
@@ -153,7 +419,29 @@ void rank_800D1A40( Work *work, int index )
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1AF4.s")
 PKT_JOB *rank_800D1AF4( int id );
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1B78.s")
+void rank_800D1B78( PKT_JOB *job )
+{
+    PKT_JOB *next;
+
+    if ( job == rank_dword_800E59F4 )
+    {
+        next = job->next;
+        rank_dword_800E59F4 = next;
+        next->prev = NULL;
+    }
+    else
+    {
+        job->prev->next = job->next;
+        job->next->prev = job->prev;
+    }
+
+    if ( job->id < 128 )
+    {
+        GV_DelayedFree( job->prims );
+    }
+    GV_DelayedFree( job );
+    rank_dword_800E59F0--;
+}
 
 void *rank_800D1C10( int count, int flag )
 {
@@ -295,6 +583,7 @@ void rank_800D21DC( Work *work )
 }
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2218.s")
+void rank_800D2218( POLY_FT4 *poly, int tex_id, int abe, int rot );
 
 void rank_800D23F0( void )
 {
@@ -317,7 +606,71 @@ void rank_800D2428( Work *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2458.s")
+void rank_800D2458( Work *work, int status, int press )
+{
+    if ( work->state != 0 )
+    {
+        return;
+    }
+    if ( press & PAD_UP )
+    {
+        work->field_28 = 0;
+        work->field_2C = 4;
+        return;
+    }
+    if ( press & PAD_DOWN )
+    {
+        work->field_28 = 1;
+        work->field_2C = 4;
+        return;
+    }
+    if ( press & PAD_LEFT )
+    {
+        work->field_28 = 2;
+        work->field_2C = 4;
+        return;
+    }
+    if ( press & PAD_RIGHT )
+    {
+        work->field_28 = 3;
+        work->field_2C = 4;
+        return;
+    }
+    if ( status & PAD_UP )
+    {
+        if ( work->field_28 == 0 )
+        {
+            work->field_2C += 1;
+            return;
+        }
+    }
+    if ( status & PAD_DOWN )
+    {
+        if ( work->field_28 == 1 )
+        {
+            work->field_2C += 1;
+            return;
+        }
+    }
+    if ( status & PAD_LEFT )
+    {
+        if ( work->field_28 == 2 )
+        {
+            work->field_2C += 1;
+            return;
+        }
+    }
+    if ( status & PAD_RIGHT )
+    {
+        if ( work->field_28 == 3 )
+        {
+            work->field_2C += 1;
+            return;
+        }
+    }
+    work->field_28 = -1;
+    work->field_2C = 0;
+}
 
 void rank_800D2544( Work *work )
 {
@@ -432,14 +785,38 @@ int rank_800D3C44( Work *work )
     return 0;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3CA4.s")
+int rank_800D3CA4( Work *work )
+{
+    PKT_JOB  *job;
+    POLY_FT4 *prims;
+
+    job = rank_800D20B0( 1, 9, 0, 2 );
+    if ( job == NULL )
+    {
+        return -1;
+    }
+
+    prims = job->prims;
+    job->func = (PKT_JOB_FUNC)rank_800D263C;
+
+    rank_800D2218( &prims[ 0 ], GV_StrCode( rank_dword_800E0930 ), 1, 0 );
+    rank_800D2218( &prims[ 1 ], GV_StrCode( rank_dword_800E0938 ), 1, 0 );
+    rank_800D2218( &prims[ 2 ], GV_StrCode( rank_dword_800E0940 ), 1, 0 );
+    rank_800D2218( &prims[ 3 ], GV_StrCode( rank_dword_800E0948 ), 1, 0 );
+    rank_800D2218( &prims[ 4 ], GV_StrCode( rank_dword_800E0950 ), 1, 2 );
+    rank_800D2218( &prims[ 5 ], GV_StrCode( rank_dword_800E0958 ), 1, 2 );
+    rank_800D2218( &prims[ 6 ], GV_StrCode( rank_dword_800E0960 ), 1, 1 );
+    rank_800D2218( &prims[ 7 ], GV_StrCode( rank_dword_800E0968 ), 1, 1 );
+    rank_800D2218( &prims[ 8 ], GV_StrCode( rank_dword_800E0970 ), 1, 3 );
+    return 0;
+}
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3E18.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3F94.s")
 int  rank_800D3F94( Work *work, int map );
 void rank_800D38D8( Work *work );
 void rank_800D3A28( Work *work );
 
-extern int        rank_dword_800E59F0;
 extern const char rank_dword_800E098C[];
 
 void *rank_800D4084( int a0, int a1 )

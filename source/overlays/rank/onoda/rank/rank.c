@@ -4,11 +4,27 @@
 
 /* Same as everywhere else, though size is different */
 typedef struct _TEXT {
-    SPRT  sprt[ 10 ];
-    char *string;
-    short num;
-    short unk[ 9 ];
+    /* 0x00 */ SPRT  sprt[ 2 ];          /* per GV_Clock */
+    /* 0x28 */ SPRT  outline[ 2 ][ 4 ];  /* sprt shifted by small offsets, per GV_Clock */
+    /* 0xC8 */ char *string;             /* pending string, rendered then cleared */
+    /* 0xCC */ short visible;
+    /* 0xCE */ short unused;
+    /* 0xD0 */ short x;
+    /* 0xD2 */ short y;
+    /* 0xD4 */ short w;
+    /* 0xD6 */ short h;
+    /* 0xD8 */ short font_x;
+    /* 0xDA */ short font_y;
+    /* 0xDC */ short clut_x;
+    /* 0xDE */ short clut_y;
 } TEXT;
+
+typedef struct _TEXT_LOC {
+    int   num;
+    short x;
+    short y;
+    int   color;
+} TEXT_LOC;
 
 typedef struct _Work {
     /* 0x000 */ GV_ACT   actor;
@@ -37,12 +53,13 @@ typedef struct _Work {
     /* 0x4B4 */ int      field_4B4;
     /* 0x4B8 */ KCB      kcb[ 1 ];
 
-    /* 0x4E4 */ char pad4B8[ 0x1c ];
+    /* 0x4E4 */ char     pad4E4[ 0x14 ];
+    /* 0x4F8 */ DR_TPAGE tpage;
 
     /* 0x500 */ TEXT    text[ 1 ];
     /* 0x5E0 */ int     font_x;
-    /* 0x5E4 */ int     clut_x;
-    /* 0x5E8 */ int     font_y;
+    /* 0x5E4 */ int     font_y;
+    /* 0x5E8 */ int     clut_x;
     /* 0x5EC */ int     clut_y;
     /* 0x5F0 */ int     select;
     /* 0x5F4 */ int     count;
@@ -51,7 +68,8 @@ typedef struct _Work {
 
 /*---------------------------------------------------------------------------*/
 
-extern u_char rank_dword_800CBA7C[ 4 ];
+extern TEXT_LOC    rank_dword_800CBA70[];
+extern u_char      rank_dword_800CBA7C[ 4 ];
 
 const char rank_dword_800E09A0[] = "PLAY TIME /";
 const char rank_dword_800E09AC[] = "%d";
@@ -76,42 +94,1236 @@ const char rank_dword_800E0A58[] = "BANDANA";
 const char rank_dword_800E0A60[] = "USED ITEMS /";
 const char rank_dword_800E0A70[] = "CODE NAME";
 const char rank_dword_800E0A7C[] = "SPECIAL ITEMS";
-const char rank_dword_800E0A8C[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0A90 = 0x800D6BC8;
-const int rank_dword_800E0A94 = 0x800D6BD4;
-const int rank_dword_800E0A98 = 0x800D6BE0;
-const int rank_dword_800E0A9C = 0x800D6BEC;
-const int rank_dword_800E0AA0 = 0x800D6BF8;
-const char rank_dword_800E0AA4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0AA8 = 0x800D6D3C;
-const int rank_dword_800E0AAC = 0x800D6D48;
-const int rank_dword_800E0AB0 = 0x800D6D54;
-const int rank_dword_800E0AB4 = 0x800D6D60;
-const int rank_dword_800E0AB8 = 0x800D6D6C;
-const char rank_dword_800E0ABC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0AC0 = 0x800D6EF8;
-const int rank_dword_800E0AC4 = 0x800D6F04;
-const int rank_dword_800E0AC8 = 0x800D6F10;
-const int rank_dword_800E0ACC = 0x800D6F1C;
-const int rank_dword_800E0AD0 = 0x800D6F28;
-const char rank_dword_800E0AD4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0AD8 = 0x800D89BC;
-const int rank_dword_800E0ADC = 0x800D89C8;
-const int rank_dword_800E0AE0 = 0x800D89D4;
-const int rank_dword_800E0AE4 = 0x800D89E0;
-const int rank_dword_800E0AE8 = 0x800D89EC;
-const char rank_dword_800E0AEC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0AF0 = 0x800D8B30;
-const int rank_dword_800E0AF4 = 0x800D8B3C;
-const int rank_dword_800E0AF8 = 0x800D8B48;
-const int rank_dword_800E0AFC = 0x800D8B54;
-const int rank_dword_800E0B00 = 0x800D8B60;
-const char rank_dword_800E0B04[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0B08 = 0x800D8CEC;
-const int rank_dword_800E0B0C = 0x800D8CF8;
-const int rank_dword_800E0B10 = 0x800D8D04;
-const int rank_dword_800E0B14 = 0x800D8D10;
-const int rank_dword_800E0B18 = 0x800D8D1C;
+
+/*---------------------------------------------------------------------------*/
+
+void rank_800D4CB8( Work *work, int index )
+{
+    RECT rect;
+    KCB *kcb;
+
+    kcb = &work->kcb[ index ];
+
+    if ( work->font_y + 21 >= 512 )
+    {
+        work->font_y = 256;
+        work->font_x = 960;
+        work->clut_y = 276;
+        work->clut_x = work->font_x;
+    }
+
+    rect.x = work->font_x;
+    rect.y = work->font_y;
+    rect.w = 64;
+    rect.h = 21;
+
+    work->text[ index ].font_x = work->font_x;
+    work->text[ index ].font_y = work->font_y;
+    work->font_y += 21;
+
+    font_init_kcb( kcb, &rect, work->clut_x, work->clut_y );
+
+    work->text[ index ].clut_x = work->clut_x;
+    work->text[ index ].clut_y = work->clut_y;
+    work->clut_y += 21;
+
+    font_set_kcb( kcb, -1, -1, 0, 6, 2, 0 );
+    font_set_buffer( kcb, GV_AllocMemory( GV_NORMAL_MEMORY, font_get_buffer_size( kcb ) ) );
+    font_set_color( kcb, 0, rank_dword_800CBA70[ index ].color, 0 );
+    font_clut_update( kcb );
+}
+
+void rank_800D4E2C( Work *work, int index )
+{
+    char     *string;
+    KCB      *kcb;
+    TEXT_LOC *loc;
+
+    string = work->text[ index ].string;
+    if ( string == NULL )
+    {
+        return;
+    }
+
+    kcb = &work->kcb[ index ];
+    font_print_string( kcb, string );
+    font_update( kcb );
+    font_clut_update( kcb );
+
+    work->text[ index ].w = kcb->max_width;
+    work->text[ index ].h = kcb->max_height - 1;
+
+    loc = &rank_dword_800CBA70[ index ];
+    if ( loc->num == 0 )
+    {
+        work->text[ index ].x = loc->x;
+        work->text[ index ].y = loc->y;
+    }
+    else if ( loc->num == 1 )
+    {
+        work->text[ index ].x = loc->x - kcb->max_width / 2;
+        work->text[ index ].y = loc->y - kcb->max_height / 2;
+    }
+
+    work->text[ index ].string = NULL;
+    work->text[ index ].visible = 1;
+}
+
+#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D4F70.s")
+void rank_800D4F70( Work *work, u_long *ot );
+
+void rank_800D51EC( Work *work, int index, int color )
+{
+    font_set_color( &work->kcb[ index ], 0, color, 0 );
+    font_clut_update( &work->kcb[ index ] );
+}
+
+void *rank_800D523C( KCB *kcb )
+{
+    return kcb->cbuffer;
+}
+
+void rank_800D5248( Work *work )
+{
+    POLY_FT4 *src;
+    POLY_FT4 *dst;
+    int       i;
+
+    src = work->pol;
+    dst = (POLY_FT4 *)work->prim->packs[ GV_Clock ];
+    for ( i = 0; i < 16; i++ )
+    {
+        *dst = *src;
+        SSTOREL( work->z[ i ], dst );
+        src++;
+        dst++;
+    }
+
+    src = work->pol_cur;
+    dst = (POLY_FT4 *)work->prim_cur->packs[ GV_Clock ];
+    for ( i = 0; i < 9; i++ )
+    {
+        *dst = *src;
+        SSTOREL( work->z_cur[ i ], dst );
+        src++;
+        dst++;
+    }
+}
+
+void rank_800D536C( Work *work )
+{
+    int minutes;
+    int hours;
+    int seconds;
+    int num;
+    int hund;
+    int tens;
+    int unit;
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 60, 0x11 ); break;
+    case 1: MENU_Locate( 164, 57, 0x11 ); break;
+    case 2: MENU_Locate( 164, 53, 0x11 ); break;
+    case 3: MENU_Locate( 164, 47, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09A0 );
+
+    hours   = work->play_hours;
+    minutes = work->play_minutes;
+    seconds = work->play_seconds;
+    if ( hours >= 100 )
+    {
+        hours   = 99;
+        minutes = 59;
+        seconds = 59;
+    }
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 172, 60, 0x10 ); break;
+    case 1: MENU_Locate( 172, 57, 0x10 ); break;
+    case 2: MENU_Locate( 172, 53, 0x10 ); break;
+    case 3: MENU_Locate( 172, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, hours / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 181, 60, 0x10 ); break;
+    case 1: MENU_Locate( 181, 57, 0x10 ); break;
+    case 2: MENU_Locate( 181, 53, 0x10 ); break;
+    case 3: MENU_Locate( 181, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, hours % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 193, 60, 0x10 ); break;
+    case 1: MENU_Locate( 193, 57, 0x10 ); break;
+    case 2: MENU_Locate( 193, 53, 0x10 ); break;
+    case 3: MENU_Locate( 193, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09B0, hours % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 199, 60, 0x10 ); break;
+    case 1: MENU_Locate( 199, 57, 0x10 ); break;
+    case 2: MENU_Locate( 199, 53, 0x10 ); break;
+    case 3: MENU_Locate( 199, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, minutes / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 208, 60, 0x10 ); break;
+    case 1: MENU_Locate( 208, 57, 0x10 ); break;
+    case 2: MENU_Locate( 208, 53, 0x10 ); break;
+    case 3: MENU_Locate( 208, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, minutes % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 220, 60, 0x10 ); break;
+    case 1: MENU_Locate( 220, 57, 0x10 ); break;
+    case 2: MENU_Locate( 220, 53, 0x10 ); break;
+    case 3: MENU_Locate( 220, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09B0, minutes % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 226, 60, 0x10 ); break;
+    case 1: MENU_Locate( 226, 57, 0x10 ); break;
+    case 2: MENU_Locate( 226, 53, 0x10 ); break;
+    case 3: MENU_Locate( 226, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, seconds / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 235, 60, 0x10 ); break;
+    case 1: MENU_Locate( 235, 57, 0x10 ); break;
+    case 2: MENU_Locate( 235, 53, 0x10 ); break;
+    case 3: MENU_Locate( 235, 47, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, seconds % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 74, 0x11 ); break;
+    case 1: MENU_Locate( 164, 68, 0x11 ); break;
+    case 2: MENU_Locate( 164, 64, 0x11 ); break;
+    case 3: MENU_Locate( 164, 58, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09B4 );
+
+    num = GM_SaveCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 74, 0x10 ); break;
+        case 1: MENU_Locate( 172, 68, 0x10 ); break;
+        case 2: MENU_Locate( 172, 64, 0x10 ); break;
+        case 3: MENU_Locate( 172, 58, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 74, 0x10 ); break;
+        case 1: MENU_Locate( 181, 68, 0x10 ); break;
+        case 2: MENU_Locate( 181, 64, 0x10 ); break;
+        case 3: MENU_Locate( 181, 58, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 74, 0x10 ); break;
+    case 1: MENU_Locate( 190, 68, 0x10 ); break;
+    case 2: MENU_Locate( 190, 64, 0x10 ); break;
+    case 3: MENU_Locate( 190, 58, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 74, 0x10 ); break;
+    case 1: MENU_Locate( 214, 68, 0x10 ); break;
+    case 2: MENU_Locate( 214, 64, 0x10 ); break;
+    case 3: MENU_Locate( 214, 58, 0x10 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 88, 0x11 ); break;
+    case 1: MENU_Locate( 164, 79, 0x11 ); break;
+    case 2: MENU_Locate( 164, 75, 0x11 ); break;
+    case 3: MENU_Locate( 164, 69, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09C4 );
+
+    num = GM_ContinueCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 88, 0x10 ); break;
+        case 1: MENU_Locate( 172, 79, 0x10 ); break;
+        case 2: MENU_Locate( 172, 75, 0x10 ); break;
+        case 3: MENU_Locate( 172, 69, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 88, 0x10 ); break;
+        case 1: MENU_Locate( 181, 79, 0x10 ); break;
+        case 2: MENU_Locate( 181, 75, 0x10 ); break;
+        case 3: MENU_Locate( 181, 69, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 88, 0x10 ); break;
+    case 1: MENU_Locate( 190, 79, 0x10 ); break;
+    case 2: MENU_Locate( 190, 75, 0x10 ); break;
+    case 3: MENU_Locate( 190, 69, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 88, 0x10 ); break;
+    case 1: MENU_Locate( 214, 79, 0x10 ); break;
+    case 2: MENU_Locate( 214, 75, 0x10 ); break;
+    case 3: MENU_Locate( 214, 69, 0x10 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 102, 0x11 ); break;
+    case 1: MENU_Locate( 164, 90, 0x11 ); break;
+    case 2: MENU_Locate( 164, 86, 0x11 ); break;
+    case 3: MENU_Locate( 164, 80, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09D0 );
+
+    num = GM_EnemyWatchCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 102, 0x10 ); break;
+        case 1: MENU_Locate( 172, 90, 0x10 ); break;
+        case 2: MENU_Locate( 172, 86, 0x10 ); break;
+        case 3: MENU_Locate( 172, 80, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 102, 0x10 ); break;
+        case 1: MENU_Locate( 181, 90, 0x10 ); break;
+        case 2: MENU_Locate( 181, 86, 0x10 ); break;
+        case 3: MENU_Locate( 181, 80, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 102, 0x10 ); break;
+    case 1: MENU_Locate( 190, 90, 0x10 ); break;
+    case 2: MENU_Locate( 190, 86, 0x10 ); break;
+    case 3: MENU_Locate( 190, 80, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 102, 0x10 ); break;
+    case 1: MENU_Locate( 214, 90, 0x10 ); break;
+    case 2: MENU_Locate( 214, 86, 0x10 ); break;
+    case 3: MENU_Locate( 214, 80, 0x10 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 116, 0x11 ); break;
+    case 1: MENU_Locate( 164, 101, 0x11 ); break;
+    case 2: MENU_Locate( 164, 97, 0x11 ); break;
+    case 3: MENU_Locate( 164, 91, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09E0 );
+
+    num = GM_EnemyKillCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 116, 0x10 ); break;
+        case 1: MENU_Locate( 172, 101, 0x10 ); break;
+        case 2: MENU_Locate( 172, 97, 0x10 ); break;
+        case 3: MENU_Locate( 172, 91, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 116, 0x10 ); break;
+        case 1: MENU_Locate( 181, 101, 0x10 ); break;
+        case 2: MENU_Locate( 181, 97, 0x10 ); break;
+        case 3: MENU_Locate( 181, 91, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 116, 0x10 ); break;
+    case 1: MENU_Locate( 190, 101, 0x10 ); break;
+    case 2: MENU_Locate( 190, 97, 0x10 ); break;
+    case 3: MENU_Locate( 190, 91, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 116, 0x10 ); break;
+    case 1: MENU_Locate( 214, 101, 0x10 ); break;
+    case 2: MENU_Locate( 214, 97, 0x10 ); break;
+    case 3: MENU_Locate( 214, 91, 0x10 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09EC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 130, 0x11 ); break;
+    case 1: MENU_Locate( 164, 112, 0x11 ); break;
+    case 2: MENU_Locate( 164, 108, 0x11 ); break;
+    case 3: MENU_Locate( 164, 102, 0x11 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E09F4 );
+
+    num = GM_RationUseCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 130, 0x10 ); break;
+        case 1: MENU_Locate( 172, 112, 0x10 ); break;
+        case 2: MENU_Locate( 172, 108, 0x10 ); break;
+        case 3: MENU_Locate( 172, 102, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 130, 0x10 ); break;
+        case 1: MENU_Locate( 181, 112, 0x10 ); break;
+        case 2: MENU_Locate( 181, 108, 0x10 ); break;
+        case 3: MENU_Locate( 181, 102, 0x10 ); break;
+        }
+        MENU_Color( 140, 181, 181 );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 130, 0x10 ); break;
+    case 1: MENU_Locate( 190, 112, 0x10 ); break;
+    case 2: MENU_Locate( 190, 108, 0x10 ); break;
+    case 3: MENU_Locate( 190, 102, 0x10 ); break;
+    }
+    MENU_Color( 140, 181, 181 );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 130, 0x10 ); break;
+    case 1: MENU_Locate( 214, 112, 0x10 ); break;
+    case 2: MENU_Locate( 214, 108, 0x10 ); break;
+    case 3: MENU_Locate( 214, 102, 0x10 ); break;
+    }
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E0A00 );
+
+    if ( work->field_498 != 0 )
+    {
+        if ( work->field_498 == 1 )
+        {
+            if ( work->field_49C != 0 )
+            {
+                MENU_Locate( 164, 46, 0x11 );
+                MENU_Color( 82, 140, 123 );
+                MENU_Printf( rank_dword_800E0A08 );
+                MENU_Locate( 172, 46, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                switch ( (short)( GM_GameLevel + 1 ) )
+                {
+                case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+                case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+                case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+                case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+                case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+                }
+            }
+            else if ( work->field_4A0 != 0 )
+            {
+                MENU_Locate( 164, 112, 0x11 );
+                MENU_Color( 82, 140, 123 );
+                MENU_Printf( rank_dword_800E0A44 );
+                MENU_Locate( 172, 112, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                MENU_Printf( rank_dword_800E0A50 );
+            }
+            else
+            {
+                MENU_Locate( 164, 112, 0x11 );
+                MENU_Color( 82, 140, 123 );
+                MENU_Printf( rank_dword_800E0A44 );
+                MENU_Locate( 172, 112, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                MENU_Printf( rank_dword_800E0A58 );
+            }
+        }
+        else if ( work->field_498 == 2 )
+        {
+            if ( work->field_49C != 0 )
+            {
+                MENU_Locate( 164, 42, 0x11 );
+                MENU_Color( 82, 140, 123 );
+                MENU_Printf( rank_dword_800E0A08 );
+                MENU_Locate( 172, 42, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                switch ( (short)( GM_GameLevel + 1 ) )
+                {
+                case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+                case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+                case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+                case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+                case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+                }
+                if ( work->field_4A0 != 0 )
+                {
+                    MENU_Locate( 164, 119, 0x11 );
+                    MENU_Color( 82, 140, 123 );
+                    MENU_Printf( rank_dword_800E0A44 );
+                    MENU_Locate( 172, 119, 0x10 );
+                    MENU_Color( 140, 181, 181 );
+                    MENU_Printf( rank_dword_800E0A50 );
+                }
+                else
+                {
+                    MENU_Locate( 164, 119, 0x11 );
+                    MENU_Color( 82, 140, 123 );
+                    MENU_Printf( rank_dword_800E0A44 );
+                    MENU_Locate( 172, 119, 0x10 );
+                    MENU_Color( 140, 181, 181 );
+                    MENU_Printf( rank_dword_800E0A58 );
+                }
+            }
+            else
+            {
+                MENU_Locate( 164, 108, 0x11 );
+                MENU_Color( 82, 140, 123 );
+                MENU_Printf( rank_dword_800E0A60 );
+                MENU_Locate( 172, 108, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                MENU_Printf( rank_dword_800E0A50 );
+                MENU_Locate( 172, 119, 0x10 );
+                MENU_Color( 140, 181, 181 );
+                MENU_Printf( rank_dword_800E0A58 );
+            }
+        }
+        else
+        {
+            MENU_Locate( 164, 36, 0x11 );
+            MENU_Color( 82, 140, 123 );
+            MENU_Printf( rank_dword_800E0A08 );
+            MENU_Locate( 172, 36, 0x10 );
+            MENU_Color( 140, 181, 181 );
+            switch ( (short)( GM_GameLevel + 1 ) )
+            {
+            case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+            case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+            case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+            case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+            case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+            }
+
+            MENU_Locate( 164, 113, 0x11 );
+            MENU_Color( 82, 140, 123 );
+            MENU_Printf( rank_dword_800E0A60 );
+            MENU_Locate( 172, 113, 0x10 );
+            MENU_Color( 140, 181, 181 );
+            MENU_Printf( rank_dword_800E0A50 );
+            MENU_Locate( 172, 124, 0x10 );
+            MENU_Color( 140, 181, 181 );
+            MENU_Printf( rank_dword_800E0A58 );
+        }
+    }
+
+    MENU_Locate( 0x73 - rank_dword_800CBA7C[ work->field_494 ], 0x8F, 0x10 );
+    MENU_Color( 82, 140, 123 );
+    MENU_Printf( rank_dword_800E0A70 );
+
+    if ( GM_GameLevel != -1 )
+    {
+        MENU_Locate( 107, 163, 0x10 );
+        MENU_Color( 82, 140, 123 );
+        MENU_Printf( rank_dword_800E0A7C );
+    }
+}
+
+void rank_800D705C( Work *work )
+{
+    int minutes;
+    int hours;
+    int seconds;
+    int num;
+    int hund;
+    int tens;
+    int unit;
+    int time;
+    int label_r;
+    int label_g;
+    int label_b;
+    int value_r;
+    int value_g;
+    int value_b;
+
+    time = work->time;
+    label_r = 82 - time * 82 / 32;
+    label_g = 140 - time * 140 / 32;
+    label_b = 123 - time * 123 / 32;
+    value_r = 140 - time * 140 / 32;
+    value_g = 181 - time * 181 / 32;
+    value_b = 181 - time * 181 / 32;
+
+    if ( time >= 0x21 )
+    {
+        return;
+    }
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 60, 0x11 ); break;
+    case 1: MENU_Locate( 164, 57, 0x11 ); break;
+    case 2: MENU_Locate( 164, 53, 0x11 ); break;
+    case 3: MENU_Locate( 164, 47, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09A0 );
+
+    hours = work->play_hours;
+    minutes = work->play_minutes;
+    seconds = work->play_seconds;
+    if ( hours >= 100 )
+    {
+        hours   = 99;
+        minutes = 59;
+        seconds = 59;
+    }
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 172, 60, 0x10 ); break;
+    case 1: MENU_Locate( 172, 57, 0x10 ); break;
+    case 2: MENU_Locate( 172, 53, 0x10 ); break;
+    case 3: MENU_Locate( 172, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, hours / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 181, 60, 0x10 ); break;
+    case 1: MENU_Locate( 181, 57, 0x10 ); break;
+    case 2: MENU_Locate( 181, 53, 0x10 ); break;
+    case 3: MENU_Locate( 181, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, hours % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 193, 60, 0x10 ); break;
+    case 1: MENU_Locate( 193, 57, 0x10 ); break;
+    case 2: MENU_Locate( 193, 53, 0x10 ); break;
+    case 3: MENU_Locate( 193, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09B0, hours % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 199, 60, 0x10 ); break;
+    case 1: MENU_Locate( 199, 57, 0x10 ); break;
+    case 2: MENU_Locate( 199, 53, 0x10 ); break;
+    case 3: MENU_Locate( 199, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, minutes / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 208, 60, 0x10 ); break;
+    case 1: MENU_Locate( 208, 57, 0x10 ); break;
+    case 2: MENU_Locate( 208, 53, 0x10 ); break;
+    case 3: MENU_Locate( 208, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, minutes % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 220, 60, 0x10 ); break;
+    case 1: MENU_Locate( 220, 57, 0x10 ); break;
+    case 2: MENU_Locate( 220, 53, 0x10 ); break;
+    case 3: MENU_Locate( 220, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09B0, minutes % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 226, 60, 0x10 ); break;
+    case 1: MENU_Locate( 226, 57, 0x10 ); break;
+    case 2: MENU_Locate( 226, 53, 0x10 ); break;
+    case 3: MENU_Locate( 226, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, seconds / 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 235, 60, 0x10 ); break;
+    case 1: MENU_Locate( 235, 57, 0x10 ); break;
+    case 2: MENU_Locate( 235, 53, 0x10 ); break;
+    case 3: MENU_Locate( 235, 47, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, seconds % 10 );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 74, 0x11 ); break;
+    case 1: MENU_Locate( 164, 68, 0x11 ); break;
+    case 2: MENU_Locate( 164, 64, 0x11 ); break;
+    case 3: MENU_Locate( 164, 58, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09B4 );
+
+    num = GM_SaveCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 74, 0x10 ); break;
+        case 1: MENU_Locate( 172, 68, 0x10 ); break;
+        case 2: MENU_Locate( 172, 64, 0x10 ); break;
+        case 3: MENU_Locate( 172, 58, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 74, 0x10 ); break;
+        case 1: MENU_Locate( 181, 68, 0x10 ); break;
+        case 2: MENU_Locate( 181, 64, 0x10 ); break;
+        case 3: MENU_Locate( 181, 58, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 74, 0x10 ); break;
+    case 1: MENU_Locate( 190, 68, 0x10 ); break;
+    case 2: MENU_Locate( 190, 64, 0x10 ); break;
+    case 3: MENU_Locate( 190, 58, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 74, 0x10 ); break;
+    case 1: MENU_Locate( 214, 68, 0x10 ); break;
+    case 2: MENU_Locate( 214, 64, 0x10 ); break;
+    case 3: MENU_Locate( 214, 58, 0x10 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 88, 0x11 ); break;
+    case 1: MENU_Locate( 164, 79, 0x11 ); break;
+    case 2: MENU_Locate( 164, 75, 0x11 ); break;
+    case 3: MENU_Locate( 164, 69, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09C4 );
+
+    num = GM_ContinueCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 88, 0x10 ); break;
+        case 1: MENU_Locate( 172, 79, 0x10 ); break;
+        case 2: MENU_Locate( 172, 75, 0x10 ); break;
+        case 3: MENU_Locate( 172, 69, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 88, 0x10 ); break;
+        case 1: MENU_Locate( 181, 79, 0x10 ); break;
+        case 2: MENU_Locate( 181, 75, 0x10 ); break;
+        case 3: MENU_Locate( 181, 69, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 88, 0x10 ); break;
+    case 1: MENU_Locate( 190, 79, 0x10 ); break;
+    case 2: MENU_Locate( 190, 75, 0x10 ); break;
+    case 3: MENU_Locate( 190, 69, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 88, 0x10 ); break;
+    case 1: MENU_Locate( 214, 79, 0x10 ); break;
+    case 2: MENU_Locate( 214, 75, 0x10 ); break;
+    case 3: MENU_Locate( 214, 69, 0x10 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 102, 0x11 ); break;
+    case 1: MENU_Locate( 164, 90, 0x11 ); break;
+    case 2: MENU_Locate( 164, 86, 0x11 ); break;
+    case 3: MENU_Locate( 164, 80, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09D0 );
+
+    num = GM_EnemyWatchCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 102, 0x10 ); break;
+        case 1: MENU_Locate( 172, 90, 0x10 ); break;
+        case 2: MENU_Locate( 172, 86, 0x10 ); break;
+        case 3: MENU_Locate( 172, 80, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 102, 0x10 ); break;
+        case 1: MENU_Locate( 181, 90, 0x10 ); break;
+        case 2: MENU_Locate( 181, 86, 0x10 ); break;
+        case 3: MENU_Locate( 181, 80, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 102, 0x10 ); break;
+    case 1: MENU_Locate( 190, 90, 0x10 ); break;
+    case 2: MENU_Locate( 190, 86, 0x10 ); break;
+    case 3: MENU_Locate( 190, 80, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 102, 0x10 ); break;
+    case 1: MENU_Locate( 214, 90, 0x10 ); break;
+    case 2: MENU_Locate( 214, 86, 0x10 ); break;
+    case 3: MENU_Locate( 214, 80, 0x10 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09BC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 116, 0x11 ); break;
+    case 1: MENU_Locate( 164, 101, 0x11 ); break;
+    case 2: MENU_Locate( 164, 97, 0x11 ); break;
+    case 3: MENU_Locate( 164, 91, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09E0 );
+
+    num = GM_EnemyKillCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 116, 0x10 ); break;
+        case 1: MENU_Locate( 172, 101, 0x10 ); break;
+        case 2: MENU_Locate( 172, 97, 0x10 ); break;
+        case 3: MENU_Locate( 172, 91, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 116, 0x10 ); break;
+        case 1: MENU_Locate( 181, 101, 0x10 ); break;
+        case 2: MENU_Locate( 181, 97, 0x10 ); break;
+        case 3: MENU_Locate( 181, 91, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 116, 0x10 ); break;
+    case 1: MENU_Locate( 190, 101, 0x10 ); break;
+    case 2: MENU_Locate( 190, 97, 0x10 ); break;
+    case 3: MENU_Locate( 190, 91, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 116, 0x10 ); break;
+    case 1: MENU_Locate( 214, 101, 0x10 ); break;
+    case 2: MENU_Locate( 214, 97, 0x10 ); break;
+    case 3: MENU_Locate( 214, 91, 0x10 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09EC );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 164, 130, 0x11 ); break;
+    case 1: MENU_Locate( 164, 112, 0x11 ); break;
+    case 2: MENU_Locate( 164, 108, 0x11 ); break;
+    case 3: MENU_Locate( 164, 102, 0x11 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E09F4 );
+
+    num = GM_RationUseCount;
+    if ( num >= 1000 ) num = 999;
+    hund = num / 100;
+    tens = num % 100 / 10;
+    unit = num % 10;
+
+    if ( hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 172, 130, 0x10 ); break;
+        case 1: MENU_Locate( 172, 112, 0x10 ); break;
+        case 2: MENU_Locate( 172, 108, 0x10 ); break;
+        case 3: MENU_Locate( 172, 102, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, hund );
+    }
+    if ( tens != 0 || hund != 0 )
+    {
+        switch ( work->field_498 )
+        {
+        case 0: MENU_Locate( 181, 130, 0x10 ); break;
+        case 1: MENU_Locate( 181, 112, 0x10 ); break;
+        case 2: MENU_Locate( 181, 108, 0x10 ); break;
+        case 3: MENU_Locate( 181, 102, 0x10 ); break;
+        }
+        MENU_Color( value_r, value_g, value_b );
+        MENU_Printf( rank_dword_800E09AC, tens );
+    }
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 190, 130, 0x10 ); break;
+    case 1: MENU_Locate( 190, 112, 0x10 ); break;
+    case 2: MENU_Locate( 190, 108, 0x10 ); break;
+    case 3: MENU_Locate( 190, 102, 0x10 ); break;
+    }
+    MENU_Color( value_r, value_g, value_b );
+    MENU_Printf( rank_dword_800E09AC, unit );
+
+    switch ( work->field_498 )
+    {
+    case 0: MENU_Locate( 214, 130, 0x10 ); break;
+    case 1: MENU_Locate( 214, 112, 0x10 ); break;
+    case 2: MENU_Locate( 214, 108, 0x10 ); break;
+    case 3: MENU_Locate( 214, 102, 0x10 ); break;
+    }
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E0A00 );
+
+    if ( work->field_498 != 0 )
+    {
+        if ( work->field_498 == 1 )
+        {
+            if ( work->field_49C != 0 )
+            {
+                MENU_Locate( 164, 46, 0x11 );
+                MENU_Color( label_r, label_g, label_b );
+                MENU_Printf( rank_dword_800E0A08 );
+                MENU_Locate( 172, 46, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                switch ( (short)( GM_GameLevel + 1 ) )
+                {
+                case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+                case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+                case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+                case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+                case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+                }
+            }
+            else if ( work->field_4A0 != 0 )
+            {
+                MENU_Locate( 164, 112, 0x11 );
+                MENU_Color( label_r, label_g, label_b );
+                MENU_Printf( rank_dword_800E0A44 );
+                MENU_Locate( 172, 112, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                MENU_Printf( rank_dword_800E0A50 );
+            }
+            else
+            {
+                MENU_Locate( 164, 112, 0x11 );
+                MENU_Color( label_r, label_g, label_b );
+                MENU_Printf( rank_dword_800E0A44 );
+                MENU_Locate( 172, 112, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                MENU_Printf( rank_dword_800E0A58 );
+            }
+        }
+        else if ( work->field_498 == 2 )
+        {
+            if ( work->field_49C != 0 )
+            {
+                MENU_Locate( 164, 42, 0x11 );
+                MENU_Color( label_r, label_g, label_b );
+                MENU_Printf( rank_dword_800E0A08 );
+                MENU_Locate( 172, 42, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                switch ( (short)( GM_GameLevel + 1 ) )
+                {
+                case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+                case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+                case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+                case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+                case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+                }
+                if ( work->field_4A0 != 0 )
+                {
+                    MENU_Locate( 164, 119, 0x11 );
+                    MENU_Color( label_r, label_g, label_b );
+                    MENU_Printf( rank_dword_800E0A44 );
+                    MENU_Locate( 172, 119, 0x10 );
+                    MENU_Color( value_r, value_g, value_b );
+                    MENU_Printf( rank_dword_800E0A50 );
+                }
+                else
+                {
+                    MENU_Locate( 164, 119, 0x11 );
+                    MENU_Color( label_r, label_g, label_b );
+                    MENU_Printf( rank_dword_800E0A44 );
+                    MENU_Locate( 172, 119, 0x10 );
+                    MENU_Color( value_r, value_g, value_b );
+                    MENU_Printf( rank_dword_800E0A58 );
+                }
+            }
+            else
+            {
+                MENU_Locate( 164, 108, 0x11 );
+                MENU_Color( label_r, label_g, label_b );
+                MENU_Printf( rank_dword_800E0A60 );
+                MENU_Locate( 172, 108, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                MENU_Printf( rank_dword_800E0A50 );
+                MENU_Locate( 172, 119, 0x10 );
+                MENU_Color( value_r, value_g, value_b );
+                MENU_Printf( rank_dword_800E0A58 );
+            }
+        }
+        else
+        {
+            MENU_Locate( 164, 36, 0x11 );
+            MENU_Color( label_r, label_g, label_b );
+            MENU_Printf( rank_dword_800E0A08 );
+            MENU_Locate( 172, 36, 0x10 );
+            MENU_Color( value_r, value_g, value_b );
+            switch ( (short)( GM_GameLevel + 1 ) )
+            {
+            case 0: MENU_Printf( rank_dword_800E0A18 ); break;
+            case 1: MENU_Printf( rank_dword_800E0A24 ); break;
+            case 2: MENU_Printf( rank_dword_800E0A2C ); break;
+            case 3: MENU_Printf( rank_dword_800E0A34 ); break;
+            case 4: MENU_Printf( rank_dword_800E0A3C ); break;
+            }
+
+            MENU_Locate( 164, 113, 0x11 );
+            MENU_Color( label_r, label_g, label_b );
+            MENU_Printf( rank_dword_800E0A60 );
+            MENU_Locate( 172, 113, 0x10 );
+            MENU_Color( value_r, value_g, value_b );
+            MENU_Printf( rank_dword_800E0A50 );
+            MENU_Locate( 172, 124, 0x10 );
+            MENU_Color( value_r, value_g, value_b );
+            MENU_Printf( rank_dword_800E0A58 );
+        }
+    }
+
+    MENU_Locate( 0x73 - rank_dword_800CBA7C[ work->field_494 ], 0x8F, 0x10 );
+    MENU_Color( label_r, label_g, label_b );
+    MENU_Printf( rank_dword_800E0A70 );
+
+    if ( GM_GameLevel != -1 )
+    {
+        MENU_Locate( 107, 163, 0x10 );
+        MENU_Color( label_r, label_g, label_b );
+        MENU_Printf( rank_dword_800E0A7C );
+    }
+}
+
+void rank_800D8E64( Work *work, int name, POLY_FT4 *poly )
+{
+    DG_TEX *tex;
+    int     x0;
+    int     x1;
+    int     y0;
+    int     y1;
+
+    tex = DG_GetTexture( name );
+    x0  = tex->off_x;
+    x1  = x0 + tex->w + 1;
+    y0  = tex->off_y;
+    y1  = y0 + tex->h + 1;
+    setUV4( poly, x0, y0, x1, y0, x0, y1, x1, y1 );
+    poly->tpage = tex->tpage;
+    poly->clut  = tex->clut;
+}
+
 const char rank_dword_800E0B1C[] = "ERROR!!\n";
 const char rank_dword_800E0B28[] = "Your Rank is %d\n";
 const char rank_dword_800E0B3C[] = "big_back_l";
@@ -217,68 +1429,64 @@ const int rank_dword_800E0D28 = 0x800D9678;
 const int rank_dword_800E0D2C = 0x800D9680;
 const int rank_dword_800E0D30 = 0x800D9688;
 
-/*---------------------------------------------------------------------------*/
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D4CB8.s")
-void rank_800D4CB8( Work *work, int );
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D4E2C.s")
-void rank_800D4E2C( Work *work, int );
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D4F70.s")
-void rank_800D4F70( Work *work, u_long *ot );
-
-void rank_800D51EC( Work *work, int index, int color )
-{
-    font_set_color( &work->kcb[ index ], 0, color, 0 );
-    font_clut_update( &work->kcb[ index ] );
-}
-
-void *rank_800D523C( KCB *kcb )
-{
-    return kcb->cbuffer;
-}
-
-void rank_800D5248( Work *work )
-{
-    POLY_FT4 *src;
-    POLY_FT4 *dst;
-    int       i;
-
-    src = work->pol;
-    dst = (POLY_FT4 *)work->prim->packs[ GV_Clock ];
-    for ( i = 0; i < 16; i++ )
-    {
-        *dst = *src;
-        SSTOREL( work->z[ i ], dst );
-        src++;
-        dst++;
-    }
-
-    src = work->pol_cur;
-    dst = (POLY_FT4 *)work->prim_cur->packs[ GV_Clock ];
-    for ( i = 0; i < 9; i++ )
-    {
-        *dst = *src;
-        SSTOREL( work->z_cur[ i ], dst );
-        src++;
-        dst++;
-    }
-}
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D536C.s")
-void rank_800D536C( Work *work );
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D705C.s")
-void rank_800D705C( Work *work );
-
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D8E64.s")
-
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D8EE4.s")
 void rank_800D8EE4( Work *work );
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D98D4.s") // do_cursor
-void rank_800D98D4( Work *work, int, int, int, int, int, int );
+void rank_800D98D4( Work *work, int x, int y, int w, int h, int color, int kind )
+{
+    POLY_FT4 *poly;
+    int       i;
+
+    poly = work->pol_cur;
+    for ( i = 0; i < 9; i++ )
+    {
+        work->z_cur[ i ] = 0x200;
+        poly[ i ].r0 = color;
+        poly[ i ].g0 = color;
+        poly[ i ].b0 = color;
+    }
+
+    if ( kind == 0 )
+    {
+        int xa = x - 8;
+        int ya = y - 8;
+        int xb = x + w;
+        int xc = xb + 8;
+        int yb = y + h;
+        int yc = yb + 8;
+
+        setXY4( poly,     xa, ya, x,  ya, xa, y,  x,  y  );
+        setXY4( poly + 1, xb, ya, xc, ya, xb, y,  xc, y  );
+        setXY4( poly + 2, xa, yb, x,  yb, xa, yc, x,  yc );
+        setXY4( poly + 3, xb, yb, xc, yb, xb, yc, xc, yc );
+        setXY4( poly + 4, x,  ya, xb, ya, x,  y,  xb, y  );
+        setXY4( poly + 5, x,  yb, xb, yb, x,  yc, xb, yc );
+        setXY4( poly + 6, xa, y,  x,  y,  xa, yb, x,  yb );
+        setXY4( poly + 7, xb, y,  xc, y,  xb, yb, xc, yb );
+        setXY4( poly + 8, x,  y,  xb, y,  x,  yb, xb, yb );
+    }
+    else if ( kind == 1 )
+    {
+        int xa2 = x - 6;
+        int ya2 = y - 6;
+        int x2v = x + 2;
+        int y2v = y + 2;
+        int xb2 = x + w - 2;
+        int xc2 = xb2 + 8;
+        int yb2 = y + h - 2;
+        int yc2 = yb2 + 8;
+
+        setXY4( poly,     xa2, ya2, x2v, ya2, xa2, y2v, x2v, y2v );
+        setXY4( poly + 1, xb2, ya2, xc2, ya2, xb2, y2v, xc2, y2v );
+        setXY4( poly + 2, xa2, yb2, x2v, yb2, xa2, yc2, x2v, yc2 );
+        setXY4( poly + 3, xb2, yb2, xc2, yb2, xb2, yc2, xc2, yc2 );
+        setXY4( poly + 4, x2v, ya2, xb2, ya2, x2v, y2v, xb2, y2v );
+        setXY4( poly + 5, x2v, yb2, xb2, yb2, x2v, yc2, xb2, yc2 );
+        setXY4( poly + 6, xa2, y2v, x2v, y2v, xa2, yb2, x2v, yb2 );
+        setXY4( poly + 7, xb2, y2v, xc2, y2v, xb2, yb2, xc2, yb2 );
+        setXY4( poly + 8, x2v, y2v, xb2, y2v, x2v, yb2, xb2, yb2 );
+    }
+}
 
 void rank_800D9BB8( Work *work )
 {
@@ -822,8 +2030,8 @@ int rank_800DAEFC( Work *work, int map )
     GM_CurrentMap = map;
 
     work->font_x = 896;
-    work->clut_x = 256;
-    work->font_y = 896;
+    work->font_y = 256;
+    work->clut_x = 896;
     work->clut_y = 276;
 
     work->prim = GM_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, 16, NULL, NULL );
@@ -1006,7 +2214,7 @@ int rank_800DAEFC( Work *work, int map )
     for ( i = 0; i < 1; i++ )
     {
         work->text[ i ].string = GCL_GetString( GCL_NextStr() );
-        work->text[ i ].num = 0;
+        work->text[ i ].visible = 0;
         rank_800D4CB8( work, i );
     }
 
