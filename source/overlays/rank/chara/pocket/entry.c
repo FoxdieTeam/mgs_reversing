@@ -78,6 +78,8 @@ extern TEXT_LOC      rank_dword_800CB464[];
 extern u_char        rank_dword_800E19A8[ 2 ][ 0x2000 ]; /* rank_dword_800E1978 buffers */
 extern SPRT          rank_dword_800E59A8;
 extern POLY_FT4      rank_dword_800E59C8;
+extern signed char   rank_dword_800CB554[];
+extern signed char   rank_dword_800CB55C[];
 
 extern char       rank_dword_800E0894[];
 extern const char rank_dword_800E0930[];
@@ -386,8 +388,103 @@ void rank_800D152C( PKT_FONT *font, int index )
     font->text[ index ].visible = 1;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1670.s")
-void rank_800D1670( PKT_FONT *font, u_long *ot );
+void rank_800D1670( PKT_FONT *font, u_long *ot )
+{
+    int       index;
+    int       i, j, k;
+    int       found;
+    SPRT     *sprt;
+    SPRT     *sprt2;
+    DR_TPAGE *tpage;
+    DR_TPAGE *tpage2;
+
+    index = 0;
+
+    for ( i = 0; i < PKT_MAX_TEXTS / 12; i++ )
+    {
+        found = 0;
+
+        for ( j = 0; j < 12; j++ )
+        {
+            if ( font->text[ index ].visible != 1 )
+            {
+                continue;
+            }
+
+            found = 1;
+
+            sprt = &font->text[ index ].sprt[ GV_Clock ];
+            LSTORE( 0x00808080, &sprt->r0 );
+            LCOPY( &font->text[ index ].x, &sprt->x0 );
+            LCOPY( &font->text[ index ].w, &sprt->w );
+            setUV0( sprt, 0, font->text[ index ].font_y );
+            setClut( sprt, font->text[ index ].clut_x, font->text[ index ].clut_y );
+            setSprt( sprt );
+            addPrim( ot, sprt );
+
+            sprt2 = font->text[ index ].outline[ GV_Clock ];
+            for ( k = 0; k < 8; k += 2 )
+            {
+                *sprt2 = *sprt;
+                LSTORE( 0x64000000, &sprt2->r0 );
+                sprt2->x0 += rank_dword_800CB554[ k ];
+                sprt2->y0 += rank_dword_800CB554[ k + 1 ];
+                addPrim( ot, sprt2 );
+                sprt2++;
+            }
+
+            index++;
+        }
+
+        if ( found != 0 )
+        {
+            tpage = &font->tpage[ i ];
+            setDrawTPage( tpage, 1, 0, getTPage( 0, 0, 832 + i * 64, 256 ) );
+            addPrim( ot, tpage );
+        }
+    }
+
+    found = 0;
+
+    for ( j = 0; j < PKT_MAX_TEXTS % 12; j++ )
+    {
+        if ( font->text[ index ].visible != 1 )
+        {
+            continue;
+        }
+
+        found = 1;
+
+        sprt = &font->text[ index ].sprt[ GV_Clock ];
+        LSTORE( 0x00808080, &sprt->r0 );
+        LCOPY( &font->text[ index ].x, &sprt->x0 );
+        LCOPY( &font->text[ index ].w, &sprt->w );
+        setUV0( sprt, 0, font->text[ index ].font_y );
+        setClut( sprt, font->text[ index ].clut_x, font->text[ index ].clut_y );
+        setSprt( sprt );
+        addPrim( ot, sprt );
+
+        sprt2 = font->text[ index ].outline[ GV_Clock ];
+        for ( k = 0; k < 8; k += 2 )
+        {
+            *sprt2 = *sprt;
+            LSTORE( 0x64000000, &sprt2->r0 );
+            sprt2->x0 += rank_dword_800CB55C[ k ];
+            sprt2->y0 += rank_dword_800CB55C[ k + 1 ];
+            addPrim( ot, sprt2 );
+            sprt2++;
+        }
+
+        index++;
+    }
+
+    if ( found != 0 )
+    {
+        tpage2 = &font->tpage[ i ];
+        setDrawTPage( tpage2, 1, 0, getTPage( 0, 0, 832 + i * 64, 256 ) );
+        addPrim( ot, tpage2 );
+    }
+}
 
 void rank_800D1988( PKT_FONT *font, int index, int color )
 {
