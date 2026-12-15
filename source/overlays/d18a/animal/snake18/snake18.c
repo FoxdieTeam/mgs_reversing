@@ -254,7 +254,7 @@ int d18a_snake18_800CB9CC(Snake18Work *arg0, PUNCH *arg1);
 int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *arg1);
 void d18a_snake18_800CBB34(Snake18Work *work);
 int d18a_snake18_800CBBC8(Snake18Work *work);
-void d18a_snake18_800CBD34(Snake18Work *work);
+void d18a_snake18_800CBD34();
 void d18a_snake18_800CBD80(Snake18Work *work);
 void d18a_snake18_800CBE58(Snake18Work *work);
 void d18a_snake18_800CBEC0(Snake18Work *work);
@@ -1280,7 +1280,8 @@ int d18a_snake18_800CBBC8(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CBD34( Snake18Work *work )
+void d18a_snake18_800CBD34( work )
+Snake18Work *work;
 {
     if ( work->weapon != 6 && work->pad->press & PAD_CIRCLE )
     {
@@ -2745,7 +2746,32 @@ void d18a_snake18_800CE4E4(Snake18Work *work, int time)
         GM_ConfigObjectAction(&work->body, action, 0, 4);
     }
 }
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CE6B0.s")
+void d18a_snake18_800CE6B0(Snake18Work *work, int time)
+{
+    if (work->local_data != 0)
+    {
+        work->local_data--;
+    }
+
+    if (d18a_dword_800DAF0C == 0 && work->local_data == 0)
+    {
+        work->r_sphere = 0x1C2;
+        GM_PlayerStatus &= ~PLAYER_CAUTION;
+        d18a_snake18_StartAnim(work, d18a_snake18_800CD768);
+        GM_ExitBehindCamera();
+        return;
+    }
+
+    if (work->pad->press & PAD_CROSS)
+    {
+        d18a_snake18_StartAnim(work, d18a_snake18_800CD9A8);
+        GM_PlayerStatus &= ~PLAYER_SQUAT;
+    }
+
+    work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
+    d18a_snake18_800CBD34(work, time);
+    d18a_snake18_800CBD80(work);
+}
 
 void d18a_snake18_800CE7BC(Snake18Work *work, int time)
 {
