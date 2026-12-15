@@ -1037,9 +1037,6 @@ extern const char brf_dword_800E1DC4[];
 extern const char brf_dword_800E1DD4[];
 extern const char brf_dword_800E1DE4[];
 extern const char brf_dword_800E1DF0[];
-extern const char brf_dword_800E1EB0[];
-extern const char brf_dword_800E1EC0[];
-extern const char brf_dword_800E1EF0[];
 
 DG_TEX *brf_800CABF4(work, id)
 Work *work;
@@ -3746,7 +3743,652 @@ void brf_800D0234(Work *work)
     brf_800CE1C4(work);
     work->field_AD34++;
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800D02F4.s")
+void brf_800D02F4(Work *work)
+{
+    POLY_FT4 *base = work->polys;
+    DG_TEX *tex;
+
+    switch (work->scene)
+    {
+    case 1:
+        if (work->scene_changed)
+        {
+            brf_800CC150(work);
+            brf_800CC190(work);
+            GM_StreamPlayStart();
+            work->field_AD34 = 0;
+            work->field_AD38 = 0;
+            work->view_mode = 0;
+            work->move_dir = 0;
+            work->move_state = 0;
+            work->zoom_dir = 0;
+            work->zoom_state = 0;
+            work->field_AD74 = 1;
+            work->view[0].x = 120;
+            work->view[0].y = 100;
+            work->view[0].scale = 350;
+            brf_800CE1C4(work);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CAE84(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 2:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 3:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CAE84(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 4:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_haku"));
+            BRF_SET_UV(&base[2], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[6] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CD958(work, 4, 5, 6);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 5:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[6] = 9;
+            work->poly_flags[7] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CB5F4(work, 6, 7);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 6:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_up"));
+            BRF_SET_UV(&base[3], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[6] = 9;
+            work->poly_flags[7] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CD958(work, 6, 7, 4);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 7:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CAE84(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 8:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_half"));
+            BRF_SET_UV(&base[2], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CDA10(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 9:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_down_close"));
+            BRF_SET_UV(&base[3], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C30));
+            BRF_SET_UV(&base[13], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C50));
+            BRF_SET_UV(&base[14], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+            work->poly_flags[13] = 9;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CDAA8(work, 13);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 10:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[3] = 10;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+            work->poly_flags[13] = 9;
+            work->poly_flags[14] = 9;
+        }
+        brf_800CB23C(work, 13, 14);
+        brf_800CADD4(work, &base[3], 1);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 11:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_half"));
+            BRF_SET_UV(&base[2], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+            work->poly_flags[13] = 9;
+            work->poly_flags[14] = 9;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CDA10(work, 13, 14);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 12:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_haku"));
+            BRF_SET_UV(&base[3], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C30));
+            BRF_SET_UV(&base[4], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C50));
+            BRF_SET_UV(&base[5], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 13:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_up"));
+            BRF_SET_UV(&base[2], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C30));
+            BRF_SET_UV(&base[4], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C50));
+            BRF_SET_UV(&base[5], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CDAA8(work, 4);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 14:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CAE84(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 15:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_suu"));
+            BRF_SET_UV(&base[3], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 16:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CAE84(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 17:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_haku"));
+            BRF_SET_UV(&base[2], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[6] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CD958(work, 4, 5, 6);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 18:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C80));
+            BRF_SET_UV(&base[6], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C70));
+            BRF_SET_UV(&base[7], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[6] = 9;
+            work->poly_flags[7] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CB5F4(work, 6, 7);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 19:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_half"));
+            BRF_SET_UV(&base[3], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[4] = 9;
+            work->poly_flags[5] = 9;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+        }
+        brf_800CD8B8(work, 16, 2, 3);
+        brf_800CDA10(work, 4, 5);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 20:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD30 = 0;
+            tex = brf_800CABF4(work, GV_StrCode("a_smoke_down_close"));
+            BRF_SET_UV(&base[2], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C30));
+            BRF_SET_UV(&base[13], tex);
+            tex = brf_800CABF4(work, GV_StrCode(brf_dword_800E1C50));
+            BRF_SET_UV(&base[14], tex);
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[3] = 10;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+            work->poly_flags[13] = 9;
+        }
+        brf_800CD8B8(work, 16, 3, 2);
+        brf_800CDAA8(work, 13);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case 21:
+        if (work->scene_changed)
+        {
+            brf_800CC560(work);
+            work->field_AD38 = 0;
+            work->field_AD74 = 1;
+            work->poly_flags[0] = 12;
+            work->poly_flags[1] = 12;
+            work->poly_flags[2] = 10;
+            work->poly_flags[10] = 11;
+            work->poly_flags[11] = 8;
+            work->poly_flags[12] = 8;
+            work->poly_flags[13] = 9;
+            work->poly_flags[14] = 9;
+        }
+        brf_800CB23C(work, 13, 14);
+        brf_800CADD4(work, &base[2], 1);
+        brf_800CC5E4(work, base, &base[1]);
+        if (!work->view_mode)
+        {
+            brf_800CF354(work, 2);
+            brf_800D0234(work);
+        }
+        else
+        {
+            brf_800CF22C(work, 2);
+        }
+        break;
+    case -1:
+    case 22:
+        brf_800CF5A8(work);
+        break;
+    case 0:
+        break;
+    }
+}
 void brf_800D1764(Work *work)
 {
     if (work->field_AD34 < 0xBE)
@@ -4210,18 +4852,6 @@ void brf_800D1BDC(Work *work)
     }
     work->field_AD3C++;
 }
-const char brf_dword_800E1EB0[16] = "a_smoke_haku";
-const char brf_dword_800E1EC0[12] = "a_smoke_up";
-const char brf_dword_800E1ECC[16] = "a_smoke_half";
-const char brf_dword_800E1EDC[20] = "a_smoke_down_close";
-const char brf_dword_800E1EF0[12] = "a_smoke_suu";
-/* jump table of brf_800D02F4 */
-const int brf_jt_800E1EFC[24] __attribute__((aligned(8))) = {
-    0x800D1744, 0x800D174C, 0x800D034C, 0x800D042C, 0x800D04A4, 0x800D0500,
-    0x800D0604, 0x800D067C, 0x800D0780, 0x800D07DC, 0x800D08D8, 0x800D0AA4,
-    0x800D0B2C, 0x800D0C28, 0x800D0DE8, 0x800D0FB4, 0x800D1010, 0x800D10FC,
-    0x800D1158, 0x800D125C, 0x800D13B4, 0x800D14B0, 0x800D167C, 0x800D1744,
-};
 
 void brf_800D26E4(Work *work)
 {
@@ -4300,7 +4930,7 @@ void brf_800D26E4(Work *work)
         {
             brf_800CC560(work);
             work->field_AD30 = 0;
-            g = brf_800CABF4(work, GV_StrCode(brf_dword_800E1EB0));
+            g = brf_800CABF4(work, GV_StrCode("a_smoke_haku"));
             BRF_SET_UV(&base[2], g);
             work->poly_flags[0] = 12;
             work->poly_flags[1] = 12;
@@ -4327,7 +4957,7 @@ void brf_800D26E4(Work *work)
         {
             brf_800CC560(work);
             work->field_AD30 = 0;
-            g = brf_800CABF4(work, GV_StrCode(brf_dword_800E1EC0));
+            g = brf_800CABF4(work, GV_StrCode("a_smoke_up"));
             BRF_SET_UV(&base[3], g);
             work->poly_flags[0] = 12;
             work->poly_flags[1] = 12;
@@ -4386,7 +5016,7 @@ void brf_800D26E4(Work *work)
         {
             brf_800CC560(work);
             work->field_AD30 = 0;
-            g = brf_800CABF4(work, GV_StrCode(brf_dword_800E1EF0));
+            g = brf_800CABF4(work, GV_StrCode("a_smoke_suu"));
             BRF_SET_UV(&base[2], g);
             work->poly_flags[0] = 12;
             work->poly_flags[1] = 12;
@@ -4447,7 +5077,7 @@ void brf_800D26E4(Work *work)
         {
             brf_800CC560(work);
             work->field_AD30 = 0;
-            g = brf_800CABF4(work, GV_StrCode(brf_dword_800E1EB0));
+            g = brf_800CABF4(work, GV_StrCode("a_smoke_haku"));
             BRF_SET_UV(&base[3], g);
             work->poly_flags[0] = 12;
             work->poly_flags[1] = 12;
