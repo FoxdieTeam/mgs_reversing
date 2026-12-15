@@ -20,6 +20,7 @@ typedef struct _Work
 
 extern int         rank_dword_800E1970; /* number of jobs */
 extern PKT_JOB    *rank_dword_800E1974; /* job list */
+extern char        rank_dword_800E07D4[];
 extern const char  rank_dword_800E07DC[];
 extern int         rank_dword_800CB334[];
 
@@ -27,8 +28,35 @@ void rank_800CF938( Work *work, PKT_JOB *job );
 void rank_800CFD00( Work *work, PKT_JOB *job );
 void rank_800D0258( Work *work, PKT_JOB *job );
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CEE0C.s")
-PKT_JOB *rank_800CEE0C( void );
+PKT_JOB *rank_800CEE0C( void )
+{
+    PKT_JOB *job;
+    PKT_JOB *old;
+
+    if ( rank_dword_800E1970 == 8 )
+    {
+        return NULL;
+    }
+
+    job = GV_Malloc( sizeof( PKT_JOB ) );
+    if ( job == NULL )
+    {
+        return NULL;
+    }
+
+    GV_ZeroMemory( job, sizeof( PKT_JOB ) );
+
+    job->next = NULL;
+    job->prev = NULL;
+
+    old = rank_dword_800E1974;
+    rank_dword_800E1974 = job;
+    job->next = old;
+    old->prev = job;
+    rank_dword_800E1970++;
+
+    return job;
+}
 
 void rank_800CEE90( PKT_JOB *job )
 {
@@ -68,6 +96,7 @@ void *rank_800CEF28( int count, int flag )
 }
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CEF5C.s")
+int rank_800CEF5C( void *poly, int gouraud, int tex_id, int x, int y, int abe );
 void rank_800CF11C( Work *work, int id, int state )
 {
     if ( work->n_requests != PKT_MAX_REQUESTS )
@@ -266,7 +295,84 @@ void rank_800CF3FC( int num, int den, int unused )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CF938.s")
+void rank_800CF938( Work *work, PKT_JOB *job )
+{
+    POLY_FT4 *poly;
+    int       time;
+    int       color;
+    int       i;
+
+    poly = job->prims;
+    time = job->time;
+    job->time++;
+    job->time2++;
+
+    color = 0;
+
+    if ( !( job->flags & 1 ) )
+    {
+        job->flags |= 1;
+    }
+    job->field_13 = 1;
+
+    switch ( job->field_14 )
+    {
+    case 0:
+        if ( time == 0 )
+        {
+            rank_800CEF5C( &poly[ 0 ], 0, 0xFBF1, -160, -112, 0 );
+            rank_800CEF5C( &poly[ 1 ], 0, 0xFBF7,    0, -112, 0 );
+            rank_800CEF5C( &poly[ 2 ], 0, 0xFBF1,  160, -112, 0 );
+        }
+        if ( work->flags & 0x100000 )
+        {
+            color = 0x40;
+        }
+        else
+        {
+            color = time;
+        }
+        if ( time == 0x40 )
+        {
+            job->field_14++;
+        }
+        break;
+
+    case 1:
+        color = 0x40;
+        if ( time == 0xA0 )
+        {
+            rank_800CEF5C( &poly[ 0 ], 0, 0xFBF7, -160, -112, 0 );
+            rank_800CEF5C( &poly[ 1 ], 0, 0xFBF1,    0, -112, 0 );
+            rank_800CEF5C( &poly[ 2 ], 0, 0xFBF7,  160, -112, 0 );
+            job->time = 1;
+            job->field_14++;
+        }
+        break;
+
+    case 2:
+        color = 0x40;
+        if ( time == 0xA0 )
+        {
+            rank_800CEF5C( &poly[ 0 ], 0, 0xFBF1, -160, -112, 0 );
+            rank_800CEF5C( &poly[ 1 ], 0, 0xFBF7,    0, -112, 0 );
+            rank_800CEF5C( &poly[ 2 ], 0, 0xFBF1,  160, -112, 0 );
+            job->time = 1;
+            job->field_14 = 1;
+        }
+        break;
+    }
+
+    for ( i = 0; i < 3; i++ )
+    {
+        setXY4( &poly[ i ],
+            poly[ i ].x0 - 1, poly[ i ].y0,
+            poly[ i ].x1 - 1, poly[ i ].y1,
+            poly[ i ].x2 - 1, poly[ i ].y2,
+            poly[ i ].x3 - 1, poly[ i ].y3 );
+        setRGB0( &poly[ i ], color, color, color );
+    }
+}
 void rank_800CFBD8( POLY_FT4 *poly, DG_TEX *tex, int div, int w, int h )
 {
     int qw;
@@ -307,7 +413,71 @@ void rank_800CFBD8( POLY_FT4 *poly, DG_TEX *tex, int div, int w, int h )
     poly->clut = tex->clut;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CFD00.s")
+void rank_800CFD00( Work *work, PKT_JOB *job )
+{
+    POLY_FT4 *poly;
+    u_char    color;
+    int       time;
+    DG_TEX   *tex;
+
+    color = 0;
+    job->field_13 = 1;
+    time = job->time;
+    job->time++;
+    job->time2++;
+    poly = job->prims;
+
+    switch ( job->field_14 )
+    {
+    case 0:
+        if ( time == 0 )
+        {
+            tex = DG_GetTexture( 0xFBF1 );
+            rank_800CFBD8( poly, tex, 6, 320, 500 );
+            setXY4( poly, -160, -112, 160, -112, -160, 388, 160, 388 );
+            setPolyFT4( poly );
+            setSemiTrans( poly, 1 );
+            rank_800CF2F0( poly, 2 );
+            job->field_18 = 0xFBF1;
+        }
+        color = time;
+        if ( time == 0x40 )
+        {
+            job->time = 1;
+            job->field_14++;
+        }
+        break;
+
+    case 1:
+        color = 0x40;
+        if ( time == 0x94 )
+        {
+            job->time = 1;
+            job->field_14++;
+        }
+        break;
+
+    case 2:
+        color = 0x40 - time;
+        if ( time == 0x40 )
+        {
+            tex = DG_GetTexture( job->field_18 );
+            rank_800CFBD8( poly, tex, 6, 320, 500 );
+            setXY4( poly, -160, -112, 160, -112, -160, 373, 160, 373 );
+            rank_800CF2F0( poly, 2 );
+            job->field_18 = ( job->field_18 == 0xFBF1 ) ? 0xFBF7 : 0xFBF1;
+            job->time = 1;
+            job->field_14 = 0;
+        }
+        break;
+    }
+
+    setRGB0( poly, color, color, color );
+    poly->y0 -= 1;
+    poly->y1 -= 1;
+    poly->y2 -= 1;
+    poly->y3 -= 1;
+}
 void rank_800CFF1C( PKT_JOB *job, PKT_JOB *from )
 {
     POLY_FT4 *d;
@@ -394,7 +564,72 @@ void rank_800D007C( POLY_FT4 *poly, int age, int x )
     poly[ 2 ].x2 = x;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D0258.s")
+void rank_800D0258( Work *work, PKT_JOB *job )
+{
+    POLY_FT4 *poly;
+    PKT_JOB  *src;
+    u_char    fade;
+    int       time;
+    int       time2;
+    int       i;
+
+    fade = 0;
+    time = job->time;
+    time2 = job->time2;
+    poly = job->prims;
+    job->time++;
+    job->time2++;
+    job->field_13 = 1;
+
+    src = rank_800CF328( 0 );
+    if ( job == NULL )
+    {
+        GV_Assert( rank_dword_800E07D4, 235 );
+    }
+
+    switch ( job->field_14 )
+    {
+    case 0:
+        if ( time == 0 )
+        {
+            rank_800CFF1C( job, src );
+        }
+        fade = time;
+        if ( time == 0x40 )
+        {
+            job->time = 1;
+            job->field_14++;
+        }
+        break;
+
+    case 1:
+        fade = 0x40;
+        if ( time == 0x40 )
+        {
+            job->time = 1;
+            job->field_14++;
+        }
+        break;
+
+    case 2:
+        fade = 0x40 - ( time / 2 );
+        if ( time == 0x80 )
+        {
+            rank_800CFF1C( job, src );
+            job->time = 1;
+            job->field_14 = 0;
+            job->time2 = 0;
+        }
+        break;
+    }
+
+    for ( i = 0; i < 3; i++ )
+    {
+        setRGB0( &poly[ i ], fade, fade, fade );
+    }
+
+    rank_800D007C( poly, time2, job->field_18 );
+}
 void rank_800D03E8( Work *work, PKT_JOB *job )
 {
     int time = job->time;
