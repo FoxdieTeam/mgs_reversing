@@ -79,6 +79,7 @@ extern u_char        rank_dword_800E19A8[ 2 ][ 0x2000 ]; /* rank_dword_800E1978 
 extern SPRT          rank_dword_800E59A8;
 extern POLY_FT4      rank_dword_800E59C8;
 
+extern char       rank_dword_800E0894[];
 extern const char rank_dword_800E0930[];
 extern const char rank_dword_800E0938[];
 extern const char rank_dword_800E0940[];
@@ -417,9 +418,64 @@ void rank_800D1A40( Work *work, int index )
     rank_800D1988( &work->font, index, 0x6739 );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1A64.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1AF4.s")
-PKT_JOB *rank_800D1AF4( int id );
+void rank_800D1A64( void *prim, int gouraud, int x, int y )
+{
+    int dx;
+    int dy;
+    int x1;
+    int y1;
+
+    if ( gouraud == 0 )
+    {
+        POLY_FT4 *poly = prim;
+
+        dx = poly->x3 - poly->x0;
+        dy = poly->y3 - poly->y0;
+        x1 = x + dx;
+        y1 = y + dy;
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+    }
+    else
+    {
+        POLY_GT4 *poly = prim;
+
+        dx = poly->x3 - poly->x0;
+        dy = poly->y3 - poly->y0;
+        x1 = x + dx;
+        y1 = y + dy;
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+    }
+}
+
+PKT_JOB *rank_800D1AF4( int id )
+{
+    PKT_JOB *job;
+    PKT_JOB *old;
+
+    if ( rank_dword_800E59F0 == 8 )
+    {
+        return NULL;
+    }
+
+    job = GV_Malloc( sizeof( PKT_JOB ) );
+    if ( job == NULL )
+    {
+        return NULL;
+    }
+
+    GV_ZeroMemory( job, sizeof( PKT_JOB ) );
+
+    job->next = NULL;
+    job->prev = NULL;
+
+    old = rank_dword_800E59F4;
+    rank_dword_800E59F4 = job;
+    job->next = old;
+    old->prev = job;
+    rank_dword_800E59F0++;
+
+    return job;
+}
 
 void rank_800D1B78( PKT_JOB *job )
 {
@@ -458,8 +514,107 @@ void *rank_800D1C10( int count, int flag )
     return GV_Malloc( count * size );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1C44.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1E00.s")
+static inline void set_tex_ft4( POLY_FT4 *poly, DG_TEX *tex )
+{
+    int u, v, w, h;
+
+    u = tex->off_x;
+    w = tex->w;
+    v = tex->off_y;
+    h = tex->h;
+    setUV4( poly, u, v, u + w + 1, v, u, v + h + 1, u + w + 1, v + h + 1 );
+    poly->tpage = tex->tpage;
+    poly->clut = tex->clut;
+}
+
+static inline void set_tex_gt4( POLY_GT4 *poly, DG_TEX *tex )
+{
+    int u, v, w, h;
+
+    u = tex->off_x;
+    w = tex->w;
+    v = tex->off_y;
+    h = tex->h;
+    setUV4( poly, u, v, u + w + 1, v, u, v + h + 1, u + w + 1, v + h + 1 );
+    poly->tpage = tex->tpage;
+    poly->clut = tex->clut;
+}
+
+int rank_800D1C44( void *prim, int gouraud, u_short tex_id, int x, int y, int abe )
+{
+    DG_TEX *tex;
+    int     x1;
+    int     y1;
+
+    tex = DG_GetTexture( tex_id );
+    if ( tex == NULL )
+    {
+        return -1;
+    }
+
+    x1 = x + tex->w + 1;
+    y1 = y + tex->h + 1;
+
+    if ( gouraud == 0 )
+    {
+        POLY_FT4 *poly = prim;
+
+        setPolyFT4( poly );
+        set_tex_ft4( poly, tex );
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+    else
+    {
+        POLY_GT4 *poly = prim;
+
+        setPolyGT4( poly );
+        set_tex_gt4( poly, tex );
+        setXY4( poly, x, y, x1, y, x, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+
+    return 0;
+}
+
+int rank_800D1E00( void *prim, int gouraud, u_short tex_id, int y, int abe )
+{
+    DG_TEX *tex;
+    int     x0;
+    int     x1;
+    int     y1;
+
+    tex = DG_GetTexture( tex_id );
+    x0 = -( tex->w / 2 );
+    x1 = x0 + tex->w + 1;
+    y1 = y + tex->h + 1;
+
+    if ( tex == NULL )
+    {
+        return -1;
+    }
+
+    if ( gouraud == 0 )
+    {
+        POLY_FT4 *poly = prim;
+
+        setPolyFT4( poly );
+        set_tex_ft4( poly, tex );
+        setXY4( poly, x0, y, x1, y, x0, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+    else
+    {
+        POLY_GT4 *poly = prim;
+
+        setPolyGT4( poly );
+        set_tex_gt4( poly, tex );
+        setXY4( poly, x0, y, x1, y, x0, y1, x1, y1 );
+        setSemiTrans( poly, abe );
+    }
+
+    return 0;
+}
 void rank_800D1FC0( Work *work, int id, int state )
 {
     if ( work->n_requests != PKT_MAX_REQUESTS )
@@ -584,8 +739,58 @@ void rank_800D21DC( Work *work )
     GV_DestroyActor( work );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2218.s")
-void rank_800D2218( POLY_FT4 *poly, int tex_id, int abe, int rot );
+void rank_800D2218( POLY_FT4 *poly, int tex_id, int abe, int rot )
+{
+    DG_TEX *tex;
+
+    tex = DG_GetTexture( tex_id );
+    if ( !tex )
+    {
+        printf( rank_dword_800E0894, tex_id );
+        return;
+    }
+
+    setPolyFT4( poly );
+
+    switch ( rot )
+    {
+    case 0:
+        set_tex_ft4( poly, tex );
+        break;
+
+    case 1:
+    {
+        int u, v, w, h;
+        u = tex->off_x;
+        w = tex->w;
+        v = tex->off_y;
+        h = tex->h;
+        setUV4( poly, u, v, u + w + 1, v, u, v + h, u + w + 1, v + h );
+        poly->tpage = tex->tpage;
+        poly->clut = tex->clut;
+        break;
+    }
+
+    case 2:
+    {
+        int u, v, w, h;
+        u = tex->off_x;
+        w = tex->w;
+        v = tex->off_y;
+        h = tex->h;
+        setUV4( poly, u, v, u + w, v, u, v + h + 1, u + w, v + h + 1 );
+        poly->tpage = tex->tpage;
+        poly->clut = tex->clut;
+        break;
+    }
+
+    case 3:
+        DG_SetPacketTexture4( poly, tex );
+        break;
+    }
+
+    setSemiTrans( poly, abe );
+}
 
 void rank_800D23F0( void )
 {
@@ -725,7 +930,49 @@ void rank_800D263C( void )
     /* do nothing */
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2644.s")
+void rank_800D2644( int cx, int cy, int w, int h, int color, int flag )
+{
+    POLY_FT4 *poly;
+    int       i;
+    int       inner;
+    int       outer;
+    int       x0, y0, x1, y1, x2, y2, x3, y3;
+
+    poly = rank_800D2144( 1 )->prims;
+    outer = 8;
+    inner = 0;
+
+    if ( flag == 1 )
+    {
+        outer = 6;
+        inner = 2;
+    }
+
+    x0 = cx - outer;
+    y0 = cy - outer;
+    x1 = cx + inner;
+    y1 = cy + inner;
+
+    x2 = cx + w - inner;
+    x3 = cx + w + outer;
+    y2 = cy + h - inner;
+    y3 = cy + h + outer;
+
+    setXY4( &poly[ 0 ], x0, y0, x1, y0, x0, y1, x1, y1 );
+    setXY4( &poly[ 1 ], x2, y0, x3, y0, x2, y1, x3, y1 );
+    setXY4( &poly[ 2 ], x0, y2, x1, y2, x0, y3, x1, y3 );
+    setXY4( &poly[ 3 ], x2, y2, x3, y2, x2, y3, x3, y3 );
+    setXY4( &poly[ 4 ], x1, y0, x2, y0, x1, y1, x2, y1 );
+    setXY4( &poly[ 5 ], x1, y2, x2, y2, x1, y3, x2, y3 );
+    setXY4( &poly[ 6 ], x0, y1, x1, y1, x0, y2, x1, y2 );
+    setXY4( &poly[ 7 ], x2, y1, x3, y1, x2, y2, x3, y2 );
+    setXY4( &poly[ 8 ], x1, y1, x2, y1, x1, y2, x2, y2 );
+
+    for ( i = 0; i < 9; i++ )
+    {
+        setRGB0( &poly[ i ], color, color, color );
+    }
+}
 
 void rank_800D2830( int arg0 )
 {
