@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "game.h"
 
 /*---------------------------------------------------------------------------*/
@@ -1424,113 +1425,330 @@ void rank_800D8E64( Work *work, int name, POLY_FT4 *poly )
     poly->clut  = tex->clut;
 }
 
-const char rank_dword_800E0B1C[] = "ERROR!!\n";
-const char rank_dword_800E0B28[] = "Your Rank is %d\n";
-const char rank_dword_800E0B3C[] = "big_back_l";
-const char rank_dword_800E0B48[] = "big_back_r";
-const char rank_dword_800E0B54[] = "mc_no = %d\n";
-const char rank_dword_800E0B60[] = "radar stealth mugen = %d %d %d\n";
-const char rank_dword_800E0B80[] = "spe_no = %d\n";
-const char rank_dword_800E0B90[] = "camera stealth mugen = %d %d %d\n";
-const char rank_dword_800E0BB4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0BB8 = 0x800D9008;
-const int rank_dword_800E0BBC = 0x800D9008;
-const int rank_dword_800E0BC0 = 0x800D9010;
-const int rank_dword_800E0BC4 = 0x800D9018;
-const int rank_dword_800E0BC8 = 0x800D9020;
-const char rank_dword_800E0BCC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0BD0 = 0x800D9090;
-const int rank_dword_800E0BD4 = 0x800D9090;
-const int rank_dword_800E0BD8 = 0x800D9098;
-const int rank_dword_800E0BDC = 0x800D90A0;
-const int rank_dword_800E0BE0 = 0x800D90A8;
-const char rank_dword_800E0BE4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0BE8 = 0x800D9100;
-const int rank_dword_800E0BEC = 0x800D9100;
-const int rank_dword_800E0BF0 = 0x800D9108;
-const int rank_dword_800E0BF4 = 0x800D9110;
-const int rank_dword_800E0BF8 = 0x800D9118;
-const char rank_dword_800E0BFC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C00 = 0x800D9180;
-const int rank_dword_800E0C04 = 0x800D9180;
-const int rank_dword_800E0C08 = 0x800D9188;
-const int rank_dword_800E0C0C = 0x800D9190;
-const int rank_dword_800E0C10 = 0x800D9198;
-const char rank_dword_800E0C14[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C18 = 0x800D91F0;
-const int rank_dword_800E0C1C = 0x800D91F0;
-const int rank_dword_800E0C20 = 0x800D91F8;
-const int rank_dword_800E0C24 = 0x800D9200;
-const int rank_dword_800E0C28 = 0x800D9208;
-const char rank_dword_800E0C2C[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C30 = 0x800D9264;
-const int rank_dword_800E0C34 = 0x800D9264;
-const int rank_dword_800E0C38 = 0x800D926C;
-const int rank_dword_800E0C3C = 0x800D9274;
-const int rank_dword_800E0C40 = 0x800D927C;
-const char rank_dword_800E0C44[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C48 = 0x800D92D8;
-const int rank_dword_800E0C4C = 0x800D92D8;
-const int rank_dword_800E0C50 = 0x800D92E0;
-const int rank_dword_800E0C54 = 0x800D92E8;
-const int rank_dword_800E0C58 = 0x800D92F0;
-const char rank_dword_800E0C5C[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C60 = 0x800D9354;
-const int rank_dword_800E0C64 = 0x800D9354;
-const int rank_dword_800E0C68 = 0x800D935C;
-const int rank_dword_800E0C6C = 0x800D9364;
-const int rank_dword_800E0C70 = 0x800D936C;
-const char rank_dword_800E0C74[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C78 = 0x800D93BC;
-const int rank_dword_800E0C7C = 0x800D93BC;
-const int rank_dword_800E0C80 = 0x800D93C4;
-const int rank_dword_800E0C84 = 0x800D93CC;
-const int rank_dword_800E0C88 = 0x800D93D4;
-const char rank_dword_800E0C8C[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0C90 = 0x800D9418;
-const int rank_dword_800E0C94 = 0x800D9418;
-const int rank_dword_800E0C98 = 0x800D9420;
-const int rank_dword_800E0C9C = 0x800D9428;
-const int rank_dword_800E0CA0 = 0x800D9430;
-const char rank_dword_800E0CA4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0CA8 = 0x800D9488;
-const int rank_dword_800E0CAC = 0x800D9488;
-const int rank_dword_800E0CB0 = 0x800D9490;
-const int rank_dword_800E0CB4 = 0x800D9498;
-const int rank_dword_800E0CB8 = 0x800D94A0;
-const char rank_dword_800E0CBC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0CC0 = 0x800D94F0;
-const int rank_dword_800E0CC4 = 0x800D94F0;
-const int rank_dword_800E0CC8 = 0x800D94F8;
-const int rank_dword_800E0CCC = 0x800D9500;
-const int rank_dword_800E0CD0 = 0x800D9508;
-const char rank_dword_800E0CD4[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0CD8 = 0x800D954C;
-const int rank_dword_800E0CDC = 0x800D954C;
-const int rank_dword_800E0CE0 = 0x800D9554;
-const int rank_dword_800E0CE4 = 0x800D955C;
-const int rank_dword_800E0CE8 = 0x800D9688;
-const char rank_dword_800E0CEC[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0CF0 = 0x800D95AC;
-const int rank_dword_800E0CF4 = 0x800D95AC;
-const int rank_dword_800E0CF8 = 0x800D95B4;
-const int rank_dword_800E0CFC = 0x800D95BC;
-const int rank_dword_800E0D00 = 0x800D95C4;
-const char rank_dword_800E0D04[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0D08 = 0x800D9614;
-const int rank_dword_800E0D0C = 0x800D9614;
-const int rank_dword_800E0D10 = 0x800D961C;
-const int rank_dword_800E0D14 = 0x800D9624;
-const int rank_dword_800E0D18 = 0x800D962C;
-const char rank_dword_800E0D1C[] = {0x0, 0x0, 0x0, 0x0};
-const int rank_dword_800E0D20 = 0x800D9670;
-const int rank_dword_800E0D24 = 0x800D9670;
-const int rank_dword_800E0D28 = 0x800D9678;
-const int rank_dword_800E0D2C = 0x800D9680;
-const int rank_dword_800E0D30 = 0x800D9688;
+void rank_800D8EE4( Work *work )
+{
+    POLY_FT4 *polys;
+    int       kills;
+    int       watch;
+    int       conts;
+    int       rations;
+    int       saves;
+    int       hours;
+    int       minutes;
+    int       seconds;
+    int       den;
+    int       ratio;
+    int       ok;
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D8EE4.s")
-void rank_800D8EE4( Work *work );
+    polys   = work->pol;
+    seconds = GM_PlayTimeSeconds;
+    kills   = GM_EnemyKillCount;
+    hours   = GM_PlayTimeHours;
+    saves   = GM_SaveCount;
+    watch   = GM_EnemyWatchCount;
+    conts   = GM_ContinueCount;
+    minutes = (short)( seconds / 60 );
+
+    den = kills - 25;
+    rations = GM_RationUseCount;
+    if ( den > 0 )
+    {
+        ratio = watch * 10 / den;
+    }
+    else
+    {
+        ratio = 1000;
+    }
+
+    ok = 0;
+
+    if ( conts == 0 && watch < 5 && kills < 26 && rations < 2 && hours < 3 )
+    {
+        switch ( GM_GameLevel )
+        {
+        case GM_LEVEL_VERYEASY:
+        case GM_LEVEL_EASY:    work->field_494 = 0; break;
+        case GM_LEVEL_NORMAL:  work->field_494 = 1; break;
+        case GM_LEVEL_HARD:    work->field_494 = 2; break;
+        case GM_LEVEL_EXTREME: work->field_494 = 3; break;
+        }
+        ok = 1;
+    }
+
+    if ( !ok )
+    {
+        if ( ( hours == 2 && minutes < 30 ) || hours < 2 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 4; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 5; break;
+            case GM_LEVEL_HARD:    work->field_494 = 6; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 7; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( kills >= 250 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 8; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 9; break;
+            case GM_LEVEL_HARD:    work->field_494 = 10; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 11; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( hours >= 18 && rations >= 130 && saves >= 80 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 24; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 25; break;
+            case GM_LEVEL_HARD:    work->field_494 = 26; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 27; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( rations >= 130 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 12; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 13; break;
+            case GM_LEVEL_HARD:    work->field_494 = 14; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 15; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( saves >= 80 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 16; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 17; break;
+            case GM_LEVEL_HARD:    work->field_494 = 18; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 19; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( hours >= 18 )
+        {
+            switch ( GM_GameLevel )
+            {
+            case GM_LEVEL_VERYEASY:
+            case GM_LEVEL_EASY:    work->field_494 = 20; break;
+            case GM_LEVEL_NORMAL:  work->field_494 = 21; break;
+            case GM_LEVEL_HARD:    work->field_494 = 22; break;
+            case GM_LEVEL_EXTREME: work->field_494 = 23; break;
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        if ( watch < 31 )
+        {
+            if ( ratio < 9 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 28; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 29; break;
+                case GM_LEVEL_HARD:    work->field_494 = 30; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 31; break;
+                }
+            }
+            else if ( ratio < 17 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 36; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 37; break;
+                case GM_LEVEL_HARD:    work->field_494 = 38; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 39; break;
+                }
+            }
+            else
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 40; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 41; break;
+                case GM_LEVEL_HARD:    work->field_494 = 42; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 43; break;
+                }
+            }
+            ok = 1;
+        }
+        else if ( watch < 56 )
+        {
+            if ( ratio < 5 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 32; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 33; break;
+                case GM_LEVEL_HARD:    work->field_494 = 34; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 35; break;
+                }
+            }
+            else if ( ratio < 21 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 36; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 37; break;
+                case GM_LEVEL_HARD:    work->field_494 = 38; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 39; break;
+                }
+            }
+            else
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 44; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 45; break;
+                case GM_LEVEL_HARD:    work->field_494 = 46; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 47; break;
+                }
+            }
+            ok = 1;
+        }
+        else
+        {
+            if ( ratio < 9 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 32; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 33; break;
+                case GM_LEVEL_HARD:    work->field_494 = 34; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 35; break;
+                }
+            }
+            else if ( ratio < 17 )
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 36; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 37; break;
+                case GM_LEVEL_HARD:    work->field_494 = 38; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 39; break;
+                }
+            }
+            else
+            {
+                switch ( GM_GameLevel )
+                {
+                case GM_LEVEL_VERYEASY:
+                case GM_LEVEL_EASY:    work->field_494 = 44; break;
+                case GM_LEVEL_NORMAL:  work->field_494 = 45; break;
+                case GM_LEVEL_HARD:    work->field_494 = 46; break;
+                case GM_LEVEL_EXTREME: work->field_494 = 47; break;
+                }
+            }
+            ok = 1;
+        }
+    }
+
+    if ( !ok )
+    {
+        printf( "ERROR!!\n" );
+    }
+
+    printf( "Your Rank is %d\n", work->field_494 );
+    if ( work->field_494 == 3 )
+    {
+        rank_800D8E64( work, GV_StrCode( "big_back_l" ), &polys[ 0 ] );
+        rank_800D8E64( work, GV_StrCode( "big_back_r" ), &polys[ 1 ] );
+    }
+
+    ratio = rank_dword_800CBA7C[ work->field_494 ];
+    setXY4( &polys[ 12 ], -ratio + 40, 30, ratio + 40, 30, -ratio + 40, 38, ratio + 40, 38 );
+    rank_800D8E64( work, rank_dword_800CBAAC[ work->field_494 ], &polys[ 12 ] );
+
+    work->field_49C = 1;
+    work->field_498++;
+    if ( GM_StealthFlag > 0 )
+    {
+        work->field_4A0 = 1;
+        work->field_498++;
+    }
+    if ( GM_BandanaFlag > 0 )
+    {
+        work->field_4A4 = 1;
+        work->field_498++;
+    }
+    printf( "mc_no = %d\n", work->field_498 );
+    printf( "radar stealth mugen = %d %d %d\n", work->field_49C, work->field_4A0, work->field_4A4 );
+
+    if ( GM_GameLevel != GM_LEVEL_VERYEASY )
+    {
+        if ( GM_CameraFlag >= 0 )
+        {
+            work->field_4AC = 1;
+            work->field_4A8++;
+        }
+        if ( GM_ClearFlag >= 2 )
+        {
+            work->field_4B0 = 1;
+            work->field_4A8++;
+        }
+        if ( GM_ClearFlag == 1 || GM_ClearFlag >= 3 )
+        {
+            work->field_4B4 = 1;
+            work->field_4A8++;
+        }
+    }
+    else
+    {
+        work->field_4AC = 0;
+        work->field_4B0 = 0;
+        work->field_4B4 = 0;
+        work->field_4A8 = 0;
+    }
+
+    printf( "spe_no = %d\n", work->field_4A8 );
+    printf( "camera stealth mugen = %d %d %d\n", work->field_4AC, work->field_4B0, work->field_4B4 );
+
+    *(u_char *)&GM_PDA_ClearRank = work->field_494;
+    GM_Result = work->field_494;
+}
 
 
 void rank_800D98D4( Work *work, int x, int y, int w, int h, int color, int kind )
