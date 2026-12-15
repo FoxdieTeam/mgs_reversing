@@ -88,6 +88,7 @@ extern const char rank_dword_800E0958[];
 extern const char rank_dword_800E0960[];
 extern const char rank_dword_800E0968[];
 extern const char rank_dword_800E0970[];
+extern char       rank_dword_800E0978[];
 
 void rank_800D0E4C( TextConfig *config )
 {
@@ -385,6 +386,7 @@ void rank_800D152C( PKT_FONT *font, int index )
 }
 
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800D1670.s")
+void rank_800D1670( PKT_FONT *font, u_long *ot );
 
 void rank_800D1988( PKT_FONT *font, int index, int color )
 {
@@ -680,7 +682,43 @@ void rank_800D2544( Work *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D2574.s")
+void rank_800D2574( Work *work )
+{
+    int status;
+    int press;
+
+    if ( work->flags & 0x1000 )
+    {
+        return;
+    }
+
+    status = work->pad->status;
+    press = work->pad->press;
+
+    if ( status != 0 )
+    {
+        rank_800D23F0();
+    }
+    if ( press & PAD_START )
+    {
+        rank_800D23F8( work );
+        return;
+    }
+    if ( status & PAD_UDLR )
+    {
+        rank_800D2458( work, status, press );
+        return;
+    }
+    if ( press & PAD_CIRCLE )
+    {
+        rank_800D2428( work );
+        return;
+    }
+    if ( press & PAD_CROSS )
+    {
+        rank_800D2544( work );
+    }
+}
 
 void rank_800D263C( void )
 {
@@ -730,9 +768,151 @@ void rank_800D369C( Work *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3708.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D38D8.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3A28.s")
+void rank_800D3708( Work *work )
+{
+    PKT_JOB  *job;
+    POLY_FT4 *ft4;
+    POLY_GT4 *gt4;
+    POLY_FT4 *out_ft4;
+    POLY_GT4 *out_gt4;
+    int       no_sort;
+    int       z;
+    int       zz;
+    int       i;
+    int       flag;
+
+    job     = rank_dword_800E59F4;
+    out_ft4 = work->prim_ft4->packs[ GV_Clock ];
+    out_gt4 = work->prim_gt4->packs[ GV_Clock ];
+    flag    = work->flags & 0x100;
+    no_sort = ( flag != 0 );
+
+    if ( job == NULL )
+    {
+        return;
+    }
+
+    do
+    {
+        if ( job->id < 128 )
+        {
+            if ( job->gouraud == 0 )
+            {
+                ft4 = job->prims;
+                z = 0;
+                if ( job->field_13 && !no_sort )
+                {
+                    z = job->field_1C << 8;
+                }
+                for ( i = 0; i < job->n_prims; i++ )
+                {
+                    zz = z;
+                    if ( ( LLOAD( &ft4->r0 ) & 0xFFFFFF ) == 0 )
+                    {
+                        zz = 0;
+                    }
+                    SSTOREL( zz, &ft4->tag );
+                    *out_ft4++ = *ft4++;
+                }
+            }
+            else
+            {
+                gt4 = job->prims;
+                z = 0;
+                if ( job->field_13 && !no_sort )
+                {
+                    z = job->field_1C << 8;
+                }
+                for ( i = 0; i < job->n_prims; i++ )
+                {
+                    SSTOREL( z, &gt4->tag );
+                    *out_gt4++ = *gt4++;
+                }
+            }
+        }
+        job = job->next;
+    } while ( job != NULL );
+}
+
+void rank_800D38D8( Work *work )
+{
+    PKT_FONT *font;
+    PKT_JOB  *job;
+
+    if ( work->flags & 1 )
+    {
+        rank_800D21DC( work );
+        return;
+    }
+
+    font = &work->font;
+    rank_800D1380();
+    rank_800D19E4( font );
+    rank_800D2574( work );
+    rank_800D369C( work );
+    rank_800D2004( work );
+
+    job = rank_dword_800E59F4;
+    while ( job != NULL )
+    {
+        if ( job->state == 1 )
+        {
+            job->func( work, job );
+
+            if ( job->time >= 0x7531 )
+            {
+                job->time = 0x2710;
+            }
+            if ( job->time2 >= 0x7531 )
+            {
+                job->time2 = 0x2710;
+            }
+        }
+        job = job->next;
+    }
+
+    rank_800D3708( work );
+
+    if ( work->flags & 0x10100 )
+    {
+        rank_800D19E4( font );
+    }
+
+    rank_800D1670( font, (u_long *)DG_ChanlOTag( 1 ) );
+}
+
+void rank_800D3A28( Work *work )
+{
+    DG_PRIM *prim;
+    int      i;
+
+    if ( rank_dword_800E59F0 > 0 )
+    {
+        do
+        {
+            rank_800D1B78( rank_dword_800E59F4 );
+        } while ( rank_dword_800E59F0 > 0 );
+    }
+
+    prim = work->prim_ft4;
+    if ( prim )
+    {
+        DG_DequeuePrim( prim );
+        DG_FreePrim( prim );
+    }
+
+    prim = work->prim_gt4;
+    if ( prim )
+    {
+        DG_DequeuePrim( prim );
+        DG_FreePrim( prim );
+    }
+
+    for ( i = 0; i < work->font.n_texts; i++ )
+    {
+        GV_FreeMemory( 2, rank_800D19D8( &work->font.kcb[ i ] ) );
+    }
+}
 
 void rank_800D3B04( Work *work )
 {
@@ -765,7 +945,42 @@ void rank_800D3B04( Work *work )
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3B7C.s")
+int rank_800D3B7C( Work *work )
+{
+    PKT_FONT *font;
+    TEXT     *text;
+    int       i;
+    char     *str;
+
+    i = 0;
+    font = &work->font;
+    font->font_x = 0x340;
+    font->font_y = 0x100;
+    font->clut_x = 0x340;
+    font->clut_y = 0x114;
+
+    GCL_GetOption( 't' );
+
+    text = font->text;
+    do
+    {
+        str = GCL_NextStr();
+        if ( str == NULL )
+        {
+            break;
+        }
+        text->string = GCL_GetString( str );
+        text->visible = 0;
+        rank_800D13B8( font, i );
+        rank_800D152C( font, i );
+        rank_800D1988( font, i, 0 );
+        i++;
+        text++;
+    } while ( i != PKT_MAX_TEXTS );
+
+    font->n_texts = i;
+    return 0;
+}
 
 void rank_800D28D4( void *work, PKT_JOB *job );
 
@@ -811,11 +1026,96 @@ int rank_800D3CA4( Work *work )
     return 0;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3E18.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3F94.s")
-int  rank_800D3F94( Work *work, int map );
-void rank_800D38D8( Work *work );
-void rank_800D3A28( Work *work );
+int rank_800D3E18( Work *work )
+{
+    PKT_JOB *job;
+    int      n_ft4, n_gt4;
+    DG_PRIM *prim;
+    DG_PRIM *prim_ft4;
+    DG_PRIM *prim_gt4;
+
+    n_ft4 = n_gt4 = 0;
+    for ( job = rank_dword_800E59F4; job; job = job->next )
+    {
+        if ( job->id < 128 )
+        {
+            if ( job->gouraud == 0 )
+            {
+                n_ft4 += job->n_prims;
+            }
+            else
+            {
+                n_gt4 += job->n_prims;
+            }
+        }
+    }
+
+    prim_ft4 = prim_gt4 = NULL;
+    if ( n_ft4 != 0 )
+    {
+        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_ft4, 0, NULL, NULL );
+        if ( prim != NULL )
+        {
+            DG_QueuePrim( prim );
+            DG_GroupPrim( prim, GM_CurrentMap );
+        }
+        work->prim_ft4 = prim_ft4 = prim;
+    }
+    if ( n_gt4 != 0 )
+    {
+        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_GT4, n_gt4, 0, NULL, NULL );
+        if ( prim != NULL )
+        {
+            DG_QueuePrim( prim );
+            DG_GroupPrim( prim, GM_CurrentMap );
+        }
+        work->prim_gt4 = prim_gt4 = prim;
+    }
+
+    if ( n_ft4 != 0 && prim_ft4 == NULL )
+    {
+        return -1;
+    }
+    if ( n_gt4 != 0 && prim_gt4 == NULL )
+    {
+        return -1;
+    }
+    printf( rank_dword_800E0978, n_ft4, n_gt4 );
+    return 0;
+}
+
+int rank_800D3F94( Work *work, int map )
+{
+    GM_CurrentMap = map;
+    rank_800D3B04( work );
+
+    if ( rank_800D3B7C( work ) < 0 )
+    {
+        return -1;
+    }
+    if ( rank_800D3C44( work ) < 0 )
+    {
+        return -1;
+    }
+    if ( rank_800D3CA4( work ) < 0 )
+    {
+        return -1;
+    }
+    if ( rank_800D3E18( work ) < 0 )
+    {
+        return -1;
+    }
+
+    work->pad = &GV_PadData[ 2 ];
+    if ( GCL_GetOption( 'f' ) )
+    {
+        work->field_19F8 = GCL_GetNextInt();
+    }
+    rank_800D12D0();
+    work->state = 0;
+    rank_800D38D8( work );
+    return 0;
+}
 
 extern const char rank_dword_800E098C[];
 
