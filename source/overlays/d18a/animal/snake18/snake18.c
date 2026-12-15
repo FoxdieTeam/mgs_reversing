@@ -1634,8 +1634,7 @@ int d18a_snake18_800CC410(Snake18Work *work)
 }
 int d18a_snake18_800CC490(Snake18Work *work)
 {
-    SVECTOR  near;
-    SVECTOR  unused;
+    SVECTOR  near[2];
     short    dir;
     GV_MSG  *msg;
     CONTROL *control;
@@ -1663,12 +1662,12 @@ int d18a_snake18_800CC490(Snake18Work *work)
         }
         else
         {
-            HZD_GetNearVector(&near);
+            HZD_GetNearVector(near);
         }
 
-        control->mov.vx += near.vx;
-        control->mov.vy += near.vy;
-        control->mov.vz += near.vz;
+        control->mov.vx += near[0].vx;
+        control->mov.vy += near[0].vy;
+        control->mov.vz += near[0].vz;
         work->f938 = control->mov;
 
         control->step.vx = 0;
@@ -2044,95 +2043,7 @@ void d18a_snake18_800CCF30(Snake18Work *work)
 
     work->actpack = &snake18_weapon_actions[GM_Weapon];
 }
-void d18a_snake18_800CD040(Snake18Work *work)
-{
-    int tbl;
-    int ok;
-
-    if (!GM_WeaponChanged)
-    {
-        return;
-    }
-
-    if ((GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_DAMAGED | PLAYER_ACT_ONLY)) || (work->flags & 0x10) ||
-        (!(work->weapon_flags & 0x200) && (GM_PlayerStatus & PLAYER_WATCH)) || dword_8009F46C[0] ||
-        (GM_Weapon == WP_Stinger && (GM_PlayerStatus & (PLAYER_INTRUDE | PLAYER_GROUND))))
-    {
-fail:
-        ok = 0;
-    }
-    else if ((GM_Weapon == WP_Stinger || GM_Weapon == WP_Rifle) && work->item == 1)
-    {
-        // goto kept: a second "ok = 0" (or one merged condition) changes the branch/delay slot code
-        goto fail;
-    }
-    else
-    {
-        ok = 1;
-        if (GM_PlayerStatus & PLAYER_CAUTION)
-        {
-            ok = GM_Weapon != WP_Rifle;
-        }
-    }
-
-    if (!ok)
-    {
-        return;
-    }
-
-    GM_WeaponChanged = 0;
-    d18a_snake18_800CCF30(work);
-
-    tbl = work->weapon_flags;
-    if (tbl & 0x200)
-    {
-        d18a_snake18_800CB34C(work);
-    }
-    else if (!(GM_PlayerStatus & PLAYER_INTRUDE))
-    {
-        d18a_snake18_800CB378(work);
-    }
-
-    if (tbl & 0x20)
-    {
-        d18a_snake18_StartAnim(work, work->weapon_state);
-    }
-    else if (GM_PlayerStatus & PLAYER_INTRUDE)
-    {
-        d18a_snake18_StartAnim(work, d18a_snake18_800CEEAC);
-    }
-    else if (GM_PlayerStatus & PLAYER_CAUTION)
-    {
-        d18a_snake18_StartAnim(work, d18a_dword_800C37F0[work->stance]);
-    }
-    else
-    {
-        d18a_snake18_StartAnim(work, d18a_dword_800C37E4[work->stance]);
-    }
-
-    GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK | PLAYER_CHECK_WALL);
-
-    if (work->body.action2 != 0)
-    {
-        GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-    }
-
-    DG_InvisiblePrim(work->lsight_prim);
-    work->flags &= ~4;
-    work->flags &= ~2;
-
-    if (work->victim)
-    {
-        work->victim->damaged &= ~TARGET_CAPTURE;
-        work->victim = 0;
-        work->f924 = 0;
-    }
-
-    if (!(GM_PlayerStatus & PLAYER_CAUTION))
-    {
-        GM_ExitBehindCamera();
-    }
-}
+#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CD040.s")
 typedef void *(*Snake18EquipFn)(CONTROL *, OBJECT *, int);
 
 void d18a_snake18_800CD2C4(Snake18Work *work, int item)
@@ -2208,17 +2119,19 @@ void d18a_snake18_800CD2C4(Snake18Work *work, int item)
 }
 static inline int d18a_snake18_CanSwitchItem(Snake18Work *work)
 {
-    if ((GM_PlayerStatus & (PLAYER_DAMAGED | PLAYER_ACT_ONLY)) || (work->flags & 0x20) ||
-        ((GM_Item == IT_Box1 || GM_Item == IT_Box2 || GM_Item == IT_Box3) && (GM_PlayerStatus & (PLAYER_INTRUDE | PLAYER_GROUND))))
+    if ((GM_PlayerStatus & (PLAYER_DAMAGED | PLAYER_ACT_ONLY)) || (work->flags & 0x20))
     {
-fail:
+        return 0;
+    }
+
+    if ((GM_Item == IT_Box1 || GM_Item == IT_Box2 || GM_Item == IT_Box3) && (GM_PlayerStatus & (PLAYER_INTRUDE | PLAYER_GROUND)))
+    {
         return 0;
     }
 
     if ((GM_Item == IT_Scope || GM_Item == IT_Box1 || GM_Item == IT_Box2 || GM_Item == IT_Box3) && ((work->weapon_flags & 0x200) || dword_8009F46C[0]))
     {
-        // goto kept: a second "return 0" gets cross-jumped to the end, moving the shared fail block
-        goto fail;
+        return 0;
     }
 
     return 1;
@@ -2832,39 +2745,7 @@ void d18a_snake18_800CE4E4(Snake18Work *work, int time)
         GM_ConfigObjectAction(&work->body, action, 0, 4);
     }
 }
-void d18a_snake18_800CE6B0(Snake18Work *work, int time)
-{
-    /* one temporary for both values: being set twice, the 0x1C2 register is
-       no "birth" for the scheduler, which keeps "li $v0,0x1c2" in the bnez
-       delay slot (800CE38C writes the constant directly) */
-    int tmp;
-
-    if (work->local_data != 0)
-    {
-        work->local_data--;
-    }
-
-    if (d18a_dword_800DAF0C == 0 && work->local_data == 0)
-    {
-        tmp = 0x1C2;
-        work->r_sphere = tmp;
-        GM_PlayerStatus &= ~PLAYER_CAUTION;
-        d18a_snake18_StartAnim(work, d18a_snake18_800CD768);
-        GM_ExitBehindCamera();
-        return;
-    }
-
-    tmp = work->pad->press;
-    if (tmp & PAD_CROSS)
-    {
-        d18a_snake18_StartAnim(work, d18a_snake18_800CD9A8);
-        GM_PlayerStatus &= ~PLAYER_SQUAT;
-    }
-
-    work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
-    d18a_snake18_800CBD34(work);
-    d18a_snake18_800CBD80(work);
-}
+#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CE6B0.s")
 
 void d18a_snake18_800CE7BC(Snake18Work *work, int time)
 {
@@ -3843,269 +3724,7 @@ const char d18a_aSnakeposddd_800DA6F0[] = "snake pos2 %d %d %d \n";
 const char d18a_aSnakesetactiond_800DA708[] = " snake set action = %d \n";
 const char d18a_aNextmotiondlocaldatad_800DA724[] = "next motion=%d  local_data=%d\n";
 const char d18a_aSnevs_800DA744[] = "sne_18vs";
-void d18a_snake18_800D01D8(Snake18Work *work, int time)
-{
-    int action;
-    int two;
-    int base;
-    int done;
-    int dir;
-    int stance;
-    CONTROL *control;
-
-    if (GM_GameLevel == 3)
-    {
-        if (time == 0 && GM_GameOverTimer == 0)
-        {
-            GM_SeSet(&work->control.mov, 0x1A);
-            GM_GameOver();
-            GM_GameOverTimer = -3;
-        }
-
-        if (time == 15 && GM_GameOverTimer == -3)
-        {
-            GM_GameOverTimer = 1;
-        }
-
-        if (time < 60)
-        {
-            work->control.levels[0] -= time * 16;
-        }
-    }
-
-    if (time == 0)
-    {
-        work->body.action = -1;
-
-        if (work->f8F4)
-        {
-            d18a_snake18_SetAction(work, work->force_act.action[1], 4);
-
-            work->anim_time = 120;
-            work->local_data = 1;
-            work->force_act.n_acts = 2;
-        }
-        else
-        {
-            d18a_snake18_SetAction(work, work->force_act.action[0], 4);
-        }
-
-        dir = work->force_act.dir[0];
-        if (dir >= 0)
-        {
-            work->control.turn.vy = dir;
-            work->control.rot.vy = dir;
-        }
-
-        printf((char *)d18a_aForceactdirdactiondnactsd_800DA6C8, dir, work->body.action, work->force_act.n_acts);
-
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        GM_PlayerStatus &= ~(PLAYER_SQUAT | PLAYER_GROUND);
-        GM_ConfigControlHazard(&work->control, 0, -2, -2);
-        work->r_sphere = -2;
-        d18a_snake18_800CC8B0(work, 0);
-        work->flags |= 0x234;
-
-        if (work->victim)
-        {
-            work->victim->damaged &= ~TARGET_CAPTURE;
-            work->victim = 0;
-            work->f924 = 0;
-        }
-
-        work->f8B4 = 0;
-        work->flags &= ~0x100;
-
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
-
-        *work->enable_shadow = 0;
-        printf((char *)d18a_aSnakeposddd_800DA6F0, work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
-        printf((char *)d18a_aSnakesetactiond_800DA708, work->body.action);
-    }
-
-    two = 2;
-    action = work->body.action;
-    base = work->f8F0;
-
-    // a switch (action % 3) with the case value 2 held in a register; gotos kept: a real switch
-    // compares against an immediate 2 (slti) and nested ifs place the case bodies inline
-    if (action % 3 != 1)
-    {
-        if (action % 3 < two)
-        {
-            if (action % 3 == 0)
-            {
-                goto case0;
-            }
-        }
-        else if (action % 3 == two)
-        {
-            goto case2;
-        }
-    }
-
-    goto next;
-
-case0:
-    if (work->m_ctrl.info1.frame == 1 && GM_GameLevel != 3)
-    {
-        GM_SeSet(&work->control.mov, 0xB2);
-    }
-
-    if (work->m_ctrl.info1.frame == 15 && GM_GameLevel != 3)
-    {
-        GM_SeSet(&work->control.mov, 0x18);
-    }
-
-    if (work->m_ctrl.info1.frame == 2 && !(GM_GameStatus & STATE_STUN))
-    {
-        NewPadVibration(d18a_dword_800C381C, 1);
-        NewPadVibration(d18a_dword_800C3824, 2);
-    }
-    goto next;
-
-case2:
-    if (work->m_ctrl.info1.frame == 1 && !(GM_GameStatus & STATE_STUN))
-    {
-        NewPadVibration(d18a_dword_800C382C, 1);
-        NewPadVibration(d18a_dword_800C3834, 2);
-    }
-
-    if (work->m_ctrl.info1.frame == 12)
-    {
-        GM_SeSet(&work->control.mov, 0xB3);
-    }
-
-next:
-    done = 0;
-
-    if (action == base * 3 + 1)
-    {
-        unsigned short press = work->pad->press;
-
-        if ((press & PAD_U) && time >= 31 && time < 119)
-        {
-            work->anim_time = 120;
-        }
-
-        if (press & PAD_ABXY)
-        {
-            work->anim_time++;
-        }
-
-        if (GM_GameLevel != 3 && time >= 126)
-        {
-            done = 1;
-        }
-    }
-    else if (work->body.is_end)
-    {
-        done = 1;
-    }
-
-    if (!done)
-    {
-        return;
-    }
-
-    if (--work->force_act.n_acts != 0)
-    {
-        work->local_data++;
-
-        dir = work->force_act.dir[work->local_data];
-        if (dir >= 0)
-        {
-            work->control.rot.vy = dir;
-            work->control.turn.vy = dir;
-        }
-
-        d18a_snake18_SetAction(work, work->force_act.action[work->local_data], 4);
-
-        if (work->force_act.action[work->local_data] == base * 3 + 1)
-        {
-            d18a_snake18_800CC8E0(work);
-            work->target->class &= ~TARGET_PUSH;
-        }
-        else
-        {
-            d18a_snake18_800CC8B0(work, 0);
-        }
-
-        printf((char *)d18a_aNextmotiondlocaldatad_800DA724, work->force_act.action[work->local_data], work->local_data);
-        return;
-    }
-
-    control = &work->control;
-    GM_ConfigControlHazard(control, d18a_dword_800C37F8[work->stance], 450, 450);
-    work->r_sphere = 450;
-    d18a_snake18_800CC8E0(work);
-    work->flags &= ~0x206;
-    work->flags &= ~0x30;
-    GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK | PLAYER_CAUTION);
-    DG_InvisiblePrim(work->lsight_prim);
-    GM_ExitBehindCamera();
-    GM_ConfigMotionControl(&work->body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2,
-                           control, work->rots);
-
-    dir = work->force_act.end_dir;
-    if (dir >= 0)
-    {
-        work->control.rot.vy = dir;
-        work->control.turn.vy = dir;
-    }
-
-    stance = work->force_act.end_stance;
-    work->body.action = -1;
-
-    if (stance < 0)
-    {
-        if (GM_PlayerStatus & PLAYER_INTRUDE)
-        {
-            stance = 3;
-        }
-        else
-        {
-            stance = work->stance;
-        }
-    }
-
-    if (stance < 3)
-    {
-        if (GM_PlayerStatus & PLAYER_INTRUDE)
-        {
-            GM_PlayerStatus &= ~PLAYER_INTRUDE;
-            d18a_snake18_800CB42C(work);
-        }
-
-        work->stance = stance;
-        d18a_snake18_SetAction(work, d18a_snake18_800CB280(work, stance), 4);
-
-        d18a_snake18_StartAnim(work, d18a_dword_800C37E4[stance]);
-    }
-    else
-    {
-        if (!(GM_PlayerStatus & PLAYER_INTRUDE))
-        {
-            work->stance = 2;
-            GM_PlayerStatus |= PLAYER_INTRUDE | PLAYER_GROUND;
-            d18a_snake18_800CB3E8(work);
-        }
-
-        d18a_snake18_SetAction(work, d18a_snake18_800CB280(work, 2), 4);
-
-        d18a_snake18_StartAnim(work, d18a_snake18_800CEEAC);
-    }
-
-    *work->enable_shadow = 1;
-    work->control.height = work->body.height = d18a_dword_800C3920[work->stance];
-    GM_PlayerStatus &= ~PLAYER_ACT_ONLY;
-    d18a_snake18_800CC8B0(work, 0x18);
-    work->flags |= 1;
-}
+#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D01D8.s")
 
 void d18a_snake18_800D0974( Snake18Work *work )
 {
