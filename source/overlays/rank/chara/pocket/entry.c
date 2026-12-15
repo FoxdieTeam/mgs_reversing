@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "game.h"
 #include "menu/radio.h"
@@ -44,6 +45,16 @@ typedef struct PKT_FONT
     /* 0x1934 */ DR_TPAGE tpage[ 3 ];
 } PKT_FONT;
 
+typedef struct _KEY_ENTRY
+{
+    const char *label;
+    short       x;
+    short       y;
+    short       w;
+    short       h;
+    int         next[ 4 ];
+} KEY_ENTRY;
+
 typedef struct _Work
 {
     /* 0x0000 */ GV_ACT      actor;
@@ -62,7 +73,10 @@ typedef struct _Work
     /* 0x19C4 */ int         field_19C4;
     /* 0x19C8 */ int         procs[ 4 ];
     /* 0x19D8 */ int         exit_proc;  /* not set by this file */
-    /* 0x19DC */ char        pad19DC[ 0x18 ];
+    /* 0x19DC */ char        name[ 12 ];
+    /* 0x19E8 */ int         name_len;
+    /* 0x19EC */ int         cursor;
+    /* 0x19F0 */ int         max_len;
     /* 0x19F4 */ int         field_19F4;
     /* 0x19F8 */ int         field_19F8; /* GCL option 'f' */
     /* 0x19FC */ int         field_19FC;
@@ -80,18 +94,15 @@ extern SPRT          rank_dword_800E59A8;
 extern POLY_FT4      rank_dword_800E59C8;
 extern signed char   rank_dword_800CB554[];
 extern signed char   rank_dword_800CB55C[];
+extern u_char        rank_dword_800CB524[];
+extern KEY_ENTRY     rank_dword_800CB564[];
+extern const char    rank_dword_800E07E8[];
+extern char          rank_dword_800E0894[];
+extern const char    rank_dword_800E08AC[];
+extern char          gap_800B58CC[];
 
-extern char       rank_dword_800E0894[];
-extern const char rank_dword_800E0930[];
-extern const char rank_dword_800E0938[];
-extern const char rank_dword_800E0940[];
-extern const char rank_dword_800E0948[];
-extern const char rank_dword_800E0950[];
-extern const char rank_dword_800E0958[];
-extern const char rank_dword_800E0960[];
-extern const char rank_dword_800E0968[];
-extern const char rank_dword_800E0970[];
-extern char       rank_dword_800E0978[];
+int  rank_800CC104( int port );
+void rank_800CBD14( int arg0, int arg1, char *name );
 
 void rank_800D0E4C( TextConfig *config )
 {
@@ -637,13 +648,13 @@ static inline void set_tex_gt4( POLY_GT4 *poly, DG_TEX *tex )
     poly->clut = tex->clut;
 }
 
-int rank_800D1C44( void *prim, int gouraud, u_short tex_id, int x, int y, int abe )
+int rank_800D1C44( void *prim, int gouraud, int tex_id, int x, int y, int abe )
 {
     DG_TEX *tex;
     int     x1;
     int     y1;
 
-    tex = DG_GetTexture( tex_id );
+    tex = DG_GetTexture( (u_short)tex_id );
     if ( tex == NULL )
     {
         return -1;
@@ -674,14 +685,14 @@ int rank_800D1C44( void *prim, int gouraud, u_short tex_id, int x, int y, int ab
     return 0;
 }
 
-int rank_800D1E00( void *prim, int gouraud, u_short tex_id, int y, int abe )
+int rank_800D1E00( void *prim, int gouraud, int tex_id, int y, int abe )
 {
     DG_TEX *tex;
     int     x0;
     int     x1;
     int     y1;
 
-    tex = DG_GetTexture( tex_id );
+    tex = DG_GetTexture( (u_short)tex_id );
     x0 = -( tex->w / 2 );
     x1 = x0 + tex->w + 1;
     y1 = y + tex->h + 1;
@@ -1110,8 +1121,528 @@ int rank_800D2888( u_char *str, int n )
     return found;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D28D4.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800D3678.s")
+void rank_800D28D4( Work *work, PKT_JOB *job )
+{
+    int        sel;
+    int        time;
+    POLY_FT4  *prims;
+    KEY_ENTRY *key;
+    int        y;
+    int        pad;
+
+    sel = job->field_28;
+    job->field_13 = 1;
+    time = job->time;
+    job->time++;
+    prims = job->prims;
+    job->time2++;
+
+    switch ( job->field_14 )
+    {
+    case 0:
+        if ( time == 0 )
+        {
+            rank_800D1C44( &prims[ 0 ], 0, GV_StrCode( rank_dword_800E08AC ), -128, 12, 1 );
+            rank_800D1C44( &prims[ 1 ], 0, GV_StrCode( "cam_name_entry_r" ), 0, 12, 1 );
+            rank_800D1C44( &prims[ 2 ], 0, GV_StrCode( "cam_name" ), -128, -81, 1 );
+            rank_800D21BC( &prims[ 0 ], 0 );
+            rank_800D21BC( &prims[ 1 ], 0 );
+            rank_800D21BC( &prims[ 2 ], 0 );
+            rank_800D1E00( &prims[ 3 ], 0, GV_StrCode( "d3_sp_Pocke_head" ), -40, 0 );
+
+            if ( work->field_19F8 == 0 )
+            {
+                rank_800D21BC( &prims[ 3 ], 0x748956 );
+                *(u_char *)&GM_PDA_ClearRank = rank_dword_800CB524[ *(u_char *)&GM_PDA_ClearRank ];
+                GM_SeSet2( 0, 63, 32 );
+                job->field_28 = 0;
+            }
+            else
+            {
+                rank_800D21BC( &prims[ 3 ], 0 );
+                job->field_28 = 0;
+            }
+        }
+
+        if ( time < 9 )
+        {
+            rank_800D1A64( &prims[ 3 ], 0, -72, -40 - ( ( time - 8 ) * -84 ) / 8 );
+        }
+
+        if ( time == 8 )
+        {
+            job->field_14 = 1;
+            job->time = 0;
+        }
+        break;
+
+    case 1:
+        if ( time == 0 )
+        {
+            work->field_19F4 = 1;
+            if ( work->field_19F8 == 1 || work->field_19FC == 1 )
+            {
+                rank_800D2830( 2 );
+                rank_800D2644( 35, 90, 27, 14, 255, 1 );
+            }
+            work->field_28 = -1;
+        }
+
+        if ( work->field_19F8 == 0 )
+        {
+            if ( *(u_char *)&GM_PDA_ClearRank == 0 )
+            {
+                rank_800D1A40( work, 14 );
+            }
+            else
+            {
+                rank_800D1A40( work, 10 );
+            }
+
+            if ( work->field_19FC == 0 )
+            {
+                rank_800D1A40( work, 1 );
+            }
+            else
+            {
+                rank_800D1A40( work, 11 );
+            }
+        }
+        else
+        {
+            rank_800D1A40( work, 15 );
+            rank_800D1A40( work, 11 );
+        }
+
+        if ( job->flags & 1 )
+        {
+            if ( work->field_19F4 == 0 )
+            {
+                GM_SeSet2( 0, 63, 33 );
+                GCL_ExecProc( work->procs[ 1 ], NULL );
+                GV_DestroyActor( work );
+                break;
+            }
+
+            GM_SeSet2( 0, 63, 32 );
+            rank_800D2864();
+
+            if ( work->field_19F8 != 0 )
+            {
+                GCL_ExecProc( work->procs[ 3 ], NULL );
+                GV_DestroyActor( work );
+                return;
+            }
+
+            work->field_19F8 = 0;
+            work->field_19FC = 1;
+
+            if ( rank_800CC104( 0 ) || rank_800CC104( 1 ) )
+            {
+                job->field_14 = 4;
+                job->time = 0;
+            }
+            else
+            {
+                job->field_14 = 2;
+                job->time = 0;
+            }
+            break;
+        }
+
+        {
+            int dir = work->field_28;
+
+            if ( dir == 3 )
+            {
+                if ( work->field_19F8 != 0 || work->field_19FC != 0 )
+                {
+                    if ( work->field_19F4 == 1 )
+                    {
+                        GM_SeSet2( 0, 63, 31 );
+                    }
+                    work->field_19F4 = 0;
+                    rank_800D2644( 72, 90, 38, 14, 255, 1 );
+                    break;
+                }
+            }
+            if ( dir == 2 )
+            {
+                if ( work->field_19F8 != 0 || work->field_19FC != 0 )
+                {
+                    if ( work->field_19F4 == 0 )
+                    {
+                        GM_SeSet2( 0, 63, 31 );
+                    }
+                    work->field_19F4 = 1;
+                    rank_800D2644( 35, 90, 27, 14, 255, 1 );
+                }
+            }
+        }
+        break;
+
+    case 2:
+        rank_800D2864();
+        rank_800D1A40( work, 6 );
+        rank_800D1A40( work, 7 );
+
+        if ( job->flags & 1 )
+        {
+            GM_SeSet2( 0, 63, 32 );
+            if ( rank_800CC104( 0 ) || rank_800CC104( 1 ) )
+            {
+                job->field_14 = 4;
+                job->time = 0;
+            }
+            else
+            {
+                job->field_14 = 3;
+                job->time = 0;
+            }
+        }
+        break;
+
+    case 3:
+        rank_800D1A40( work, 12 );
+        rank_800D1A40( work, 13 );
+
+        if ( time == 64 )
+        {
+            job->field_14 = 1;
+            job->time = 0;
+        }
+        break;
+
+    case 4:
+        if ( time < 9 )
+        {
+            rank_800D1A64( &prims[ 3 ], 0, -72, -40 - ( -time * -84 ) / 8 );
+        }
+
+        if ( time == 8 )
+        {
+            rank_800D21BC( &prims[ 0 ], 0x748956 );
+            rank_800D21BC( &prims[ 1 ], 0x748956 );
+            rank_800D21BC( &prims[ 2 ], 0x748956 );
+            rank_800D21BC( &prims[ 3 ], 0 );
+        }
+
+        if ( time >= 8 && time < 17 )
+        {
+            y = 12 - ( ( time - 16 ) * 100 ) / 8;
+            rank_800D1A64( &prims[ 0 ], 0, -128, y );
+            rank_800D1A64( &prims[ 1 ], 0, 0, y );
+            rank_800D1A64( &prims[ 2 ], 0, -128, -81 - ( ( time - 16 ) * -43 ) / 8 );
+        }
+
+        if ( time == 16 )
+        {
+            job->field_14 = 5;
+            job->time = 0;
+        }
+        break;
+
+    case 5:
+        if ( time == 0 )
+        {
+            rank_800D2830( 2 );
+            rank_800D2644( -122, 30, 10, 8, 255, 1 );
+        }
+
+        rank_800D1A40( work, 2 );
+        key = &rank_dword_800CB564[ sel ];
+        {
+            int pad5 = job->flags;
+            int dir5 = work->field_28;
+
+            if ( ( pad5 & 4 ) && sel != 44 )
+            {
+                sel = 44;
+            }
+            else if ( ( pad5 & 4 ) || ( ( pad5 & 2 ) && ( sel = 42 ) ) || ( ( pad5 & 1 ) && key->label == rank_dword_800E07E8 ) )
+            {
+                switch ( sel )
+                {
+                case 42:
+                    work->cursor--;
+                    if ( work->cursor < 0 )
+                    {
+                        work->cursor = 0;
+                    }
+                    break;
+
+                case 43:
+                    work->cursor++;
+                    if ( work->cursor >= 8 )
+                    {
+                        work->cursor = 7;
+                    }
+                    if ( work->cursor > work->name_len )
+                    {
+                        work->cursor = work->name_len;
+                    }
+                    break;
+
+                case 44:
+                    if ( rank_800D2888( (u_char *)work->name, work->name_len ) )
+                    {
+                        GM_SeSet2( 0, 63, 32 );
+                        job->field_14 = 6;
+                        job->time = 0;
+                    }
+                    break;
+
+                case 45:
+                    GM_SeSet2( 0, 63, 33 );
+                    job->field_14 = 7;
+                    job->time = 0;
+                    break;
+                }
+                break;
+            }
+            else if ( pad5 & 1 )
+            {
+                int at_end;
+
+                GM_SeSet2( 0, 63, 178 );
+                work->name[ work->cursor ] = key->label[ 0 ];
+                at_end = 0;
+
+                if ( work->cursor == work->name_len )
+                {
+                    work->max_len++;
+                    if ( work->max_len >= 9 )
+                    {
+                        work->max_len = 8;
+                    }
+                }
+
+                if ( work->cursor < 7 )
+                {
+                    work->cursor++;
+                }
+                else
+                {
+                    at_end = 1;
+                }
+
+                if ( work->max_len > work->name_len )
+                {
+                    work->name_len = work->max_len;
+                    work->name[ work->max_len ] = 0;
+                }
+
+                if ( !at_end )
+                {
+                    break;
+                }
+                sel = 44;
+            }
+            else
+            {
+                if ( dir5 < 0 || work->field_2C != 4 )
+                {
+                    break;
+                }
+                sel = key->next[ dir5 ];
+                GM_SeSet2( 0, 63, 103 );
+            }
+        }
+
+        {
+            int cx, cw, ch;
+
+            key = &rank_dword_800CB564[ sel ];
+            cw = key->w;
+            if ( cw < 0 )
+            {
+                cw = 10;
+                ch = 8;
+                cx = key->x * 14 - 122;
+                y = key->y * 11 + 30;
+            }
+            else
+            {
+                ch = key->h;
+                cx = key->x - 128;
+                y = key->y + 12;
+            }
+            rank_800D2644( cx, y, cw, ch, 255, 1 );
+            job->field_28 = sel;
+            work->field_2C = 0;
+        }
+        break;
+
+    case 6:
+        if ( time == 0 )
+        {
+            work->field_19F4 = 1;
+            rank_800D2644( 16, 78, 27, 14, 255, 1 );
+            work->field_28 = -1;
+        }
+
+        rank_800D1A40( work, 3 );
+
+        pad = job->flags;
+        if ( ( pad & 2 ) ? ( work->field_19F4 = 0, job->flags |= 1, 1 ) : ( pad & 1 ) )
+        {
+            if ( work->field_19F4 == 0 )
+            {
+                job->field_14 = 5;
+                job->time = 0;
+                job->field_28 = 0;
+                rank_800D2644( -122, 30, 10, 8, 255, 1 );
+                work->cursor = 0;
+                GM_SeSet2( 0, 63, 33 );
+            }
+            else
+            {
+                job->field_14 = 8;
+                job->time = 0;
+            }
+            break;
+        }
+
+        {
+            int dir = work->field_28;
+
+            if ( dir == 3 )
+            {
+                if ( work->field_19F4 == 1 )
+                {
+                    GM_SeSet2( 0, 63, 31 );
+                }
+                work->field_19F4 = 0;
+                rank_800D2644( 52, 78, 38, 14, 255, 1 );
+            }
+            else if ( dir == 2 )
+            {
+                if ( work->field_19F4 == 0 )
+                {
+                    GM_SeSet2( 0, 63, 31 );
+                }
+                work->field_19F4 = 1;
+                rank_800D2644( 16, 78, 27, 14, 255, 1 );
+            }
+        }
+        break;
+
+    case 7:
+        if ( time == 0 )
+        {
+            work->field_19F4 = 0;
+            rank_800D2644( 75, 89, 38, 14, 255, 1 );
+            work->field_28 = -1;
+        }
+
+        rank_800D1A40( work, 4 );
+        rank_800D1A40( work, 5 );
+
+        if ( job->flags & 1 )
+        {
+            if ( work->field_19F4 == 0 )
+            {
+                job->field_14 = 5;
+                job->time = 0;
+                job->field_28 = 0;
+                rank_800D2644( -122, 30, 10, 8, 255, 1 );
+                work->cursor = 0;
+                GM_SeSet2( 0, 63, 33 );
+            }
+            else
+            {
+                GM_SeSet2( 0, 63, 32 );
+                GCL_ExecProc( work->procs[ 1 ], NULL );
+                GV_DestroyActor( work );
+            }
+            break;
+        }
+
+        {
+            int dir = work->field_28;
+
+            if ( dir == 3 )
+            {
+                if ( work->field_19F4 == 1 )
+                {
+                    GM_SeSet2( 0, 63, 31 );
+                }
+                work->field_19F4 = 0;
+                rank_800D2644( 75, 89, 38, 14, 255, 1 );
+            }
+            else if ( dir == 2 )
+            {
+                if ( work->field_19F4 == 0 )
+                {
+                    GM_SeSet2( 0, 63, 31 );
+                }
+                work->field_19F4 = 1;
+                rank_800D2644( 38, 89, 27, 14, 255, 1 );
+            }
+        }
+        break;
+
+    case 8:
+        if ( time == 0 )
+        {
+            strcpy( &gap_800B58CC[ 4 ], work->name );
+            rank_800CBD14( GM_UnkFlag00, *(u_char *)&GM_PDA_ClearRank, &gap_800B58CC[ 4 ] );
+            GCL_ExecProc( work->procs[ 2 ], NULL );
+            job->field_14 = 9;
+            job->time = 0;
+            GM_Result = -1;
+        }
+        break;
+
+    case 9:
+        if ( GM_Result >= 0 )
+        {
+            if ( GM_Result == 0 )
+            {
+                GCL_ExecProc( work->procs[ 0 ], NULL );
+                GV_DestroyActor( work );
+            }
+            else
+            {
+                rank_800D2830( 2 );
+                job->field_14 = 7;
+                job->time = 0;
+            }
+        }
+        break;
+    }
+
+    if ( job->field_14 >= 5 )
+    {
+        if ( work->max_len > 0 )
+        {
+            rank_800D1218( 44, 127, 16 );
+            rank_800D128C( 112, 192, 128, 0 );
+            rank_800D1230( work->name, 0 );
+            rank_800D1218( 88, 74, 16 );
+            rank_800D128C( 112, 192, 128, 1 );
+            rank_800D1230( work->name, 1 );
+        }
+
+        MENU_Locate( work->cursor * 9 + 44, 132, 16 );
+        MENU_Color( 112, 192, 128 );
+        MENU_Printf( "-" );
+
+        MENU_Locate( 44, 132, 16 );
+        MENU_Color( 54, 105, 84 );
+        MENU_Printf( "--------" );
+
+        rank_800D1218( work->cursor * 18 + 88, 84, 16 );
+        rank_800D128C( 112, 192, 128, 1 );
+        rank_800D1230( "-", 1 );
+
+        rank_800D1218( 88, 84, 16 );
+        rank_800D128C( 54, 105, 84, 1 );
+        rank_800D1230( "--------", 1 );
+    }
+
+    job->flags &= ~7;
+}
 
 void rank_800D369C( Work *work )
 {
@@ -1347,7 +1878,7 @@ int rank_800D3B7C( Work *work )
     return 0;
 }
 
-void rank_800D28D4( void *work, PKT_JOB *job );
+void rank_800D28D4( Work *work, PKT_JOB *job );
 
 int rank_800D3C44( Work *work )
 {
@@ -1359,7 +1890,7 @@ int rank_800D3C44( Work *work )
         return -1;
     }
 
-    job->func = rank_800D28D4;
+    job->func = (PKT_JOB_FUNC)rank_800D28D4;
     work->field_28 = -1;
     work->field_2C = 0;
     return 0;
@@ -1379,15 +1910,15 @@ int rank_800D3CA4( Work *work )
     prims = job->prims;
     job->func = (PKT_JOB_FUNC)rank_800D263C;
 
-    rank_800D2218( &prims[ 0 ], GV_StrCode( rank_dword_800E0930 ), 1, 0 );
-    rank_800D2218( &prims[ 1 ], GV_StrCode( rank_dword_800E0938 ), 1, 0 );
-    rank_800D2218( &prims[ 2 ], GV_StrCode( rank_dword_800E0940 ), 1, 0 );
-    rank_800D2218( &prims[ 3 ], GV_StrCode( rank_dword_800E0948 ), 1, 0 );
-    rank_800D2218( &prims[ 4 ], GV_StrCode( rank_dword_800E0950 ), 1, 2 );
-    rank_800D2218( &prims[ 5 ], GV_StrCode( rank_dword_800E0958 ), 1, 2 );
-    rank_800D2218( &prims[ 6 ], GV_StrCode( rank_dword_800E0960 ), 1, 1 );
-    rank_800D2218( &prims[ 7 ], GV_StrCode( rank_dword_800E0968 ), 1, 1 );
-    rank_800D2218( &prims[ 8 ], GV_StrCode( rank_dword_800E0970 ), 1, 3 );
+    rank_800D2218( &prims[ 0 ], GV_StrCode( "cur_lu" ), 1, 0 );
+    rank_800D2218( &prims[ 1 ], GV_StrCode( "cur_ru" ), 1, 0 );
+    rank_800D2218( &prims[ 2 ], GV_StrCode( "cur_ld" ), 1, 0 );
+    rank_800D2218( &prims[ 3 ], GV_StrCode( "cur_rd" ), 1, 0 );
+    rank_800D2218( &prims[ 4 ], GV_StrCode( "cur_u" ), 1, 2 );
+    rank_800D2218( &prims[ 5 ], GV_StrCode( "cur_d" ), 1, 2 );
+    rank_800D2218( &prims[ 6 ], GV_StrCode( "cur_l" ), 1, 1 );
+    rank_800D2218( &prims[ 7 ], GV_StrCode( "cur_r" ), 1, 1 );
+    rank_800D2218( &prims[ 8 ], GV_StrCode( "cur_c" ), 1, 3 );
     return 0;
 }
 
@@ -1445,7 +1976,7 @@ int rank_800D3E18( Work *work )
     {
         return -1;
     }
-    printf( rank_dword_800E0978, n_ft4, n_gt4 );
+    printf( "ft4 = %d, gt4 = %d\n", n_ft4, n_gt4 );
     return 0;
 }
 
@@ -1482,7 +2013,6 @@ int rank_800D3F94( Work *work, int map )
     return 0;
 }
 
-extern const char rank_dword_800E098C[];
 
 void *rank_800D4084( int a0, int a1 )
 {
@@ -1495,7 +2025,7 @@ void *rank_800D4084( int a0, int a1 )
     work = GV_NewActor( 6, sizeof( Work ) );
     if ( work )
     {
-        GV_SetNamedActor( work, rank_800D38D8, rank_800D3A28, rank_dword_800E098C );
+        GV_SetNamedActor( work, rank_800D38D8, rank_800D3A28, "entry.c" );
 
         if ( rank_800D3F94( work, a1 ) < 0 )
         {
