@@ -5415,10 +5415,6 @@ const char camera_dword_800D03B8[] = {0x81, '>', 0x81, 0x17};
 const char camera_dword_800D03BC[] = {0x81, 0x1f, 0xd0, 0x3};
 const char camera_dword_800D03C0[] = {0x0, 0x0, 0x0, 0x0};
 
-const char camera_aSsss_800D03C4[] = "%s%s%s%s";
-const char camera_dword_800D03D0[] = "\x82\x6c\x82\x66\x82\x72"; /* ＭＧＳ */
-const char camera_dword_800D03D8[] = "\x8e\xca\x90\x5e\x82\x6d\x82\x8f\x81\x44"; /* 写真Ｎｏ． */
-
 void camera_800CD0A0(MenuPrim *prim, int x, int y, int w, int h)
 {
     TILE *pTile;
@@ -5603,8 +5599,91 @@ void camera_800CD198(Work *work)
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/camera/camera_800CD790.s")
-void camera_800CD790( Work *work );
+typedef struct {
+    char magic[4];
+    char title[64];
+    char data[188];
+} PhotoHeader;
+
+void camera_800CD790(Work *work)
+{
+    PhotoHeader header;
+    char title[64];
+    char name[40];
+    unsigned int packed;
+    char *file;
+    int i;
+    unsigned char c;
+    unsigned char r, g, b;
+
+    file = camera_dword_800D0704;
+    memcpy(&header, file, sizeof(header));
+    name[0] = 0x82;
+    name[1] = work->field_4990 / 10 + 0x4F;
+    name[2] = 0x82;
+    name[3] = work->field_4990 % 10 + 0x4F;
+    name[4] = 0x81;
+    name[5] = 0x40;
+    for (i = 0; i <= work->field_4964; i++)
+    {
+        c = work->field_494C[i];
+        if (c == ' ')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x40;
+        }
+        else if (c == ':')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x46;
+        }
+        else if (c == '?')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x48;
+        }
+        else if (c == '!')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x49;
+        }
+        else if (c == '[')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x6D;
+        }
+        else if (c == ']')
+        {
+            name[i * 2 + 6] = 0x81;
+            name[i * 2 + 7] = 0x6E;
+        }
+        else if (c >= '0' && c <= '9')
+        {
+            name[i * 2 + 6] = 0x82;
+            name[i * 2 + 7] = c - '0' + 0x4F;
+        }
+        else
+        {
+            name[i * 2 + 6] = 0x82;
+            name[i * 2 + 7] = c - 'A' + 0x60;
+        }
+    }
+    name[i * 2 + 6] = 0;
+    sprintf(title, "%s%s%s%s", "\x82\x6c\x82\x66\x82\x72", "\x81\x40", "\x8e\xca\x90\x5e\x82\x6d\x82\x8f\x81\x44", name);
+    title[6] = 0x81;
+    title[7] = 0xE7;
+    for (i = 0; i < 64; i++)
+    {
+        header.title[i] = title[i];
+    }
+    GV_CopyMemory(&header, file, sizeof(header));
+    r = work->field_4980 - 128;
+    g = work->field_4984 - 128;
+    b = work->field_4988 - 128;
+    packed = ((unsigned int)b << 24) | (g << 16) | (r << 8) | (unsigned char)work->ghost_num;
+    file += 256;
+    GV_CopyMemory(&packed, file, 4);
+}
 
 char *camera_dword_800C3910[] = {
     (char *)0x800CFF04,
