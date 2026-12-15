@@ -36,6 +36,13 @@ typedef struct _NinjaRoute
     SVECTOR points[32];
 } NinjaRoute;
 
+/* route graph link: node followed by up to three neighbours (-1: none) */
+typedef struct _NinjaRouteLink
+{
+    u_char      node;
+    signed char next[3];
+} NinjaRouteLink;
+
 typedef struct _Work
 {
     GV_ACT         actor;                /* 0x000 */
@@ -162,6 +169,7 @@ extern SVECTOR s08b_dword_800C3460[];
 extern SVECTOR s08b_dword_800C3568[];
 extern SVECTOR s08b_dword_800C3490[];
 extern SVECTOR s08b_dword_800C34B0[];
+extern SVECTOR s08b_dword_800C34D0[];
 extern SVECTOR s08b_dword_800C34F8[];
 extern int     s08b_dword_800C3588;
 
@@ -183,6 +191,7 @@ extern int     s08b_dword_800C343C;
 extern int     s08b_dword_800C3454;
 extern SVECTOR s08b_dword_800C3458;
 extern short   s08b_dword_800C3510[][2];
+extern NinjaRouteLink s08b_dword_800C3518[20];
 extern SVECTOR s08b_dword_800C358C;
 extern int     s08b_dword_800C3594;
 
@@ -196,6 +205,14 @@ extern int   s08b_dword_800E4334[3];
 extern int   s08b_dword_800E4340;
 
 extern char s08b_aErrerrerrsoundbuffover_800E3764[];
+extern char s08b_aNumd_800E3784[];
+extern char s08b_aPunchdamaged_800E3794[];
+extern char s08b_aKickdamaged_800E37A8[];
+extern char s08b_aSlashdamaged_800E37BC[];
+extern char s08b_aJumpdamaged_800E37D0[];
+extern char s08b_aEledamaged_800E37E4[];
+extern char s08b_aWeaponxxamodexx_800E3878[];
+extern const char s08b_aDcountd_800E39B8[];
 extern char s08b_aNinjac_800E37F8[];
 extern char s08b_aPunchdamagelifedcombod_800E393C[];
 extern char s08b_aNjafist_800E3740[];
@@ -792,8 +809,74 @@ int s08b_ninja_800C89E8(char *opt, char *out)
     return count;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_ninja_800C8A40.s")
-int s08b_ninja_800C8A40(Work *work);
+int s08b_ninja_800C8A40(Work *work)
+{
+    char *opt;
+
+    switch (GM_GameLevel)
+    {
+    case GM_LEVEL_NORMAL:
+        work->damage[0] = 3;
+        work->damage[1] = 6;
+        work->damage[2] = 200;
+        work->damage[3] = 80;
+        work->damage[4] = 200;
+        work->damage[5] = 150;
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        work->damage[0] = 3;
+        work->damage[1] = 6;
+        work->damage[2] = 255;
+        work->damage[3] = 100;
+        work->damage[4] = 255;
+        work->damage[5] = 150;
+        break;
+    default:
+        work->damage[0] = 4;
+        work->damage[1] = 8;
+        work->damage[2] = 162;
+        work->damage[3] = 50;
+        work->damage[4] = 128;
+        work->damage[5] = 50;
+        break;
+    }
+
+    opt = GCL_GetOption('y');
+    if (opt != NULL)
+    {
+        int count;
+
+        count = s08b_ninja_800C89E8(opt, (char *)work->damage);
+        printf(s08b_aNumd_800E3784, count);
+        if (count != 2)
+        {
+            fprintf(0, s08b_aErrerrerrsoundbuffover_800E3764);
+            return -1;
+        }
+    }
+    printf(s08b_aPunchdamaged_800E3794, work->damage[0]);
+    printf(s08b_aKickdamaged_800E37A8, work->damage[1]);
+
+    opt = GCL_GetOption('z');
+    if (opt != NULL)
+    {
+        int count;
+
+        count = s08b_ninja_800C89E8(opt, (char *)&work->damage[2]);
+        printf(s08b_aNumd_800E3784, count);
+        if (count != 4)
+        {
+            fprintf(0, s08b_aErrerrerrsoundbuffover_800E3764);
+            return -1;
+        }
+    }
+    printf(s08b_aSlashdamaged_800E37BC, work->damage[2]);
+    printf(s08b_aPunchdamaged_800E3794, work->damage[3]);
+    printf(s08b_aJumpdamaged_800E37D0, work->damage[4]);
+    printf(s08b_aEledamaged_800E37E4, work->damage[5]);
+    return 0;
+}
 
 int s08b_ninja_800C8BE8(Work *work, int name, int where) // GetResources
 {
@@ -990,8 +1073,95 @@ void s08b_bunsin2_800C908C(Work *work)
 
 #pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800C9120.s")
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800C933C.s")
-int s08b_bunsin2_800C933C(Work *work);
+int s08b_bunsin2_800C933C(Work *work)
+{
+    TARGET *target = work->target;
+
+    if (target->damaged & TARGET_POWER)
+    {
+        fprintf(1, s08b_aWeaponxxamodexx_800E3878, GM_Weapon, target->a_mode);
+        switch (target->a_mode)
+        {
+        case 3:
+            target->force = DG_ZeroVector;
+            work->action = s08b_bunsin2_800CC578;
+            work->time = 0;
+            work->control.turn.vz = 0;
+            work->control.turn.vx = 0;
+            break;
+        case 4:
+            work->action = s08b_bunsin2_800CC71C;
+            work->time = 0;
+            work->control.turn.vz = 0;
+            work->control.turn.vx = 0;
+            break;
+        case 1:
+            target->force = DG_ZeroVector;
+            if (work->field_1A08)
+            {
+                work->action = s08b_bunsin2_800CC578;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+            else
+            {
+                work->action = s08b_bunsin2_800CCAF0;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+            break;
+        case 2:
+            if (work->field_1A08)
+            {
+                work->action = s08b_bunsin2_800CC71C;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+            else
+            {
+                work->field_19F0 = 30;
+                work->action = s08b_bunsin2_800C9B38;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+            break;
+        }
+        target->damage = 0;
+        target->damaged = 0;
+        return 1;
+    }
+    if (target->damaged & TARGET_CAPTURE)
+    {
+        if (target->a_mode == 36)
+        {
+            if (work->field_1A08)
+            {
+                work->action = s08b_bunsin2_800CC90C;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+            else
+            {
+                work->action = s08b_bunsin2_800CC7EC;
+                work->time = 0;
+                work->control.turn.vz = 0;
+                work->control.turn.vx = 0;
+            }
+        }
+        else
+        {
+            target->captured = 0;
+        }
+        target->damaged = 0;
+        return 1;
+    }
+    return 0;
+}
 
 int s08b_bunsin2_800C9514(Work *work)
 {
@@ -3290,12 +3460,186 @@ void s08b_bunsin2_800CE2E8(Work *work)
     work->target_addr = HZD_GetAddress(work->control.map->hzd, &work->target_pos, -1);
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CE398.s")
-void s08b_bunsin2_800CE398(Work *work);
+void s08b_bunsin2_800CE398(Work *work)
+{
+    CONTROL *control;
+    int yaw;
+    int direction;
+    int i;
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CE584.s")
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CE800.s")
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CE8A0.s")
+    control = &work->control;
+    yaw = GM_PlayerControl->rot.vy / 512;
+    direction = GV_Time % 4;
+    if (direction >= 6)
+    {
+        direction = (yaw + 7) / 2;
+    }
+    else if (direction >= 3)
+    {
+        direction = (yaw + 5) / 2;
+    }
+    else if (direction > 0)
+    {
+        direction = (yaw + 3) / 2;
+    }
+    if (direction >= 4)
+    {
+        direction -= 4;
+    }
+    work->target_pos.vy = GM_PlayerPosition.vy;
+    for (i = 0; i < 4; i++)
+    {
+        if (direction & 1)
+        {
+            work->target_pos.vx = GM_PlayerPosition.vx - (short)(direction / 2 * 2000 - 1000);
+            work->target_pos.vz = GM_PlayerPosition.vz;
+        }
+        else
+        {
+            work->target_pos.vx = GM_PlayerPosition.vx;
+            work->target_pos.vz = GM_PlayerPosition.vz - (short)(direction / 2 * 2000 - 1000);
+        }
+        if (HZD_OnlineHazardCheck(control->map->hzd, &GM_PlayerPosition, &work->target_pos, 15, 2) == 0)
+        {
+            break;
+        }
+        direction++;
+        if (direction >= 4)
+        {
+            direction = 0;
+        }
+        if (i == 3)
+        {
+            work->target_pos = control->mov;
+            break;
+        }
+    }
+    work->target_addr = HZD_GetAddress(work->control.map->hzd, &work->target_pos, -1);
+}
+
+int s08b_bunsin2_800CE584(Work *work)
+{
+    SVECTOR  hit;
+    SVECTOR  from;
+    SVECTOR  to;
+    CONTROL *control;
+    int      direction;
+    int      i;
+
+    control = &work->control;
+    direction = GV_Time % 4;
+    work->target_pos.vy = 0;
+    for (i = 0; i < 4; i++)
+    {
+        if (direction & 1)
+        {
+            work->target_pos.vx = control->mov.vx - (short)(direction / 2 * 6000 - 3000);
+            work->target_pos.vz = control->mov.vz;
+        }
+        else
+        {
+            work->target_pos.vx = control->mov.vx;
+            work->target_pos.vz = control->mov.vz - (short)(direction / 2 * 6000 - 3000);
+        }
+        from.vx = control->mov.vx;
+        from.vy = 1000;
+        from.vz = control->mov.vz;
+        to.vx = work->target_pos.vx;
+        to.vy = 1000;
+        to.vz = work->target_pos.vz;
+        if (HZD_OnlineHazardCheck(control->map->hzd, &from, &to, 15, 2) == 0)
+        {
+            if (direction & 1)
+            {
+                work->target_pos.vx = control->mov.vx - (short)(direction / 2 * 5600 - 2800);
+            }
+            else
+            {
+                work->target_pos.vz = control->mov.vz - (short)(direction / 2 * 5600 - 2800);
+            }
+            break;
+        }
+        if (GM_OnlineTargetCheckAny(&to, &from, control->map->index, &hit) != 0)
+        {
+            if (direction & 1)
+            {
+                work->target_pos.vx = control->mov.vx - (short)(direction / 2 * 5600 - 2800);
+            }
+            else
+            {
+                work->target_pos.vz = control->mov.vz - (short)(direction / 2 * 5600 - 2800);
+            }
+            break;
+        }
+        direction++;
+        if (i == 3)
+        {
+            work->target_pos = control->mov;
+            break;
+        }
+        if (direction >= 4)
+        {
+            direction = 0;
+        }
+    }
+    work->target_addr = HZD_GetAddress(work->control.map->hzd, &work->target_pos, -1);
+    return direction;
+}
+void s08b_bunsin2_800CE800(Work *work, int direction)
+{
+    int quadrant;
+    int yaw;
+
+    quadrant = work->control.rot.vy / 1024;
+    yaw = quadrant * 1024;
+    work->control.turn.vy = yaw;
+    direction += 4;
+    direction -= quadrant;
+    if (direction >= 4)
+    {
+        direction -= 4;
+    }
+
+    switch (direction)
+    {
+    case 0:
+        work->field_1B28 = yaw;
+        work->command = 1;
+        break;
+    case 1:
+        work->command = 2;
+        break;
+    case 2:
+        work->command = 4;
+        break;
+    case 3:
+        work->command = 3;
+        break;
+    }
+}
+int s08b_bunsin2_800CE8A0(Work *work)
+{
+    int n = ++work->field_19E0;
+    int idx;
+
+    if ((n + 1) % 6 == 0)
+    {
+        idx = (n + 1) / 6 - 1;
+    }
+    else
+    {
+        idx = (GV_Time + GM_PlayerPosition.vy) % 5;
+    }
+
+    work->target_pos = s08b_dword_800C34D0[idx];
+    work->target_addr = HZD_GetAddress(work->control.map->hzd, &work->target_pos, -1);
+
+    if (n % 6 == 0)
+    {
+        return 1;
+    }
+    return 0;
+}
 
 void s08b_bunsin2_800CE9BC(Work *work)
 {
@@ -3338,10 +3682,86 @@ int s08b_bunsin2_800CEA34(Work *work, int address)
     work->saved_addr = work->target_addr;
     return dist;
 }
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CEB40.s")
+void s08b_bunsin2_800CEB40(Work *work)
+{
+    HZD_ZON *zone;
+    int      index;
+    int      map;
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CECB4.s")
-int s08b_bunsin2_800CECB4(Work *work);
+    index = HZD_GetAddress(work->control.map->hzd, &work->control.mov, -1) & 0xFF;
+    map = (unsigned char)GM_PlayerAddress;
+
+    switch (index)
+    {
+    case 4:
+        index = (map == 11 || map == 12) ? 40 : 20;
+        break;
+    case 68:
+        index = (map == 60) ? 63 : 4;
+        break;
+    case 63:
+        index = (map == 15) ? 68 : 20;
+        break;
+    case 20:
+        index = (map == 16) ? 40 : 4;
+        break;
+    case 40:
+        index = (map == 25 || map == 29 || map == 37) ? 68 : 20;
+        break;
+    default:
+        index = 4;
+        break;
+    }
+
+    zone = &work->control.map->hzd->def->zones[index];
+    work->target_pos.vx = zone->x;
+    work->target_pos.vy = zone->y;
+    work->target_pos.vz = zone->z;
+    work->target_addr = (index << 8) | index;
+    work->saved_pos = work->target_pos;
+    work->saved_addr = work->target_addr;
+}
+
+int s08b_bunsin2_800CECB4(Work *work)
+{
+    SVECTOR  delta;
+    HZD_HDL *hzd;
+    HZD_ZON *zone;
+    int      address;
+    int      target;
+    int      reachable;
+    int      index;
+
+    hzd = work->control.map->hzd;
+    target = work->target_addr;
+    address = HZD_GetAddress(hzd, &work->control.mov, work->field_1978);
+    work->field_1978 = address;
+    reachable = HZD_ReachTo(hzd, address, work->field_197C);
+
+    if (target != work->field_1974 || reachable <= 0)
+    {
+        work->field_1974 = target;
+        if (HZD_ReachTo(hzd, address, target) < 2)
+        {
+            work->field_1980 = work->target_pos;
+            work->field_197C = target;
+            GV_SubVec3(&work->field_1980, &work->control.mov, &delta);
+            work->dir = GV_VecDir2(&delta);
+            return -1;
+        }
+
+        index = HZD_Navigate(hzd, address, target, &work->control.mov);
+        zone = &hzd->def->zones[index];
+        work->field_1980.vx = zone->x;
+        work->field_1980.vy = zone->y;
+        work->field_1980.vz = zone->z;
+        index &= 0xFF;
+        work->field_197C = index | (index << 8);
+    }
+
+    GV_SubVec3(&work->field_1980, &work->control.mov, &delta);
+    return GV_VecDir2(&delta);
+}
 
 int s08b_bunsin2_800CEE18(Work *work)
 {
@@ -3437,7 +3857,28 @@ void s08b_bunsin2_800CEFC0(NinjaRoute *routes, int val, short *out_count, short 
     *out_rem = val;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CEFF4.s")
+void s08b_bunsin2_800CEFF4(Work *work)
+{
+    int value;
+    int i;
+    int count;
+    int choice;
+
+    value = s08b_bunsin2_800CEF94(work->routes, work->route, work->route_point);
+    for (i = 0; i < 20; i++)
+    {
+        if (s08b_dword_800C3518[i].node == value)
+        {
+            count = 0;
+            while (s08b_dword_800C3518[i].next[count++] >= 0 && count < 3);
+            count--;
+            choice = (GV_Time + GV_RandU(8)) % count;
+            s08b_bunsin2_800CEFC0(work->routes, s08b_dword_800C3518[i].next[choice], &work->route, &work->route_point);
+            work->target_pos = work->routes[work->route].points[work->route_point];
+            break;
+        }
+    }
+}
 int s08b_bunsin2_800CF150(Work *work)
 {
     CONTROL *control = &work->control;
@@ -3980,8 +4421,83 @@ int s08b_bunsin2_800CFDE0(Work *work)
     return 0;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800CFE54.s")
-void s08b_bunsin2_800CFE54(Work *work);
+void s08b_bunsin2_800CFE54(Work *work)
+{
+    CONTROL *control;
+    int limit;
+
+    if (work->count3 < 12)
+    {
+        work->command = 7;
+    }
+
+    if (work->count3 >= 7 && work->count3 < 16)
+    {
+        work->flags |= NINJA_FLAG_CLOAK;
+    }
+
+    if (work->count3 == 10)
+    {
+        s08b_bunsin2_800CE398(work);
+        work->control.mov = work->target_pos;
+    }
+    else if (work->count3 == 11)
+    {
+        control = &work->control;
+        control->rot.vy = work->player_dir;
+        control->turn.vy = work->player_dir;
+    }
+
+    switch (GM_GameLevel)
+    {
+    case GM_LEVEL_NORMAL:
+        limit = 15;
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        limit = 15;
+        break;
+    default:
+        limit = 20;
+        break;
+    }
+
+    if (limit < work->count3)
+    {
+        if (work->field_19DC != 0)
+        {
+            work->think3 = 0x20;
+            work->field_19DC = 0;
+            work->count3 = 0;
+            return;
+        }
+
+        if (GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT))
+        {
+            work->think3 = 0x13;
+        }
+        else
+        {
+            work->think3 = 0x14;
+        }
+
+        if (GM_GameLevel > GM_LEVEL_EASY)
+        {
+            if (work->life < 41)
+            {
+                work->field_19DC = GV_Time % 2;
+                printf((char *)s08b_aDcountd_800E39B8, work->field_19DC);
+            }
+        }
+        else
+        {
+            work->field_19DC = 0;
+        }
+        work->count3 = 0;
+    }
+
+    work->count3++;
+}
 
 int s08b_bunsin2_800D0004(Work *work)
 {
@@ -4514,7 +5030,82 @@ void s08b_bunsin2_800D0B1C(Work *work)
     }
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800D0B4C.s")
+void s08b_bunsin2_800D0B4C(Work *work)
+{
+    int distance;
+    int threshold;
+
+    work->dir = work->player_dir;
+    distance = work->player_dist;
+
+    if (work->count3 == 0)
+    {
+        work->field_19E0 = 0;
+        work->field_1A0C = 0;
+    }
+
+    if (GM_Weapon != WP_None)
+    {
+        work->think3 = 0x20;
+        work->count3 = 0;
+        work->field_1A0C = 1;
+        return;
+    }
+
+    if (s08b_bunsin2_800CF354(work) != 0)
+    {
+        work->count3 = 0;
+        work->think_time = 0;
+        work->field_19B8 = 1;
+        return;
+    }
+
+    if (distance >= 0xFA1)
+    {
+        work->think2 = 2;
+        work->think3 = 8;
+        work->count3 = 0;
+        return;
+    }
+
+    if (distance < 0x3E8 && (!(GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT)) || !(GV_Time & 3)))
+    {
+        work->field_19E0++;
+    }
+
+    if (distance < 0x1F4 || work->field_19E0 >= 0x10)
+    {
+        work->think2 = 6;
+        work->think3 = 0xF;
+        work->count3 = 0;
+        return;
+    }
+
+    switch (GM_GameLevel)
+    {
+    case GM_LEVEL_NORMAL:
+        threshold = 15;
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        threshold = 2;
+        break;
+    default:
+        threshold = 30;
+        break;
+    }
+
+    if (threshold < work->count3)
+    {
+        work->think2 = 6;
+        work->think3 = distance < 0x3E8 ? 0xF : 0x10;
+        work->count3 = 0;
+        return;
+    }
+
+    work->command = 9;
+    work->count3++;
+}
 void s08b_bunsin2_800D0CD8(Work *work)
 {
     work->dir = work->player_dir;
