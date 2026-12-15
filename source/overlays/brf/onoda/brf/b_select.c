@@ -30,18 +30,38 @@ typedef struct
     short  arg7;
 } BrfCountParam;
 
+/* run-length compressed TIM image (brf_800C56C0, brf_800C5A68) */
+typedef struct
+{
+    unsigned char  field_0;
+    unsigned char  field_1;
+    unsigned short field_2;
+    unsigned short field_4;
+    unsigned short field_6;
+    unsigned short field_8;
+    unsigned short field_A;
+    unsigned short field_C;
+    unsigned short field_E;
+    unsigned short field_10;
+    unsigned short field_12;
+    unsigned short field_14[1];
+} BrfTim;
+
 typedef struct _Work
 {
     GV_ACT     actor;           /* 0x000 */
     DG_PRIM   *prim;            /* 0x020: polys */
     DG_PRIM   *prim2;           /* 0x024: polys2 */
-    char       pad_28[0x4];     /* 0x028 */
+    GV_PAD    *pad;             /* 0x028 */
     char       flags[44];       /* 0x02C: per-poly visibility of polys */
     char       flags2[9];       /* 0x058: per-poly visibility of polys2 */
-    char       pad_61[0xF];     /* 0x061 */
+    char       pad_61[0x3];     /* 0x061 */
+    int        field_64;        /* 0x064 */
+    int        field_68;        /* 0x068 */
+    int        field_6C;        /* 0x06C */
     int        state;           /* 0x070 */
     int        prev_state;      /* 0x074 */
-    char       pad_78[0x4];     /* 0x078 */
+    int        field_78;        /* 0x078 */
     int        field_7C;        /* 0x07C */
     int        viewed[16];      /* 0x080: 1 once the briefing item has been played */
     char       pad_C0[0xC];     /* 0x0C0 */
@@ -63,20 +83,24 @@ typedef struct _Work
     int        field_77C;       /* 0x77C: brf_800C33E4[index] */
     POLY_FT4   polys[44];       /* 0x780 */
     POLY_FT4   polys2[9];       /* 0xE60 */
-    char       pad_FC8[0xC];    /* 0xFC8 */
+    int        field_FC8;       /* 0xFC8 */
+    int        field_FCC;       /* 0xFCC */
+    int        field_FD0;       /* 0xFD0 */
     int        field_FD4;       /* 0xFD4 */
     int        field_FD8;       /* 0xFD8: state before the transition */
     int        field_FDC;       /* 0xFDC */
     int        field_FE0;       /* 0xFE0 */
-    char       pad_FE4[0x4];    /* 0xFE4 */
+    int        field_FE4;       /* 0xFE4 */
 } Work;
 
 void *NewBriefingGraph(int map, int n_textures, int *tex_ids, DG_TEX *textures, int index, int arg5, int n_images,
                        int *image_ids, DG_IMAGE **images);
 void *NewBriefingCount(int map, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7);
 
-/* used by brf_800C56C0 */
-char *brf_800C3218 = (char *)0x801CD000;
+/* TIM image buffer of brf_800C56C0, wraps around below MEM_BOTTOM */
+#define BRF_TIM_BUFFER ((char *)MEM_BOTTOM - 0x13000)
+
+char *brf_800C3218 = BRF_TIM_BUFFER;
 
 /* "sNNv.dbl": textures loaded into VRAM (brf_800C5350) */
 BrfResource brf_vram_files[19] = {
@@ -321,12 +345,292 @@ void brf_800C5584(Work *work, int id, int tp, int abr, RECT *img, RECT *pal, int
     tex->w = w - 1;
     tex->h = h - 1;
 }
-/* used by brf_800C5A68 */
-const char brf_dword_800E10A8[44] = "Cannot Alloc Expansion Memory! size = %d\n";
+int brf_800C56C0(Work *work, BrfTim *tim, int id)
+{
+    int width;
+    unsigned int height;
+    unsigned int flags;
+    int size;
+    unsigned char *buffer;
+    RECT *palette;
+    RECT *image;
+    unsigned short *src;
+    unsigned short *dst;
+    unsigned char *pixels;
+    unsigned short run_bits;
+    unsigned short color_bits;
+    unsigned short count;
+    unsigned short run_words;
+    unsigned int quotient;
+    unsigned int runs_per_word;
+    unsigned int colors_per_word;
+    unsigned int *runs;
+    unsigned int *colors;
+    unsigned int run_word;
+    unsigned int color_word;
+    unsigned int run_mask;
+    unsigned int color_mask;
+    unsigned int length;
+    unsigned int color;
+    int run_index;
+    int color_index;
+    int half;
+    unsigned char packed;
+    int i;
+    unsigned int j;
 
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C56C0.s")
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C5A68.s")
-void brf_800C56C0(Work *work, void *data, int cache_id);
+    flags = tim->field_8;
+    width = tim->field_4;
+    height = tim->field_6;
+    if (!(flags & 1))
+    {
+        width /= 2;
+    }
+    size = (width * height) + 0x210;
+    size = ((size / 4) + 1) * 4;
+    if (brf_800C3218 + size >= (char *)MEM_BOTTOM)
+    {
+        brf_800C3218 = BRF_TIM_BUFFER;
+    }
+    buffer = (unsigned char *)brf_800C3218;
+    brf_800C3218 += size;
+    src = tim->field_14;
+    palette = (RECT *) buffer;
+    palette->x = tim->field_E;
+    palette->y = tim->field_10;
+    palette->w = tim->field_2;
+    palette->h = 1;
+    image = (RECT *) (buffer + 0x208);
+    image->x = tim->field_A;
+    image->y = tim->field_C;
+    image->w = width / 2;
+    image->h = height;
+    dst = (unsigned short *) (palette + 1);
+    for (i = 0; i < palette->w; i++)
+    {
+        *(dst++) = *(src++);
+    }
+
+    if (tim->field_2 & 1)
+    {
+        src++;
+    }
+    run_bits = tim->field_1 & 15;
+    color_bits = tim->field_1 >> 4;
+    runs_per_word = 32 / ((unsigned char) run_bits);
+    count = tim->field_12;
+    quotient = count / runs_per_word;
+    if ((count % runs_per_word) == 0)
+    {
+        run_words = quotient;
+    }
+    else
+    {
+        run_words = quotient + 1;
+    }
+    colors_per_word = 32 / color_bits;
+    runs = (unsigned int *) src;
+    colors = runs + ((unsigned short) run_words);
+    run_index = runs_per_word;
+    color_index = colors_per_word;
+    pixels = (unsigned char *) (image + 1);
+    half = 0;
+    packed = 0;
+    run_word = 0;
+    color_word = 0;
+    for (i = 0; i < count; i++)
+    {
+        run_mask = 0xFFFFFFFFU >> (32 - run_bits);
+        color_mask = 0xFFFFFFFFU >> (32 - color_bits);
+        if (run_index == runs_per_word)
+        {
+            run_word = *(runs++);
+            run_index = 0;
+        }
+        length = (run_word >> (run_bits * run_index)) & run_mask;
+        run_index++;
+        if (color_index == colors_per_word)
+        {
+            color_word = *(colors++);
+            color_index = 0;
+        }
+        color = (color_word >> (color_bits * color_index)) & color_mask;
+        color_index++;
+        if (tim->field_0)
+        {
+            for (j = 0; j < (length + 1); j++)
+            {
+                *(pixels++) = color;
+            }
+        }
+        else
+        {
+            for (j = 0; j < (length + 1); j++)
+            {
+                if (half == 0)
+                {
+                    packed = color;
+                    half = 1;
+                }
+                else
+                {
+                    packed += color << 4;
+                    *(pixels++) = packed;
+                    half = 0;
+                }
+            }
+        }
+    }
+
+    LoadImage(palette, (unsigned long *) (palette + 1));
+    LoadImage(image, (unsigned long *) (image + 1));
+    if (id)
+    {
+        brf_800C5478(work, (unsigned short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w);
+    }
+    return 1;
+}
+int brf_800C5A68(Work *work, BrfTim *tim, int id)
+{
+    unsigned int width;
+    unsigned int height;
+    unsigned int flags;
+    unsigned int size;
+    unsigned char *buffer;
+    RECT *palette;
+    RECT *image;
+    unsigned short *src;
+    unsigned short *dst;
+    unsigned char *pixels;
+    unsigned short run_bits;
+    unsigned short color_bits;
+    unsigned short count;
+    unsigned short run_words;
+    unsigned int quotient;
+    unsigned int runs_per_word;
+    unsigned int colors_per_word;
+    unsigned int *runs;
+    unsigned int *colors;
+    unsigned int color_word;
+    unsigned int run_mask;
+    unsigned int color_mask;
+    unsigned int length;
+    unsigned int color;
+    int run_index;
+    int color_index;
+    int half;
+    unsigned char packed;
+    int i;
+    unsigned int j;
+
+    flags = tim->field_8;
+    width = tim->field_4;
+    height = tim->field_6;
+    if (!(flags & 1))
+    {
+        width /= 2;
+    }
+    size = (width * height) + 0x210;
+    buffer = GV_Malloc(size);
+    if (!buffer)
+    {
+        printf("Cannot Alloc Expansion Memory! size = %d\n", size);
+        return 0;
+    }
+    src = tim->field_14;
+    palette = (RECT *) buffer;
+    palette->x = tim->field_E;
+    palette->y = tim->field_10;
+    palette->w = tim->field_2;
+    palette->h = 1;
+    image = (RECT *) (buffer + 0x208);
+    image->x = tim->field_A;
+    image->y = tim->field_C;
+    image->w = width / 2;
+    image->h = height;
+    dst = (unsigned short *) (palette + 1);
+    for (i = 0; i < palette->w; i++)
+    {
+        *(dst++) = *(src++);
+    }
+
+    if (tim->field_2 & 1)
+    {
+        src++;
+    }
+    run_bits = tim->field_1 & 15;
+    color_bits = tim->field_1 >> 4;
+    runs_per_word = 32 / ((unsigned char) run_bits);
+    count = tim->field_12;
+    quotient = count / runs_per_word;
+    if (count % runs_per_word)
+    {
+        run_words = quotient + 1;
+    }
+    else
+    {
+        run_words = quotient;
+    }
+    colors_per_word = 32 / color_bits;
+    runs = (unsigned int *) src;
+    colors = runs + ((unsigned short) run_words);
+    run_index = runs_per_word;
+    color_index = colors_per_word;
+    pixels = (unsigned char *) (image + 1);
+    half = 0;
+    packed = 0;
+    size = 0;
+    color_word = 0;
+    for (i = 0; i < count; i++)
+    {
+        run_mask = 0xFFFFFFFFU >> (32 - run_bits);
+        color_mask = 0xFFFFFFFFU >> (32 - color_bits);
+        if (run_index == runs_per_word)
+        {
+            size = *(runs++);
+            run_index = 0;
+        }
+        length = (size >> (run_bits * run_index)) & run_mask;
+        run_index++;
+        if (color_index == colors_per_word)
+        {
+            color_word = *(colors++);
+            color_index = 0;
+        }
+        color = (color_word >> (color_bits * color_index)) & color_mask;
+        color_index++;
+        if (tim->field_0)
+        {
+            for (j = 0; j < (length + 1); j++)
+            {
+                *(pixels++) = color;
+            }
+        }
+        else
+        {
+            for (j = 0; j < (length + 1); j++)
+            {
+                if (half == 0)
+                {
+                    packed = color;
+                    half = 1;
+                }
+                else
+                {
+                    packed += color << 4;
+                    *(pixels++) = packed;
+                    half = 0;
+                }
+            }
+        }
+    }
+
+    if (id)
+    {
+        brf_800C5584(work, (unsigned short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w, (DG_IMAGE *)buffer);
+    }
+    return 1;
+}
 
 void brf_800C5DE4(Work *work)
 {
@@ -353,14 +657,13 @@ void brf_800C5DE4(Work *work)
         p += (4 - ((int)p & 3)) & 3;
         n = *(int *)p;
         p += 4;
-        brf_800C56C0(work, p, GV_CacheID3(work->name));
+        brf_800C56C0(work, (BrfTim *)p, GV_CacheID3(work->name));
         count--;
         n++;
         p += n;
     } while (count > 0);
     printf("Briefing Texture VRAM Set_Finish!\n");
 }
-void brf_800C5A68(Work *work, void *data, int cache_id);
 
 void brf_800C5EAC(Work *work)
 {
@@ -387,7 +690,7 @@ void brf_800C5EAC(Work *work)
         p += (4 - ((int)p & 3)) & 3;
         n = *(int *)p;
         p += 4;
-        brf_800C5A68(work, p, GV_CacheID3(work->name));
+        brf_800C5A68(work, (BrfTim *)p, GV_CacheID3(work->name));
         count--;
         n++;
         p += n;
@@ -514,7 +817,57 @@ void brf_800C6228(Work *work, int a1, int a2)
     work->index = a1;
     GM_SetSound(SNG_FOUTS_S, 0);
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C62B0.s")
+void brf_800C62B0(Work *work, int x, int y, int w, int h, int color, int mode)
+{
+    POLY_FT4 *polys;
+    int       i;
+
+    polys = work->polys2;
+    for (i = 0; i < 9; i++)
+    {
+        work->flags2[i] = 2;
+        setRGB0(&polys[i], color, color, color);
+    }
+
+    if (mode == 0)
+    {
+        setXY4(&polys[0], x - 8, y - 8, x, y - 8, x - 8, y, x, y);
+        setXY4(&polys[1], x + w, y - 8, x + w + 8, y - 8, x + w, y, x + w + 8, y);
+        setXY4(&polys[2], x - 8, y + h, x, y + h, x - 8, y + h + 8, x, y + h + 8);
+        setXY4(&polys[3], x + w, y + h, x + w + 8, y + h, x + w, y + h + 8, x + w + 8, y + h + 8);
+        setXY4(&polys[4], x, y - 8, x + w, y - 8, x, y, x + w, y);
+        setXY4(&polys[5], x, y + h, x + w, y + h, x, y + h + 8, x + w, y + h + 8);
+        setXY4(&polys[6], x - 8, y, x, y, x - 8, y + h, x, y + h);
+        setXY4(&polys[7], x + w, y, x + w + 8, y, x + w, y + h, x + w + 8, y + h);
+        setXY4(&polys[8], x, y, x + w, y, x, y + h, x + w, y + h);
+        return;
+    }
+
+    if (mode == 1)
+    {
+        setXY4(&polys[0], x - 6, y - 6, x + 2, y - 6, x - 6, y + 2, x + 2, y + 2);
+        setXY4(&polys[1], x + w - 2, y - 6, x + w + 6, y - 6, x + w - 2, y + 2, x + w + 6, y + 2);
+        setXY4(&polys[2], x - 6, y + h - 2, x + 2, y + h - 2, x - 6, y + h + 6, x + 2, y + h + 6);
+        setXY4(&polys[3], x + w - 2, y + h - 2, x + w + 6, y + h - 2, x + w - 2, y + h + 6, x + w + 6, y + h + 6);
+        setXY4(&polys[4], x + 2, y - 6, x + w - 2, y - 6, x + 2, y + 2, x + w - 2, y + 2);
+        setXY4(&polys[5], x + 2, y + h - 2, x + w - 2, y + h - 2, x + 2, y + h + 6, x + w - 2, y + h + 6);
+        setXY4(&polys[6], x - 6, y + 2, x + 2, y + 2, x - 6, y + h - 2, x + 2, y + h - 2);
+        setXY4(&polys[7], x + w - 2, y + 2, x + w + 6, y + 2, x + w - 2, y + h - 2, x + w + 6, y + h - 2);
+        setXY4(&polys[8], x + 2, y + 2, x + w - 2, y + 2, x + 2, y + h - 2, x + w - 2, y + h - 2);
+    }
+    else if (mode == 2)
+    {
+        setXY4(&polys[0], x - 4, y - 4, x + 4, y - 4, x - 4, y + 4, x + 4, y + 4);
+        setXY4(&polys[1], x + w - 4, y - 4, x + w + 4, y - 4, x + w - 4, y + 4, x + w + 4, y + 4);
+        setXY4(&polys[2], x - 4, y + h - 4, x + 4, y + h - 4, x - 4, y + h + 4, x + 4, y + h + 4);
+        setXY4(&polys[3], x + w - 4, y + h - 4, x + w + 4, y + h - 4, x + w - 4, y + h + 4, x + w + 4, y + h + 4);
+        setXY4(&polys[4], x + 4, y - 4, x + w - 4, y - 4, x + 4, y + 4, x + w - 4, y + 4);
+        setXY4(&polys[5], x + 4, y + h - 4, x + w - 4, y + h - 4, x + 4, y + h + 4, x + w - 4, y + h + 4);
+        setXY4(&polys[6], x - 4, y + 4, x + 4, y + 4, x - 4, y + h - 4, x + 4, y + h - 4);
+        setXY4(&polys[7], x + w - 4, y + 4, x + w + 4, y + 4, x + w - 4, y + h - 4, x + w + 4, y + h - 4);
+        setXY4(&polys[8], x + 4, y + 4, x + w - 4, y + 4, x + 4, y + h - 4, x + w - 4, y + h - 4);
+    }
+}
 void brf_800C65C8(Work *work)
 {
     int i = 8;
@@ -1024,21 +1377,6 @@ const int brf_jt_800E1184[11] __attribute__((aligned(8))) = {
     0x800C7648, 0x800C7878, 0x800C7878, 0x800C7878, 0x800C7648, 0x800C7648,
     0x800C7708, 0x800C7708, 0x800C7708, 0x800C7708, 0x800C7708,
 };
-/* jump table of brf_800C7B94 */
-const int brf_jt_800E11B4[9] __attribute__((aligned(8))) = {
-    0x800C7D58, 0x800C7D64, 0x800C7EC4, 0x800C7DA4, 0x800C7DF0, 0x800C7E0C,
-    0x800C7E5C, 0x800C7E78, 0x800C7EC4,
-};
-/* jump table of brf_800C829C */
-const int brf_jt_800E11DC[38] __attribute__((aligned(8))) = {
-    0x800C8314, 0x800C8338, 0x800C8358, 0x800C83E8, 0x800C8748, 0x800C8794,
-    0x800C8810, 0x800C888C, 0x800C8910, 0x800C895C, 0x800C89CC, 0x800C8A2C,
-    0x800C8AA8, 0x800C8B20, 0x800C8BD0, 0x800C8C48, 0x800C8CC4, 0x800C8D24,
-    0x800C8D9C, 0x800C8E30, 0x800C8EA8, 0x800C8F20, 0x800C8FD0, 0x800C9038,
-    0x800C90E8, 0x800C847C, 0x800C918C, 0x800C91B4, 0x800C924C, 0x800C9404,
-    0x800C9278, 0x800C92A4, 0x800C92CC, 0x800C93F0, 0x800C9340, 0x800C9374,
-    0x800C93F0, 0x800C9314,
-};
 #pragma INCLUDE_ASM("asm/overlays/brf/brf_800C75F0.s")
 void brf_800C62B0(Work *work, int x, int y, int w, int h, int a5, int a6);
 
@@ -1058,7 +1396,108 @@ void brf_800C7B28(Work *work, int arg)
     y3 = p[idx].y3;
     brf_800C62B0(work, x0, y0, x3 - x0, y3 - y0, 0x80, 1);
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C7B94.s")
+void brf_800C7B94(Work *work)
+{
+    POLY_FT4 *from, *to;
+    int x0, y0, w0, h0;
+    int x1, y1, w1, h1;
+    int dx, dy, dw, dh;
+    int x, y, w, h;
+
+    from = &work->polys[work->field_FD8];
+    to = &work->polys[work->field_FDC];
+    x0 = from->x0;
+    x1 = to->x0;
+    dx = (x1 - x0) * work->time / work->field_FE0;
+    y0 = from->y0;
+    y1 = to->y0;
+    dy = (y1 - y0) * work->time / work->field_FE0;
+    w0 = from->x3 - x0;
+    w1 = to->x3 - x1;
+    dw = (w1 - w0) * work->time / work->field_FE0;
+    h0 = from->y3 - y0;
+    h1 = to->y3 - y1;
+    dh = (h1 - h0) * work->time / work->field_FE0;
+    x = x0 + dx;
+    y = y0 + dy;
+    w = w0 + dw;
+    h = h0 + dh;
+
+    switch (work->field_FD4)
+    {
+    case 1:
+        brf_800C62B0(work, x, y, w, h, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 0;
+        }
+        break;
+    case 2:
+        brf_800C62B0(work, x, y0, w, h0, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 3;
+            work->time = 0;
+            work->field_FE0 = 3;
+        }
+        break;
+    case 3:
+        brf_800C62B0(work, x1, y, w1, h, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 0;
+        }
+        break;
+    case 4:
+        brf_800C62B0(work, x0, y, w0, h, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 5;
+            work->time = 0;
+            work->field_FE0 = 3;
+        }
+        break;
+    case 5:
+        brf_800C62B0(work, x, y1, w, h1, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 0;
+        }
+        break;
+    case 6:
+        brf_800C62B0(work, x0, y, w0, h, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 7;
+            work->time = 0;
+            work->field_FE0 = 1;
+        }
+        break;
+    case 7:
+        brf_800C62B0(work, x, y1, w, h1, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 0;
+        }
+        break;
+    case 8:
+        brf_800C62B0(work, x, y0, w, h0, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 9;
+            work->time = 0;
+            work->field_FE0 = 2;
+        }
+        break;
+    case 9:
+        brf_800C62B0(work, x1, y, w1, h, 0x80, 1);
+        if (work->time >= work->field_FE0)
+        {
+            work->field_FD4 = 0;
+        }
+        break;
+    }
+}
 void brf_800C7F20(Work *work)
 {
     work->flags[9] = 0;
@@ -1234,7 +1673,973 @@ void brf_800C81D8(Work *work)
     brf_800C65C8(work);
     work->time = 0;
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C829C.s")
+
+void brf_800C6E88(Work *work, int tick);
+void brf_800C75F0(Work *work, int first, int last);
+
+void brf_800C829C(Work *work)
+{
+    GCL_ARGS args0, args1, args2;
+    long values0[2], values1[8], values2[8];
+    int frame, press, i, x, shade;
+    int red, green, blue;
+    POLY_FT4 *poly;
+
+    frame = work->time;
+    args0.argc = 2;
+    args0.argv = values0;
+    args1.argc = 8;
+    args1.argv = values1;
+    args2.argc = 8;
+    args2.argv = values2;
+    press = work->pad->press;
+    poly = work->polys;
+    switch (work->state)
+    {
+    case 0:
+        brf_800C6228(work, 16, 1);
+        brf_800C65E8(work);
+        work->prev_state = 5;
+        break;
+    case 1:
+        if (work->time >= 30)
+        {
+            work->time = 0;
+            work->state = 2;
+            brf_800C5230(work);
+        }
+        break;
+    case 2:
+        if (work->time < work->field_77C)
+        {
+            if ((press & 0x40) && work->time >= 50)
+            {
+                work->state = 30;
+                work->time = 0;
+                work->field_78 = 1;
+                GM_StreamPlayStop();
+            }
+        }
+        else
+        {
+            work->state = 25;
+            work->field_78 = 1;
+            work->time = 0;
+            GM_SetSound(0x01000001, 0);
+            brf_800C6634(work);
+            GM_StreamPlayStop();
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+        }
+        break;
+    case 3:
+        if (work->time >= 50)
+        {
+            values0[0] = work->field_78;
+            values0[1] = work->field_7C;
+            for (i = 0; i < 8; i++)
+            {
+                values1[i] = work->viewed[i];
+            }
+            for (i = 0; i < 8; i++)
+            {
+                values2[i] = work->viewed[i + 8];
+            }
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+            GCL_ExecProc(work->field_FCC, &args1);
+            GCL_ExecProc(work->field_FD0, &args2);
+            GCL_ExecProc(work->field_FC8, &args0);
+            GV_DestroyActor(&work->actor);
+        }
+        break;
+    case 25:
+        if (!work->field_FE4)
+        {
+            if (frame < 9)
+            {
+                i = 170 - frame * 30;
+                work->flags[2] = 1;
+                work->flags[3] = 1;
+                setXY4(&poly[2], i, -12, i + 140, -12, i, 0, i + 140, 0);
+                setRGB0(&poly[2], 70, 80, 75);
+                i = frame * 30 - 310;
+                setXY4(&poly[3], i, -12, i + 140, -12, i, 0, i + 140, 0);
+                setRGB0(&poly[3], 70, 80, 75);
+                if (frame == 1)
+                {
+                    GM_SeSet2(0, 63, 125);
+                }
+            }
+            else if (frame < 13)
+            {
+                break;
+            }
+            else if (frame < 17)
+            {
+                shade = (frame - 12) * 32;
+                brf_800C62B0(work, -70, -12, 140, 12, shade, 0);
+            }
+            else if (frame < 25)
+            {
+                shade = 128;
+                brf_800C62B0(work, -70, -12, 140, 12, shade, 0);
+            }
+            else if (frame < 29)
+            {
+                shade = 128 - (frame - 24) * 32;
+                brf_800C62B0(work, -70, -12, 140, 12, shade, 0);
+            }
+            else if (frame < 64)
+            {
+                brf_800C69FC(work, 28, 44);
+                brf_800C6AD0(work, 28, 31);
+                brf_800C6B54(work, 31, 34);
+                brf_800C6C00(work, 35, 37);
+                brf_800C6C74(work, 36, 39);
+                brf_800C6D04(work, 37, 41);
+                brf_800C6D7C(work, 38, 43);
+                brf_800C6E14(work, 39, 46);
+                brf_800C6E88(work, 48);
+                brf_800C731C(work, 49, 55);
+                brf_800C7488(work, 49, 55);
+                brf_800C75F0(work, 56, 62);
+                brf_800C7B28(work, 63);
+            }
+            else
+            {
+                work->field_FE4 = 1;
+                work->time = 0;
+                work->state = work->prev_state;
+                brf_800C6620(work);
+            }
+        }
+        else if (frame < 17)
+        {
+            work->flags[0] = 3;
+            work->flags[1] = 3;
+            work->flags[2] = 1;
+            work->flags[3] = 1;
+            work->flags[4] = 1;
+            work->flags[5] = 1;
+            work->flags[6] = 1;
+            work->flags[7] = 1;
+            work->flags[8] = 1;
+            work->flags[43] = 3;
+            brf_800C6E88(work, 1);
+            brf_800C731C(work, 2, 8);
+            brf_800C7488(work, 2, 8);
+            brf_800C75F0(work, 9, 15);
+            brf_800C7B28(work, 16);
+        }
+        else
+        {
+            work->time = 0;
+            work->state = work->prev_state;
+            brf_800C6620(work);
+        }
+        break;
+    case 4:
+        if (!work->field_FD4)
+        {
+            if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 5, 1);
+                brf_800C80C8(work);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 16, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 5:
+        if (!work->field_FD4)
+        {
+            if (press & 0x2000)
+            {
+                brf_800C68EC(work, 2, work->field_64, 3);
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 4, 1);
+                brf_800C80A8(work);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 6, 1);
+                brf_800C8128(work);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 6:
+        if (!work->field_FD4)
+        {
+            if (press & 0x2000)
+            {
+                brf_800C68EC(work, 2, work->field_68, 3);
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 5, 1);
+                brf_800C8154(work);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 7, 1);
+                brf_800C8180(work);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 7:
+        if (!work->field_FD4)
+        {
+            if (press & 0x2000)
+            {
+                brf_800C68EC(work, 2, work->field_6C, 3);
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 6, 1);
+                brf_800C81AC(work);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 8, 3);
+                brf_800C80E8(work);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 8:
+        if (!work->field_FD4)
+        {
+            if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 7, 3);
+                brf_800C8108(work);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C81D8(work);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 9:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 5, 3);
+                work->field_64 = 9;
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[0] == 1)
+                {
+                    brf_800C68EC(work, 6, 10, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 0, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 10:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 5, 3);
+                work->field_64 = 10;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 9, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 1, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 11:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 6, 3);
+                work->field_68 = 11;
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[2] == 1)
+                {
+                    brf_800C68EC(work, 6, 12, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 13, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 2, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 12:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 6, 3);
+                work->field_68 = 12;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 11, 1);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 8, 13, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 3, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 13:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 6, 3);
+                work->field_68 = 13;
+            }
+            else if (press & 0x1000)
+            {
+                if (work->viewed[2] == 1)
+                {
+                    brf_800C68EC(work, 6, 12, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 11, 2);
+                }
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[4] == 1)
+                {
+                    brf_800C68EC(work, 6, 14, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 15, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 4, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 14:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 6, 3);
+                work->field_68 = 14;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 13, 1);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 8, 15, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 5, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 15:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 6, 3);
+                work->field_68 = 15;
+            }
+            else if (press & 0x1000)
+            {
+                if (work->viewed[4] == 1)
+                {
+                    brf_800C68EC(work, 6, 14, 1);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 13, 1);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 6, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 16:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 16;
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 17, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 7, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 17:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 17;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 16, 1);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 20, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 8, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 18:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 18;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 20, 2);
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[9] == 1)
+                {
+                    brf_800C68EC(work, 6, 19, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 21, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 9, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 19:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 19;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 18, 2);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 8, 21, 2);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 10, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 20:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 20;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 1, 17, 1);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 1, 18, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 11, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 21:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 21;
+            }
+            else if (press & 0x1000)
+            {
+                if (work->viewed[9] == 1)
+                {
+                    brf_800C68EC(work, 8, 19, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 18, 2);
+                }
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[12] == 1)
+                {
+                    brf_800C68EC(work, 6, 22, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 23, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 12, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 22:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 22;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 21, 1);
+            }
+            else if (press & 0x4000)
+            {
+                brf_800C68EC(work, 8, 23, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 13, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 23:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 23;
+            }
+            else if (press & 0x1000)
+            {
+                if (work->viewed[12] == 1)
+                {
+                    brf_800C68EC(work, 8, 22, 2);
+                }
+                else
+                {
+                    brf_800C68EC(work, 1, 21, 2);
+                }
+            }
+            else if (press & 0x4000)
+            {
+                if (work->viewed[14] == 1)
+                {
+                    brf_800C68EC(work, 6, 24, 2);
+                }
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 14, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 24:
+        if (!work->field_FD4)
+        {
+            if (press & 0x8000)
+            {
+                brf_800C68EC(work, 4, 7, 3);
+                work->field_6C = 24;
+            }
+            else if (press & 0x1000)
+            {
+                brf_800C68EC(work, 8, 23, 1);
+            }
+            else if (press & 0x20)
+            {
+                brf_800C6228(work, 15, 26);
+            }
+            else if (press & 0x40)
+            {
+                brf_800C81D8(work);
+            }
+        }
+        else
+        {
+            brf_800C7B94(work);
+        }
+        break;
+    case 26:
+        if (work->time >= 30)
+        {
+            work->time = 0;
+            brf_800C65E8(work);
+            work->state = 27;
+            brf_800C5230(work);
+        }
+        break;
+    case 27:
+        if (work->time < work->field_77C)
+        {
+            if ((press & 0x40) && work->time >= 50 &&
+                work->time <= work->field_77C - 100)
+            {
+                work->state = 30;
+                work->time = 0;
+                GM_StreamPlayStop();
+            }
+        }
+        else
+        {
+            work->state = 28;
+            work->time = 0;
+            if (work->index != 16)
+            {
+                work->field_D4 = 1;
+            }
+            GM_StreamPlayStop();
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+            work->viewed[work->index] = 1;
+            work->index = 0;
+        }
+        break;
+    case 28:
+        work->time = 0;
+        work->state = 25;
+        GM_SetSound(0x01000001, 0);
+        brf_800C6634(work);
+        break;
+    case 30:
+        if (work->time >= 100)
+        {
+            work->state = 28;
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+        }
+        break;
+    case 31:
+        if (work->time >= 30)
+        {
+            work->time = 0;
+            brf_800C65E8(work);
+            work->state = 32;
+            brf_800C5230(work);
+        }
+        break;
+    case 32:
+        if (work->time < work->field_77C)
+        {
+            if ((press & 0x40) && work->time >= 50 &&
+                work->time <= work->field_77C - 100)
+            {
+                work->state = 37;
+                work->time = 0;
+                GM_StreamPlayStop();
+            }
+        }
+        else
+        {
+            work->state = 33;
+            work->time = 0;
+            work->field_D4 = 1;
+            GM_StreamPlayStop();
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+        }
+        break;
+    case 37:
+        if (work->time >= 100)
+        {
+            work->state = 33;
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+        }
+        break;
+    case 34:
+        if (work->time >= 30)
+        {
+            work->time = 0;
+            brf_800C65E8(work);
+            work->state = 35;
+            brf_800C5230(work);
+        }
+        break;
+    case 35:
+        if (work->time < work->field_77C)
+        {
+            if ((press & 0x40) && work->time >= 50 &&
+                work->time <= work->field_77C - 100)
+            {
+                work->state = 37;
+                work->time = 0;
+                GM_StreamPlayStop();
+            }
+        }
+        else
+        {
+            work->state = 36;
+            work->time = 0;
+            work->field_D4 = 1;
+            work->field_7C = 1;
+            GM_StreamPlayStop();
+            GV_DestroyActor(work->graph);
+            GV_DestroyActor(work->count);
+        }
+        break;
+    case 33:
+    case 36:
+        work->time = 16;
+        work->state = 29;
+        break;
+    case 29:
+        if (work->time < 17)
+        {
+            for (i = 0; i < 44; i++)
+            {
+                x = 16 - work->time;
+                shade = 17 - work->time;
+                red = poly[i].r0 * x / shade;
+                green = poly[i].g0 * x / shade;
+                blue = poly[i].b0 * x / shade;
+                poly[i].r0 = red;
+                poly[i].g0 = green;
+                poly[i].b0 = blue;
+            }
+        }
+        else
+        {
+            values0[0] = work->field_78;
+            values0[1] = work->field_7C;
+            for (i = 0; i < 8; i++)
+            {
+                values1[i] = work->viewed[i];
+            }
+            for (i = 0; i < 8; i++)
+            {
+                values2[i] = work->viewed[i + 8];
+            }
+            GCL_ExecProc(work->field_FCC, &args1);
+            GCL_ExecProc(work->field_FD0, &args2);
+            GCL_ExecProc(work->field_FC8, &args0);
+            GV_DestroyActor(&work->actor);
+        }
+        break;
+    }
+}
 void brf_800C95B4(Work *work)
 {
     POLY_FT4 *src;
@@ -1324,18 +2729,18 @@ const char brf_dword_800E1398[8] = "cur_l";
 const char brf_dword_800E13A0[8] = "cur_r";
 const char brf_dword_800E13A8[8] = "cur_c";
 
-void brf_800C97CC(int prim, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe)
+void brf_800C97CC(Work *work, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe)
 {
     setPolyFT4(poly);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setXY4(poly, xl, yt, xr, yt, xl, yb, xr, yb);
     SetSemiTrans(poly, abe);
 }
-void brf_800C983C(int prim, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe, int orient)
+void brf_800C983C(Work *work, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe, int orient)
 {
     DG_TEX *tex;
 
-    brf_800C97CC(prim, poly, xl, yt, xr, yb, abe);
+    brf_800C97CC(work, poly, xl, yt, xr, yb, abe);
     tex = DG_GetTexture(tex_id);
 
     if (orient == 0)
@@ -1395,7 +2800,333 @@ void brf_800C983C(int prim, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr, 
     poly->clut = tex->clut;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C99C0.s")
+int brf_800C99C0(Work *work, int where)
+{
+    int i;
+    POLY_FT4 *poly;
+
+    GM_CurrentMap = where;
+    work->pad = &GV_PadData[2];
+    work->map = where;
+    if (GCL_GetOption('v'))
+    {
+        for (i = 0; i < 19; i++)
+        {
+            work->vox[i] = GCL_StrToInt(GCL_NextStr());
+        }
+    }
+    if (GCL_GetOption('l'))
+    {
+        work->field_78 = GCL_StrToInt(GCL_NextStr());
+        work->field_D4 = work->field_78;
+    }
+    if (GCL_GetOption('z'))
+    {
+        work->field_7C = GCL_StrToInt(GCL_NextStr());
+    }
+    if (GCL_GetOption('f'))
+    {
+        for (i = 0; i < 16; i++)
+        {
+            work->viewed[i] = GCL_StrToInt(GCL_NextStr());
+        }
+    }
+    if (GCL_GetOption('g'))
+    {
+        work->field_FCC = GCL_StrToInt(GCL_NextStr());
+    }
+    if (GCL_GetOption('h'))
+    {
+        work->field_FD0 = GCL_StrToInt(GCL_NextStr());
+    }
+    if (GCL_GetOption('e'))
+    {
+        work->field_FC8 = GCL_StrToInt(GCL_NextStr());
+    }
+    else
+    {
+        work->field_FC8 = -1;
+    }
+    work->prim = GM_MakePrim(0x812, 44, 0, 0);
+    work->prim2 = GM_MakePrim(0x812, 9, 0, 0);
+    poly = work->polys;
+    i = 0;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E127C), poly, 0, 0, 0, 0, 0, 0);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1288), poly, 0, 0, 0, 0, 0, 0);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1294), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 70, 80, 75);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1294), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 70, 80, 75);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E129C), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 70, 80, 75);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12A4), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12AC), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12B4), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12BC), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12C4), poly, 0, 0, 0, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12CC), poly, 46, 0, 130, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12D4), poly, 26, -47, 86, -34, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12DC), poly, 46, 0, 118, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12E4), poly, 26, -27, 114, -14, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12EC), poly, 46, 0, 82, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12F4), poly, 26, -7, 86, 6, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E12FC), poly, 26, -67, 54, -54, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1304), poly, 26, -47, 62, -34, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E130C), poly, 26, -7, 122, 6, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1314), poly, 46, 0, 110, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E131C), poly, 26, -27, 122, -14, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1324), poly, 26, 13, 114, 26, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E132C), poly, 46, 0, 134, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1334), poly, 26, 33, 130, 46, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E133C), poly, 46, 0, 146, 0, 1, 0);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    setRGB0(poly, 120, 190, 155);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E135C), poly, 0, 0, 0, 0, 0, 0);
+    poly++;
+    work->flags[i] = 0;
+    i++;
+    poly = work->polys2;
+    i = 0;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1368), poly, 0, 0, 0, 0, 1, 0);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1370), poly, 0, 0, 0, 0, 1, 0);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1378), poly, 0, 0, 0, 0, 1, 0);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1380), poly, 0, 0, 0, 0, 1, 0);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1388), poly, 0, 0, 0, 0, 1, 2);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1390), poly, 0, 0, 0, 0, 1, 2);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E1398), poly, 0, 0, 0, 0, 1, 1);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E13A0), poly, 0, 0, 0, 0, 1, 1);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    brf_800C983C(work, GV_StrCode(brf_dword_800E13A8), poly, 0, 0, 0, 0, 1, 3);
+    poly++;
+    work->flags2[i] = 0;
+    i++;
+    work->field_64 = i;
+    work->field_68 = 11;
+    work->field_6C = 16;
+    work->index = 0;
+    if (work->field_78)
+    {
+        work->state = 25;
+        brf_800C6634(work);
+    }
+    else
+    {
+        work->state = 0;
+    }
+    work->prev_state = 5;
+    work->time = 0;
+    work->field_FE4 = 0;
+    brf_800C6620(work);
+    brf_800C5F74(work);
+    GM_SetSound(0xFF000007, 0);
+    return 0;
+}
 int brf_800C99C0(Work *work, int where); // GetResources
 
 void *NewBriefingSelect(int name, int where)
