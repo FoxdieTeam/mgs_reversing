@@ -31,13 +31,10 @@ typedef struct _CheckWork {
 
 #define POCKET_SAVE_TAIL ((int *)( pocket_image + rank_dword_800C3330 - 0x80 ))
 
-const char rank_dword_800E03BC[] = "id::%d\n";
-
-/*---------------------------------------------------------------------------*/
-
 extern GV_PAD *GM_CurrentPadData;
 
 extern unsigned char pocket_image[];
+extern unsigned char rank_dword_800CB334[];
 
 extern char  rank_dword_800C3260[];
 extern char  rank_dword_800C326C[];
@@ -91,7 +88,128 @@ extern RECT   rank_dword_800C3304;
 
 /*---------------------------------------------------------------------------*/
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CBD14.s")
+void rank_800CC19C( char *dst );
+
+void rank_800CBD14( unsigned char arg0, unsigned char arg1, unsigned char *name )
+{
+    int           *p;
+    int           *base;
+    int            i;
+    int            j;
+    int            w;
+    int            lo;
+    int            cnt;
+    unsigned char  c;
+
+    w = 0;
+    p = POCKET_SAVE_TAIL - 96;
+    for ( i = 0; i < 128; i++ )
+    {
+        *p++ = w;
+    }
+
+    p = POCKET_SAVE_TAIL - 96;
+    for ( i = 0; i < 64; i++ )
+    {
+        w = 0;
+        for ( j = 0; j < 4; j++ )
+        {
+            w <<= 8;
+            w |= rank_dword_800CB334[ i * 4 + 3 - j ];
+        }
+        *p++ = w;
+    }
+
+    cnt = 0;
+    for ( i = 0; i < 8; i++ )
+    {
+        c = name[ i ];
+        if ( c >= 'A' && c <= 'Z' )
+        {
+            name[ i ] = c - 0x21;
+        }
+        else if ( c >= '0' && c <= '9' )
+        {
+            cnt++;
+            name[ i ] = c - '0';
+        }
+        else if ( c == '!' )
+        {
+            name[ i ] = 0x3A;
+        }
+        else if ( c == '?' )
+        {
+            name[ i ] = 0x3B;
+        }
+        else if ( c == ':' )
+        {
+            name[ i ] = 0x0F;
+        }
+        else if ( c == '[' )
+        {
+            name[ i ] = 0x3D;
+        }
+        else if ( c == ']' )
+        {
+            name[ i ] = 0x3E;
+        }
+        else
+        {
+            name[ i ] = 0x1F;
+        }
+        name[ i ] &= 0x3F;
+    }
+
+    if ( cnt == 8 )
+    {
+        rank_dword_800E196C = 0;
+        for ( i = 0; i < 8; i++ )
+        {
+            rank_dword_800E196C = rank_dword_800E196C * 10 + name[ i ];
+        }
+        printf( "id::%d\n", rank_dword_800E196C );
+    }
+
+    lo = ( arg0 << 6 ) | arg1;
+    w = name[ 4 ] | 0x80;
+    w <<= 6;
+    w |= name[ 3 ];
+    w <<= 6;
+    w |= name[ 2 ];
+    w <<= 6;
+    w |= name[ 1 ];
+    w <<= 6;
+    w |= name[ 0 ];
+    lo <<= 6;
+    lo |= name[ 7 ];
+    lo <<= 6;
+    lo |= name[ 6 ];
+    lo <<= 6;
+    lo |= name[ 5 ];
+
+    base = POCKET_SAVE_TAIL;
+    *( base - 30 ) = 0x00093A80;
+    *( base - 26 ) = 0x00093A80;
+    *( base - 25 ) = 0;
+    *( base - 28 ) = w;
+    *( base - 27 ) = lo;
+    p = base;
+    *( p + 1 ) = w;
+    *( p + 2 ) = lo;
+    p -= 4;
+
+    rank_800CC19C( rank_dword_800C3260 );
+    for ( i = 0; i < 4; i++ )
+    {
+        w = 0;
+        for ( j = 0; j < 4; j++ )
+        {
+            w <<= 8;
+            w |= ( (unsigned char *)rank_dword_800C3260 )[ i * 4 + 3 - j ];
+        }
+        *p++ = w;
+    }
+}
 
 void rank_800CC014( int port )
 {
