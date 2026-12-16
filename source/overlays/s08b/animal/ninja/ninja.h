@@ -181,7 +181,7 @@ extern SVECTOR s08b_dword_800C3408;
 extern SVECTOR s08b_dword_800C3410;
 extern SVECTOR s08b_dword_800C3430;
 extern int     s08b_dword_800C3438;
-extern short   s08b_dword_800C33A0[];
+extern short   s08b_dword_800C33A0[40];
 extern MENU_BAR_CONF s08b_dword_800C3380;
 extern int     s08b_dword_800C338C;
 extern SVECTOR s08b_dword_800C3390;

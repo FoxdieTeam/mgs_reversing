@@ -174,8 +174,87 @@ void s08b_plasma_l_800D9F1C(Work *work, int index, int step)
     work->angle[index] = work->angle[v1] + (work->angle[v2] - work->angle[v1]) / 2;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_plasma_l_800D9FB4.s")
-void s08b_plasma_l_800D9FB4(Work *);
+void s08b_plasma_l_800D9FB4(Work *work)
+{
+    SVECTOR  randvec;
+    SVECTOR  vec2;
+    SVECTOR  tmpA;
+    SVECTOR  tmpB;
+    SVECTOR *vptr;
+    SVECTOR *pptr;
+    SVECTOR *point;
+    int     *iptr1;
+    int     *iptr2;
+    int     *iptr3;
+    int      i;
+    int      s0v;
+
+    GM_SetCurrentMap(work->map);
+    if (work->time > work->max_time)
+    {
+        GV_DestroyActor(&work->actor);
+    }
+
+    s08b_plasma_l_800D9C98(work);
+    s08b_plasma_l_800D9F1C(work, 2, 2);
+    s08b_plasma_l_800D9F1C(work, 6, 2);
+    s08b_plasma_l_800D9F1C(work, 10, 2);
+    s08b_plasma_l_800D9F1C(work, 14, 2);
+
+    for (i = 0, s0v = 1; i < 8; i++, s0v += 2)
+    {
+        s08b_plasma_l_800D9F1C(work, s0v, 1);
+    }
+
+    do
+    {
+        point = work->points;
+    } while (0);
+    iptr1  = work->pos;
+    iptr2  = work->radius;
+    iptr3  = work->angle;
+    vec2.vx = 0;
+    vec2.vz = 0;
+    randvec.vx = 0;
+    for (i = 0; i < 17; i++, iptr1++, iptr2++, iptr3++)
+    {
+        int t = *iptr1 * work->length;
+        randvec.vy = t / 4096;
+        randvec.vz = (u_short)*iptr2;
+        vec2.vy = (u_short)*iptr3;
+        DG_SetPos2(&DG_ZeroVector, &vec2);
+        DG_PutVector(&randvec, point, 1);
+        point++;
+    }
+
+    DG_SetPos2(&work->start, &work->rot);
+    DG_PutVector(work->points, work->points, 17);
+
+    randvec.vx = GV_RandS(16) + 16;
+    randvec.vy = GV_RandS(16) + 16;
+    randvec.vz = 16;
+    tmpA = work->points[0];
+
+    pptr = work->points + 1;
+    vptr = work->vertices;
+    GV_AddVec3(&work->points[0], &randvec, &tmpB);
+    for (i = 0; i < 16; i++)
+    {
+        *vptr = tmpA;
+        vptr++;
+        *vptr = *pptr;
+        tmpA = *vptr;
+        vptr++;
+        *vptr = tmpB;
+        vptr++;
+        GV_AddVec3(pptr, &randvec, vptr);
+        tmpB = *vptr;
+        vptr++;
+        pptr++;
+    }
+
+    work->time++;
+}
 
 void s08b_plasma_l_800DA28C(Work *work)
 {

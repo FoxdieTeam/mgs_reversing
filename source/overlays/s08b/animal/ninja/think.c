@@ -1495,8 +1495,23 @@ int s08b_bunsin2_800D125C(Work *work)
     return work->actend;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800D12A0.s")
-int s08b_bunsin2_800D12A0(Work *work);
+int s08b_bunsin2_800D12A0(Work *work)
+{
+    work->command = 18;
+    if (work->count3 == 0)
+    {
+        /* Redundant store present in retail (copied from sibling state above) */
+        work->command = 18;
+        work->count3++;
+        return 0;
+    }
+    work->count3++;
+    if (work->count3 >= 301)
+    {
+        return 1;
+    }
+    return work->actend;
+}
 
 int s08b_bunsin2_800D12EC(Work *work)
 {

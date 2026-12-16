@@ -1066,9 +1066,190 @@ int s08b_bunsin2_800C9BF8(SVECTOR *pos)
 
     return 0;
 }
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800C9C74.s")
-const char s08b_aJumpfctrlturnvyd_800E3920[] = " jumpf ctrl turn vy =%d \n";
-#pragma INCLUDE_ASM("asm/overlays/s08b/s08b_bunsin2_800C9F74.s")
+void s08b_bunsin2_800C9C74(Work *work, int time)
+{
+    CONTROL *control;
+    int      turn;
+
+    if (work->field_19B8 != 3)
+    {
+        work->target->class |= TARGET_FLAG;
+    }
+    turn = work->dir;
+    control = &work->control;
+    if (time == 0)
+    {
+        switch (work->field_19B8)
+        {
+        case 1:
+            if (work->field_8C0 == 1)
+            {
+                work->motion = 2;
+                GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[2], 0, 4);
+            }
+            else
+            {
+                work->motion = 1;
+                GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[1], 0, 4);
+            }
+            break;
+        case 0:
+            work->motion = 3;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[3], 0, 4);
+            break;
+        case 2:
+            work->motion = 8;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[8], 0, 4);
+            break;
+        case 3:
+            work->motion = 4;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[4], 0, 4);
+            break;
+        }
+    }
+    switch (work->motion)
+    {
+    case 3:
+        if (work->field_19B8 == 1)
+        {
+            if (work->field_8C0 == 1)
+            {
+                work->motion = 2;
+                GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[2], 0, 4);
+            }
+            else
+            {
+                work->motion = 1;
+                GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[1], 0, 4);
+            }
+        }
+        else if (work->field_19B8 == 2)
+        {
+            work->motion = 8;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[8], 0, 4);
+        }
+        break;
+    case 1:
+    case 2:
+        if (work->field_19B8 == 0)
+        {
+            work->motion = 3;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[3], 0, 4);
+        }
+        else if (work->field_19B8 == 2)
+        {
+            work->motion = 8;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[8], 0, 4);
+        }
+        break;
+    case 8:
+        if (work->field_19B8 == 0)
+        {
+            work->motion = 3;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[3], 0, 4);
+        }
+        else if (work->field_19B8 == 1)
+        {
+            work->motion = 1;
+            GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[1], 0, 4);
+        }
+        break;
+    }
+
+    if (s08b_bunsin2_800C9548(work) == 0)
+    {
+        if (s08b_bunsin2_800C9120(work) != 0)
+        {
+            GM_ConfigObjectOverride(&work->body, s08b_dword_800C33A0[0], 0, 4, 0);
+            work->action2 = 0;
+            work->time2 = 0;
+            work->control.turn.vz = 0;
+            work->control.turn.vx = 0;
+        }
+        else if (turn < 0)
+        {
+            work->action = s08b_bunsin2_800C9B38;
+            work->time = 0;
+            work->control.turn.vz = 0;
+            work->control.turn.vx = 0;
+            GM_ConfigObjectOverride(&work->body, s08b_dword_800C33A0[0], 0, 4, 0);
+            work->action2 = 0;
+            work->time2 = 0;
+            work->control.turn.vz = 0;
+            work->control.turn.vx = 0;
+        }
+        else
+        {
+            if (work->body.objs->bound_mode == 0)
+            {
+                control->rot.vy = turn;
+            }
+            control->turn.vy = turn;
+            turn = 1;
+            if (s08b_bunsin2_800C9BF8(&control->mov) == 0)
+            {
+                work->sphere_mode = turn;
+            }
+        }
+    }
+}
+
+void s08b_bunsin2_800C9F74(Work *work, int time)
+{
+    CONTROL *control;
+    int      frame;
+    int      v;
+
+    control = &work->control;
+    v = work->dir;
+    frame = work->m_ctrl.info1.frame;
+
+    if (time == 0)
+    {
+        work->motion = 5;
+        GM_ConfigObjectAction(&work->body, s08b_dword_800C33A0[5], 0, 4);
+        work->origin = work->control.mov;
+        control->turn.vy = v;
+        printf(" jumpf ctrl turn vy =%d \n", control->turn.vy);
+    }
+    v = 26;
+    if (time == v)
+    {
+        GM_SeSetMode(&control->mov, 188, GM_SEMODE_BOMB);
+        s08b_bunsin2_800C8FF8(work);
+    }
+    if (time == 13)
+    {
+        GM_SeSetMode(&control->mov, SE_P_SWING1, GM_SEMODE_BOMB);
+    }
+    if (time >= 8)
+    {
+        work->bunsin_state = 1;
+    }
+    if (work->body.is_end)
+    {
+        work->action = s08b_bunsin2_800C9B38;
+        work->time = 0;
+        work->control.turn.vz = 0;
+        work->control.turn.vx = 0;
+        work->actend = 1;
+        return;
+    }
+    if (frame >= 7 && frame < 26)
+    {
+        control->step.vx = (work->target_pos.vx - work->origin.vx) / 18;
+        control->step.vz = (work->target_pos.vz - work->origin.vz) / 18;
+        control->mov.vy = work->body.height;
+        control->seg_flag = 4;
+    }
+    else
+    {
+        control->step.vx = 0;
+        control->step.vz = 0;
+        control->mov.vy = work->body.height;
+        control->seg_flag = 4;
+    }
+}
 void s08b_bunsin2_800CA11C(Work *work, int time)
 {
     CONTROL *control = &work->control;
