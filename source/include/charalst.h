@@ -373,7 +373,7 @@
 #define DEMO_GHOST              { 0x0044, NewBlurPure }             // okajima/blurpure.c
 #define DEMO_FAMASLIGHT         { 0x0045, NewFamasLight }           // kojo/famaslit.c
 #define DEMO_HUMANSHADOW        { 0x0046, ? }                       // takabe/realshdw.c (PC-ONLY)
-#define DEMO_BLOODHAZARD        { 0x0047, ? }                       // kojo/bloodhzd.c
+#define DEMO_BLOODHAZARD        { 0x0047, NewBloodHazard }          // kojo/bloodhzd.c
 #define DEMO_BLOODDRIP          { 0x0048, NewBloodDrip }            // kojo/blooddrp.c
 #define DEMO_NINJAGROUND        { 0x0049, ? }                       // takabe/windcrcl.c
 #define DEMO_BOMBLIGHT          { 0x004a, NewBombLed }              // animal/liquid/bombled.c
@@ -480,6 +480,7 @@ extern NEWCHARA NewToBeContinued;               /* game/tobcnt.c                
 extern NEWCHARA NewPadVibrationGcl;             /* game/vibrate.c               */
 extern NEWCHARA NewVrWindow;                    /* koba/vr/vrwindow.c           */
 extern NEWCHARA NewBloodDrip;                   /* kojo/blooddrp.c              */
+extern NEWCHARA NewBloodHazard;                 /* kojo/bloodhzd.c              */
 extern NEWCHARA NewFamasLight;                  /* kojo/famaslit.c              */
 extern NEWCHARA NewHindBoss;                    /* kojo/hind.c                  */
 extern NEWCHARA NewInverseLight;                /* kojo/inverlt.c               */
