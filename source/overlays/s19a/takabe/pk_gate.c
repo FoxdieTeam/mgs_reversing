@@ -19,7 +19,7 @@ SVECTOR s19a_dword_800C3934 = {-500, 2000, -5000};
 SVECTOR s19a_dword_800C393C = {-3500, 0, -5000};
 SVECTOR s19a_dword_800C3944 = {1500, 4000, -5000};
 
-typedef struct _GateWork
+typedef struct _Work
 {
     GV_ACT   actor;                                     /* 0x000 */
     int      map;                                       /* 0x020 */
@@ -29,9 +29,9 @@ typedef struct _GateWork
     HZD_SEG  seg;                                       /* 0x110 */
     int      field_120;                                 /* 0x120 */
     int      field_124;                                 /* 0x124 */
-} GateWork;
+} Work;
 
-static void Act(GateWork *work)
+static void Act(Work *work)
 {
     OBJECT *body;
     TARGET *target;
@@ -70,14 +70,14 @@ static void Act(GateWork *work)
     GM_ActObject2(&work->body);
 }
 
-static void Die(GateWork *work)
+static void Die(Work *work)
 {
     HZD_DequeueDynamicSegment(work->hzd, &work->seg);
     Takabe_FreeObjs(work->body.objs);
     GM_FreeTarget(work->target);
 }
 
-static void InitTarget(GateWork *work)
+static void InitTarget(Work *work)
 {
     TARGET *target;
 
@@ -89,7 +89,7 @@ static void InitTarget(GateWork *work)
     GM_MoveTarget(target, &s19a_dword_800C3934);
 }
 
-static int GetResources(GateWork *work, int name, int where)
+static int GetResources(Work *work, int name, int where)
 {
     OBJECT *body;
 
@@ -112,9 +112,9 @@ static int GetResources(GateWork *work, int name, int where)
 
 void *NewParkingGate(int name, int where)
 {
-    GateWork *work;
+    Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(GateWork));
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(work, Act, Die, "pk_gate.c");

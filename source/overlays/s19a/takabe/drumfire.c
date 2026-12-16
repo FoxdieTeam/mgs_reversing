@@ -11,7 +11,7 @@ extern DG_PRIM *Takabe_MakeIndividualRect3DPrim(int n_prims, SVECTOR *pos);
 
 /* --- drumfire ---------------------------------------------------------- */
 
-typedef struct _DrumFireWork
+typedef struct _Work
 {
     GV_ACT   actor;
     int      map;
@@ -26,12 +26,12 @@ typedef struct _DrumFireWork
     int      field_60;
     SVECTOR  vertices[16];
     SVECTOR  speeds[16];
-} DrumFireWork;
+} Work;
 
-static void FireInitPrim(DrumFireWork *work);
-static void FireUpdatePrim(DrumFireWork *work, int arg);
+static void FireInitPrim(Work *work);
+static void FireUpdatePrim(Work *work, int arg);
 
-static void FireAct(DrumFireWork *work)
+static void FireAct(Work *work)
 {
     GM_CurrentMap = work->map;
 
@@ -60,12 +60,12 @@ static void FireAct(DrumFireWork *work)
     work->field_54--;
 }
 
-static void FireDie(DrumFireWork *work)
+static void FireDie(Work *work)
 {
     GM_FreePrim(work->prim);
 }
 
-static int FireGetResources(DrumFireWork *work, MATRIX *world, int arg2, int arg3)
+static int FireGetResources(Work *work, MATRIX *world, int arg2, int arg3)
 {
     work->root = world;
     work->map = GM_CurrentMap;
@@ -81,9 +81,9 @@ static int FireGetResources(DrumFireWork *work, MATRIX *world, int arg2, int arg
 
 void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
 {
-    DrumFireWork *work;
+    Work *work;
 
-    work = (DrumFireWork *)GV_NewActor(5, sizeof(DrumFireWork));
+    work = (Work *)GV_NewActor(5, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (void *)FireAct, (void *)FireDie,
@@ -128,7 +128,7 @@ static void FireInitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
     }
 }
 
-static void FireInitPrim(DrumFireWork *work)
+static void FireInitPrim(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -143,7 +143,7 @@ static void FireInitPrim(DrumFireWork *work)
     prim->raise = 1000;
 }
 
-static void FireUpdatePrim(DrumFireWork *work, int arg)
+static void FireUpdatePrim(Work *work, int arg)
 {
     SVECTOR  *speed;
     SVECTOR  *vert;

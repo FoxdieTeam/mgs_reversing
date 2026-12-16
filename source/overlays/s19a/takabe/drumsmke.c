@@ -21,11 +21,11 @@
  */
 
 
-struct _DrumSmkeWork;
-void s17a_800D28D0(struct _DrumSmkeWork *work);
-void s17a_800D2994(struct _DrumSmkeWork *work, int mode);
+struct _Work;
+void s17a_800D28D0(struct _Work *work);
+void s17a_800D2994(struct _Work *work, int mode);
 
-typedef struct _DrumSmkeWork
+typedef struct _Work
 {
     GV_ACT   actor;
     int      where;
@@ -42,9 +42,9 @@ typedef struct _DrumSmkeWork
     SVECTOR  verts[16];
     SVECTOR  speeds[16];
     DVECTOR  flags[16];
-} DrumSmkeWork;
+} Work;
 
-void s17a_800D2500(DrumSmkeWork *work)
+void s17a_800D2500(Work *work)
 {
     GM_CurrentMap = work->where;
 
@@ -71,7 +71,7 @@ void s17a_800D2500(DrumSmkeWork *work)
     work->time--;
 }
 
-void s17a_800D25DC(DrumSmkeWork *work)
+void s17a_800D25DC(Work *work)
 {
     DG_PRIM *prim;
 
@@ -83,7 +83,7 @@ void s17a_800D25DC(DrumSmkeWork *work)
     }
 }
 
-int s17a_800D2618(DrumSmkeWork *work, MATRIX *mat, int flag, int time)
+int s17a_800D2618(Work *work, MATRIX *mat, int flag, int time)
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -108,7 +108,7 @@ void *s08b_bunsin2_800D594C(void *a0, int a1, int a2)
     if (work != NULL)
     {
         GV_SetNamedActor(work, (GV_ACTFUNC)s17a_800D2500, (GV_ACTFUNC)s17a_800D25DC, s19a_aDrumsmke_800E0410);
-        if (s17a_800D2618((DrumSmkeWork *)work, a0, a1, a2) < 0)
+        if (s17a_800D2618((Work *)work, a0, a1, a2) < 0)
         {
             GV_DestroyActor(work);
             return NULL;
@@ -137,7 +137,7 @@ void *s08b_bunsin2_800D594C(void *a0, int a1, int a2)
  * the offset-less drumsmke creator (0x800DE33C) is in s19a_800DE33C.c.
  *
  * Struct layouts (retail displacements):
- *   DrumSmkeWork: actor 0x00, where 0x20, prim 0x24, tex 0x28, world 0x2C,
+ *   Work: actor 0x00, where 0x20, prim 0x24, tex 0x28, world 0x2C,
  *                 parent 0x4C, offset 0x50, flag 0x58, time 0x5C, fade 0x60,
  *                 unk64 0x64, unk68 0x68, verts 0x6C, speeds 0xEC, flags 0x16C
  *                 sizeof == 0x1AC  (GV_NewActor(5, 0x1AC))
@@ -162,9 +162,9 @@ void *s08b_bunsin2_800D594C(void *a0, int a1, int a2)
 
 void *s17a_800D2744(MATRIX *mat, SVECTOR *offset, int flag, int time)
 {
-    DrumSmkeWork *work;
+    Work *work;
 
-    work = (DrumSmkeWork *)GV_NewActor(5, sizeof(DrumSmkeWork));
+    work = (Work *)GV_NewActor(5, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (void *)s17a_800D2500,
@@ -208,7 +208,7 @@ static void SmkeInitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
     }
 }
 
-void s17a_800D28D0(DrumSmkeWork *work)
+void s17a_800D28D0(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -223,7 +223,7 @@ void s17a_800D28D0(DrumSmkeWork *work)
     prim->raise = 500;
 }
 
-void s17a_800D2994(DrumSmkeWork *work, int mode)
+void s17a_800D2994(Work *work, int mode)
 {
     DVECTOR  *flag;
     SVECTOR  *vert;

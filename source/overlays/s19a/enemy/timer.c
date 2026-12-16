@@ -8,7 +8,7 @@
 #include "libgcl/libgcl.h"
 #include "game/game.h"
 
-typedef struct _TimerWork
+typedef struct _Work
 {
     GV_ACT   actor;
     DG_PRIM *prim;
@@ -29,9 +29,9 @@ typedef struct _TimerWork
     int      time;
     int      proc;
     int      proc2;
-} TimerWork;
+} Work;
 
-void s19a_800C4320(TimerWork *work, POLY_FT4 *pack, int num, int count)
+void s19a_800C4320(Work *work, POLY_FT4 *pack, int num, int count)
 {
     int u0;
     int u1;
@@ -53,7 +53,7 @@ void s19a_800C4320(TimerWork *work, POLY_FT4 *pack, int num, int count)
     pack->u3 = u1;
 }
 
-void s19a_800C43E4(TimerWork *work)
+void s19a_800C43E4(Work *work)
 {
     GCL_ARGS args;
     long     data[1];
@@ -129,7 +129,7 @@ void s19a_800C43E4(TimerWork *work)
     }
 }
 
-void s08b_tenmetu_800D5D40(TimerWork *work)
+void s08b_tenmetu_800D5D40(Work *work)
 {
     GM_FreePrim(work->prim);
 }
@@ -196,7 +196,7 @@ void s08b_tenmetu_800D5D40(TimerWork *work)
         SetSemiTrans( p, 1 );                                                        \
     }
 
-int s19a_800C4678(TimerWork *work)
+int s19a_800C4678(Work *work)
 {
     u_char   *opt;
     DG_PRIM  *prim;
@@ -299,9 +299,9 @@ int s19a_800C4678(TimerWork *work)
 
 void *s19a_800C5330(void)
 {
-    TimerWork *work;
+    Work *work;
 
-    work = (TimerWork *)GV_NewActor(5, sizeof(TimerWork));
+    work = (Work *)GV_NewActor(5, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s19a_800C43E4,

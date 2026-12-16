@@ -23,7 +23,7 @@ SVECTOR s19a_800C37FC[ 4 ] = {
     { -250, -500,  250 }, {  250,  500,  250 },
 };
 
-typedef struct _DrumWork {
+typedef struct _Work {
     GV_ACT   actor;
     int      where;
     CONTROL  control;
@@ -47,9 +47,9 @@ typedef struct _DrumWork {
     int      has_force;
     SVECTOR  rot_spd;
     SVECTOR  force;
-} DrumWork;
+} Work;
 
-void s19a_800D7E50( DrumWork *work )
+void s19a_800D7E50( Work *work )
 {
     MATRIX   mat;
     CONTROL *ctrl;
@@ -213,7 +213,7 @@ void s19a_800D7E50( DrumWork *work )
     GM_MoveTarget( target, &work->control.mov );
 }
 
-void s19a_800D833C( DrumWork *work )
+void s19a_800D833C( Work *work )
 {
     int      n;
     HZD_SEG *seg;
@@ -233,7 +233,7 @@ void s19a_800D833C( DrumWork *work )
     GM_FreeTarget( work->target2 );
 }
 
-void s19a_800D83CC( DrumWork *work )
+void s19a_800D83CC( Work *work )
 {
     TARGET  *target;
     TARGET  *target2;
@@ -263,7 +263,7 @@ void s19a_800D83CC( DrumWork *work )
     target2->class = TARGET_AVAIL;
 }
 
-int s19a_800D8504( DrumWork *work, int name, int where )
+int s19a_800D8504( Work *work, int name, int where )
 {
     MATRIX   mat;
     CONTROL *ctrl;
@@ -338,9 +338,9 @@ int s19a_800D8504( DrumWork *work, int name, int where )
 
 void *s19a_800D86E0( int name, int where, int argc, char **argv )
 {
-    DrumWork *work;
+    Work *work;
 
-    work = (DrumWork *)GV_NewActor( 5, sizeof( DrumWork ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, (GV_ACTFUNC)s19a_800D7E50, (GV_ACTFUNC)s19a_800D833C, "drum.c" );
