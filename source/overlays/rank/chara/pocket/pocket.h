@@ -42,4 +42,26 @@ typedef struct PKT_REQUEST
 
 #define PKT_MAX_REQUESTS 8
 
+typedef struct _RankPocketOut
+{
+    int           count;
+    unsigned char name[ 12 ];
+    unsigned char f10;
+    unsigned char f11;
+    unsigned char f12;
+    unsigned char pad;
+    int           f14;
+    unsigned char pad2[ 8 ];
+    struct
+    {
+        unsigned char name[ 12 ];
+        unsigned char f0C;
+        unsigned char f0D;
+        unsigned char pad[ 6 ];
+    } entries[ 7 ];
+    unsigned char pad3[ 16 ];
+} RankPocketOut;
+
+typedef char _chk_RankPocketOut[ sizeof( RankPocketOut ) == 0xBC ? 1 : -1 ];
+
 #endif /* _POCKET_H_ */

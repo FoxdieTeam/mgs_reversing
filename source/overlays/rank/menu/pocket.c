@@ -10,6 +10,7 @@
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
+#include "overlays/rank/chara/pocket/pocket.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -44,6 +45,7 @@ extern const char rank_dword_800E06E4[];
 extern int    rank_dword_800C3278;
 extern int    rank_dword_800C327C;
 extern int    rank_dword_800C3280;
+extern int    rank_dword_800C3284;
 extern int    rank_dword_800C3288;
 extern char  *rank_dword_800C328C[];
 extern char  *rank_dword_800C32C4[];
@@ -53,12 +55,14 @@ extern char  *rank_dword_800C3328[];
 extern int    rank_dword_800C3330;
 
 extern int    rank_dword_800E0F60;
-extern int    rank_dword_800E0F70;
+extern int    rank_dword_800E0F64[ 67 ];
 
-extern int    rank_dword_800E1870;
-extern int    rank_dword_800E1874;
-extern int    rank_dword_800E1878;
-extern int    rank_dword_800E187C;
+extern int      rank_dword_800E1870;
+extern int      rank_dword_800E1874;
+extern int      rank_dword_800E1878;
+extern int      rank_dword_800E187C;
+extern int      rank_dword_800E1880[ 2 ];
+extern MEMCARD *rank_dword_800E1888[ 2 ];
 extern SELECT_INFO *rank_dword_800E1890;
 extern SELECT_INFO *rank_dword_800E1894;
 extern SELECT_INFO *rank_dword_800E1898;
@@ -345,15 +349,98 @@ int rank_800CC260( MEMCARD *card )
 
 const char rank_dword_800E041C[] = "-----------------------------\n";
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC3D4.s")
-int rank_800CC3D4( void );
+extern RankPocketOut rank_dword_800E18B0;
+
+int rank_800CC3D4( void )
+{
+    unsigned char buf[ 8 ][ 12 ];
+    unsigned char sp60[ 8 ];
+    unsigned char sp68[ 16 ];
+    int          *p;
+    int           w, t, c, i, j, n;
+    unsigned int  d;
+
+    p = &rank_dword_800E0F64[ 3 ];
+    p += 0x21;
+    t = 0;
+    // BUG: loop bound is 10, but buf/sp60/sp68 and RankPocketOut.entries[7] only have room for 8 records
+    for ( i = 0; i < 10; i++ )
+    {
+        w = p[ 0 ];
+        t = (int)( w & 0x80000000 );
+        if ( !t )
+            break;
+        t = w;
+        buf[ i ][ 0 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 1 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 2 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 3 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 4 ] = t & 0x3F;
+        p++;
+        t = *p++;
+        p++;
+        buf[ i ][ 5 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 6 ] = t & 0x3F;
+        t >>= 6; buf[ i ][ 7 ] = t & 0x3F;
+        t >>= 6; sp68[ i ] = t & 0x3F;
+        t >>= 6; sp60[ i ] = t;
+    }
+    n = i;
+    if ( n <= 0 )
+        return 0;
+    for ( i = 0; i < n; i++ )
+    {
+        for ( j = 0; j < 8; j++ )
+        {
+            c = buf[ i ][ j ];
+            if ( (unsigned)( c - 0x20 ) < 0x1A )
+                buf[ i ][ j ] = c + 0x21;
+            else if ( ( d = c & 0xFF ) < 10 )
+                buf[ i ][ j ] = c + 0x30;
+            else if ( d == 0x3A )
+                buf[ i ][ j ] = 0x21;
+            else if ( d == 0x3B )
+                buf[ i ][ j ] = 0x3F;
+            else if ( d == 0xF )
+                buf[ i ][ j ] = 0x3A;
+            else if ( d == 0x3D )
+                buf[ i ][ j ] = 0x5B;
+            else if ( d == 0x3E )
+                buf[ i ][ j ] = 0x5D;
+            else
+                buf[ i ][ j ] = 0x20;
+        }
+        buf[ i ][ 8 ] = 0;
+    }
+    for ( i = 0; i < 0xC; i++ )
+        rank_dword_800E18B0.name[ i ] = buf[ 0 ][ i ];
+
+    p = &rank_dword_800E18B0.count;
+    do {} while ( 0 ); // Force a match
+
+    p = rank_dword_800E0F64;
+    rank_dword_800E18B0.count = n;
+    rank_dword_800E18B0.f12 = 0;
+    rank_dword_800E18B0.f10 = sp60[ 0 ];
+    rank_dword_800E18B0.f11 = sp68[ 0 ];
+    t = p[ 5 ] & 0x3FFFFF;
+    rank_dword_800E18B0.f14 = t;
+    for ( i = 1; i < n; i++ )
+    {
+        for ( j = 0; j < 0xC; j++ )
+            rank_dword_800E18B0.entries[ i - 1 ].name[ j ] = buf[ i ][ j ];
+        rank_dword_800E18B0.entries[ i - 1 ].f0C = sp60[ i ];
+        rank_dword_800E18B0.entries[ i - 1 ].f0D = sp68[ i ];
+    }
+    return 1;
+}
 
 int rank_800CC658( MEMCARD *card, char *name )
 {
     printf( (char *)rank_dword_800E041C );
     printf( (char *)rank_dword_800E041C );
     printf( (char *)rank_dword_800E041C );
-    memcard_read( card->port, name, rank_dword_800C3330 - 0x100, (char *)&rank_dword_800E0F70, 0x100 );
+    memcard_read( card->port, name, rank_dword_800C3330 - 0x100, (char *)&rank_dword_800E0F64[ 3 ], 0x100 );
 
     while ( memcard_status() > 0 )
     {
@@ -393,9 +480,318 @@ void rank_800CC738( void )
     rank_dword_800E1878 = mask;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC798.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC7C0.s")
-void rank_800CC798( int mode );
+static inline int rank_TestBit( int flags, int n )
+{
+    return flags & ( 1 << n );
+}
+
+void rank_800CC798( int mode )
+{
+    int       temp_a0;
+    int       temp_a0_2;
+    int       temp_s0;
+    int       err;
+    int       temp_v0;
+    int       temp_v0_2;
+    int       fidx;
+    int       temp_v1;
+    int       temp_v1_2;
+    int       port;
+    int       var_s2;
+    MEMCARD  *pMem;
+    MEMCARD  *pMemcard;
+    int       s6;
+    char     *s4;
+
+    s6 = mode;
+
+loop_3:
+    rank_dword_800C327C = -1;
+    rank_800CC70C( 0x0100000A );
+
+    temp_a0 = rank_dword_800C327C;
+    var_s2 = 0;
+
+    if ( temp_a0 == -1 )
+    {
+        rank_dword_800C3278 = 0;
+
+        for ( port = 0; port < 2; port++ )
+        {
+            temp_v0 = memcard_check( port );
+            temp_v1 = temp_v0 & 0xFF;
+            rank_dword_800E1880[ port ] = temp_v1;
+
+            if ( ( temp_v0 & 0x1000000 ) && rank_dword_800C3280 == port )
+            {
+                rank_dword_800C3280 = -1;
+            }
+
+            if ( temp_v1 != 3 )
+            {
+                if ( rank_800CC104( port ) )
+                {
+                    var_s2 += 1;
+                    rank_dword_800C3278 |= 1 << port;
+                }
+                else
+                {
+                    memcard_files( port );
+                }
+            }
+        }
+
+        if ( var_s2 == 0 )
+        {
+            rank_800CC70C( 0x41000008 );
+
+            for ( port = 0; port < 2; port++ )
+            {
+                if ( memcard_check( port ) & 0x1000000 )
+                {
+                    goto loop_3;
+                }
+            }
+
+            rank_dword_800C3280 = -1;
+            goto block_72;
+        }
+
+        rank_dword_800E1878 = -2;
+        rank_dword_800E1874 = 0x20000001;
+        rank_dword_800C3278 &= ~0x80;
+
+        do
+        {
+            for ( port = 0; port < 2; port++ )
+            {
+                temp_a0_2 = memcard_check( port ) & 0xFF;
+                if ( temp_a0_2 != rank_dword_800E1880[ port ] )
+                {
+                    rank_dword_800E1880[ port ] = temp_a0_2;
+                    if ( temp_a0_2 == 3 )
+                    {
+                        rank_dword_800C3278 &= ~( 1 << port );
+                        if ( rank_dword_800C3280 == port )
+                        {
+                            rank_dword_800C3280 = -1;
+                        }
+                    }
+                    else if ( temp_a0_2 != 0x80000000 )
+                    {
+                        if ( rank_800CC104( port ) )
+                        {
+                            rank_dword_800C3278 |= ( 1 << port );
+                        }
+                    }
+                    rank_dword_800C3278 |= 0x80;
+                }
+            }
+
+            temp_v1_2 = rank_dword_800E1878;
+
+            if ( temp_v1_2 >= 0 )
+            {
+                if ( ( rank_dword_800C3278 == 0 ) || !rank_TestBit( rank_dword_800C3278, temp_v1_2 ) )
+                {
+                    rank_dword_800C327C = -1;
+                    rank_dword_800C3280 = -1;
+                    goto loop_3;
+                }
+                rank_dword_800C327C = temp_v1_2;
+                if ( rank_dword_800C3280 != temp_v1_2 )
+                {
+                    rank_dword_800C3284 = -1;
+                }
+                rank_dword_800C3280 = temp_v1_2;
+            }
+            else if ( temp_v1_2 == -1 )
+            {
+                goto exit_cancel;
+            }
+        }
+        while ( temp_v1_2 == -2 );
+    }
+    else
+    {
+        temp_v0_2 = memcard_check( temp_a0 );
+        if ( temp_v0_2 & 0x1000000 )
+        {
+            rank_dword_800C3284 = -1;
+        }
+        temp_v0_2 &= 0xFF;
+
+        rank_dword_800E1880[ rank_dword_800C327C ] = temp_v0_2;
+        if ( temp_v0_2 == 3 )
+        {
+            rank_dword_800C327C = -1;
+            rank_dword_800C3284 = -1;
+            goto loop_3;
+        }
+    }
+
+    temp_s0 = rank_dword_800E1880[ rank_dword_800C327C ];
+    if ( temp_s0 != 0x80000000 )
+    {
+        if ( temp_s0 == 1 )
+        {
+            rank_800CC70C( 0x43000005 );
+            if ( s6 == 0 )
+            {
+                if ( rank_800CC70C( 0x10000001 ) == 0 )
+                {
+                    err = memcard_check( rank_dword_800C327C ) & 0xFF;
+                    if ( err != temp_s0 )
+                    {
+                        rank_800CC70C( 0x45000003 );
+                        goto loop_3;
+                    }
+
+                    rank_800CC70C( 0x0100000B );
+
+                    if ( !memcard_format( rank_dword_800C327C ) )
+                    {
+                        rank_dword_800C327C = -1;
+                        rank_800CC70C( 0x45000007 );
+                        goto block_72;
+                    }
+
+                    rank_dword_800E1880[ rank_dword_800C327C ] = memcard_check( rank_dword_800C327C ) & 0xFF;
+
+                    if ( rank_dword_800E1880[ rank_dword_800C327C ] == 0 )
+                    {
+                        rank_dword_800C3288 = err;
+                        goto block_51;
+                    }
+                    else
+                    {
+                        rank_800CC70C( 0x45000003 );
+                        goto block_72;
+                    }
+                }
+                else
+                {
+                    rank_dword_800C327C = -1;
+                    goto loop_3;
+                }
+            }
+            else
+            {
+                rank_dword_800C327C = -1;
+                goto loop_3;
+            }
+        }
+
+block_51:
+        pMem = memcard_files( rank_dword_800C327C );
+        pMemcard = pMem;
+        rank_dword_800E1888[ rank_dword_800C327C ] = pMem;
+
+        if ( pMem == NULL )
+        {
+            rank_800CC70C( 0x45000003 );
+            goto loop_3;
+        }
+
+        s4 = rank_dword_800C3260;
+        rank_800CC19C( s4 );
+
+        if ( s6 == 0 )
+        {
+            fidx = rank_800CC1E0( pMem, s4 );
+
+            if ( fidx >= 0 )
+            {
+                rank_800CC70C( 0x4300000C );
+                rank_800CC70C( 0x4300000D );
+
+                if ( rank_800CC70C( 0x10000000 ) != 0 )
+                {
+                    goto loop_3;
+                }
+
+                if ( memcard_check( rank_dword_800C327C ) != 0 )
+                {
+                    rank_800CC70C( 0x45000003 );
+                    rank_dword_800C327C = -1;
+                    goto loop_3;
+                }
+
+                if ( memcard_delete( rank_dword_800C327C, pMem->files[ fidx ].name ) == 0 )
+                {
+                    rank_800CC70C( 0x45000003 );
+                    goto block_72;
+                }
+
+                pMemcard = memcard_files( rank_dword_800C327C );
+                rank_dword_800E1888[ rank_dword_800C327C ] = pMemcard;
+            }
+
+            if ( pMemcard->free_blocks < 4 )
+            {
+                rank_800CC70C( 0x43200004 );
+                goto block_72;
+            }
+
+            rank_dword_800E0F60 = 0;
+            rank_800CC70C( 0x01000009 );
+
+            GM_PadResetDisable = 1;
+
+            if ( rank_800CC260( pMemcard ) == 0 )
+            {
+                goto block_71;
+            }
+            goto block_75;
+        }
+        else
+        {
+            fidx = rank_800CC1E0( pMem, s4 );
+
+            if ( fidx < 0 )
+            {
+                rank_800CC70C( 0x43200004 );
+                goto block_72;
+            }
+
+            rank_800CC70C( 0x01000009 );
+            strcpy( s4, pMem->files[ fidx ].name );
+            GM_PadResetDisable = 1;
+
+            if ( rank_800CC658( pMem, s4 ) != 0 )
+            {
+                goto block_75;
+            }
+        }
+    }
+    else
+    {
+        goto block_71_4500;
+    }
+
+block_71:
+    rank_800CC70C( 0x010000FF );
+block_71_4500:
+    rank_800CC70C( 0x45000003 );
+    goto block_72;
+
+block_75:
+    rank_800CC70C( 0x010000FF );
+    GM_PadResetDisable = 0;
+    rank_dword_800E1870 = 0;
+    rank_800CC70C( 0xC1000001 );
+    return;
+
+exit_cancel:
+    rank_800CC70C( 0x80000000 );
+    rank_dword_800E1870 = 1;
+    return;
+
+block_72:
+    GM_PadResetDisable = 0;
+    rank_dword_800E1870 = 5;
+    rank_800CC70C( 0xC5000002 );
+}
 
 void rank_800CCDC4( void )
 {
