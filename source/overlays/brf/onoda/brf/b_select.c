@@ -1238,7 +1238,107 @@ void brf_800C6E14(Work *work, int a1, int a2)
     p[8].x3 = -86;
     p[8].y3 = q - 83;
 }
-#pragma INCLUDE_ASM("asm/overlays/brf/brf_800C6E88.s")
+void brf_800C6E88(Work *work, int tick)
+{
+    POLY_FT4 *p = work->polys;
+    int n;
+    int y;
+    int column_right;
+    short last_right;
+
+    if (work->time != tick)
+    {
+        return;
+    }
+
+    n = 1;
+    if (work->viewed[0] == 1)
+    {
+        n++;
+    }
+    n = n * 20 - 7;
+    column_right = 20;
+    y = -41 - n / 2;
+    setXY4(&p[25], -46, -41, column_right, -41, -46, -40, column_right, -40);
+    setXY4(&p[26], 19, y - 2, 23, y - 2, 19, -41 + n / 2 + 3, 23, -41 + n / 2 + 3);
+    y = brf_800C69B4(work, 9, y, 20);
+    last_right = 20;
+    if (work->viewed[0] == 1)
+    {
+        brf_800C6930(work, 27, 28, y);
+        brf_800C69B4(work, 10, y, 20);
+    }
+
+    n = 3;
+    if (work->viewed[2] == 1)
+    {
+        n++;
+    }
+    if (work->viewed[4] == 1)
+    {
+        n++;
+    }
+    n = n * 20 - 7;
+    y = -21 - n / 2;
+    setXY4(&p[39], -24, -21, column_right, -21, -24, -20, column_right, -20);
+    setXY4(&p[40], 19, y - 2, 23, y - 2, 19, -21 + n / 2 + 3, 23, -21 + n / 2 + 3);
+    y = brf_800C69B4(work, 11, y, 20);
+    if (work->viewed[2] == 1)
+    {
+        brf_800C6930(work, 29, 30, y);
+        y = brf_800C69B4(work, 12, y, 20);
+    }
+    y = brf_800C69B4(work, 13, y, 20);
+    if (work->viewed[4] == 1)
+    {
+        brf_800C6930(work, 31, 32, y);
+        y = brf_800C69B4(work, 14, y, 20);
+    }
+    brf_800C69B4(work, 15, y, 20);
+
+    n = 6;
+    if (work->viewed[9] == 1)
+    {
+        n++;
+    }
+    if (work->viewed[12] == 1)
+    {
+        n++;
+    }
+    if (work->viewed[14] == 1)
+    {
+        n++;
+    }
+    n = n * 17 - 4;
+    y = -1 - n / 2;
+    setXY4(&p[41], -46, -1, last_right, -1, -46, 0, last_right, 0);
+    setXY4(&p[42], 19, y - 2, 23, y - 2, 19, -1 + n / 2 + 3, 23, -1 + n / 2 + 3);
+    y = brf_800C69B4(work, 16, y, 17);
+    y = brf_800C69B4(work, 17, y, 17);
+    y = brf_800C69B4(work, 20, y, 17);
+    y = brf_800C69B4(work, 18, y, 17);
+    if (work->viewed[9] == 1)
+    {
+        brf_800C6930(work, 33, 34, y);
+        y = brf_800C69B4(work, 19, y, 17);
+    }
+    y = brf_800C69B4(work, 21, y, 17);
+    if (work->viewed[12] == 1)
+    {
+        brf_800C6930(work, 35, 36, y);
+        y = brf_800C69B4(work, 22, y, 17);
+    }
+    y = brf_800C69B4(work, 23, y, 17);
+    if (work->viewed[14] == 1)
+    {
+        brf_800C6930(work, 37, 38, y);
+        brf_800C69B4(work, 24, y, 17);
+    }
+    if (work->prev_state == 4 || work->prev_state == 8)
+    {
+        work->time = 63;
+    }
+}
 
 void brf_800C731C(Work *work, int a1, int a2)
 {
