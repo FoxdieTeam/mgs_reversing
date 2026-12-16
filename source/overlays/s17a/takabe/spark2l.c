@@ -26,8 +26,6 @@ typedef struct _Spark2Prim
 
 const SVECTOR s17a_800E5C58 = { 0, 0, 500, 0 };
 
-#define EXEC_LEVEL GV_ACTOR_USER
-
 void s17a_800DC198(int count)
 {
     MATRIX  *rot;
@@ -35,10 +33,10 @@ void s17a_800DC198(int count)
     SVECTOR *in;
     SVECTOR *out;
 
-    rot = (MATRIX *)0x1F800000;
-    rotvec = (SVECTOR *)0x1F800028;
-    in = (SVECTOR *)0x1F800020;
-    out = (SVECTOR *)0x1F800030;
+    rot = (MATRIX *)SCRPAD_ADDR;
+    rotvec = (SVECTOR *)(SCRPAD_ADDR + 0x28);
+    in = (SVECTOR *)(SCRPAD_ADDR + 0x20);
+    out = (SVECTOR *)(SCRPAD_ADDR + 0x30);
 
     *in = DG_ZeroVector;
     rotvec->vz = 0;
@@ -139,14 +137,14 @@ void s17a_800DC4A0(Spark2Prim *packs, int n_packs, int brightness)
     }
 }
 
-void s17a_800DC4D8(Work *work)
+static void Act(Work *work)
 {
     DG_PRIM *prim;
     int      time;
     int      old_time;
     int      brightness;
 
-    GM_CurrentMap = work->map;
+    GM_SetCurrentMap(work->map);
 
     if (work->time == 8)
     {
@@ -186,12 +184,12 @@ void s17a_800DC4D8(Work *work)
     DG_PutPrim(prim);
 }
 
-void s17a_800DC5D0(Work *work)
+static void Die(Work *work)
 {
     GM_FreePrim(work->prim);
 }
 
-int s17a_800DC60C(Work *work, MATRIX *world)
+static int GetResources(Work *work, MATRIX *world)
 {
     SVECTOR  light_pos;
     DG_PRIM *prim;
@@ -233,16 +231,16 @@ int s17a_800DC60C(Work *work, MATRIX *world)
     return 0;
 }
 
-void *s17a_800DC7C4(MATRIX *world)
+void *NewSpark2Laser(MATRIX *world)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s17a_800DC4D8, (GV_ACTFUNC)s17a_800DC5D0, "spark2l.c");
+        GV_SetNamedActor(&work->actor, Act, Die, "spark2l.c");
 
-        if (s17a_800DC60C(work, world) < 0)
+        if (GetResources(work, world) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;

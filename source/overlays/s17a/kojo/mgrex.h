@@ -1,5 +1,5 @@
-#ifndef __MGS_S17A_MGREX_H__
-#define __MGS_S17A_MGREX_H__
+#ifndef _INC_MGREX
+#define _INC_MGREX
 
 #include <sys/types.h>
 #include <libgte.h>
@@ -221,4 +221,4 @@ typedef struct tagMGREXACT
     /* 0x1AD4 */ char           pad_1AD4[0x24];
 } MGREXACT, *PMGREXACT, *LPMGREXACT;
 
-#endif /* __MGS_S17A_MGREX_H__ */
+#endif /* _INC_MGREX */

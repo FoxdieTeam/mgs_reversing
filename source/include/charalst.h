@@ -72,7 +72,7 @@
 #define CHARA_DOOR              { 0xb997, NewDoor }                 // GV_StrCode("ドア") thing/door.c
 #define CHARA_DOOR2             { 0x73f8, NewDoor2 }                // GV_StrCode("ドア２") takabe/door2.c
 #define CHARA_DRUMCAN           { 0xb58d, ? }                       // GV_StrCode("ドラム缶") takabe/drum.c
-#define CHARA_DRUMCAN2          { 0x4be8, ? }                       // GV_StrCode("ドラム缶２") takabe/drum2.c
+#define CHARA_DRUMCAN2          { 0x4be8, NewDrum2 }                // GV_StrCode("ドラム缶２") takabe/drum2.c
 #define CHARA_DUCTMOUSE         { 0x3303, NewDuctMouse }            // okajima/ductmous.c
 #define CHARA_DYNFLOOR          { 0xaf6c, NewDynamicFloorSet }      // GV_StrCode("透明床") takabe/dymc_flr.c
 #define CHARA_DYNWALL           { 0xb103, NewDynamicWallSet }       // GV_StrCode("透明壁") takabe/dymc_seg.c
@@ -133,8 +133,8 @@
 #define CHARA_MERYL3            { 0xc755, NewMeryl3 }               // animal/meryl3/meryl3.c
 #define CHARA_MERYL7            { 0x5078, NewMeryl7 }               // enemy/meryl7.c
 #define CHARA_MERYL72           { 0xe271, NewMeryl72 }              // animal/meryl72/meryl72.c
-#define CHARA_MGREX             { 0x4754, ? }                       // kojo/mgrex.c
-#define CHARA_MG_DEMO1          { 0x954b, ? }                       // takabe/mg_demo1.c
+#define CHARA_MGREX             { 0x4754, NewMGRex }                // kojo/mgrex.c
+#define CHARA_MG_DEMO1          { 0x954b, NewMGDemo1 }              // takabe/mg_demo1.c
 #define CHARA_MI24HIND          { 0x1787, NewHindBoss }             // kojo/hind.c
 #define CHARA_MINENE            { 0xb30a, ? }                       // enemy/minene.c
 #define CHARA_MIRROR            { 0xc218, NewMirror }               // takabe/mirror.c
@@ -334,7 +334,7 @@
 #define DEMO_PLASMA             { 0x001d, NewPlasma }               // okajima/plasma.c
 #define DEMO_WINDCIRCLE         { 0x001e, NewWindCircle }           // takabe/windcrcl.c
 #define DEMO_SEPIA              { 0x001f, NewSepia }                // takabe/sepia.c
-#define DEMO_METALGEARLASER     { 0x0020, ? }                       // kojo/mgrexlzr.c
+#define DEMO_METALGEARLASER     { 0x0020, NewMGRexLaser }           // kojo/mgrexlzr.c
 #define DEMO_UNSHAPEVIEW        { 0x0021, NewFocusView }            // takabe/focus.c
 #define DEMO_GUSMASK            { 0x0022, ? }                       // equip/gmsight.c
 #define DEMO_URINATIONCIRCLE    { 0x0023, NewKetchap_s }            // okajima/d_bloods.c
@@ -367,7 +367,7 @@
 #define DEMO_STEAMEXPLOSION     { 0x003e, ? }                       // --> anime/animconv/anime.c
 #define DEMO_INVERSLIGHT2       { 0x003f, NewInverseLight2 }        // kojo/inverlt2.c
 #define DEMO_CELOFAN2           { 0x0040, ? }                       // kojo/celofan2.c (PC-ONLY)
-#define DEMO_NINJALASER         { 0x0041, ? }                       // kojo/ninjalzr.c
+#define DEMO_NINJALASER         { 0x0041, NewNinjaLaser }           // kojo/ninjalzr.c
 #define DEMO_GUSEFFECT          { 0x0042, NewGasEffect }            // takabe/gas_efct.c
 #define DEMO_SUBMARINEWATER     { 0x0043, NewSubEffect }            // takabe/sub_efct.c
 #define DEMO_GHOST              { 0x0044, NewBlurPure }             // okajima/blurpure.c
@@ -487,6 +487,9 @@ extern NEWCHARA NewInverseLight2;               /* kojo/inverlt2.c              
 extern NEWCHARA NewM1E1;                        /* kojo/m1e1.c                  */
 extern NEWCHARA NewM1E1Camera;                  /* kojo/m1e1came.c              */
 extern NEWCHARA NewM1E1Smoke;                   /* kojo/m1e1smke.c              */
+extern NEWCHARA NewMGRex;                       /* kojo/mgrex.c                 */
+extern NEWCHARA NewMGRexLaser;                  /* kojo/mgrexlzr.c              */
+extern NEWCHARA NewNinjaLaser;                  /* kojo/ninjalzr.c              */
 extern NEWCHARA NewSnowStorm;                   /* kojo/sstorm.c                */
 extern NEWCHARA NewLoadData;                    /* menu/mload.c                 */
 extern NEWCHARA NewStage10ADemo;                /* okajima/10a_demo.c           */
@@ -563,6 +566,7 @@ extern NEWCHARA NewCutInCameraSet;              /* takabe/cat_in.c              
 extern NEWCHARA NewChair;                       /* takabe/chair.c               */
 extern NEWCHARA NewCinemaScreenSet;             /* takabe/cinema.c              */
 extern NEWCHARA NewDoor2;                       /* takabe/door2.c               */
+extern NEWCHARA NewDrum2;                       /* takabe/drum2.c               */
 extern NEWCHARA NewDummyFloor;                  /* takabe/dummy_fl.c            */
 extern NEWCHARA NewDummyWall;                   /* takabe/dummy_wl.c            */
 extern NEWCHARA NewDynamicFloorSet;             /* takabe/dymc_flr.c            */
@@ -593,6 +597,7 @@ extern NEWCHARA NewJeepEnemy;                   /* takabe/jeep_emy/jeep_emy.c   
 extern NEWCHARA NewJeepScroll;                  /* takabe/jeep_srl.c            */
 extern NEWCHARA NewLifeUp;                      /* takabe/life_up.c             */
 extern NEWCHARA NewLift;                        /* takabe/lift.c                */
+extern NEWCHARA NewMGDemo1;                     /* takabe/mg_demo1.c            */
 extern NEWCHARA NewMirror;                      /* takabe/mirror.c              */
 extern NEWCHARA NewMonitor1;                    /* takabe/monitor1.c            */
 extern NEWCHARA NewMosaicSet;                   /* takabe/mosaic.c              */

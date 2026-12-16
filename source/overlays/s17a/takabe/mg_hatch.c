@@ -32,7 +32,7 @@ static SVECTOR s17a_800C5430 = { 0, 0, 300 };
 
 static void Act( Work *work )
 {
-    GM_CurrentMap = work->map;
+    GM_SetCurrentMap( work->map );
 
     if ( work->time < 6 )
     {

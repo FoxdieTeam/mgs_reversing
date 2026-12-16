@@ -1,6 +1,8 @@
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "psxdefs.h"
 #include "libgv/libgv.h"
 #include "libdg/libdg.h"
 #include "libhzd/libhzd.h"
@@ -17,8 +19,6 @@ extern int        s17a_800E5E30;
 
 extern void *NewWindCircle(MATRIX *world, int arg1);
 extern void s01a_800E2364(MATRIX *mat, SVECTOR *in, VECTOR *out);
-
-#define EXEC_LEVEL GV_ACTOR_USER
 
 typedef struct _HMissileSmoke
 {
@@ -63,7 +63,7 @@ typedef struct {
     MATRIX mat;
 } HMissileScratch;
 
-void s17a_800E0980(Work *work)
+static void Act(Work *work)
 {
     SVECTOR  from;
     SVECTOR  to;
@@ -77,7 +77,7 @@ void s17a_800E0980(Work *work)
     int      timer;
 
     hit = 0;
-    GM_CurrentMap = work->map;
+    GM_SetCurrentMap(work->map);
     map = GM_GetMap(work->map);
 
     if (work->explode_timer == -1)
@@ -232,20 +232,13 @@ void s17a_800E0980(Work *work)
     }
 }
 
-void s17a_800E0F54(Work *work)
+static void Die(Work *work)
 {
-    DG_PRIM *prim;
-
     GM_FreeObject((OBJECT *)&work->body);
-    prim = work->prim;
-    if (prim != NULL)
-    {
-        DG_DequeuePrim(prim);
-        DG_FreePrim(prim);
-    }
+    GM_FreePrim(work->prim);
 }
 
-int s17a_800E0F9C(Work *work, MATRIX *world, SVECTOR *target_pos, int side)
+static int GetResources(Work *work, MATRIX *world, SVECTOR *target_pos, int side)
 {
     SVECTOR         rot;
     MATRIX          mat;
@@ -286,18 +279,15 @@ int s17a_800E0F9C(Work *work, MATRIX *world, SVECTOR *target_pos, int side)
     return 0;
 }
 
-void *s17a_800E1140(MATRIX *world, SVECTOR *target_pos, int side)
+void *NewHellfireMissile(MATRIX *world, SVECTOR *target_pos, int side)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor,
-                         (GV_ACTFUNC)s17a_800E0980,
-                         (GV_ACTFUNC)s17a_800E0F54,
-                         "hmissile.c");
-        if (s17a_800E0F9C(work, world, target_pos, side) < 0)
+        GV_SetNamedActor(&work->actor, Act, Die, "hmissile.c");
+        if (GetResources(work, world, target_pos, side) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;

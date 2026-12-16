@@ -27,9 +27,9 @@ typedef struct _Work {
 void s17a_800DD39C( Work *work );
 void s17a_800DD460( Work *work, int mode );
 
-void s17a_800DD06C( Work *work )
+static void Act( Work *work )
 {
-    GM_CurrentMap = work->where;
+    GM_SetCurrentMap( work->where );
 
     work->world = *work->parent;
 
@@ -51,19 +51,12 @@ void s17a_800DD06C( Work *work )
     work->time--;
 }
 
-void s17a_800DD138( Work *work )
+static void Die( Work *work )
 {
-    DG_PRIM *prim;
-
-    prim = work->prim;
-    if ( prim != NULL )
-    {
-        DG_DequeuePrim( prim );
-        DG_FreePrim( prim );
-    }
+    GM_FreePrim( work->prim );
 }
 
-int s17a_800DD174( Work *work, MATRIX *mat, int time )
+static int GetResources( Work *work, MATRIX *mat, int time )
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -74,15 +67,15 @@ int s17a_800DD174( Work *work, MATRIX *mat, int time )
     return 0;
 }
 
-void *s17a_800DD1F8( MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time )
+void *NewMGSmoke2( MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time )
 {
     Work *work;
 
-    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( &work->actor, s17a_800DD06C, s17a_800DD138, "mg_smke2.c" );
-        if ( s17a_800DD174( work, mat, time ) < 0 )
+        GV_SetNamedActor( &work->actor, Act, Die, "mg_smke2.c" );
+        if ( GetResources( work, mat, time ) < 0 )
         {
             GV_DestroyActor( &work->actor );
             return NULL;

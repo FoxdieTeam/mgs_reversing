@@ -1,15 +1,10 @@
 #include <stdio.h>
-#include <string.h>
 #include "mgrex.h"
 #include "libgcl/libgcl.h"
-#include "takabe/thing.h"
-#include "takabe/fadeio.h"
-
-#define EXEC_LEVEL 5
 
 #define CLAMP_RGB(v) (((v) > 0 && (v) >= 255) ? 255 : ((v) > 0 ? (v) : 0))
 
-/* saved REX state, restored by s17a_800DA894 / s17a_800DB210 / s17a_800DB478 */
+/* saved REX state, restored by MGRexDie / s17a_800DB210 / s17a_800DB478 */
 MGREXACT s17a_800C36D4 = { { 0 } };
 char      s17a_800C51CC[] = "MG-REX";
 
@@ -17,13 +12,13 @@ int SECTION(".bss") s17a_800E5E30;
 int SECTION(".bss") s17a_800E5E34;
 int SECTION(".bss") s17a_800E5E38[ 8 ];     /* unreferenced */
 
-extern void s17a_800DA29C(LPMGREXACT work);
-extern void s17a_800DA894(LPMGREXACT work);
+extern void MGRexAct(LPMGREXACT work);
+extern void MGRexDie(LPMGREXACT work);
 extern int  s17a_800DEBB4(LPMGREXACT work, int action, int arg);
 extern void s17a_800E37D4(LPMGREXACT work, HZD_SEG *segs);
 extern void s17a_800E3B00(LPMGREXACT work, HZD_SEG *segs);
 
-void *s17a_800D7B38(int name, int where, int argc, char **argv)
+void *NewMGRex(int name, int where, int argc, char **argv)
 {
     LPMGREXACT work;
     char          *str;
@@ -39,13 +34,13 @@ void *s17a_800D7B38(int name, int where, int argc, char **argv)
         return (void *)-1;
     }
 
-    work = (LPMGREXACT )GV_NewActor(EXEC_LEVEL, sizeof(MGREXACT));
+    work = (LPMGREXACT)GV_NewActor(GV_ACTOR_USER, sizeof(MGREXACT));
     if (work == NULL)
     {
         return NULL;
     }
 
-    GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s17a_800DA29C, (GV_ACTFUNC)s17a_800DA894, "mgrex.c");
+    GV_SetNamedActor(&work->actor, MGRexAct, MGRexDie, "mgrex.c");
 
     work->field_0388 = name;
     work->field_038C = where;
@@ -556,7 +551,7 @@ void *s17a_800D7B38(int name, int where, int argc, char **argv)
     work->field_1964 = 0;
     s17a_800E5E34 = 0;
     work->field_176C = work->rots0[0].vy;
-    GM_GameStatus &= ~0x80000000;
+    GM_GameStatus &= ~STATE_DEMO;
 
     return &work->actor;
 }

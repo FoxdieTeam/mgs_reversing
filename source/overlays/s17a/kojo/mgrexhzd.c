@@ -1,21 +1,4 @@
-
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
-
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
-#include "linkvar.h"
-#include "psxdefs.h"
-
-/*---------------------------------------------------------------------------*/
-/* mg_hatch.c part 2
- *
- * Canonical overlay image base: 0x800C3208.
- * This file covers 0x800E32B4 .. 0x800E3BA8 (six functions of the module).
- */
+#include "mgrex.h"
 
 extern int     amissile_alive_8009F490;
 extern SVECTOR svector_8009F494;
@@ -115,10 +98,6 @@ SVECTOR s17a_800C56B4[] = {
     { 500, -200, -1500, 0 },
 };
 
-extern CONTROL *GM_PlayerControl;
-
-extern void s17a_800E4C98( MATRIX *m0, MATRIX *m1, MATRIX *m2 );
-
 /*---------------------------------------------------------------------------*/
 
 typedef struct _MghScrEntry              /* 0x24 */
@@ -127,33 +106,7 @@ typedef struct _MghScrEntry              /* 0x24 */
     MATRIX   mat;                        /* 0x04 */
 } MghScrEntry;
 
-typedef struct _MghSound
-{
-    char    pad_00[ 0xB8 ];
-    u_short field_B8;
-    u_short pad_BA;
-    u_short field_BC;
-    u_short pad_BE;
-    u_short field_C0;
-} MghSound;
-
-typedef struct tagMGREXHZDACT
-{
-    char      pad_000[ 0x9C ];
-    OBJECT    body[ 3 ];                 /* 0x09C */
-    char      pad_348[ 0x1794 - 0x348 ];
-    MghSound *field_1794;                /* 0x1794 */
-    char      pad_1798[ 0x196C - 0x1798 ];
-    int       field_196C;                /* 0x196C */
-    char      pad_1970[ 0x1980 - 0x1970 ];
-    int       field_1980;                /* 0x1980 */
-    int       field_1984;                /* 0x1984 */
-    int       field_1988;                /* 0x1988 */
-    char      pad_198C[ 0x1A2C - 0x198C ];
-    SVECTOR   field_1A2C;                /* 0x1A2C */
-} MGREXHZDACT, *PMGREXHZDACT, *LPMGREXHZDACT;
-
-int s17a_800E2F68( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int seg_flag )
+int MGRexOnlineHazardCheck( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int seg_flag )
 {
     SVECTOR p1;
     SVECTOR p2;
@@ -222,12 +175,12 @@ int s17a_800E3248( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int s
         return 0;
     }
 
-    return s17a_800E2F68( hzd, from, to, chk_flag, seg_flag );
+    return MGRexOnlineHazardCheck( hzd, from, to, chk_flag, seg_flag );
 }
 
-extern void s17a_800E3BA8( LPMGREXHZDACT work, int action );
+extern void s17a_800E3BA8( LPMGREXACT work, int action );
 
-void s17a_800E32B4( LPMGREXHZDACT work )
+void s17a_800E32B4( LPMGREXACT work )
 {
     MghScrEntry *scr;
     MghWall *wall;
@@ -390,7 +343,7 @@ void s17a_800E377C( HZD_SEG *seg, HZD_SEG *in, int n )
     }
 }
 
-void s17a_800E37D4( LPMGREXHZDACT work, HZD_SEG *seg )
+void s17a_800E37D4( LPMGREXACT work, HZD_SEG *seg )
 {
     DG_SetPos( &work->body[ 0 ].objs->objs[ 2 ].world );
     s17a_800E3678( (HZD_SEG *)getScratchAddr( 16 ),
@@ -483,7 +436,7 @@ void s17a_800E39FC( HZD_SEG *seg, SVECTOR *vec, SVECTOR *src, int n )
     }
 }
 
-void s17a_800E3B00( LPMGREXHZDACT work, HZD_SEG *seg )
+void s17a_800E3B00( LPMGREXACT work, HZD_SEG *seg )
 {
     DG_SetPos( &work->body[ 1 ].objs->objs[ 8 ].world );
     s17a_800E39FC( (HZD_SEG *)getScratchAddr( 16 ),

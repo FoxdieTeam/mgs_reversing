@@ -1,5 +1,4 @@
 #include <string.h>
-#include <stdlib.h>
 
 #include "libgv/libgv.h"
 #include "libdg/libdg.h"
@@ -52,11 +51,10 @@ DG_DEF s17a_800C365C = {
     }
 };
 
-void  s17a_800D6824( LPMGREXLZRACT lpAct );
-void  s17a_800D6A2C( LPMGREXLZRACT lpAct );
-void *s17a_800D6480( MATRIX *world );
+static void Act( LPMGREXLZRACT lpAct );
+static void Die( LPMGREXLZRACT lpAct );
 
-void *s17a_800D6480( MATRIX *world )
+void *NewMGRexLaser( MATRIX *world )
 {
     LPMGREXLZRACT lpAct;
     DG_OBJS  *objs;
@@ -79,7 +77,7 @@ void *s17a_800D6480( MATRIX *world )
         return NULL;
     }
 
-    GV_SetNamedActor( &lpAct->actor, s17a_800D6824, s17a_800D6A2C,
+    GV_SetNamedActor( &lpAct->actor, Act, Die,
                       "mgrexlzr.c" );
 
     lpAct->count = 8;
@@ -113,6 +111,7 @@ void *s17a_800D6480( MATRIX *world )
     memset( &origin, 0, sizeof( SVECTOR ) );
     DG_PutVector( &origin, &origin, 1 );
 
+    // BUG: Off-by-one writes verts[144] (vindices[0]) and skips verts[0]
     for ( i = 144; i > 0; i-- )
     {
         lpAct->verts[ i ] = origin;
@@ -205,7 +204,7 @@ void *s17a_800D6480( MATRIX *world )
     return lpAct;
 }
 
-void s17a_800D6824( LPMGREXLZRACT lpAct )
+static void Act( LPMGREXLZRACT lpAct )
 {
     MATRIX   mat;
     SVECTOR  offset;
@@ -245,7 +244,7 @@ void s17a_800D6824( LPMGREXLZRACT lpAct )
     verts = &lpAct->verts[ lpAct->frame * 9 ];
     lpAct->object.objs->def->models[ 0 ].verts = verts;
 
-    spad = (SVECTOR *)0x1F800000;
+    spad = (SVECTOR *)SCRPAD_ADDR;
 
     dx = ( lpAct->start.vx - lpAct->end.vx ) / 8;
     dy = ( lpAct->start.vy - lpAct->end.vy ) / 8;
@@ -265,7 +264,7 @@ void s17a_800D6824( LPMGREXLZRACT lpAct )
     }
 }
 
-void s17a_800D6A2C( LPMGREXLZRACT lpAct )
+static void Die( LPMGREXLZRACT lpAct )
 {
     GM_FreeObject( (OBJECT *)&lpAct->object );
 }

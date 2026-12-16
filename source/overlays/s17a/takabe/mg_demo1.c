@@ -7,15 +7,6 @@
 extern void GM_CheckShukanReverse(unsigned short *pInput);
 extern void GM_CheckShukanReverseAnalog(unsigned char *pInput);
 
-extern CONTROL       *GM_PlayerControl;
-extern OBJECT        *GM_PlayerBody;
-extern int            GM_NoisePower;
-extern int            GM_NoiseLength;
-extern int            GM_GameStatus;
-extern int            GV_PadMask;
-extern int            DG_UnDrawFrameCount;
-extern GM_CameraSystemWork GM_Camera;
-extern short          linkvarbuf[];
 extern int            tenage_ctrls_count_800BDD70;
 extern CONTROL       *tenage_ctrls_800BDD30[16];
 
@@ -226,7 +217,7 @@ static void Act(Work *work)
         if (work->field_28 == 20)
         {
             GV_PadMask = 0xF080;
-            GM_PlayerStatus |= 0x20000000;
+            GM_PlayerStatus |= PLAYER_PAD_OFF;
         }
         if (work->field_28 < 5)
         {
@@ -239,7 +230,7 @@ static void Act(Work *work)
         if (work->field_28 == 3)
         {
             GV_PadMask = 0;
-            GM_GameStatus = (GM_GameStatus & ~0x104A2000) | 0x08001000;
+            GM_GameStatus = (GM_GameStatus & ~(STATE_PADRELEASE | STATE_PAUSE_ONLY)) | (STATE_PADMASK | GAME_FLAG_BIT_13);
             work->saved_item = linkvarbuf[14];
             linkvarbuf[14] = 4;
             work->saved_weapon = linkvarbuf[15];
@@ -250,7 +241,7 @@ static void Act(Work *work)
     {
         Voicesys_800CE2D0();
         work->stream_flag = status;
-        GM_GameStatus &= ~0x80000000;
+        GM_GameStatus &= ~STATE_DEMO;
     }
     else if (work->stream_flag == 1 && status == -1)
     {
@@ -260,8 +251,8 @@ static void Act(Work *work)
             DG_UnDrawFrameCount = 8;
             linkvarbuf[15] = work->saved_weapon;
             linkvarbuf[14] = work->saved_item;
-            GM_PlayerStatus &= ~0x20000000;
-            GM_GameStatus &= ~0x1000;
+            GM_PlayerStatus &= ~PLAYER_PAD_OFF;
+            GM_GameStatus &= ~GAME_FLAG_BIT_13;
             GCL_ExecProc(work->proc, NULL);
             GV_PadData[0].status = 0;
             GV_PadData[0].press = 0;
@@ -302,7 +293,7 @@ static int GetResources(Work *work, int name, int where)
     GV_PadMask = 0;
     GV_PadData[0].status = GV_PadData[0].press = GV_PadData[0].release = 0;
     linkvarbuf[16] = 0;
-    GM_GameStatus |= 0x184A2000;
+    GM_GameStatus |= STATE_PADRELEASE | STATE_PADMASK | STATE_PAUSE_ONLY;
     GM_Camera.first_person = 2;
 
     work->base_rot_y = THING_Gcl_GetInt('r');
@@ -331,7 +322,7 @@ static int GetResources(Work *work, int name, int where)
 
     target = GM_AllocTarget();
     work->target = target;
-    GM_SetTarget(target, 4, 2, (SVECTOR *)&s17a_800C35A0);
+    GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &s17a_800C35A0);
     GM_MoveTarget(target, &control->mov);
 
     if (tenage_ctrls_count_800BDD70 != 0)
@@ -353,14 +344,14 @@ static int GetResources(Work *work, int name, int where)
     return 0;
 }
 
-void *s17a_800D1EC4(int name, int where, int argc, char **argv)
+void *NewMGDemo1(int name, int where, int argc, char **argv)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(4, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "mg_demo1.c");
+        GV_SetNamedActor(&work->actor, Act, Die, "mg_demo1.c");
         if (GetResources(work, name, where) < 0)
         {
             GV_DestroyActor(&work->actor);

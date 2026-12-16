@@ -6,12 +6,12 @@
 #include "libdg/libdg.h"
 #include "libhzd/libhzd.h"
 #include "game/game.h"
+#include "strcode.h"
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
 
-/* mg_laser.c -- Metal Gear REX laser sight actor.
- * Address range: 0x800E1C48 .. 0x800E2B54 (canonical overlay base 0x800C3208).
- */
+/*---------------------------------------------------------------------------*/
+/* mg_laser.c -- Metal Gear REX laser sight actor.                           */
 
 #define MG_LASER_PRIM_TYPE ( DG_PRIM_POLY_FT4 | DG_PRIM_RECTANGLE )
 
@@ -48,10 +48,7 @@ typedef struct _Work
     u_short        materials[ 0x3A ]; /* 0xA4C */
 } Work;
 
-/* data supplied by the overlay data image */
-extern MATRIX DG_ZeroMatrix;
-
-u_short        s17a_800C537C[ 2 ] = { 0x5E8B, 0x3223 };
+static u_short mes_list[ 2 ] = { HASH_STOP, HASH_KILL };
 DG_DEF s17a_800C5380 = {
     1,                                  /* n_models */
     1,                                  /* n_x_models */
@@ -91,15 +88,6 @@ extern int            s17a_800E5E30;
 
 extern int            s01a_800E1FCC( SVECTOR *in0, VECTOR *in1, SVECTOR *out, int len );
 
-void s17a_800E1C48( DG_PRIM *prim, DG_TEX *tex );
-void s17a_800E1D2C( DG_PRIM *prim, int color );
-void s17a_800E1D50( POLY_FT4 *poly, DG_TEX *tex, int count );
-void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex );
-void s17a_800E1E7C( Work *work, int mode );
-void s17a_800E1F70( Work *work );
-void s17a_800E24B8( Work *work );
-int  s17a_800E2528( Work *work, int vital, int side );
-int  s17a_800E25B4( Work *work, MATRIX *root, int side, int vital );
 void s17a_800E28A4( Work *work, SVECTOR *sv );
 void s17a_800E2AF8( MATRIX *root, MATRIX *out );
 /*---------------------------------------------------------------------------*/
@@ -205,7 +193,7 @@ void s17a_800E1E7C( Work *work, int mode )
     }
 }
 
-void s17a_800E1F70( Work *work )
+static void Act( Work *work )
 {
     SVECTOR  pos;
     SVECTOR  hit;
@@ -223,18 +211,18 @@ void s17a_800E1F70( Work *work )
     int      mode;
     int      idx;
 
-    switch ( THING_Msg_CheckMessage( 0x3B49, 2, s17a_800C537C ) )
+    switch ( THING_Msg_CheckMessage( 0x3B49, 2, mes_list ) )
     {
     case 0:
         work->timer = -1;
         break;
 
     case 1:
-        GV_DestroyActor( work );
+        GV_DestroyActor( &work->actor );
         return;
     }
 
-    GM_CurrentMap = work->map;
+    GM_SetCurrentMap( work->map );
     map = GM_GetMap( work->map );
 
     if ( work->timer >= 0 )
@@ -320,7 +308,7 @@ void s17a_800E1F70( Work *work )
 
         if ( --work->count <= 0 )
         {
-            GM_SeSetMode( &work->pos2, 0xB7, 1 );
+            GM_SeSetMode( &work->pos2, 0xB7, GM_SEMODE_BOMB );
             work->count = 7;
         }
     }
@@ -383,18 +371,18 @@ void s17a_800E1F70( Work *work )
 
     if ( --work->timer < -8 )
     {
-        GV_DestroyActor( work );
+        GV_DestroyActor( &work->actor );
     }
 }
 
-void s17a_800E24B8( Work *work )
+static void Die( Work *work )
 {
     GM_FreeObject( (OBJECT *)&work->obj );
     GM_FreePrim( work->prim1 );
     GM_FreePrim( work->prim2 );
 }
 
-int s17a_800E2528( Work *work, int vital, int side )
+static int InitTarget( Work *work, int vital, int side )
 {
     GM_SetTarget( &work->target, TARGET_POWER, side, &s17a_800C5400 );
     GM_SetPowerTarget( &work->target, POWER_ONCE, -1, vital, 0, &DG_ZeroVector );
@@ -403,7 +391,7 @@ int s17a_800E2528( Work *work, int vital, int side )
     return 0;
 }
 
-int s17a_800E25B4( Work *work, MATRIX *root, int side, int vital )
+static int GetResources( Work *work, MATRIX *root, int side, int vital )
 {
     SVECTOR   sv;
     MATRIX    mat;
@@ -465,19 +453,19 @@ int s17a_800E25B4( Work *work, MATRIX *root, int side, int vital )
     tex = DG_GetTexture( 0xBFE9 );
     s17a_800E1DE4( prim, tex );
 
-    s17a_800E2528( work, vital, side );
+    InitTarget( work, vital, side );
 
     work->root = root;
     work->map = GM_CurrentMap;
 
-    GM_SeSetMode( pos, 0xB6, 1 );
+    GM_SeSetMode( pos, 0xB6, GM_SEMODE_BOMB );
 
     work->count = 10;
 
     return 0;
 }
 
-void *s17a_800E27F0( MATRIX *root, int side, int vital, int life )
+void *NewMGLaser( MATRIX *root, int side, int vital, int life )
 {
     Work *work;
 
@@ -485,11 +473,11 @@ void *s17a_800E27F0( MATRIX *root, int side, int vital, int life )
 
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, s17a_800E1F70, s17a_800E24B8, "mg_laser.c" );
+        GV_SetNamedActor( &work->actor, Act, Die, "mg_laser.c" );
 
-        if ( s17a_800E25B4( work, root, side, vital ) < 0 )
+        if ( GetResources( work, root, side, vital ) < 0 )
         {
-            GV_DestroyActor( work );
+            GV_DestroyActor( &work->actor );
             return NULL;
         }
 

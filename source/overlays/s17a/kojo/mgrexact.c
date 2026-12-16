@@ -1,6 +1,7 @@
-#include <stdio.h>
 #include <string.h>
 #include "mgrex.h"
+#include "psxdefs.h"
+#include "strcode.h"
 #include "libgcl/libgcl.h"
 #include "takabe/thing.h"
 #include "takabe/fadeio.h"
@@ -42,11 +43,7 @@ extern void s17a_800DFAE8(LPMGREXACT work);
 extern void s17a_800DFF74(LPMGREXACT work);
 extern void s17a_800DF720(LPMGREXACT work);
 extern void s17a_800E3BA8(LPMGREXACT work, int arg);
-extern void *s17a_800DCA8C(MATRIX *mat, SVECTOR *offset, int flag, int time);
-extern int       GM_GameStatus;
-extern int       GM_GameOverTimer;
-extern SVECTOR   GM_PlayerPosition;
-extern void THING_Msg_SendMessage(unsigned short address, unsigned short message);
+extern void *NewMGSmoke1Offset(MATRIX *mat, SVECTOR *offset, int flag, int time);
 int     s17a_800C522C = 0;
 SVECTOR s17a_800C5230 = { 0, -2990, 500 };
 SVECTOR s17a_800C5238 = { 0, -600, 300 };
@@ -70,10 +67,10 @@ SVECTOR s17a_800C5248[ 14 ] = {
 int s17a_800C52B8 = 0;
 int SECTION(".bss") s17a_800E5E58;
 int SECTION(".bss") s17a_800E5E5C;          /* unreferenced */
-extern void *s17a_800DD1F8(MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time);
-extern void *s17a_800DC7C4(MATRIX *world);
+extern void *NewMGSmoke2(MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time);
+extern void *NewSpark2Laser(MATRIX *world);
 
-void s17a_800DA29C(LPMGREXACT work)
+void MGRexAct(LPMGREXACT work)
 {
     SVECTOR  vec;
     GV_MSG   msg;
@@ -108,7 +105,7 @@ void s17a_800DA29C(LPMGREXACT work)
     DG_GetLightMatrix(&work->control.mov, &work->light);
     DG_GetLightMatrix2(&work->control.mov, &work->light2);
 
-    if (!(GM_GameStatus & 8))
+    if (!(GM_GameStatus & STATE_THERMG))
     {
         work->light2.t[0] = work->light.t[0];
         work->light2.t[1] = work->light.t[1];
@@ -199,7 +196,7 @@ void s17a_800DA29C(LPMGREXACT work)
             msg.address = 0xC356;
             msg._len = 2;
             msg.message[0] = 1;
-            msg.message[1] = 0xDD2;
+            msg.message[1] = HASH_ENTER;
             GV_SendMessage(&msg);
             work->field_1AD0 = 1;
         }
@@ -209,7 +206,7 @@ void s17a_800DA29C(LPMGREXACT work)
         msg.address = 0xC356;
         msg._len = 2;
         msg.message[0] = 1;
-        msg.message[1] = 0xD5CC;
+        msg.message[1] = HASH_LEAVE;
         GV_SendMessage(&msg);
         work->field_1AD0 = 0;
     }
@@ -222,7 +219,7 @@ void s17a_800DA29C(LPMGREXACT work)
     angle = work->rots0[0].vy;
     work->field_176C = angle;
     RotMatrixY(angle, &work->body[0].objs->world);
-    p = (SVECTOR *)0x1F800000;
+    p = (SVECTOR *)SCRPAD_ADDR;
     work->rots0[0].vy = 0;
     DG_SetPos(&work->body[0].objs->world);
     DG_PutVector(s17a_800C51D4, p, 6);
@@ -249,7 +246,7 @@ void s17a_800DA29C(LPMGREXACT work)
         p++;
     }
 
-    p = (SVECTOR *)0x1F800000;
+    p = (SVECTOR *)SCRPAD_ADDR;
     maxz = -0x7D00;
     maxx = -0x7D00;
     for (i = 6; i > 0; i--)
@@ -294,7 +291,7 @@ void s17a_800DA29C(LPMGREXACT work)
     }
 }
 
-void s17a_800DA894(LPMGREXACT work)
+void MGRexDie(LPMGREXACT work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body[0]);
@@ -444,8 +441,8 @@ void s17a_800DA9DC(LPMGREXACT work)
     if (work->field_0720 == 0 && work->field_05BC > 0 && work->sub_target0 == NULL)
     {
         work->sub_target0 = GM_AllocTarget();
-        GM_SetTarget(work->sub_target0, 0x94, 2, &s17a_800C5204);
-        GM_SetPowerTarget(work->sub_target0, 1, -1, work->field_05BC, 0,
+        GM_SetTarget(work->sub_target0, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C5204);
+        GM_SetPowerTarget(work->sub_target0, POWER_DECREASE, -1, work->field_05BC, 0,
                           &DG_ZeroVector);
         GM_InitControl(&work->sub_ctrl0, work->field_0388, work->field_038C);
         GM_ConfigControlAttribute(&work->sub_ctrl0, 1);
@@ -454,8 +451,8 @@ void s17a_800DA9DC(LPMGREXACT work)
         work->field_05C4 > 0 && work->sub_target1 == NULL)
     {
         work->sub_target1 = GM_AllocTarget();
-        GM_SetTarget(work->sub_target1, 0x94, 2, &s17a_800C520C);
-        GM_SetPowerTarget(work->sub_target1, 1, -1, work->field_05C4, 0,
+        GM_SetTarget(work->sub_target1, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C520C);
+        GM_SetPowerTarget(work->sub_target1, POWER_DECREASE, -1, work->field_05C4, 0,
                           &DG_ZeroVector);
         GM_InitControl(&work->sub_ctrl1, work->field_0388, work->field_038C);
         GM_ConfigControlAttribute(&work->sub_ctrl1, 1);
@@ -476,8 +473,8 @@ void s17a_800DA9DC(LPMGREXACT work)
             work->field_1A2C = GM_PlayerControl->mov;
             GM_SeSetPan(&pos, 0xB0, 0x3F);
             work->field_1968 = 0x3C;
-            s17a_800DCA8C(&work->body[0].objs->objs[6].world,
-                          &s17a_800C521C, 1, 0x5A);
+            NewMGSmoke1Offset(&work->body[0].objs->objs[6].world,
+                              &s17a_800C521C, 1, 0x5A);
         }
 
         work->field_05BC = work->sub_target0->vital;
@@ -509,12 +506,12 @@ void s17a_800DA9DC(LPMGREXACT work)
         {
             if (work->field_1968 != 0)
             {
-                work->sub_target0->class = 1;
+                work->sub_target0->class = TARGET_AVAIL;
                 work->field_1968--;
             }
             else
             {
-                work->sub_target0->class = 0x14;
+                work->sub_target0->class = TARGET_POWER | TARGET_SEEK;
             }
         }
     }
@@ -533,11 +530,11 @@ void s17a_800DA9DC(LPMGREXACT work)
             work->field_0770 = work->field_05C8;
             s17a_800E3BA8(work, 2);
             work->field_1A2C = GM_PlayerControl->mov;
-            GM_SeSetMode(&pos, 0xBE, 1);
-            GM_SeSetMode(&pos, 0x82, 1);
+            GM_SeSetMode(&pos, 0xBE, GM_SEMODE_BOMB);
+            GM_SeSetMode(&pos, 0x82, GM_SEMODE_BOMB);
             work->field_1968 = 0x3C;
-            s17a_800DCA8C(&work->pit_liq.objs->objs[1].world, &s17a_800C5224, 1,
-                          0x5A);
+            NewMGSmoke1Offset(&work->pit_liq.objs->objs[1].world, &s17a_800C5224, 1,
+                              0x5A);
         }
 
         work->field_05C4 = work->sub_target1->vital;
@@ -564,12 +561,12 @@ void s17a_800DA9DC(LPMGREXACT work)
         {
             if (work->field_1968 != 0)
             {
-                work->sub_target1->class = 1;
+                work->sub_target1->class = TARGET_AVAIL;
                 work->field_1968--;
             }
             else
             {
-                work->sub_target1->class = 0x14;
+                work->sub_target1->class = TARGET_POWER | TARGET_SEEK;
             }
         }
     }
@@ -584,7 +581,7 @@ void s17a_800DA9DC(LPMGREXACT work)
         work->field_1AA8 = 0;
         work->field_196C = work->field_196C + 1;
         GM_ConfigControlAttribute(&work->control2, 1);
-        THING_Msg_SendMessage(0x3B49, 0x5E8B);
+        THING_Msg_SendMessage(0x3B49, HASH_STOP);
         NewFadeInOut(2, 0x1E);
     }
 }
@@ -608,7 +605,7 @@ void s17a_800DB268(LPMGREXACT work)
     MENU_DrawBar2(28, work->field_1AC0 * 0x5DC / work->field_1ABC,
                   work->field_1AC4 * 0x5DC / work->field_1ABC, 0x5DC,
                   (MENU_BAR_CONF *)&work->bar);
-    GM_GameStatus |= 0x800000;
+    GM_GameStatus |= STATE_JAMMING;
     work->field_1AA8++;
     if (work->field_1AA8 < 0x21) {
         return;
@@ -618,12 +615,12 @@ void s17a_800DB268(LPMGREXACT work)
         return;
     }
     THING_Msg_SendMessage(0x62FE, 0x71F1);
-    THING_Msg_SendMessage(0x7169, 0x3223);
+    THING_Msg_SendMessage(0x7169, HASH_KILL);
     work->field_0720 = 0;
     s17a_800C36D4 = *work;
-    GV_DestroyActor(work);
-    GM_GameStatus &= ~0x800000;
-    GM_GameStatus &= ~0x8000;
+    GV_DestroyActor(&work->actor);
+    GM_GameStatus &= ~STATE_JAMMING;
+    GM_GameStatus &= ~STATE_SHOW_LIFEBAR;
     GCL_ExecProc(work->field_1764, NULL);
 }
 
@@ -650,13 +647,13 @@ void s17a_800DB478(LPMGREXACT work)
     }
 
     THING_Msg_SendMessage(0x62FE, 0x71F1);
-    THING_Msg_SendMessage(0x7169, 0x3223);
+    THING_Msg_SendMessage(0x7169, HASH_KILL);
     work->field_0720 = 0;
 
     s17a_800C36D4 = *work;
 
     GV_DestroyActor(&work->actor);
-    GM_GameStatus &= ~0x8000;
+    GM_GameStatus &= ~STATE_SHOW_LIFEBAR;
     GCL_ExecProc(work->field_1768, NULL);
 }
 
@@ -684,7 +681,7 @@ void s17a_800DB63C(LPMGREXACT work)
 
     if (work->field_1964 == 0x78)
     {
-        GM_SeSetMode(&work->control.mov, 0xB3, 1);
+        GM_SeSetMode(&work->control.mov, 0xB3, GM_SEMODE_BOMB);
     }
 }
 
@@ -700,8 +697,8 @@ void s17a_800DB728(LPMGREXACT work)
         vec.vx = 0x190;
         vec.vy = 0x258;
         vec.vz = 0x190;
-        GM_SetTarget(work->sub_target1, 0x94, 2, &vec);
-        GM_SetPowerTarget(work->sub_target1, 1, -1, work->field_05C4, 0,
+        GM_SetTarget(work->sub_target1, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &vec);
+        GM_SetPowerTarget(work->sub_target1, POWER_DECREASE, -1, work->field_05C4, 0,
                           &DG_ZeroVector);
     }
 
@@ -715,7 +712,7 @@ void s17a_800DB728(LPMGREXACT work)
     {
         do
         {
-            if (msg->message[0] == 0x3223)
+            if (msg->message[0] == HASH_KILL)
             {
                 GM_FreeTarget(work->sub_target1);
                 GV_DestroyActor(&work->actor);
@@ -765,7 +762,7 @@ void s17a_800DB85C(LPMGREXACT work)
         {
             se = 0xB8;
         }
-        GM_SeSetMode(&vec, se, 1);
+        GM_SeSetMode(&vec, se, GM_SEMODE_BOMB);
         vec.vy = -0x7D00;
         GM_SetNoise(0xFF, 0x10, &vec);
     }
@@ -792,7 +789,7 @@ void s17a_800DB85C(LPMGREXACT work)
         {
             se = 0xB8;
         }
-        GM_SeSetMode(&vec2, se, 1);
+        GM_SeSetMode(&vec2, se, GM_SEMODE_BOMB);
         vec2.vy = -0x7D00;
         GM_SetNoise(0xFF, 0x10, &vec2);
     }
@@ -830,7 +827,7 @@ void s17a_800DB85C(LPMGREXACT work)
         vec.vx = *(u_short *)&pos->world.t[0];
         vec.vy = *(u_short *)&pos->world.t[1];
         vec.vz = *(u_short *)&pos->world.t[2];
-        GM_SeSetMode(&vec, 0xC6, 1);
+        GM_SeSetMode(&vec, 0xC6, GM_SEMODE_BOMB);
     }
 
     if (work->field_196C < 3)
@@ -845,7 +842,7 @@ void s17a_800DB85C(LPMGREXACT work)
                 vec.vy = *(u_short *)&work->body[0].objs->objs[6].world.t[1];
                 vec.vz = *(u_short *)&work->body[0].objs->objs[6].world.t[2];
                 s17a_800C522C = 0;
-                GM_SeSetMode(&vec, 0xC7, 1);
+                GM_SeSetMode(&vec, 0xC7, GM_SEMODE_BOMB);
             }
         }
     }
@@ -860,30 +857,30 @@ void s17a_800DBC24(LPMGREXACT work)
     {
         if (work->body[0].m_ctrl->info1.frame == 0x3B)
         {
-            s17a_800DD1F8(&work->body[1].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 0x1E);
-            s17a_800DD1F8(&work->body[2].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 0x1E);
+            NewMGSmoke2(&work->body[1].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 0x1E);
+            NewMGSmoke2(&work->body[2].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 0x1E);
         }
     }
     if (work->body[0].action == 0xC)
     {
         if (work->body[0].m_ctrl->info1.frame == 0x12)
         {
-            s17a_800DD1F8(&work->body[1].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 8);
-            s17a_800DD1F8(&work->body[2].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 8);
+            NewMGSmoke2(&work->body[1].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 8);
+            NewMGSmoke2(&work->body[2].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 8);
         }
     }
     if (work->body[0].action == 9)
     {
         if (work->body[0].m_ctrl->info1.frame == 0x18)
         {
-            s17a_800DD1F8(&work->body[1].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 0xA);
-            s17a_800DD1F8(&work->body[2].objs->objs[7].world,
-                          &s17a_800C5230, &s17a_800C5238, 0xA);
+            NewMGSmoke2(&work->body[1].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 0xA);
+            NewMGSmoke2(&work->body[2].objs->objs[7].world,
+                        &s17a_800C5230, &s17a_800C5238, 0xA);
         }
     }
 
@@ -905,7 +902,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0xC8, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
         }
         if (work->field_1A64 == 0x19)
         {
@@ -915,7 +912,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0x320, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
 
             DG_SetPos(&work->body[1].objs->objs[12].world);
             DG_MovePos(&s17a_800C5240);
@@ -923,7 +920,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0x320, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
         }
     }
 
@@ -945,7 +942,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0xC8, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
         }
         if (work->field_1A64 == 0x19)
         {
@@ -955,7 +952,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0x320, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
 
             DG_SetPos(&work->body[2].objs->objs[12].world);
             DG_MovePos(&s17a_800C5240);
@@ -963,7 +960,7 @@ void s17a_800DBC24(LPMGREXACT work)
             mat = DG_ZeroMatrix;
             RotMatrixX(-0x320, &mat);
             MulMatrix(&mtx, &mat);
-            s17a_800DC7C4(&mtx);
+            NewSpark2Laser(&mtx);
         }
     }
 }

@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "mgrex.h"
 #include "okajima/bullet.h"
 
@@ -30,7 +31,7 @@ typedef union _MGRexHitScratch
    Entries 12/13 hold the front/back probe offsets, entry 14 the latched
    reaction flag. */
 extern SVECTOR s17a_800C5248[14];
-extern int     s17a_800C52B8[];
+extern int     s17a_800C52B8;
 
 /* Front / right / left probe offsets (in .rodata). */
 static const SVECTOR s17a_800E5C84 = { 0, 0, 20000, 0 };
@@ -142,21 +143,21 @@ void s17a_800DD910(LPMGREXACT work)
             return;
         }
 
-        if (hp >= 0x401 && s17a_800C52B8[0] == 0 &&
+        if (hp >= 0x401 && s17a_800C52B8 == 0 &&
             s17a_800DE8CC(work, (tbl = &s17a_800C5248[11]), tbl->pad) == 0)
         {
             s17a_800DEBB4(work, 3, 0x1F);
-            s17a_800C52B8[0] = 1;
+            s17a_800C52B8 = 1;
             return;
         }
-        if (hp < 0x400 && s17a_800C52B8[0] == 0 &&
+        if (hp < 0x400 && s17a_800C52B8 == 0 &&
             s17a_800DE8CC(work, (tbl = &s17a_800C5248[5]), tbl->pad) == 0)
         {
             s17a_800DEBB4(work, 3, 0x19);
-            s17a_800C52B8[0] = 1;
+            s17a_800C52B8 = 1;
             return;
         }
-        s17a_800C52B8[0] = 0;
+        s17a_800C52B8 = 0;
 
         if (s17a_800DE8CC(work, &s17a_800C5248[12], 0) == 0)
         {
@@ -699,7 +700,6 @@ typedef struct
     MATRIX  mtx;
 } MGRexScratch;
 
-extern MATRIX  DG_ZeroMatrix;
 SVECTOR s17a_800C52BC[5] = {
     {     0, 0,  8000 }, {  5000, 0,     0 }, { -5000, 0,     0 },
     {  2000, 0, -5000 }, { -2000, 0, -5000 },
@@ -712,7 +712,7 @@ int s17a_800DE7B4(SVECTOR *pos, int angle, SVECTOR *mov, int rot)
     int           i;
     int           result;
 
-    s = (MGRexScratch *)0x1F800000;
+    s = (MGRexScratch *)SCRPAD_ADDR;
     s->mtx = DG_ZeroMatrix;
     s->mtx.t[0] = pos->vx;
     s->mtx.t[2] = pos->vz;
@@ -861,8 +861,6 @@ void s17a_800DECA8(LPMGREXACT work)
 
 
 
-extern void GM_SeSetMode(SVECTOR *pos, int se, int mode);
-
 int s17a_800DECE4(LPMGREXACT work)
 {
     int arg = 2;
@@ -984,7 +982,7 @@ int s17a_800DECE4(LPMGREXACT work)
         if (work->field_195C != 1)
         {
             s17a_800DEBEC(work, work->field_1958, arg);
-            GM_SeSetMode(&work->control.mov, 0xBC, 1);
+            GM_SeSetMode(&work->control.mov, 0xBC, GM_SEMODE_BOMB);
             work->field_195C = 1;
             work->field_1960 = 0;
         }
@@ -1019,7 +1017,7 @@ int s17a_800DECE4(LPMGREXACT work)
         if (work->field_1954 != 4)
         {
             s17a_800DEBEC(work, 9, arg);
-            GM_SeSetMode(&work->control.mov, 0xBF, 1);
+            GM_SeSetMode(&work->control.mov, 0xBF, GM_SEMODE_BOMB);
             work->field_195C = 0;
             work->field_1960 = 0;
             work->field_1950 = work->field_1954;
@@ -1027,7 +1025,7 @@ int s17a_800DECE4(LPMGREXACT work)
         else if (work->field_195C != 1)
         {
             s17a_800DEBEC(work, 6, arg);
-            GM_SeSetMode(&work->control.mov, 0xBD, 1);
+            GM_SeSetMode(&work->control.mov, 0xBD, GM_SEMODE_BOMB);
             work->field_195C = 1;
         }
         else
@@ -1154,7 +1152,7 @@ int s17a_800DECE4(LPMGREXACT work)
         }
         else
         {
-            GM_SeSetMode(&work->control.mov, 0xB4, 1);
+            GM_SeSetMode(&work->control.mov, 0xB4, GM_SEMODE_BOMB);
             if (work->field_195C != 1)
             {
                 s17a_800DEBEC(work, 0x20, arg);
@@ -1195,7 +1193,7 @@ int s17a_800DECE4(LPMGREXACT work)
         }
         else
         {
-            GM_SeSetMode(&work->control.mov, 0xB4, 1);
+            GM_SeSetMode(&work->control.mov, 0xB4, GM_SEMODE_BOMB);
             if (work->field_195C != 1)
             {
                 s17a_800DEBEC(work, 0x25, arg);
@@ -1220,7 +1218,7 @@ int s17a_800DECE4(LPMGREXACT work)
         if (work->field_1954 != 0xC)
         {
             s17a_800DEBEC(work, 0x30, arg);
-            GM_SeSetMode(&work->control.mov, 0xBF, 1);
+            GM_SeSetMode(&work->control.mov, 0xBF, GM_SEMODE_BOMB);
             work->field_195C = 0;
             work->field_1960 = 0;
             work->field_1950 = work->field_1954;
@@ -1240,7 +1238,7 @@ int s17a_800DECE4(LPMGREXACT work)
         if (work->field_1954 != 0xD)
         {
             s17a_800DEBEC(work, 0, arg);
-            GM_SeSetMode(&work->control.mov, 0xBF, 1);
+            GM_SeSetMode(&work->control.mov, 0xBF, GM_SEMODE_BOMB);
             work->field_195C = 0;
             work->field_1960 = 0;
             work->field_1950 = work->field_1954;
@@ -1260,11 +1258,6 @@ int s17a_800DECE4(LPMGREXACT work)
     return 0;
 }
 
-
-extern SVECTOR  GM_PlayerPosition;
-extern int      GM_GameOverTimer;
-extern MATRIX   DG_ZeroMatrix;
-extern SVECTOR  DG_ZeroVector;
 
 SVECTOR  s17a_800C52E4[2] = { { 4000, 0, 6500 }, { -4000, 0, 6500 } };
 SVECTOR  s17a_800C52F4 = { 4000, 1000, 4000 };
@@ -1488,7 +1481,7 @@ int s17a_800DF720(LPMGREXACT work)
         }
         if (GM_GameLevel > 0)
         {
-            GM_SetTarget(&s17a_800E5E60, 4, NO_SIDE, &s17a_800C52F4);
+            GM_SetTarget(&s17a_800E5E60, TARGET_POWER, NO_SIDE, &s17a_800C52F4);
             GM_SetPowerTarget(&s17a_800E5E60, POWER_DECREASE, -1, 0, 0,
                               &DG_ZeroVector);
             s17a_800E5E60.center.vx = (u_short)obj->world.t[0];
@@ -1562,13 +1555,12 @@ SVECTOR s17a_800C5334[3] = {
 };
 VECTOR  s17a_800C534C = { 0, -4096, 0 };
 extern int     s17a_800E5E30;
-extern int     GM_GameOverTimer;
 
 
 extern int   sna_ration_available_8004FB4C(void);
 extern void *NewMGHatch(MATRIX *mat);
-extern void *s17a_800E1140(MATRIX *world, SVECTOR *target_pos, int side);
-extern int   s17a_800E27F0(DG_OBJ *obj, int a1, int a2, int a3);
+extern void *NewHellfireMissile(MATRIX *world, SVECTOR *target_pos, int side);
+extern void *NewMGLaser(MATRIX *root, int side, int vital, int life);
 
 int  s17a_800DFAE8(LPMGREXACT work);
 int  s17a_800DFF74(LPMGREXACT work);
@@ -1696,9 +1688,9 @@ int s17a_800DFAE8(LPMGREXACT work)
     }
     if (work->field_1A78 == 0)
     {
-        work->field_1A78 = s17a_800E27F0(&work->body[0].objs->objs[9],
-                                         2, work->field_0644,
-                                         work->field_1A64 - 1);
+        work->field_1A78 = (int)NewMGLaser(&work->body[0].objs->objs[9].world,
+                                           ENEMY_SIDE, work->field_0644,
+                                           work->field_1A64 - 1);
     }
     work->field_1A64--;
     return 0;
@@ -1769,7 +1761,7 @@ int s17a_800DFF74(LPMGREXACT work)
         DG_PutVector(&to, &to, 1);
         s17a_800E085C(&from, &to, &mat);
         RotMatrixY(work->adjust0[2].vy - work->field_0604, &mat);
-        GM_SeSetMode(&from, 0xC4, 1);
+        GM_SeSetMode(&from, 0xC4, GM_SEMODE_BOMB);
         NewBulletEx(0x520, &mat, 2, 1, 0,
                     work->field_0614, work->field_0618,
                     work->field_061C, work->field_0620);
@@ -1933,7 +1925,7 @@ int s17a_800E0328(LPMGREXACT work)
             DG_MovePos(off);
             ReadRotMatrix(&m);
             MulMatrix0(&m, &mat, &m);
-            s17a_800E1140(&m, &work->field_1A2C, 2);
+            NewHellfireMissile(&m, &work->field_1A2C, ENEMY_SIDE);
         }
     }
 

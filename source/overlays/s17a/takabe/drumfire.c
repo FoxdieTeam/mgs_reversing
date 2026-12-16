@@ -2,8 +2,6 @@
 #include "game/game.h"
 #include "takabe/prim.h"
 
-#define EXEC_LEVEL GV_ACTOR_USER
-
 typedef struct _Work
 {
     GV_ACT   actor;
@@ -26,7 +24,7 @@ static void UpdatePrim(Work *work, int arg);
 
 static void Act(Work *work)
 {
-    GM_CurrentMap = work->map;
+    GM_SetCurrentMap(work->map);
 
     if (work->field_50 & 1)
     {
@@ -72,14 +70,14 @@ static int GetResources(Work *work, MATRIX *world, int arg2, int arg3)
     return 0;
 }
 
-void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
+void *NewDrumFire(MATRIX *world, int arg1, int arg2)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "drumfire.c");
+        GV_SetNamedActor(&work->actor, Act, Die, "drumfire.c");
 
         if (GetResources(work, world, arg1, arg2) < 0)
         {

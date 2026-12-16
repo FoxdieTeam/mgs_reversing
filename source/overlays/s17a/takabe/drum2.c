@@ -6,8 +6,8 @@
 
 extern char  blast_data_8009F4B8[];
 extern void  NewBlast( MATRIX *world, void *blast_data );
-extern void      *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time );
-extern void      *s17a_800D2E68( MATRIX *mat, int flag, int time );
+extern void *NewDrumSmoke( MATRIX *mat, int flag, int time );
+extern void *NewDrumFire( MATRIX *mat, int flag, int time );
 
 SVECTOR s17a_800C3560[ 2 ] = {
     { -875, 1000, 0, 0 },
@@ -33,7 +33,7 @@ typedef struct _Work {
     int      proc;
 } Work;
 
-void s17a_800CEF1C( DG_DEF *def, SVECTOR *min, SVECTOR *max )
+static void GetModelBound( DG_DEF *def, SVECTOR *min, SVECTOR *max )
 {
     int     min_x, min_y, min_z;
     int     max_x, max_y, max_z;
@@ -83,14 +83,14 @@ void s17a_800CEF1C( DG_DEF *def, SVECTOR *min, SVECTOR *max )
     max->vz = max_z;
 }
 
-void s17a_800CEFFC( Work *work )
+static void Act( Work *work )
 {
     TARGET  *target;
     CONTROL *ctrl;
     MATRIX   mat;
 
     target = work->target;
-    GM_CurrentMap = work->where;
+    GM_SetCurrentMap( work->where );
     ctrl = &work->control;
 
     if ( target->damaged & ( TARGET_POWER | TARGET_PUSH ) )
@@ -107,16 +107,16 @@ void s17a_800CEFFC( Work *work )
             ReadRotMatrix( &mat );
             NewBlast( &mat, blast_data_8009F4B8 );
             mat.t[ 1 ] = 0;
-            s08b_bunsin2_800D594C( &mat, 0, 150 );
-            s17a_800D2E68( &mat, 0, 100 );
+            NewDrumSmoke( &mat, 0, 150 );
+            NewDrumFire( &mat, 0, 100 );
 
             DG_SetPos( &work->body.objs->world );
             DG_MovePos( &s17a_800C3560[ 1 ] );
             ReadRotMatrix( &mat );
             NewBlast( &mat, blast_data_8009F4B8 );
             mat.t[ 1 ] = 0;
-            s08b_bunsin2_800D594C( &mat, 0, 150 );
-            s17a_800D2E68( &mat, 0, 100 );
+            NewDrumSmoke( &mat, 0, 150 );
+            NewDrumFire( &mat, 0, 100 );
 
             GV_DestroyActor( &work->actor );
         }
@@ -139,7 +139,7 @@ void s17a_800CEFFC( Work *work )
     }
 }
 
-void s17a_800CF1BC( Work *work )
+static void Die( Work *work )
 {
     GM_FreeControl( &work->control );
     DG_FreePreshade( work->body.objs );
@@ -147,7 +147,7 @@ void s17a_800CF1BC( Work *work )
     GM_FreeTarget( work->target );
 }
 
-void s17a_800CF204( Work *work )
+static void InitTarget( Work *work )
 {
     TARGET *target;
 
@@ -156,7 +156,7 @@ void s17a_800CF204( Work *work )
     work->target_size.vy = ( work->max.vy - work->min.vy ) / 4;
     work->target_size.vz = ( work->max.vz - work->min.vz ) / 4;
 
-    GM_SetTarget( target, 0x1C, NO_SIDE, &work->target_size );
+    GM_SetTarget( target, TARGET_POWER | TARGET_PUSH | TARGET_SEEK, NO_SIDE, &work->target_size );
     GM_SetPowerTarget( target, POWER_DECREASE, -1, 20, 0, &DG_ZeroVector );
 
     work->field_200 = work->control.mov.vy;
@@ -164,7 +164,7 @@ void s17a_800CF204( Work *work )
     GM_MoveTarget( target, &work->control.mov );
 }
 
-int s17a_800CF2EC( Work *work, int name, int where )
+static int GetResources( Work *work, int name, int where )
 {
     CONTROL *ctrl;
     char    *pos;
@@ -199,8 +199,8 @@ int s17a_800CF2EC( Work *work, int name, int where )
     lit = ctrl->map->lit;
     DG_MakePreshade( body->objs, lit->lights, lit->n_lights );
 
-    s17a_800CEF1C( body->objs->def, &work->min, &work->max );
-    s17a_800CF204( work );
+    GetModelBound( body->objs->def, &work->min, &work->max );
+    InitTarget( work );
 
     work->where = where;
     work->field_1F8 = 0;
@@ -209,15 +209,15 @@ int s17a_800CF2EC( Work *work, int name, int where )
     return 0;
 }
 
-void *s17a_800CF424( int name, int where, int argc, char **argv )
+void *NewDrum2( int name, int where, int argc, char **argv )
 {
     Work *work;
 
-    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( &work->actor, s17a_800CEFFC, s17a_800CF1BC, "drum2.c" );
-        if ( s17a_800CF2EC( work, name, where ) < 0 )
+        GV_SetNamedActor( &work->actor, Act, Die, "drum2.c" );
+        if ( GetResources( work, name, where ) < 0 )
         {
             GV_DestroyActor( &work->actor );
             return NULL;

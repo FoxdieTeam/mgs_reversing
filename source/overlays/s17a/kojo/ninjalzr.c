@@ -1,43 +1,9 @@
-/*
- * s17a_800D4994.c
- *
- * MGS Integral - stage 17a (REX hangar / snowfield)
- *
- * Retail .text range 0x800D4994..0x800D5F88 - the ninjalzr.c module:
- *
- *   800D4994 NewNinjaLaser            DEMO_NINJALASER (0x0041)
- *   800D4DC0 NinjaLaserAct_800D4DC0
- *   800D588C NinjaLaserDie_800D588C
- *   800D58BC NinjaLaser_800D58BC      spark/beam slot allocation
- *   800D5984 NewAwa3_800D5984         "awa_3" bubble burst
- *   800D5D3C Awa3Act_800D5D3C
- *   800D5F50 Awa3Die_800D5F50
- *
- * The two constructors are wired into source/stage/s17a.c as
- *   { 0x0041, (NEWCHARA *)NewNinjaLaser }
- *
- * Notes on retail quirks kept on purpose:
- *  - 0x800D58BC is called from three sites; the second call passes the actor
- *    itself where a MATRIX expects to be passed, and the two DG_SetPos calls
- *    in the timer < 0x1F path pass the actor as well.  Those expressions are
- *    reproduced verbatim (with casts) because that is what retail emits.
- *  - The spark-slot table at 0x1A8 has a stride of 0x21 bytes and 100
- *    entries (0xCE4 bytes); the child handle follows at 0xE8C.
- *  - Both the laser's and the bubble's vertex stores are a flat SVECTOR[28] /
- *    SVECTOR[32]; retail indexes it with an element index (i * 4 + k), which
- *    is what reproduces the per-vertex strength-reduced addresses.
- */
-
 #include <string.h>
 #include <stdlib.h>
 
 #include "libgv/libgv.h"
 #include "libdg/libdg.h"
 #include "game/game.h"
-
-/* ------------------------------------------------------------------------- */
-/*  Ninja laser (ninjalzr.c)                                                  */
-/* ------------------------------------------------------------------------- */
 
 #define NL_SLOTS        100
 #define NL_SLOT_STRIDE  0x21
@@ -62,31 +28,31 @@ typedef struct tagNINJALZRACT
     int      child;                 /* 0xE8C */
 } NINJALZRACT, *PNINJALZRACT, *LPNINJALZRACT;                       /* 0xE90 */
 
-#define NL_PACK0( lpAct ) \
+#define PACK0( lpAct ) \
     ( ( (POLY_FT4 *)( lpAct )->prims[ i ]->packs[ 0 ] ) + 0 )
-#define NL_PACK1( lpAct ) \
+#define PACK1( lpAct ) \
     ( ( (POLY_FT4 *)( lpAct )->prims[ i ]->packs[ 0 ] ) + 1 )
 
 /* imports from the neighbouring objs of the same overlay */
 extern void s01a_object_800D96B8( MATRIX *world, int size, int arg3, int arg4,
                            int arg5, int arg6, int arg7, int arg8, int arg9,
                            void *dst );
-extern void *s17a_800D6480( MATRIX *world );
+extern void *NewMGRexLaser( MATRIX *world );
 
 /* sprite descriptor used by the "awa_3" prim (overlay .data) */
 RECT s17a_800C35AC = { 50, 50, 100, 100 };
 
-/* actor name, shared with the awa_3 constructor in s17a_800D588C.c */
+/* actor name, shared with the awa_3 constructor */
 extern const char s17a_aNinjalzr_800E5A8C[];
 
-void  s17a_800D4DC0( LPNINJALZRACT lpAct );
-void  s17a_800D588C( LPNINJALZRACT lpAct );
-void  s17a_800D58BC( LPNINJALZRACT lpAct, MATRIX *world, int size, u_char arg3,
-                     u_char r, u_char g, u_char time, u_char c1, u_char c2,
-                     u_char c3 );
-void *s17a_800D5984( MATRIX *world );
+static void  Act( LPNINJALZRACT lpAct );
+static void  Die( LPNINJALZRACT lpAct );
+void         s17a_800D58BC( LPNINJALZRACT lpAct, MATRIX *world, int size, u_char arg3,
+                            u_char r, u_char g, u_char time, u_char c1, u_char c2,
+                            u_char c3 );
+static void *NewLaserBubble( MATRIX *world );
 
-void *s17a_800D4994( MATRIX *world, int size, int time )
+void *NewNinjaLaser( MATRIX *world, int size, int time )
 {
     LPNINJALZRACT lpAct;
     DG_TEX     *tex;
@@ -105,7 +71,7 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
         return NULL;
     }
 
-    GV_SetNamedActor( &lpAct->actor, s17a_800D4DC0, s17a_800D588C,
+    GV_SetNamedActor( &lpAct->actor, Act, Die,
                       s17a_aNinjalzr_800E5A8C );
 
     lpAct->total     = time + 0x1E;
@@ -130,9 +96,9 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
             v = tex->off_y;
             h = tex->h;
 
-            setUVWH( NL_PACK0( lpAct ), u, v, w, h );
-            NL_PACK0( lpAct )->tpage = tex->tpage;
-            NL_PACK0( lpAct )->clut  = tex->clut;
+            setUVWH( PACK0( lpAct ), u, v, w, h );
+            PACK0( lpAct )->tpage = tex->tpage;
+            PACK0( lpAct )->clut  = tex->clut;
         }
 
         {
@@ -146,22 +112,22 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
             v = tex->off_y;
             h = tex->h;
 
-            setUVWH( NL_PACK1( lpAct ), u, v, w, h );
-            NL_PACK1( lpAct )->tpage = tex->tpage;
-            NL_PACK1( lpAct )->clut  = tex->clut;
+            setUVWH( PACK1( lpAct ), u, v, w, h );
+            PACK1( lpAct )->tpage = tex->tpage;
+            PACK1( lpAct )->clut  = tex->clut;
         }
 
-        NL_PACK0( lpAct )->tpage = NL_PACK0( lpAct )->tpage;
-        NL_PACK1( lpAct )->tpage = NL_PACK1( lpAct )->tpage;
+        PACK0( lpAct )->tpage = PACK0( lpAct )->tpage;
+        PACK1( lpAct )->tpage = PACK1( lpAct )->tpage;
 
-        setPolyFT4( NL_PACK0( lpAct ) );
-        setPolyFT4( NL_PACK1( lpAct ) );
+        setPolyFT4( PACK0( lpAct ) );
+        setPolyFT4( PACK1( lpAct ) );
 
-        setRGB0( NL_PACK0( lpAct ), 0, 0, 0 );
-        setRGB0( NL_PACK1( lpAct ), 0, 0, 0 );
+        setRGB0( PACK0( lpAct ), 0, 0, 0 );
+        setRGB0( PACK1( lpAct ), 0, 0, 0 );
 
-        setSemiTrans( NL_PACK0( lpAct ), 1 );
-        setSemiTrans( NL_PACK1( lpAct ), 1 );
+        setSemiTrans( PACK0( lpAct ), 1 );
+        setSemiTrans( PACK1( lpAct ), 1 );
     }
 
     return lpAct;
@@ -169,7 +135,7 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
 
 const char s17a_aNinjalzr_800E5A8C[] = "ninjalzr.c";
 
-void s17a_800D4DC0( LPNINJALZRACT lpAct )
+static void Act( LPNINJALZRACT lpAct )
 {
     VECTOR  scale;
     SVECTOR vec;
@@ -187,11 +153,11 @@ void s17a_800D4DC0( LPNINJALZRACT lpAct )
 
     if ( lpAct->timer <= 0 )
     {
-        GV_DestroyActor( lpAct );
+        GV_DestroyActor( &lpAct->actor );
         return;
     }
 
-    GM_CurrentMap = lpAct->map;
+    GM_SetCurrentMap( lpAct->map );
 
     if ( --lpAct->sub_timer <= 0 )
     {
@@ -267,8 +233,8 @@ void s17a_800D4DC0( LPNINJALZRACT lpAct )
 
                 lpAct->life[ i ] = ( rand() & life_a ) + life_b + 5;
 
-                setRGB0( NL_PACK0( lpAct ), 0x80, 0x80, 0xFF );
-                setRGB0( NL_PACK1( lpAct ), 0x76, 0x76, 0xF5 );
+                setRGB0( PACK0( lpAct ), 0x80, 0x80, 0xFF );
+                setRGB0( PACK1( lpAct ), 0x76, 0x76, 0xF5 );
             }
             else
             {
@@ -324,19 +290,11 @@ void s17a_800D4DC0( LPNINJALZRACT lpAct )
         {
             for ( i = 0; i < 7; i++ )
             {
-                DG_PRIM *prim;
-
-                prim = lpAct->prims[ i ];
-
-                if ( prim != NULL )
-                {
-                    DG_DequeuePrim( prim );
-                    DG_FreePrim( prim );
-                }
+                GM_FreePrim( lpAct->prims[ i ] );
             }
 
             lpAct->sub_timer = 10;
-            lpAct->child     = (int)s17a_800D6480( &lpAct->mat );
+            lpAct->child     = (int)NewMGRexLaser( &lpAct->mat );
         }
         else
     {
@@ -356,7 +314,7 @@ void s17a_800D4DC0( LPNINJALZRACT lpAct )
             scale.vz = 0x200;
             ScaleMatrix( &mat2, &scale );
 
-            s17a_800D5984( &mat2 );
+            NewLaserBubble( &mat2 );
         }
 
         if ( lpAct->timer >= 7 )
@@ -408,7 +366,7 @@ void s17a_800D4DC0( LPNINJALZRACT lpAct )
     lpAct->timer--;
 }
 
-void s17a_800D588C( LPNINJALZRACT lpAct )
+static void Die( LPNINJALZRACT lpAct )
 {
     if ( lpAct->child != 0 )
     {
@@ -445,7 +403,7 @@ void s17a_800D58BC( LPNINJALZRACT lpAct, MATRIX *world, int size, u_char arg3,
 /*  "awa_3" bubble burst (spawned by the laser at its 0x0A frame)             */
 /* ------------------------------------------------------------------------- */
 
-typedef struct _Awa3
+typedef struct tagLASERBUBBLEACT
 {
     GV_ACT   actor;             /* 0x000 */
     int      map;               /* 0x020 */
@@ -456,14 +414,14 @@ typedef struct _Awa3
     short    g;                 /* 0x16A */
     short    b;                 /* 0x16C */
     int      count;             /* 0x170 */
-} Awa3;                         /* 0x174 */
+} LASERBUBBLEACT, *PLASERBUBBLEACT, *LPLASERBUBBLEACT; /* 0x174 */
 
-void  s17a_800D5D3C( Awa3 *lpAct );
-void  s17a_800D5F50( Awa3 *lpAct );
+static void BubbleAct( LPLASERBUBBLEACT lpAct );
+static void BubbleDie( LPLASERBUBBLEACT lpAct );
 
-void *s17a_800D5984( MATRIX *world )
+static void *NewLaserBubble( MATRIX *world )
 {
-    Awa3     *lpAct;
+    LPLASERBUBBLEACT lpAct;
     DG_TEX   *tex;
     DG_PRIM  *prim;
     POLY_FT4 *pack;
@@ -480,13 +438,13 @@ void *s17a_800D5984( MATRIX *world )
         return NULL;
     }
 
-    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( Awa3 ) );
+    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( LASERBUBBLEACT ) );
     if ( lpAct == NULL )
     {
         return NULL;
     }
 
-    GV_SetNamedActor( &lpAct->actor, s17a_800D5D3C, s17a_800D5F50,
+    GV_SetNamedActor( &lpAct->actor, BubbleAct, BubbleDie,
                       s17a_aNinjalzr_800E5A8C );
 
     lpAct->count = 8;
@@ -581,7 +539,7 @@ void *s17a_800D5984( MATRIX *world )
     return lpAct;
 }
 
-void s17a_800D5D3C( Awa3 *lpAct )
+static void BubbleAct( LPLASERBUBBLEACT lpAct )
 {
     POLY_FT4 *pk;
     short     color[ 3 ];
@@ -589,12 +547,12 @@ void s17a_800D5D3C( Awa3 *lpAct )
     int       o;
     int       fade;
 
-    GM_CurrentMap = lpAct->map;
+    GM_SetCurrentMap( lpAct->map );
 
     lpAct->count--;
     if ( lpAct->count <= 0 )
     {
-        GV_DestroyActor( lpAct );
+        GV_DestroyActor( &lpAct->actor );
         return;
     }
 
@@ -627,14 +585,7 @@ void s17a_800D5D3C( Awa3 *lpAct )
     }
 }
 
-void s17a_800D5F50( Awa3 *lpAct )
+static void BubbleDie( LPLASERBUBBLEACT lpAct )
 {
-    DG_PRIM *prim;
-
-    prim = lpAct->prim;
-    if ( prim != NULL )
-    {
-        DG_DequeuePrim( prim );
-        DG_FreePrim( prim );
-    }
+    GM_FreePrim( lpAct->prim );
 }

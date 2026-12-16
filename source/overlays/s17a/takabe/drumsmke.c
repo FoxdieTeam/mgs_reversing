@@ -26,9 +26,9 @@ typedef struct _Work {
 void s17a_800D28D0( Work *work );
 void s17a_800D2994( Work *work, int mode );
 
-void s17a_800D2500( Work *work )
+static void Act( Work *work )
 {
-    GM_CurrentMap = work->where;
+    GM_SetCurrentMap( work->where );
 
     if ( work->flag & 1 )
     {
@@ -53,19 +53,12 @@ void s17a_800D2500( Work *work )
     work->time--;
 }
 
-void s17a_800D25DC( Work *work )
+static void Die( Work *work )
 {
-    DG_PRIM *prim;
-
-    prim = work->prim;
-    if ( prim != NULL )
-    {
-        DG_DequeuePrim( prim );
-        DG_FreePrim( prim );
-    }
+    GM_FreePrim( work->prim );
 }
 
-int s17a_800D2618( Work *work, MATRIX *mat, int flag, int time )
+static int GetResources( Work *work, MATRIX *mat, int flag, int time )
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -77,15 +70,15 @@ int s17a_800D2618( Work *work, MATRIX *mat, int flag, int time )
     return 0;
 }
 
-void *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time )
+void *NewDrumSmoke( MATRIX *mat, int flag, int time )
 {
     Work *work;
 
-    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( &work->actor, s17a_800D2500, s17a_800D25DC, "drumsmke.c" );
-        if ( s17a_800D2618( work, mat, flag, time ) < 0 )
+        GV_SetNamedActor( &work->actor, Act, Die, "drumsmke.c" );
+        if ( GetResources( work, mat, flag, time ) < 0 )
         {
             GV_DestroyActor( &work->actor );
             return NULL;
@@ -94,15 +87,15 @@ void *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time )
     return (void *)work;
 }
 
-void *s17a_800D2744( MATRIX *mat, SVECTOR *offset, int flag, int time )
+void *NewDrumSmokeOffset( MATRIX *mat, SVECTOR *offset, int flag, int time )
 {
     Work *work;
 
-    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( &work->actor, s17a_800D2500, s17a_800D25DC, "drumsmke.c" );
-        if ( s17a_800D2618( work, mat, flag, time ) < 0 )
+        GV_SetNamedActor( &work->actor, Act, Die, "drumsmke.c" );
+        if ( GetResources( work, mat, flag, time ) < 0 )
         {
             GV_DestroyActor( &work->actor );
             return NULL;
