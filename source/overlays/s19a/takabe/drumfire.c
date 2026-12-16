@@ -83,7 +83,7 @@ void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(5, sizeof(Work));
+    work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (void *)FireAct, (void *)FireDie,

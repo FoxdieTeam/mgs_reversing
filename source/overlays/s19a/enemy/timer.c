@@ -301,7 +301,7 @@ void *s19a_800C5330(void)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(5, sizeof(Work));
+    work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s19a_800C43E4,

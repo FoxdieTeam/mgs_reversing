@@ -7,8 +7,6 @@
 
 extern void *NewPadVibration(unsigned char *data, int mode);
 
-#define EXEC_LEVEL GV_ACTOR_AFTER
-
 typedef struct _Work
 {
     GV_ACT         actor;          /* 0x000 */
@@ -493,7 +491,7 @@ void *NewPJeep(int name, int map)
 {
     Work *work;
 
-    work = GV_NewActor(5, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(work, s19a_800D8E8C, s19a_800D974C, "pjeep.c");

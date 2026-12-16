@@ -57,8 +57,6 @@ typedef struct _Work
     char           pad4[0x958 - 0x950 - sizeof(int)];
 } Work;
 
-#define EXEC_LEVEL  GV_ACTOR_AFTER
-
 #define MOTION_DATA GV_StrCode("sne_19b")
 #define BODY_DATA   GV_StrCode("snake")
 
@@ -266,7 +264,7 @@ void *s19a_800DA684(CONTROL *root_ctrl, MATRIX *root_mat)
 {
     Work *work;
 
-    work = GV_NewActor(EXEC_LEVEL, sizeof(Work));
+    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(work, s19a_800DA004, s19a_800DA638, "pkjp_sne.c");

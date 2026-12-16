@@ -104,7 +104,7 @@ void *s08b_bunsin2_800D594C(void *a0, int a1, int a2)
 {
     GV_ACT *work;
 
-    work = GV_NewActor(5, 0x1AC);
+    work = GV_NewActor(GV_ACTOR_USER, 0x1AC);
     if (work != NULL)
     {
         GV_SetNamedActor(work, (GV_ACTFUNC)s17a_800D2500, (GV_ACTFUNC)s17a_800D25DC, s19a_aDrumsmke_800E0410);
@@ -164,7 +164,7 @@ void *s17a_800D2744(MATRIX *mat, SVECTOR *offset, int flag, int time)
 {
     Work *work;
 
-    work = (Work *)GV_NewActor(5, sizeof(Work));
+    work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (void *)s17a_800D2500,
