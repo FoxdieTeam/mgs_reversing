@@ -14,7 +14,7 @@ SVECTOR s17a_800C3560[ 2 ] = {
     {  875, 1000, 0, 0 },
 };
 
-typedef struct _JDrumWork {
+typedef struct _Work {
     GV_ACT   actor;
     int      where;
     CONTROL  control;
@@ -31,7 +31,7 @@ typedef struct _JDrumWork {
     SVECTOR  min;
     SVECTOR  max;
     int      proc;
-} JDrumWork;
+} Work;
 
 void s17a_800CEF1C( DG_DEF *def, SVECTOR *min, SVECTOR *max )
 {
@@ -83,7 +83,7 @@ void s17a_800CEF1C( DG_DEF *def, SVECTOR *min, SVECTOR *max )
     max->vz = max_z;
 }
 
-void s17a_800CEFFC( JDrumWork *work )
+void s17a_800CEFFC( Work *work )
 {
     TARGET  *target;
     CONTROL *ctrl;
@@ -139,7 +139,7 @@ void s17a_800CEFFC( JDrumWork *work )
     }
 }
 
-void s17a_800CF1BC( JDrumWork *work )
+void s17a_800CF1BC( Work *work )
 {
     GM_FreeControl( &work->control );
     DG_FreePreshade( work->body.objs );
@@ -147,7 +147,7 @@ void s17a_800CF1BC( JDrumWork *work )
     GM_FreeTarget( work->target );
 }
 
-void s17a_800CF204( JDrumWork *work )
+void s17a_800CF204( Work *work )
 {
     TARGET *target;
 
@@ -164,7 +164,7 @@ void s17a_800CF204( JDrumWork *work )
     GM_MoveTarget( target, &work->control.mov );
 }
 
-int s17a_800CF2EC( JDrumWork *work, int name, int where )
+int s17a_800CF2EC( Work *work, int name, int where )
 {
     CONTROL *ctrl;
     char    *pos;
@@ -211,9 +211,9 @@ int s17a_800CF2EC( JDrumWork *work, int name, int where )
 
 void *s17a_800CF424( int name, int where, int argc, char **argv )
 {
-    JDrumWork *work;
+    Work *work;
 
-    work = (JDrumWork *)GV_NewActor( 5, sizeof( JDrumWork ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800CEFFC, s17a_800CF1BC, "drum2.c" );

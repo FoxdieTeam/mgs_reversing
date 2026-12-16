@@ -137,7 +137,7 @@ typedef struct _MghSound
     u_short field_C0;
 } MghSound;
 
-typedef struct _MghWork
+typedef struct tagMGREXHZDACT
 {
     char      pad_000[ 0x9C ];
     OBJECT    body[ 3 ];                 /* 0x09C */
@@ -151,7 +151,7 @@ typedef struct _MghWork
     int       field_1988;                /* 0x1988 */
     char      pad_198C[ 0x1A2C - 0x198C ];
     SVECTOR   field_1A2C;                /* 0x1A2C */
-} MghWork;
+} MGREXHZDACT, *PMGREXHZDACT, *LPMGREXHZDACT;
 
 int s17a_800E2F68( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int seg_flag )
 {
@@ -225,9 +225,9 @@ int s17a_800E3248( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int s
     return s17a_800E2F68( hzd, from, to, chk_flag, seg_flag );
 }
 
-extern void s17a_800E3BA8( MghWork *work, int action );
+extern void s17a_800E3BA8( LPMGREXHZDACT work, int action );
 
-void s17a_800E32B4( MghWork *work )
+void s17a_800E32B4( LPMGREXHZDACT work )
 {
     MghScrEntry *scr;
     MghWall *wall;
@@ -390,7 +390,7 @@ void s17a_800E377C( HZD_SEG *seg, HZD_SEG *in, int n )
     }
 }
 
-void s17a_800E37D4( MghWork *work, HZD_SEG *seg )
+void s17a_800E37D4( LPMGREXHZDACT work, HZD_SEG *seg )
 {
     DG_SetPos( &work->body[ 0 ].objs->objs[ 2 ].world );
     s17a_800E3678( (HZD_SEG *)getScratchAddr( 16 ),
@@ -483,7 +483,7 @@ void s17a_800E39FC( HZD_SEG *seg, SVECTOR *vec, SVECTOR *src, int n )
     }
 }
 
-void s17a_800E3B00( MghWork *work, HZD_SEG *seg )
+void s17a_800E3B00( LPMGREXHZDACT work, HZD_SEG *seg )
 {
     DG_SetPos( &work->body[ 1 ].objs->objs[ 8 ].world );
     s17a_800E39FC( (HZD_SEG *)getScratchAddr( 16 ),

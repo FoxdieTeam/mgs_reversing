@@ -4,7 +4,7 @@
 
 #define EXEC_LEVEL GV_ACTOR_USER
 
-typedef struct _DrumFireWork
+typedef struct _Work
 {
     GV_ACT   actor;
     int      map;
@@ -19,12 +19,12 @@ typedef struct _DrumFireWork
     int      field_60;
     SVECTOR  vertices[16];
     SVECTOR  speeds[16];
-} DrumFireWork;
+} Work;
 
-static void InitPrim(DrumFireWork *work);
-static void UpdatePrim(DrumFireWork *work, int arg);
+static void InitPrim(Work *work);
+static void UpdatePrim(Work *work, int arg);
 
-static void Act(DrumFireWork *work)
+static void Act(Work *work)
 {
     GM_CurrentMap = work->map;
 
@@ -53,12 +53,12 @@ static void Act(DrumFireWork *work)
     work->field_54--;
 }
 
-static void Die(DrumFireWork *work)
+static void Die(Work *work)
 {
     GM_FreePrim(work->prim);
 }
 
-static int GetResources(DrumFireWork *work, MATRIX *world, int arg2, int arg3)
+static int GetResources(Work *work, MATRIX *world, int arg2, int arg3)
 {
     work->root = world;
     work->map = GM_CurrentMap;
@@ -74,9 +74,9 @@ static int GetResources(DrumFireWork *work, MATRIX *world, int arg2, int arg3)
 
 void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
 {
-    DrumFireWork *work;
+    Work *work;
 
-    work = (DrumFireWork *)GV_NewActor(EXEC_LEVEL, sizeof(DrumFireWork));
+    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "drumfire.c");
@@ -120,7 +120,7 @@ static void InitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
     }
 }
 
-static void InitPrim(DrumFireWork *work)
+static void InitPrim(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -135,7 +135,7 @@ static void InitPrim(DrumFireWork *work)
     prim->raise = 1000;
 }
 
-static void UpdatePrim(DrumFireWork *work, int arg)
+static void UpdatePrim(Work *work, int arg)
 {
     SVECTOR  *speed;
     SVECTOR  *vert;

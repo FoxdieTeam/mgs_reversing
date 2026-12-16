@@ -18,7 +18,7 @@
 #define BODY_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
                   | DG_FLAG_BOUND | DG_FLAG_ONEPIECE | DG_FLAG_AMBIENT )
 
-typedef struct _LaserWork
+typedef struct tagMGLASERACT
 {
     GV_ACT         actor;             /* 0x000 */
     int            where;             /* 0x020 */
@@ -47,7 +47,7 @@ typedef struct _LaserWork
     u_char         nindices[ 0xE0 ];  /* 0x7AC */
     u_char         texcoords[ 0x1C0 ];/* 0x88C */
     u_short        materials[ 0x3A ]; /* 0xA4C */
-} LaserWork;
+} MGLASERACT, *PMGLASERACT, *LPMGLASERACT;
 
 /* data supplied by the overlay data image */
 extern MATRIX DG_ZeroMatrix;
@@ -96,12 +96,12 @@ void s17a_800E1C48( DG_PRIM *prim, DG_TEX *tex );
 void s17a_800E1D2C( DG_PRIM *prim, int color );
 void s17a_800E1D50( POLY_FT4 *poly, DG_TEX *tex, int count );
 void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex );
-void s17a_800E1E7C( LaserWork *work, int mode );
-void s17a_800E1F70( LaserWork *work );
-void s17a_800E24B8( LaserWork *work );
-int  s17a_800E2528( LaserWork *work, int vital, int side );
-int  s17a_800E25B4( LaserWork *work, MATRIX *root, int side, int vital );
-void s17a_800E28A4( LaserWork *work, SVECTOR *sv );
+void s17a_800E1E7C( LPMGLASERACT work, int mode );
+void s17a_800E1F70( LPMGLASERACT work );
+void s17a_800E24B8( LPMGLASERACT work );
+int  s17a_800E2528( LPMGLASERACT work, int vital, int side );
+int  s17a_800E25B4( LPMGLASERACT work, MATRIX *root, int side, int vital );
+void s17a_800E28A4( LPMGLASERACT work, SVECTOR *sv );
 void s17a_800E2AF8( MATRIX *root, MATRIX *out );
 /*---------------------------------------------------------------------------*/
 
@@ -162,7 +162,7 @@ void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex )
     prim->raise = 1000;
 }
 
-void s17a_800E1E7C( LaserWork *work, int mode )
+void s17a_800E1E7C( LPMGLASERACT work, int mode )
 {
     POLY_FT4 *poly;
     int      *fade;
@@ -206,7 +206,7 @@ void s17a_800E1E7C( LaserWork *work, int mode )
     }
 }
 
-void s17a_800E1F70( LaserWork *work )
+void s17a_800E1F70( LPMGLASERACT work )
 {
     SVECTOR  pos;
     SVECTOR  hit;
@@ -388,14 +388,14 @@ void s17a_800E1F70( LaserWork *work )
     }
 }
 
-void s17a_800E24B8( LaserWork *work )
+void s17a_800E24B8( LPMGLASERACT work )
 {
     GM_FreeObject( (OBJECT *)&work->obj );
     GM_FreePrim( work->prim1 );
     GM_FreePrim( work->prim2 );
 }
 
-int s17a_800E2528( LaserWork *work, int vital, int side )
+int s17a_800E2528( LPMGLASERACT work, int vital, int side )
 {
     GM_SetTarget( &work->target, TARGET_POWER, side, &s17a_800C5400 );
     GM_SetPowerTarget( &work->target, POWER_ONCE, -1, vital, 0, &DG_ZeroVector );
@@ -404,7 +404,7 @@ int s17a_800E2528( LaserWork *work, int vital, int side )
     return 0;
 }
 
-int s17a_800E25B4( LaserWork *work, MATRIX *root, int side, int vital )
+int s17a_800E25B4( LPMGLASERACT work, MATRIX *root, int side, int vital )
 {
     SVECTOR   sv;
     MATRIX    mat;
@@ -480,9 +480,9 @@ int s17a_800E25B4( LaserWork *work, MATRIX *root, int side, int vital )
 
 void *s17a_800E27F0( MATRIX *root, int side, int vital, int life )
 {
-    LaserWork *work;
+    LPMGLASERACT work;
 
-    work = GV_NewActor( GV_ACTOR_USER, sizeof( LaserWork ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( MGLASERACT ) );
 
     if ( work != NULL )
     {
@@ -500,7 +500,7 @@ void *s17a_800E27F0( MATRIX *root, int side, int vital, int life )
     return work;
 }
 
-void s17a_800E28A4( LaserWork *work, SVECTOR *sv )
+void s17a_800E28A4( LPMGLASERACT work, SVECTOR *sv )
 {
     DG_MDL  *mdl;
     SVECTOR *vert;

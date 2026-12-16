@@ -37,11 +37,11 @@ static const SVECTOR s17a_800E5C84 = { 0, 0, 20000, 0 };
 static const SVECTOR s17a_800E5C8C = { 20000, 0, 0, 0 };
 static const SVECTOR s17a_800E5C94 = { -20000, 0, 0, 0 };
 
-extern int  s17a_800DE8CC(MGRexWork *work, SVECTOR *mov, int rot);
+extern int  s17a_800DE8CC(LPMGREXACT work, SVECTOR *mov, int rot);
 extern int  s17a_800DE900(SVECTOR *base, VECTOR *vec, SVECTOR *out, int len);
-extern int  s17a_800DEBB4(MGRexWork *work, int action, int arg);
+extern int  s17a_800DEBB4(LPMGREXACT work, int action, int arg);
 
-void s17a_800DD910(MGRexWork *work)
+void s17a_800DD910(LPMGREXACT work)
 {
     MATRIX          mat;
     SVECTOR         pos;
@@ -288,7 +288,7 @@ void s17a_800DD910(MGRexWork *work)
     }
 }
 
-void s17a_800DDFC4(MGRexWork *work)
+void s17a_800DDFC4(LPMGREXACT work)
 {
     SVECTOR rot;
     VECTOR  diff;
@@ -514,7 +514,7 @@ void s17a_800DDFC4(MGRexWork *work)
     s17a_800DEBB4(work, 0, 0);
 }
 
-void s17a_800DE43C(MGRexWork *work)
+void s17a_800DE43C(LPMGREXACT work)
 {
     SVECTOR rot;
     VECTOR  diff;
@@ -745,7 +745,7 @@ int s17a_800DE7B4(SVECTOR *pos, int angle, SVECTOR *mov, int rot)
     return result;
 }
 
-int s17a_800DE8CC(MGRexWork *work, SVECTOR *mov, int rot)
+int s17a_800DE8CC(LPMGREXACT work, SVECTOR *mov, int rot)
 {
     return s17a_800DE7B4(&work->control.mov, work->control.rot.vy, mov, rot);
 }
@@ -809,7 +809,7 @@ int s17a_800DE900(SVECTOR *base, VECTOR *vec, SVECTOR *out, int len)
     return len;
 }
 
-int s17a_800DEBB4(MGRexWork *work, int action, int arg)
+int s17a_800DEBB4(LPMGREXACT work, int action, int arg)
 {
     if (work->field_1960 == 1) {
         if (work->field_1954 != action) {
@@ -822,7 +822,7 @@ int s17a_800DEBB4(MGRexWork *work, int action, int arg)
     return 0;
 }
 
-void s17a_800DEBEC(MGRexWork *work, int action, int arg)
+void s17a_800DEBEC(LPMGREXACT work, int action, int arg)
 {
     if (work->body[0].action == action) {
         return;
@@ -833,7 +833,7 @@ void s17a_800DEBEC(MGRexWork *work, int action, int arg)
     GM_ConfigObjectAction(&work->body[2], action, 0, arg);
 }
 
-void s17a_800DEC6C(MGRexWork *work)
+void s17a_800DEC6C(LPMGREXACT work)
 {
     MGRexLimb *limb;
 
@@ -846,7 +846,7 @@ void s17a_800DEC6C(MGRexWork *work)
     ((MGRexLimb *)work->body[2].m_ctrl)->field_18 = 0;
 }
 
-void s17a_800DECA8(MGRexWork *work)
+void s17a_800DECA8(LPMGREXACT work)
 {
     MGRexLimb *limb;
 
@@ -863,7 +863,7 @@ void s17a_800DECA8(MGRexWork *work)
 
 extern void GM_SeSetMode(SVECTOR *pos, int se, int mode);
 
-int s17a_800DECE4(MGRexWork *work)
+int s17a_800DECE4(LPMGREXACT work)
 {
     int arg = 2;
 
@@ -1272,7 +1272,7 @@ TARGET   SECTION(".bss") s17a_800E5E60;
 
 extern void *NewWindCircle(MATRIX *world, int arg1);
 
-int s17a_800DF3E8(MGRexWork *work)
+int s17a_800DF3E8(LPMGREXACT work)
 {
     SVECTOR vec;
     SVECTOR out[2];
@@ -1384,7 +1384,7 @@ int s17a_800DF3E8(MGRexWork *work)
     return 0;
 }
 
-int s17a_800DF720(MGRexWork *work)
+int s17a_800DF720(LPMGREXACT work)
 {
     TARGET  *target;
     DG_OBJ  *obj;
@@ -1570,12 +1570,12 @@ extern void *s17a_800E2EE4(MATRIX *mat);
 extern void *s17a_800E1140(MATRIX *world, SVECTOR *target_pos, int side);
 extern int   s17a_800E27F0(DG_OBJ *obj, int a1, int a2, int a3);
 
-int  s17a_800DFAE8(MGRexWork *work);
-int  s17a_800DFF74(MGRexWork *work);
-int  s17a_800E0328(MGRexWork *work);
-int  s17a_800E0710(MGRexWork *work);
+int  s17a_800DFAE8(LPMGREXACT work);
+int  s17a_800DFF74(LPMGREXACT work);
+int  s17a_800E0328(LPMGREXACT work);
+int  s17a_800E0710(LPMGREXACT work);
 void s17a_800E085C(SVECTOR *from, SVECTOR *to, MATRIX *mat);
-int s17a_800DFAE8(MGRexWork *work)
+int s17a_800DFAE8(LPMGREXACT work)
 {
     SVECTOR  pos;
     SVECTOR  off;
@@ -1704,7 +1704,7 @@ int s17a_800DFAE8(MGRexWork *work)
     return 0;
 }
 
-int s17a_800DFF74(MGRexWork *work)
+int s17a_800DFF74(LPMGREXACT work)
 {
     SVECTOR mov;
     SVECTOR rot;
@@ -1799,7 +1799,7 @@ int s17a_800DFF74(MGRexWork *work)
     return 0;
 }
 
-int s17a_800E0328(MGRexWork *work)
+int s17a_800E0328(LPMGREXACT work)
 {
     MATRIX    m;
     MATRIX    mat;
@@ -1941,7 +1941,7 @@ int s17a_800E0328(MGRexWork *work)
     return 0;
 }
 
-int s17a_800E0710(MGRexWork *work)
+int s17a_800E0710(LPMGREXACT work)
 {
     SVECTOR vec;
     DG_OBJ *obj;

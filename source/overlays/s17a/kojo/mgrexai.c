@@ -15,7 +15,7 @@
 #include "libhzd/libhzd.h"
 #include "game/game.h"
 
-typedef struct _MGRexWork
+typedef struct tagMGREXACT
 {
     /* 0x0000 */ GV_ACT   actor;
     /* 0x0020 */ CONTROL  control;
@@ -67,7 +67,7 @@ typedef struct _MGRexWork
     /* 0x1A5C */ int      field_1A5C;
     /* 0x1A60 */ char     pad_1A60[ 0x6C ];
     /* 0x1ACC */ int      field_1ACC;
-} MGRexWork;
+} MGREXACT, *PMGREXACT, *LPMGREXACT;
 
 /* Radar direction/distance pair passed to GM_ConfigControlRadarparam. */
 typedef struct
@@ -98,18 +98,18 @@ SVECTOR s17a_800C56E4[] = {
     { -16500, 0, 7500 }, { -16500, 0, 18000 }, { -16500, 0, 27000 },
 };
 
-void s17a_800E3BA8( MGRexWork *work, int arg );
-void s17a_800E3C7C( MGRexWork *work );
-void s17a_800E44C0( MGRexWork *work );
-void s17a_800E46F8( MGRexWork *work );
-void s17a_800E4A58( MGRexWork *work, SVECTOR *pos );
+void s17a_800E3BA8( LPMGREXACT work, int arg );
+void s17a_800E3C7C( LPMGREXACT work );
+void s17a_800E44C0( LPMGREXACT work );
+void s17a_800E46F8( LPMGREXACT work );
+void s17a_800E4A58( LPMGREXACT work, SVECTOR *pos );
 int  s17a_800E4B0C( int now, int dest, int step );
 int  s17a_800E2F68( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int seg_flag );
 int  s17a_800DE900( SVECTOR *base, VECTOR *vec, SVECTOR *out, int len );
 void s01a_800E2364( MATRIX *mat, SVECTOR *in, VECTOR *out );
 
 /*---------------------------------------------------------------------------*/
-void s17a_800E3BA8( MGRexWork *work, int action )
+void s17a_800E3BA8( LPMGREXACT work, int action )
 {
     SVECTOR pos;
     int     se;
@@ -138,7 +138,7 @@ void s17a_800E3BA8( MGRexWork *work, int action )
     }
 }
 
-void s17a_800E3C7C( MGRexWork *work )
+void s17a_800E3C7C( LPMGREXACT work )
 {
     MATRIX   *m;
     DG_OBJ   *obj;
@@ -432,7 +432,7 @@ void s17a_800E3C7C( MGRexWork *work )
     s17a_800E46F8( work );
 }
 
-void s17a_800E44C0( MGRexWork *work )
+void s17a_800E44C0( LPMGREXACT work )
 {
     MATRIX  mat;
     SVECTOR pos;
@@ -498,7 +498,7 @@ void s17a_800E44C0( MGRexWork *work )
     work->field_19A8 = 0;
 }
 
-void s17a_800E46F8( MGRexWork *work )
+void s17a_800E46F8( LPMGREXACT work )
 {
     MATRIX  mat;
     MATRIX  rot;
@@ -613,7 +613,7 @@ void s17a_800E46F8( MGRexWork *work )
     work->field_199C.vy = s17a_800E4B0C( work->field_199C.vy, yaw, 0x1E );
 }
 
-void s17a_800E4A58( MGRexWork *work, SVECTOR *pos )
+void s17a_800E4A58( LPMGREXACT work, SVECTOR *pos )
 {
     SVECTOR *tbl;
     int      idx;

@@ -2,7 +2,7 @@
 #include "libgv/libgv.h"
 #include "game/game.h"
 
-typedef struct _Spark2Work
+typedef struct _Work
 {
     GV_ACT   actor;
     int      map;
@@ -14,7 +14,7 @@ typedef struct _Spark2Work
     char     pad3[0x40];
     SVECTOR  pos;
     int      time;
-} Spark2Work;
+} Work;
 
 typedef struct _Spark2Prim
 {
@@ -139,7 +139,7 @@ void s17a_800DC4A0(Spark2Prim *packs, int n_packs, int brightness)
     }
 }
 
-void s17a_800DC4D8(Spark2Work *work)
+void s17a_800DC4D8(Work *work)
 {
     DG_PRIM *prim;
     int      time;
@@ -186,12 +186,12 @@ void s17a_800DC4D8(Spark2Work *work)
     DG_PutPrim(prim);
 }
 
-void s17a_800DC5D0(Spark2Work *work)
+void s17a_800DC5D0(Work *work)
 {
     GM_FreePrim(work->prim);
 }
 
-int s17a_800DC60C(Spark2Work *work, MATRIX *world)
+int s17a_800DC60C(Work *work, MATRIX *world)
 {
     SVECTOR  light_pos;
     DG_PRIM *prim;
@@ -235,9 +235,9 @@ int s17a_800DC60C(Spark2Work *work, MATRIX *world)
 
 void *s17a_800DC7C4(MATRIX *world)
 {
-    Spark2Work *work;
+    Work *work;
 
-    work = (Spark2Work *)GV_NewActor(EXEC_LEVEL, sizeof(Spark2Work));
+    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s17a_800DC4D8, (GV_ACTFUNC)s17a_800DC5D0, "spark2l.c");

@@ -10,7 +10,7 @@
 #include "game/game.h"
 #include "menu/menuman.h"
 
-typedef struct _MGRexWork
+typedef struct tagMGREXACT
 {
     /* 0x0000 */ GV_ACT         actor;
     /* 0x0020 */ CONTROL        control;
@@ -219,6 +219,6 @@ typedef struct _MGRexWork
     /* 0x1ACC */ int            field_1ACC;
     /* 0x1AD0 */ int            field_1AD0;
     /* 0x1AD4 */ char           pad_1AD4[0x24];
-} MGRexWork;
+} MGREXACT, *PMGREXACT, *LPMGREXACT;
 
 #endif /* __MGS_S17A_MGREX_H__ */

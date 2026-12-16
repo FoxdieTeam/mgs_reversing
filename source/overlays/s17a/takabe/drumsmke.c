@@ -5,7 +5,7 @@
 #include "strcode.h"
 #include "takabe/prim.h"
 
-typedef struct _DrumSmkeWork {
+typedef struct _Work {
     GV_ACT   actor;
     int      where;
     DG_PRIM *prim;
@@ -21,12 +21,12 @@ typedef struct _DrumSmkeWork {
     SVECTOR  verts[ 16 ];
     SVECTOR  speeds[ 16 ];
     DVECTOR  flags[ 16 ];
-} DrumSmkeWork;
+} Work;
 
-void s17a_800D28D0( DrumSmkeWork *work );
-void s17a_800D2994( DrumSmkeWork *work, int mode );
+void s17a_800D28D0( Work *work );
+void s17a_800D2994( Work *work, int mode );
 
-void s17a_800D2500( DrumSmkeWork *work )
+void s17a_800D2500( Work *work )
 {
     GM_CurrentMap = work->where;
 
@@ -53,7 +53,7 @@ void s17a_800D2500( DrumSmkeWork *work )
     work->time--;
 }
 
-void s17a_800D25DC( DrumSmkeWork *work )
+void s17a_800D25DC( Work *work )
 {
     DG_PRIM *prim;
 
@@ -65,7 +65,7 @@ void s17a_800D25DC( DrumSmkeWork *work )
     }
 }
 
-int s17a_800D2618( DrumSmkeWork *work, MATRIX *mat, int flag, int time )
+int s17a_800D2618( Work *work, MATRIX *mat, int flag, int time )
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -79,9 +79,9 @@ int s17a_800D2618( DrumSmkeWork *work, MATRIX *mat, int flag, int time )
 
 void *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time )
 {
-    DrumSmkeWork *work;
+    Work *work;
 
-    work = (DrumSmkeWork *)GV_NewActor( 5, sizeof( DrumSmkeWork ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800D2500, s17a_800D25DC, "drumsmke.c" );
@@ -96,9 +96,9 @@ void *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time )
 
 void *s17a_800D2744( MATRIX *mat, SVECTOR *offset, int flag, int time )
 {
-    DrumSmkeWork *work;
+    Work *work;
 
-    work = (DrumSmkeWork *)GV_NewActor( 5, sizeof( DrumSmkeWork ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800D2500, s17a_800D25DC, "drumsmke.c" );
@@ -141,7 +141,7 @@ static void InitPacks( POLY_FT4 *packs, DG_TEX *tex, int n_packs )
     }
 }
 
-void s17a_800D28D0( DrumSmkeWork *work )
+void s17a_800D28D0( Work *work )
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -156,7 +156,7 @@ void s17a_800D28D0( DrumSmkeWork *work )
     prim->raise = 500;
 }
 
-void s17a_800D2994( DrumSmkeWork *work, int mode )
+void s17a_800D2994( Work *work, int mode )
 {
     DVECTOR  *flag;
     SVECTOR  *vert;

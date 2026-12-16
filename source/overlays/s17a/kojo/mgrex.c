@@ -10,22 +10,22 @@
 #define CLAMP_RGB(v) (((v) > 0 && (v) >= 255) ? 255 : ((v) > 0 ? (v) : 0))
 
 /* saved REX state, restored by s17a_800DA894 / s17a_800DB210 / s17a_800DB478 */
-MGRexWork s17a_800C36D4 = { { 0 } };
+MGREXACT s17a_800C36D4 = { { 0 } };
 char      s17a_800C51CC[] = "MG-REX";
 
 int SECTION(".bss") s17a_800E5E30;
 int SECTION(".bss") s17a_800E5E34;
 int SECTION(".bss") s17a_800E5E38[ 8 ];     /* unreferenced */
 
-extern void s17a_800DA29C(MGRexWork *work);
-extern void s17a_800DA894(MGRexWork *work);
-extern int  s17a_800DEBB4(MGRexWork *work, int action, int arg);
-extern void s17a_800E37D4(MGRexWork *work, HZD_SEG *segs);
-extern void s17a_800E3B00(MGRexWork *work, HZD_SEG *segs);
+extern void s17a_800DA29C(LPMGREXACT work);
+extern void s17a_800DA894(LPMGREXACT work);
+extern int  s17a_800DEBB4(LPMGREXACT work, int action, int arg);
+extern void s17a_800E37D4(LPMGREXACT work, HZD_SEG *segs);
+extern void s17a_800E3B00(LPMGREXACT work, HZD_SEG *segs);
 
 void *s17a_800D7B38(int name, int where, int argc, char **argv)
 {
-    MGRexWork     *work;
+    LPMGREXACT work;
     char          *str;
     int            i;
     int            val;
@@ -34,12 +34,12 @@ void *s17a_800D7B38(int name, int where, int argc, char **argv)
 
     if (name != 0x4754)
     {
-        GV_ZeroMemory(&s17a_800C36D4, sizeof(MGRexWork));
+        GV_ZeroMemory(&s17a_800C36D4, sizeof(MGREXACT));
         printf("mem clear ok!\n");
         return (void *)-1;
     }
 
-    work = (MGRexWork *)GV_NewActor(EXEC_LEVEL, sizeof(MGRexWork));
+    work = (LPMGREXACT )GV_NewActor(EXEC_LEVEL, sizeof(MGREXACT));
     if (work == NULL)
     {
         return NULL;

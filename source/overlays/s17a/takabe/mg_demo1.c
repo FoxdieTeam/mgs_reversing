@@ -26,7 +26,7 @@ unsigned char  s17a_800C359C[4] = { 0x84, 0x85, 0x87, 0x00 };
 
 static SVECTOR s17a_800C35A0 = { 500, 500, 500, 0 };
 
-typedef struct _MgDemo1Work
+typedef struct _Work
 {
     GV_ACT         actor;
     int            map;
@@ -52,9 +52,9 @@ typedef struct _MgDemo1Work
     MATRIX         light[2];
     TARGET        *target;
     int            proc;
-} MgDemo1Work;
+} Work;
 
-static void ReadPad(MgDemo1Work *work)
+static void ReadPad(Work *work)
 {
     GV_PAD *pad;
     int     buttons;
@@ -139,7 +139,7 @@ static void ReadPad(MgDemo1Work *work)
     work->dy = dy;
 }
 
-static void Act(MgDemo1Work *work)
+static void Act(Work *work)
 {
     int se;
     int val;
@@ -280,14 +280,14 @@ static void Act(MgDemo1Work *work)
     GM_ActMotion(&work->body);
 }
 
-static void Die(MgDemo1Work *work)
+static void Die(Work *work)
 {
     GM_FreeTarget(work->target);
     GM_FreeObject(&work->body);
     GM_FreeControl(&work->control);
 }
 
-static int GetResources(MgDemo1Work *work, int name, int where)
+static int GetResources(Work *work, int name, int where)
 {
     CONTROL *control;
     OBJECT  *body;
@@ -355,9 +355,9 @@ static int GetResources(MgDemo1Work *work, int name, int where)
 
 void *s17a_800D1EC4(int name, int where, int argc, char **argv)
 {
-    MgDemo1Work *work;
+    Work *work;
 
-    work = (MgDemo1Work *)GV_NewActor(4, sizeof(MgDemo1Work));
+    work = (Work *)GV_NewActor(4, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "mg_demo1.c");

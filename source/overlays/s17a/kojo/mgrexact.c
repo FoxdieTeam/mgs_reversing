@@ -5,43 +5,43 @@
 #include "takabe/thing.h"
 #include "takabe/fadeio.h"
 
-extern MGRexWork s17a_800C36D4;
+extern MGREXACT s17a_800C36D4;
 extern int s17a_800E5E30;
 extern int s17a_800E5E34;
-extern int s17a_800DEBB4(MGRexWork *work, int action, int arg);
-extern void s17a_800E37D4(MGRexWork *work, HZD_SEG *segs);
-extern void s17a_800E3B00(MGRexWork *work, HZD_SEG *segs);
+extern int s17a_800DEBB4(LPMGREXACT work, int action, int arg);
+extern void s17a_800E37D4(LPMGREXACT work, HZD_SEG *segs);
+extern void s17a_800E3B00(LPMGREXACT work, HZD_SEG *segs);
 
 SVECTOR s17a_800C51D4[6] = {
     {  6000, 0,  6000 }, { -6000, 0,  6000 },
     { -5000, 0,     0 }, {     0, 0, -5000 },
     { -2000, 0, -5000 }, {  2000, 0, -5000 },
 };
-extern void s17a_800DA9DC(MGRexWork *work);
-extern void s17a_800DB210(MGRexWork *work);
-extern void s17a_800DB268(MGRexWork *work);
-extern void s17a_800DB478(MGRexWork *work);
-extern void s17a_800DB63C(MGRexWork *work);
-extern void s17a_800DB728(MGRexWork *work);
-extern void s17a_800DB854(MGRexWork *work);
-extern void s17a_800DB85C(MGRexWork *work);
-extern void s17a_800DBC24(MGRexWork *work);
-extern void s17a_800DECE4(MGRexWork *work);
-extern void s17a_800E32B4(MGRexWork *work);
-extern void s17a_800E44C0(MGRexWork *work);
+extern void s17a_800DA9DC(LPMGREXACT work);
+extern void s17a_800DB210(LPMGREXACT work);
+extern void s17a_800DB268(LPMGREXACT work);
+extern void s17a_800DB478(LPMGREXACT work);
+extern void s17a_800DB63C(LPMGREXACT work);
+extern void s17a_800DB728(LPMGREXACT work);
+extern void s17a_800DB854(LPMGREXACT work);
+extern void s17a_800DB85C(LPMGREXACT work);
+extern void s17a_800DBC24(LPMGREXACT work);
+extern void s17a_800DECE4(LPMGREXACT work);
+extern void s17a_800E32B4(LPMGREXACT work);
+extern void s17a_800E44C0(LPMGREXACT work);
 SVECTOR s17a_800C5204 = { 1500, 1500, 1500 };
 SVECTOR s17a_800C520C = { 400, 600, 400 };
 SVECTOR s17a_800C5214 = { 750, 70, 2932 };
 SVECTOR s17a_800C521C = { 750, 70, 3432 };
 SVECTOR s17a_800C5224 = { 0, -500, 1000 };
-extern void s17a_800E3C7C(MGRexWork *work);
-extern void s17a_800DD910(MGRexWork *work);
-extern void s17a_800DF3E8(MGRexWork *work);
-extern void s17a_800E0328(MGRexWork *work);
-extern void s17a_800DFAE8(MGRexWork *work);
-extern void s17a_800DFF74(MGRexWork *work);
-extern void s17a_800DF720(MGRexWork *work);
-extern void s17a_800E3BA8(MGRexWork *work, int arg);
+extern void s17a_800E3C7C(LPMGREXACT work);
+extern void s17a_800DD910(LPMGREXACT work);
+extern void s17a_800DF3E8(LPMGREXACT work);
+extern void s17a_800E0328(LPMGREXACT work);
+extern void s17a_800DFAE8(LPMGREXACT work);
+extern void s17a_800DFF74(LPMGREXACT work);
+extern void s17a_800DF720(LPMGREXACT work);
+extern void s17a_800E3BA8(LPMGREXACT work, int arg);
 extern void *s17a_800DCA8C(MATRIX *mat, SVECTOR *offset, int flag, int time);
 extern int       GM_GameStatus;
 extern int       GM_GameOverTimer;
@@ -73,7 +73,7 @@ int SECTION(".bss") s17a_800E5E5C;          /* unreferenced */
 extern void *s17a_800DD1F8(MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time);
 extern void *s17a_800DC7C4(MATRIX *world);
 
-void s17a_800DA29C(MGRexWork *work)
+void s17a_800DA29C(LPMGREXACT work)
 {
     SVECTOR  vec;
     GV_MSG   msg;
@@ -294,7 +294,7 @@ void s17a_800DA29C(MGRexWork *work)
     }
 }
 
-void s17a_800DA894(MGRexWork *work)
+void s17a_800DA894(LPMGREXACT work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body[0]);
@@ -324,7 +324,7 @@ void s17a_800DA894(MGRexWork *work)
     s17a_800C36D4 = *work;
 }
 
-void s17a_800DA9DC(MGRexWork *work)
+void s17a_800DA9DC(LPMGREXACT work)
 {
     SVECTOR pos;
 
@@ -589,7 +589,7 @@ void s17a_800DA9DC(MGRexWork *work)
     }
 }
 
-void s17a_800DB210(MGRexWork *work)
+void s17a_800DB210(LPMGREXACT work)
 {
     if (work->field_1964 < 5) {
         work->field_1A2C = GM_PlayerPosition;
@@ -597,7 +597,7 @@ void s17a_800DB210(MGRexWork *work)
     s17a_800DA9DC(work);
 }
 
-void s17a_800DB268(MGRexWork *work)
+void s17a_800DB268(LPMGREXACT work)
 {
     work->field_0724 = -1;
     if (work->field_1960 != 0) {
@@ -627,7 +627,7 @@ void s17a_800DB268(MGRexWork *work)
     GCL_ExecProc(work->field_1764, NULL);
 }
 
-void s17a_800DB478(MGRexWork *work)
+void s17a_800DB478(LPMGREXACT work)
 {
     work->field_0724 = -1;
     if (work->field_1960 != 0)
@@ -660,7 +660,7 @@ void s17a_800DB478(MGRexWork *work)
     GCL_ExecProc(work->field_1768, NULL);
 }
 
-void s17a_800DB63C(MGRexWork *work)
+void s17a_800DB63C(LPMGREXACT work)
 {
     SVECTOR vec;
 
@@ -688,7 +688,7 @@ void s17a_800DB63C(MGRexWork *work)
     }
 }
 
-void s17a_800DB728(MGRexWork *work)
+void s17a_800DB728(LPMGREXACT work)
 {
     SVECTOR  vec;
     GV_MSG  *msg;
@@ -727,11 +727,11 @@ void s17a_800DB728(MGRexWork *work)
     }
 }
 
-void s17a_800DB854(MGRexWork *work)
+void s17a_800DB854(LPMGREXACT work)
 {
 }
 
-void s17a_800DB85C(MGRexWork *work)
+void s17a_800DB85C(LPMGREXACT work)
 {
     SVECTOR  vec;
     SVECTOR  vec2;
@@ -851,7 +851,7 @@ void s17a_800DB85C(MGRexWork *work)
     }
 }
 
-void s17a_800DBC24(MGRexWork *work)
+void s17a_800DBC24(LPMGREXACT work)
 {
     MATRIX mtx;
     MATRIX mat;

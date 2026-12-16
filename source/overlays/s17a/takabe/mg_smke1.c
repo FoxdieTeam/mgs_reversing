@@ -5,7 +5,7 @@
 #include "strcode.h"
 #include "takabe/prim.h"
 
-typedef struct _MgSmke1Work {
+typedef struct _Work {
     GV_ACT   actor;
     int      where;
     DG_PRIM *prim;
@@ -21,12 +21,12 @@ typedef struct _MgSmke1Work {
     SVECTOR  verts[ 16 ];
     SVECTOR  speeds[ 16 ];
     SVECTOR  flags[ 16 ];
-} MgSmke1Work;
+} Work;
 
-void s17a_800DCC18( MgSmke1Work *work );
-void s17a_800DCCDC( MgSmke1Work *work, int mode );
+void s17a_800DCC18( Work *work );
+void s17a_800DCCDC( Work *work, int mode );
 
-void s17a_800DC848( MgSmke1Work *work )
+void s17a_800DC848( Work *work )
 {
     GM_CurrentMap = work->where;
 
@@ -53,7 +53,7 @@ void s17a_800DC848( MgSmke1Work *work )
     work->time--;
 }
 
-void s17a_800DC924( MgSmke1Work *work )
+void s17a_800DC924( Work *work )
 {
     DG_PRIM *prim;
 
@@ -65,7 +65,7 @@ void s17a_800DC924( MgSmke1Work *work )
     }
 }
 
-int s17a_800DC960( MgSmke1Work *work, MATRIX *mat, int flag, int time )
+int s17a_800DC960( Work *work, MATRIX *mat, int flag, int time )
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -79,9 +79,9 @@ int s17a_800DC960( MgSmke1Work *work, MATRIX *mat, int flag, int time )
 
 void *s17a_800DC9E8( MATRIX *mat, int flag, int time )
 {
-    MgSmke1Work *work;
+    Work *work;
 
-    work = (MgSmke1Work *)GV_NewActor( 5, sizeof( MgSmke1Work ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800DC848, s17a_800DC924, "mg_smke1.c" );
@@ -96,9 +96,9 @@ void *s17a_800DC9E8( MATRIX *mat, int flag, int time )
 
 void *s17a_800DCA8C( MATRIX *mat, SVECTOR *offset, int flag, int time )
 {
-    MgSmke1Work *work;
+    Work *work;
 
-    work = (MgSmke1Work *)GV_NewActor( 5, sizeof( MgSmke1Work ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800DC848, s17a_800DC924, "mg_smke1.c" );
@@ -141,7 +141,7 @@ static void InitPacks( POLY_FT4 *packs, DG_TEX *tex, int n_packs )
     }
 }
 
-void s17a_800DCC18( MgSmke1Work *work )
+void s17a_800DCC18( Work *work )
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -156,7 +156,7 @@ void s17a_800DCC18( MgSmke1Work *work )
     prim->raise = 1000;
 }
 
-void s17a_800DCCDC( MgSmke1Work *work, int mode )
+void s17a_800DCCDC( Work *work, int mode )
 {
     SVECTOR  *flag;
     SVECTOR  *vert;

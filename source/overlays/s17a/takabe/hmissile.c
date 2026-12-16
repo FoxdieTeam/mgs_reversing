@@ -26,7 +26,7 @@ typedef struct _HMissileSmoke
     short frame;
 } HMissileSmoke;
 
-typedef struct _HMissileWork
+typedef struct _Work
 {
     GV_ACT         actor;
     int            map;
@@ -51,11 +51,11 @@ typedef struct _HMissileWork
     SVECTOR        smoke_pos[32];
     SVECTOR        smoke_vel[32];
     HMissileSmoke  smoke[32];
-} HMissileWork;
+} Work;
 
 void s17a_800E11E4(POLY_FT4 *packs, DG_TEX *tex, int count);
-void s17a_800E129C(HMissileWork *work);
-void s17a_800E1358(HMissileWork *work, int emit);
+void s17a_800E129C(Work *work);
+void s17a_800E1358(Work *work, int emit);
 
 typedef struct {
     VECTOR vec;
@@ -63,7 +63,7 @@ typedef struct {
     MATRIX mat;
 } HMissileScratch;
 
-void s17a_800E0980(HMissileWork *work)
+void s17a_800E0980(Work *work)
 {
     SVECTOR  from;
     SVECTOR  to;
@@ -232,7 +232,7 @@ void s17a_800E0980(HMissileWork *work)
     }
 }
 
-void s17a_800E0F54(HMissileWork *work)
+void s17a_800E0F54(Work *work)
 {
     DG_PRIM *prim;
 
@@ -245,7 +245,7 @@ void s17a_800E0F54(HMissileWork *work)
     }
 }
 
-int s17a_800E0F9C(HMissileWork *work, MATRIX *world, SVECTOR *target_pos, int side)
+int s17a_800E0F9C(Work *work, MATRIX *world, SVECTOR *target_pos, int side)
 {
     SVECTOR         rot;
     MATRIX          mat;
@@ -288,9 +288,9 @@ int s17a_800E0F9C(HMissileWork *work, MATRIX *world, SVECTOR *target_pos, int si
 
 void *s17a_800E1140(MATRIX *world, SVECTOR *target_pos, int side)
 {
-    HMissileWork *work;
+    Work *work;
 
-    work = (HMissileWork *)GV_NewActor(EXEC_LEVEL, sizeof(HMissileWork));
+    work = (Work *)GV_NewActor(EXEC_LEVEL, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor(&work->actor,
@@ -334,7 +334,7 @@ void s17a_800E11E4(POLY_FT4 *packs, DG_TEX *tex, int count)
     }
 }
 
-void s17a_800E129C(HMissileWork *work)
+void s17a_800E129C(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -349,7 +349,7 @@ void s17a_800E129C(HMissileWork *work)
     prim->world = DG_ZeroMatrix;
 }
 
-void s17a_800E1358(HMissileWork *work, int emit)
+void s17a_800E1358(Work *work, int emit)
 {
     POLY_FT4      *packs;
     SVECTOR       *pos;

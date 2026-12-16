@@ -5,7 +5,7 @@
 #include "libdg/libdg.h"
 #include "game/game.h"
 
-typedef struct _MgrexLzr
+typedef struct tagMGREXLZRACT
 {
     GV_ACT          actor;              /* 0x000 */
     int             map;                /* 0x020 */
@@ -22,7 +22,7 @@ typedef struct _MgrexLzr
     u_char          texcoords[ 448 ];   /* 0x720 */
     u_short         materials[ 56 ];    /* 0x8E0 */
     int             count;              /* 0x950 */
-} MgrexLzr;                             /* 0x954 */
+} MGREXLZRACT, *PMGREXLZRACT, *LPMGREXLZRACT;                             /* 0x954 */
 
 /* model of the REX laser; the mesh pointers are set from the work */
 DG_DEF s17a_800C365C = {
@@ -52,13 +52,13 @@ DG_DEF s17a_800C365C = {
     }
 };
 
-void  s17a_800D6824( MgrexLzr *lpAct );
-void  s17a_800D6A2C( MgrexLzr *lpAct );
+void  s17a_800D6824( LPMGREXLZRACT lpAct );
+void  s17a_800D6A2C( LPMGREXLZRACT lpAct );
 void *s17a_800D6480( MATRIX *world );
 
 void *s17a_800D6480( MATRIX *world )
 {
-    MgrexLzr *lpAct;
+    LPMGREXLZRACT lpAct;
     DG_OBJS  *objs;
     SVECTOR   origin;
     u_char   *indices;
@@ -73,7 +73,7 @@ void *s17a_800D6480( MATRIX *world )
     int       step;
     u_short   mname;
 
-    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( MgrexLzr ) );
+    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( MGREXLZRACT ) );
     if ( lpAct == NULL )
     {
         return NULL;
@@ -205,7 +205,7 @@ void *s17a_800D6480( MATRIX *world )
     return lpAct;
 }
 
-void s17a_800D6824( MgrexLzr *lpAct )
+void s17a_800D6824( LPMGREXLZRACT lpAct )
 {
     MATRIX   mat;
     SVECTOR  offset;
@@ -265,7 +265,7 @@ void s17a_800D6824( MgrexLzr *lpAct )
     }
 }
 
-void s17a_800D6A2C( MgrexLzr *lpAct )
+void s17a_800D6A2C( LPMGREXLZRACT lpAct )
 {
     GM_FreeObject( (OBJECT *)&lpAct->object );
 }

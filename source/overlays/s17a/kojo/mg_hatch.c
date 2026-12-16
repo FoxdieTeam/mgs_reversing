@@ -20,7 +20,7 @@
 
 SVECTOR s17a_800C5430 = { 0, 0, 300 };
 
-typedef struct _MgHatchWork
+typedef struct tagMGHATCHACT
 {
     MATRIX         world;      /* 0x00 */
     int            where;      /* 0x20 */
@@ -32,15 +32,15 @@ typedef struct _MgHatchWork
     SVECTOR        rot;        /* 0xB8 */
     SVECTOR        vel;        /* 0xC0 */
     int            time;       /* 0xC8 */
-} MgHatchWork;
+} MGHATCHACT, *PMGHATCHACT, *LPMGHATCHACT;
 
-void s17a_800E2B54( MgHatchWork *work );
-void s17a_800E2DEC( MgHatchWork *work );
-int  s17a_800E2E0C( MgHatchWork *work, MATRIX *mat );
+void s17a_800E2B54( LPMGHATCHACT work );
+void s17a_800E2DEC( LPMGHATCHACT work );
+int  s17a_800E2E0C( LPMGHATCHACT work, MATRIX *mat );
 
 /*---------------------------------------------------------------------------*/
 
-void s17a_800E2B54( MgHatchWork *work )
+void s17a_800E2B54( LPMGHATCHACT work )
 {
     GM_CurrentMap = work->where;
 
@@ -103,12 +103,12 @@ void s17a_800E2B54( MgHatchWork *work )
     work->time++;
 }
 
-void s17a_800E2DEC( MgHatchWork *work )
+void s17a_800E2DEC( LPMGHATCHACT work )
 {
     GM_FreeObject( (OBJECT *)&work->obj );
 }
 
-int s17a_800E2E0C( MgHatchWork *work, MATRIX *mat )
+int s17a_800E2E0C( LPMGHATCHACT work, MATRIX *mat )
 {
     OBJECT_NO_ROTS *obj;
 
@@ -137,9 +137,9 @@ int s17a_800E2E0C( MgHatchWork *work, MATRIX *mat )
 
 void *s17a_800E2EE4( MATRIX *mat )
 {
-    MgHatchWork *work;
+    LPMGHATCHACT work;
 
-    work = GV_NewActor( 5, sizeof( MgHatchWork ) );
+    work = GV_NewActor( 5, sizeof( MGHATCHACT ) );
 
     if ( work != NULL )
     {

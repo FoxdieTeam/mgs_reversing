@@ -5,7 +5,7 @@
 #include "strcode.h"
 #include "takabe/prim.h"
 
-typedef struct _MgSmke2Work {
+typedef struct _Work {
     GV_ACT   actor;
     int      where;
     DG_PRIM *prim;
@@ -22,12 +22,12 @@ typedef struct _MgSmke2Work {
     SVECTOR  verts[ 16 ];
     SVECTOR  speeds[ 16 ];
     SVECTOR  flags[ 16 ];
-} MgSmke2Work;
+} Work;
 
-void s17a_800DD39C( MgSmke2Work *work );
-void s17a_800DD460( MgSmke2Work *work, int mode );
+void s17a_800DD39C( Work *work );
+void s17a_800DD460( Work *work, int mode );
 
-void s17a_800DD06C( MgSmke2Work *work )
+void s17a_800DD06C( Work *work )
 {
     GM_CurrentMap = work->where;
 
@@ -51,7 +51,7 @@ void s17a_800DD06C( MgSmke2Work *work )
     work->time--;
 }
 
-void s17a_800DD138( MgSmke2Work *work )
+void s17a_800DD138( Work *work )
 {
     DG_PRIM *prim;
 
@@ -63,7 +63,7 @@ void s17a_800DD138( MgSmke2Work *work )
     }
 }
 
-int s17a_800DD174( MgSmke2Work *work, MATRIX *mat, int time )
+int s17a_800DD174( Work *work, MATRIX *mat, int time )
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
@@ -76,9 +76,9 @@ int s17a_800DD174( MgSmke2Work *work, MATRIX *mat, int time )
 
 void *s17a_800DD1F8( MATRIX *mat, SVECTOR *offset, SVECTOR *vec, int time )
 {
-    MgSmke2Work *work;
+    Work *work;
 
-    work = (MgSmke2Work *)GV_NewActor( 5, sizeof( MgSmke2Work ) );
+    work = (Work *)GV_NewActor( 5, sizeof( Work ) );
     if ( work != NULL )
     {
         GV_SetNamedActor( &work->actor, s17a_800DD06C, s17a_800DD138, "mg_smke2.c" );
@@ -122,7 +122,7 @@ static void InitPacks( POLY_FT4 *packs, DG_TEX *tex, int n_packs )
     }
 }
 
-void s17a_800DD39C( MgSmke2Work *work )
+void s17a_800DD39C( Work *work )
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -137,7 +137,7 @@ void s17a_800DD39C( MgSmke2Work *work )
     prim->raise = 1000;
 }
 
-void s17a_800DD460( MgSmke2Work *work, int mode )
+void s17a_800DD460( Work *work, int mode )
 {
     SVECTOR  *flag;
     SVECTOR  *vert;

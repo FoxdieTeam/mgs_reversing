@@ -44,7 +44,7 @@
 #define NL_SLOT_BYTES   ( NL_SLOTS * NL_SLOT_STRIDE )
 #define NL_CHILD_OFFSET 0xE8C
 
-typedef struct _NinjaLaser
+typedef struct tagNINJALZRACT
 {
     GV_ACT   actor;                 /* 0x000 */
     int      map;                   /* 0x020 */
@@ -60,7 +60,7 @@ typedef struct _NinjaLaser
     MATRIX   mat;                   /* 0x188 */
     u_char   slot[ NL_SLOT_BYTES ]; /* 0x1A8 */
     int      child;                 /* 0xE8C */
-} NinjaLaser;                       /* 0xE90 */
+} NINJALZRACT, *PNINJALZRACT, *LPNINJALZRACT;                       /* 0xE90 */
 
 #define NL_PACK0( lpAct ) \
     ( ( (POLY_FT4 *)( lpAct )->prims[ i ]->packs[ 0 ] ) + 0 )
@@ -79,16 +79,16 @@ RECT s17a_800C35AC = { 50, 50, 100, 100 };
 /* actor name, shared with the awa_3 constructor in s17a_800D588C.c */
 extern const char s17a_aNinjalzr_800E5A8C[];
 
-void  s17a_800D4DC0( NinjaLaser *lpAct );
-void  s17a_800D588C( NinjaLaser *lpAct );
-void  s17a_800D58BC( NinjaLaser *lpAct, MATRIX *world, int size, u_char arg3,
+void  s17a_800D4DC0( LPNINJALZRACT lpAct );
+void  s17a_800D588C( LPNINJALZRACT lpAct );
+void  s17a_800D58BC( LPNINJALZRACT lpAct, MATRIX *world, int size, u_char arg3,
                      u_char r, u_char g, u_char time, u_char c1, u_char c2,
                      u_char c3 );
 void *s17a_800D5984( MATRIX *world );
 
 void *s17a_800D4994( MATRIX *world, int size, int time )
 {
-    NinjaLaser *lpAct;
+    LPNINJALZRACT lpAct;
     DG_TEX     *tex;
     DG_PRIM    *prim;
     int         i;
@@ -99,7 +99,7 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
         return NULL;
     }
 
-    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( NinjaLaser ) );
+    lpAct = GV_NewActor( GV_ACTOR_USER, sizeof( NINJALZRACT ) );
     if ( lpAct == NULL )
     {
         return NULL;
@@ -169,7 +169,7 @@ void *s17a_800D4994( MATRIX *world, int size, int time )
 
 const char s17a_aNinjalzr_800E5A8C[] = "ninjalzr.c";
 
-void s17a_800D4DC0( NinjaLaser *lpAct )
+void s17a_800D4DC0( LPNINJALZRACT lpAct )
 {
     VECTOR  scale;
     SVECTOR vec;
@@ -408,7 +408,7 @@ void s17a_800D4DC0( NinjaLaser *lpAct )
     lpAct->timer--;
 }
 
-void s17a_800D588C( NinjaLaser *lpAct )
+void s17a_800D588C( LPNINJALZRACT lpAct )
 {
     if ( lpAct->child != 0 )
     {
@@ -416,7 +416,7 @@ void s17a_800D588C( NinjaLaser *lpAct )
     }
 }
 
-void s17a_800D58BC( NinjaLaser *lpAct, MATRIX *world, int size, u_char arg3,
+void s17a_800D58BC( LPNINJALZRACT lpAct, MATRIX *world, int size, u_char arg3,
                     u_char r, u_char g, u_char time, u_char c1, u_char c2,
                     u_char c3 )
 {
