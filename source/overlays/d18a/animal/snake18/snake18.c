@@ -19,7 +19,7 @@
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
 #define BODY_DATA   GV_StrCode( "sne_nude" )
 #define BODY_DATA2  GV_StrCode( "ippanhei" )
-#define MOTION_DATA GV_StrCode( d18a_aSnevs_800DA744 )
+#define MOTION_DATA GV_StrCode( "sne_18vs" )
 
 
 /* motion number tables (indices into the oar motion file), see sna_init.c */
@@ -3851,12 +3851,261 @@ void d18a_snake18_800D00E0(Snake18Work *work, int arg1)
         GM_PlayerStatus &= ~0x100;
     }
 }
-const char d18a_aForceactdirdactiondnactsd_800DA6C8[] = "force act dir=%d action=%d n_acts=%d\n";
-const char d18a_aSnakeposddd_800DA6F0[] = "snake pos2 %d %d %d \n";
-const char d18a_aSnakesetactiond_800DA708[] = " snake set action = %d \n";
-const char d18a_aNextmotiondlocaldatad_800DA724[] = "next motion=%d  local_data=%d\n";
-const char d18a_aSnevs_800DA744[] = "sne_18vs";
-#pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800D01D8.s")
+void d18a_snake18_800D01D8(Snake18Work *work, int time)
+{
+    int      action;
+    int      motion;
+    int      flag;
+    int      act;
+    int      new_action;
+    int      dir;
+    int      mode;
+    int      press;
+    short    height;
+    CONTROL *control;
+    TARGET  *target;
+    DG_PRIM *prim;
+
+    if (GM_GameLevel == 3)
+    {
+        if (time == 0 && GM_GameOverTimer == 0)
+        {
+            GM_SeSet(&work->control.mov, 0x1A);
+            GM_GameOver();
+            GM_GameOverTimer = -3;
+        }
+        if (time == 15 && GM_GameOverTimer == -3)
+        {
+            GM_GameOverTimer = 1;
+        }
+        if (time < 60)
+        {
+            work->control.levels[0] -= time * 16;
+        }
+    }
+
+    if (time == 0)
+    {
+        work->body.action = -1;
+        if (work->f8F4 != 0)
+        {
+            act = work->force_act.action[1];
+            if (act != -1)
+            {
+                GM_ConfigObjectAction(&work->body, act, 0, 4);
+            }
+            work->anim_time = 120;
+            work->local_data = 1;
+            work->force_act.n_acts = 2;
+        }
+        else
+        {
+            act = work->force_act.action[0];
+            if (act != -1)
+            {
+                GM_ConfigObjectAction(&work->body, act, 0, 4);
+            }
+        }
+
+        dir = work->force_act.dir[0];
+        if (dir >= 0)
+        {
+            work->control.turn.vy = dir;
+            work->control.rot.vy = dir;
+        }
+
+        printf("force act dir=%d action=%d n_acts=%d\n", dir, work->body.action, work->force_act.n_acts);
+        work->update_3p = d18a_snake18_800CE7BC;
+        work->update_1p = d18a_snake18_800CE7BC;
+        GM_PlayerStatus &= ~(PLAYER_SQUAT | PLAYER_GROUND);
+        GM_ConfigControlHazard(&work->control, 0, -2, -2);
+        work->r_sphere = -2;
+        d18a_snake18_800CC8B0(work, 0);
+        work->flags |= 0x234;
+
+        target = work->victim;
+        if (target != NULL)
+        {
+            target->damaged &= ~TARGET_CAPTURE;
+            work->victim = NULL;
+            work->f924 = 0;
+        }
+
+        work->f8B4 = NULL;
+        work->flags &= ~0x100;
+        if (work->body.action2 != 0)
+        {
+            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
+        }
+
+        *work->enable_shadow = 0;
+        printf("snake pos2 %d %d %d \n", work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
+        printf(" snake set action = %d \n", work->body.action);
+    }
+
+    action = work->body.action;
+    motion = work->f8F0;
+    act = 2;
+
+    switch (action % 3)
+    {
+    case 1:
+        break;
+
+    case 0:
+        if (work->m_ctrl.info1.frame == 1 && GM_GameLevel != 3)
+        {
+            GM_SeSet(&work->control.mov, 0xB2);
+        }
+        if (work->m_ctrl.info1.frame == 15 && GM_GameLevel != 3)
+        {
+            GM_SeSet(&work->control.mov, 0x18);
+        }
+        if (work->m_ctrl.info1.frame == 2 && !(GM_GameStatus & STATE_STUN))
+        {
+            NewPadVibration(d18a_dword_800C381C, 1);
+            NewPadVibration(d18a_dword_800C3824, 2);
+        }
+        break;
+
+    case 2:
+        if (work->m_ctrl.info1.frame == 1 && !(GM_GameStatus & STATE_STUN))
+        {
+            NewPadVibration(d18a_dword_800C382C, 1);
+            NewPadVibration(d18a_dword_800C3834, 2);
+        }
+        if (work->m_ctrl.info1.frame == 12)
+        {
+            GM_SeSet(&work->control.mov, 0xB3);
+        }
+        break;
+    }
+
+    flag = 0;
+    if (action == motion * 3 + 1)
+    {
+        press = work->pad->press;
+        if ((press & PAD_U) && time >= 31 && time < 119)
+        {
+            work->anim_time = 120;
+        }
+        if (press & PAD_ABXY)
+        {
+            work->anim_time++;
+        }
+        if (GM_GameLevel != 3 && time >= 126)
+        {
+            flag = 1;
+        }
+    }
+    else if (work->body.is_end != 0)
+    {
+        flag = 1;
+    }
+
+    if (flag == 0)
+    {
+        return;
+    }
+
+    if (--work->force_act.n_acts != 0)
+    {
+        dir = work->force_act.dir[++work->local_data];
+        if (dir >= 0)
+        {
+            work->control.rot.vy = dir;
+            work->control.turn.vy = dir;
+        }
+
+        act = work->force_act.action[work->local_data];
+        if (work->body.action != act)
+        {
+            GM_ConfigObjectAction(&work->body, act, 0, 4);
+        }
+
+        if (work->force_act.action[work->local_data] == motion * 3 + 1)
+        {
+            d18a_snake18_800CC8E0(work);
+            work->target->class &= ~TARGET_PUSH;
+        }
+        else
+        {
+            d18a_snake18_800CC8B0(work, 0);
+        }
+
+        printf("next motion=%d  local_data=%d\n", work->force_act.action[work->local_data], work->local_data);
+        return;
+    }
+
+    control = &work->control;
+    GM_ConfigControlHazard(control, d18a_dword_800C37F8[work->stance], 450, 450);
+    work->r_sphere = 450;
+    d18a_snake18_800CC8E0(work);
+    prim = work->lsight_prim;
+    work->flags &= ~0x206;
+    work->flags &= ~0x30;
+    GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK | PLAYER_CAUTION);
+    prim->type |= DG_PRIM_INVISIBLE;
+    GM_ExitBehindCamera();
+    GM_ConfigMotionControl(&work->body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2, control, work->rots);
+
+    dir = work->force_act.end_dir;
+    if (dir >= 0)
+    {
+        work->control.rot.vy = dir;
+        work->control.turn.vy = dir;
+    }
+
+    mode = work->force_act.end_stance;
+    work->body.action = -1;
+    if (mode < 0)
+    {
+        mode = 3;
+        if (!(GM_PlayerStatus & PLAYER_INTRUDE))
+        {
+            mode = work->stance;
+        }
+    }
+
+    if (mode < 3)
+    {
+        if (GM_PlayerStatus & PLAYER_INTRUDE)
+        {
+            GM_PlayerStatus &= ~PLAYER_INTRUDE;
+            d18a_snake18_800CB42C(work);
+        }
+        work->stance = mode;
+        new_action = d18a_snake18_800CB280(work, mode);
+        if (work->body.action != new_action)
+        {
+            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
+        }
+        d18a_snake18_StartAnim(work, d18a_dword_800C37E4[mode]);
+    }
+    else
+    {
+        if (!(GM_PlayerStatus & PLAYER_INTRUDE))
+        {
+            work->stance = 2;
+            GM_PlayerStatus |= PLAYER_INTRUDE | PLAYER_GROUND;
+            d18a_snake18_800CB3E8(work);
+        }
+        new_action = d18a_snake18_800CB280(work, 2);
+        if (work->body.action != new_action)
+        {
+            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
+        }
+        d18a_snake18_StartAnim(work, d18a_snake18_800CEEAC);
+    }
+
+    *work->enable_shadow = 1;
+    height = d18a_dword_800C3920[work->stance];
+    GM_PlayerStatus &= ~PLAYER_ACT_ONLY;
+    work->body.height = height;
+    work->control.height = height;
+    d18a_snake18_800CC8B0(work, 0x18);
+    work->flags |= 1;
+}
 
 void d18a_snake18_800D0974( Snake18Work *work )
 {
