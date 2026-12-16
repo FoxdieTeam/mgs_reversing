@@ -159,7 +159,7 @@ BRF_IMAGE ghost_photos[] = {
     {0x800A, 0x0ACE, 0x2DB5},   // GV_StrCode("tanaka")
     {0xB911, 0x0AD4, 0x4043},   // GV_StrCode("shigeno")
     {0x386B, 0x0ADD, 0x1E0C},   // GV_StrCode("yamashita")
-    {0x12E1, 0x0AE1, 0x12BA},   //  (kobayashi)
+    {0x12E1, 0x0AE1, 0x12BA},   // GV_StrCode("kobayashi_ma")
     {0x4B59, 0x0AE4, 0x3601}    // GV_StrCode("scotto")
 };
 
