@@ -43,6 +43,7 @@ extern const char rank_dword_800E06E4[];
 
 extern int    rank_dword_800C3278;
 extern int    rank_dword_800C327C;
+extern int    rank_dword_800C3280;
 extern int    rank_dword_800C3288;
 extern char  *rank_dword_800C328C[];
 extern char  *rank_dword_800C32C4[];
@@ -67,6 +68,7 @@ extern int    rank_dword_800E18A4;
 extern SELECT_INFO *rank_dword_800E18A8;
 extern int    rank_dword_800E196C;
 extern const char *rank_dword_800C330C[];
+extern const char *rank_dword_800C3320[];
 
 void rank_800CD1A8( MenuPrim *prim, RadioFileModeStruElem *elem );
 void rank_800CD230( MenuPrim *prim, RadioFileModeStruElem *elem );
@@ -843,149 +845,6 @@ void rank_800CDC98( SELECT_INFO **info, int num )
     if ( *info == NULL ) printf( (char *)rank_dword_800E06E4 );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CDCF4.s")
-
-void rank_800CDEB8( Work *work, char **menu_text, int menu_num, int initial, char *message, SELECT_INFO *info )
-{
-    MENU_CURPOS *menu;
-    int i;
-
-    menu = info->menu;
-    for ( i = 0; i < menu_num; i++ )
-    {
-        strcpy( menu->mes, menu_text[ i ] );
-        menu->num = i;
-        menu++;
-    }
-
-    info->kcb = &work->kcb;
-    info->max_num = menu - info->menu;
-    info->current = initial;
-    info->top = 0;
-    info->message = message;
-    info->field_E = 1;
-    info->xofs = 160;
-    info->yofs = 128;
-    info->width = 64;
-    info->height = 32;
-    info->move_dir = 0;
-    info->enable = 1;
-}
-
-void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info )
-{
-    int        i;
-    int        xpos, ypos;
-    TextConfig config;
-
-    config.flags = 0x12;
-    if ( info->enable != 0 )
-    {
-        config.color = 0x66748956;
-    }
-    else
-    {
-        config.color = 0x663d482e;
-    }
-    config.xpos = info->xofs;
-    config.ypos = info->yofs;
-    _menu_number_draw_string2( prim, &config, info->message );
-
-    if ( info->max_num == 1 )
-    {
-        xpos = info->xofs;
-    }
-    else
-    {
-        xpos = info->xofs - info->width / 2;
-    }
-
-    for ( i = 0; i < info->max_num; i++, xpos += info->width )
-    {
-        config.xpos = xpos;
-        ypos = info->yofs;
-        config.ypos = ypos + 12;
-
-        if ( i == info->current )
-        {
-            config.color = 0x66748956;
-            if ( info->enable != 0 )
-            {
-                ypos += 16;
-                rank_800CD8F0( config.xpos, ypos, info->height, 12, 2 );
-            }
-        }
-        else
-        {
-            config.color = 0x663d482e;
-        }
-        _menu_number_draw_string2( prim, &config, info->menu[ i ].mes );
-    }
-}
-
-int rank_800CE148( GV_PAD *pad, int *res, SELECT_INFO *info )
-{
-    u_short status;
-
-    status = pad->status;
-    if ( info->max_num > 1 )
-    {
-        if ( status & PAD_LEFT )
-        {
-            if ( info->current != 0 )
-            {
-                GM_SeSet2( 0, 63, SE_MENU_CURSOR );
-                info->current = 0;
-            }
-        }
-        else if ( status & PAD_RIGHT )
-        {
-            if ( info->current == 0 )
-            {
-                GM_SeSet2( 0, 63, SE_MENU_CURSOR );
-                info->current = 1;
-            }
-        }
-    }
-
-    if ( pad->press & PAD_CIRCLE )
-    {
-        *res = info->menu[ info->current ].num;
-        GM_SeSet2( 0, 63, SE_MENU_SELECT );
-        return 1;
-    }
-
-    if ( pad->press & PAD_CROSS )
-    {
-        GM_SeSet2( 0, 63, SE_MENU_EXIT );
-        *res = info->field_E;
-        return 1;
-    }
-
-    return 0;
-}
-
-void rank_800CE260( MenuPrim *prim, u_long *ot )
-{
-    POLY_F3 *poly;
-
-    if ( ( GV_Time % 16 ) >= 4 )
-    {
-        _NEW_PRIM( poly, prim );
-
-        poly->x1 = 288;
-        poly->y1 = 210;
-        poly->x0 = poly->x1 - 4;
-        poly->x2 = poly->x1 + 4;
-        poly->y2 = poly->y1 - 4;
-        poly->y0 = poly->y2;
-
-        LSTORE( 0x80808080, &poly->r0 );
-        setPolyF3( poly );
-        addPrim( ot, poly );
-    }
-}
-
 const char rank_dword_800E0448[] = {0x91, 0xb, 0x90, '\''};
 const char rank_dword_800E044C[] = {0x81, 0xd, 0x81, 0x19};
 const char rank_dword_800E0450[] = {0x81, 'K', 0x81, '('};
@@ -1159,6 +1018,209 @@ const char rank_dword_800E0784[] = "Res %d\n";
 const char rank_dword_800E078C[] = "%d/100";
 const char rank_dword_800E0794[] = "END SAVE MODE\n";
 const char rank_dword_800E07A4[] = "END STATE %d\n";
+
+void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info )
+{
+    MENU_CURPOS *menu;
+    int          idx, idx_copy;
+    int          port;
+    int          found;
+    int          minusOne;
+
+    menu = info->menu;
+    idx = -1;
+    for ( port = 0; port < 2; port++ )
+    {
+        found = rank_dword_800C3278 & ( 1 << port );
+        if ( found )
+        {
+            strcpy( menu->mes, rank_dword_800C3320[ port ] );
+            menu->num = port;
+            if ( port == rank_dword_800C3280 )
+            {
+                idx = menu - info->menu;
+            }
+            menu++;
+        }
+    }
+
+    idx_copy = idx;
+    if ( menu == info->menu )
+    {
+        memcpy( &info->menu[0].mes, rank_dword_800E0718, 8 );
+        menu->num = 2;
+        menu = &info->menu[1];
+    }
+
+    info->kcb = &work->kcb;
+    info->max_num = menu - info->menu;
+
+    if ( idx_copy < 0 )
+    {
+        idx_copy = 0;
+        minusOne = -1;
+    }
+    else
+    {
+        minusOne = -1;
+    }
+
+    info->xofs = 160;
+    info->yofs = 100;
+    info->current = idx_copy;
+    info->top = 0;
+    info->message = message;
+    info->field_E = minusOne;
+    info->width = 128;
+    info->field_18 = minusOne;
+    info->open_count = 4;
+    info->height = 128;
+    info->enable = 1;
+    info->move_dir = 0;
+}
+
+
+void rank_800CDEB8( Work *work, char **menu_text, int menu_num, int initial, char *message, SELECT_INFO *info )
+{
+    MENU_CURPOS *menu;
+    int i;
+
+    menu = info->menu;
+    for ( i = 0; i < menu_num; i++ )
+    {
+        strcpy( menu->mes, menu_text[ i ] );
+        menu->num = i;
+        menu++;
+    }
+
+    info->kcb = &work->kcb;
+    info->max_num = menu - info->menu;
+    info->current = initial;
+    info->top = 0;
+    info->message = message;
+    info->field_E = 1;
+    info->xofs = 160;
+    info->yofs = 128;
+    info->width = 64;
+    info->height = 32;
+    info->move_dir = 0;
+    info->enable = 1;
+}
+
+void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info )
+{
+    int        i;
+    int        xpos, ypos;
+    TextConfig config;
+
+    config.flags = 0x12;
+    if ( info->enable != 0 )
+    {
+        config.color = 0x66748956;
+    }
+    else
+    {
+        config.color = 0x663d482e;
+    }
+    config.xpos = info->xofs;
+    config.ypos = info->yofs;
+    _menu_number_draw_string2( prim, &config, info->message );
+
+    if ( info->max_num == 1 )
+    {
+        xpos = info->xofs;
+    }
+    else
+    {
+        xpos = info->xofs - info->width / 2;
+    }
+
+    for ( i = 0; i < info->max_num; i++, xpos += info->width )
+    {
+        config.xpos = xpos;
+        ypos = info->yofs;
+        config.ypos = ypos + 12;
+
+        if ( i == info->current )
+        {
+            config.color = 0x66748956;
+            if ( info->enable != 0 )
+            {
+                ypos += 16;
+                rank_800CD8F0( config.xpos, ypos, info->height, 12, 2 );
+            }
+        }
+        else
+        {
+            config.color = 0x663d482e;
+        }
+        _menu_number_draw_string2( prim, &config, info->menu[ i ].mes );
+    }
+}
+
+int rank_800CE148( GV_PAD *pad, int *res, SELECT_INFO *info )
+{
+    u_short status;
+
+    status = pad->status;
+    if ( info->max_num > 1 )
+    {
+        if ( status & PAD_LEFT )
+        {
+            if ( info->current != 0 )
+            {
+                GM_SeSet2( 0, 63, SE_MENU_CURSOR );
+                info->current = 0;
+            }
+        }
+        else if ( status & PAD_RIGHT )
+        {
+            if ( info->current == 0 )
+            {
+                GM_SeSet2( 0, 63, SE_MENU_CURSOR );
+                info->current = 1;
+            }
+        }
+    }
+
+    if ( pad->press & PAD_CIRCLE )
+    {
+        *res = info->menu[ info->current ].num;
+        GM_SeSet2( 0, 63, SE_MENU_SELECT );
+        return 1;
+    }
+
+    if ( pad->press & PAD_CROSS )
+    {
+        GM_SeSet2( 0, 63, SE_MENU_EXIT );
+        *res = info->field_E;
+        return 1;
+    }
+
+    return 0;
+}
+
+void rank_800CE260( MenuPrim *prim, u_long *ot )
+{
+    POLY_F3 *poly;
+
+    if ( ( GV_Time % 16 ) >= 4 )
+    {
+        _NEW_PRIM( poly, prim );
+
+        poly->x1 = 288;
+        poly->y1 = 210;
+        poly->x0 = poly->x1 - 4;
+        poly->x2 = poly->x1 + 4;
+        poly->y2 = poly->y1 - 4;
+        poly->y0 = poly->y2;
+
+        LSTORE( 0x80808080, &poly->r0 );
+        setPolyF3( poly );
+        addPrim( ot, poly );
+    }
+}
+
 
 int rank_800CE330( Work *work, GV_PAD *pad, int mode )
 {
