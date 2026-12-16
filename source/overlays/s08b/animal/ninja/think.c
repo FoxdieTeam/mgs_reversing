@@ -2,6 +2,8 @@
 #include "takabe/cineutil.h"
 #include "ninja.h"
 
+void *AN_HeadMark(MATRIX *mat, int mark);
+
 int s08b_bunsin2_800CF354(Work *work)
 {
     int state = work->damage_mode;
