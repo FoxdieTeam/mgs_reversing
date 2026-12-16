@@ -225,7 +225,115 @@ int s17a_800E3248( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int s
     return s17a_800E2F68( hzd, from, to, chk_flag, seg_flag );
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s17a/s17a_800E32B4.s")
+extern void s17a_800E3BA8( MghWork *work, int action );
+
+void s17a_800E32B4( MghWork *work )
+{
+    MghScrEntry *scr;
+    MghWall *wall;
+    SVECTOR *vec;
+    DG_OBJS *objs;
+    DG_OBJ *obj;
+    int i;
+    int count;
+    int vx;
+    int vy;
+    int vz;
+    int *p;
+    int *spad;
+    int t;
+    int v;
+    spad = (int *)getScratchAddr(0);
+    dword_8009F49C = 0;
+    if (!amissile_alive_8009F490)
+    {
+        return;
+    }
+    scr = (MghScrEntry *) (spad + 4);
+    wall = s17a_800C5438;
+    objs = work->body[1].objs;
+    count = 0;
+    for (i = 0; i < 2; i++, scr++, wall++, count++)
+    {
+        obj = &objs->objs[wall->index];
+        RotMatrix_gte(&wall->rot, &scr->mat);
+        scr->mat.t[2] = 0;
+        scr->mat.t[1] = 0;
+        scr->mat.t[0] = 0;
+        CompMatrix(&obj->world, &scr->mat, &scr->mat);
+        DG_SetPos(&scr->mat);
+        DG_MovePos(&wall->pos);
+        ReadRotMatrix(&scr->mat);
+        scr->vec = &wall->vec;
+    }
+
+    objs = work->body[2].objs;
+    wall = s17a_800C5470;
+    for (i = 0; i < 2; count++, i++, scr++, wall++)
+    {
+        obj = &objs->objs[wall->index];
+        RotMatrix_gte(&wall->rot, &scr->mat);
+        scr->mat.t[2] = 0;
+        scr->mat.t[1] = 0;
+        scr->mat.t[0] = 0;
+        CompMatrix(&obj->world, &scr->mat, &scr->mat);
+        DG_SetPos(&scr->mat);
+        DG_MovePos(&wall->pos);
+        ReadRotMatrix(&scr->mat);
+        scr->vec = &wall->vec;
+    }
+
+    objs = work->body[0].objs;
+    wall = s17a_800C54A8;
+    for (i = 0; i < 7; count++, i++, scr++, wall++)
+    {
+        obj = &objs->objs[wall->index];
+        RotMatrix_gte(&wall->rot, &scr->mat);
+        scr->mat.t[2] = 0;
+        scr->mat.t[1] = 0;
+        scr->mat.t[0] = 0;
+        CompMatrix(&obj->world, &scr->mat, &scr->mat);
+        DG_SetPos(&scr->mat);
+        DG_MovePos(&wall->pos);
+        ReadRotMatrix(&scr->mat);
+        scr->vec = &wall->vec;
+    }
+
+    scr = (MghScrEntry *) (spad + 4);
+    for (i = count; i > 0; scr++, i--)
+    {
+        DG_TransposeMatrix(&scr->mat, &scr->mat);
+        p = (int *)getScratchAddr(0);
+        v = svector_8009F494.vx;
+        t = scr->mat.t[0];
+        v -= t;
+        *p = v;
+        v = svector_8009F494.vy;
+        t = scr->mat.t[1];
+        v -= t;
+        *++p = v;
+        v = svector_8009F494.vz;
+        t = scr->mat.t[2];
+        v -= t;
+        *++p = v;
+        p = (int *)getScratchAddr(0);
+        ApplyMatrixLV(&scr->mat, (VECTOR *)p, (VECTOR *)p);
+        vec = scr->vec;
+        vx = vec->vx;
+        vy = vec->vy;
+        vz = vec->vz;
+        if (((((((*((int *)getScratchAddr(0))) < vx) && ((-vx) < (*((int *)getScratchAddr(0))))) && ((*((int *)getScratchAddr(1))) < vy)) && ((-vy) < (*((int *)getScratchAddr(1))))) && ((*((int *)getScratchAddr(2))) < vz)) && ((-vz) < (*((int *)getScratchAddr(2)))))
+        {
+            dword_8009F49C = 1;
+            if (linkvarbuf[1] > 0)
+            {
+                s17a_800E3BA8(work, 2);
+                work->field_1A2C = GM_PlayerControl->mov;
+            }
+        }
+    }
+
+}
 
 void s17a_800E3678( HZD_SEG *seg, SVECTOR *vec, SVECTOR *src, int n )
 {
