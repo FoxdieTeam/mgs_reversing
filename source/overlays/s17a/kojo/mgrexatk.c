@@ -1566,7 +1566,7 @@ extern int     GM_GameOverTimer;
 
 
 extern int   sna_ration_available_8004FB4C(void);
-extern void *s17a_800E2EE4(MATRIX *mat);
+extern void *NewMGHatch(MATRIX *mat);
 extern void *s17a_800E1140(MATRIX *world, SVECTOR *target_pos, int side);
 extern int   s17a_800E27F0(DG_OBJ *obj, int a1, int a2, int a3);
 
@@ -1892,7 +1892,7 @@ int s17a_800E0328(LPMGREXACT work)
                     DG_MovePos(off);
                     ReadRotMatrix(&m);
                     MulMatrix0(&m, &mat, &m);
-                    s17a_800E2EE4(&m);
+                    NewMGHatch(&m);
                     work->field_1970++;
                 }
             }
@@ -1921,7 +1921,7 @@ int s17a_800E0328(LPMGREXACT work)
                     DG_MovePos(off);
                     ReadRotMatrix(&m);
                     MulMatrix0(&m, &mat, &m);
-                    s17a_800E2EE4(&m);
+                    NewMGHatch(&m);
                     work->field_1974++;
                 }
             }

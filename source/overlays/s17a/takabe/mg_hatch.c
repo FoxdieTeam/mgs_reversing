@@ -1,4 +1,3 @@
-
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -11,38 +10,29 @@
 #include "takabe/spark2.h"
 
 /*---------------------------------------------------------------------------*/
-/* mg_hatch.c -- Metal Gear REX hatch panel actor.
- *
- * Canonical overlay image base: 0x800C3208.
- * This file covers 0x800E2B54 .. 0x800E32B4 (the first six functions of the
- * module; the module itself ends at 0x800E4B68).
- */
+/* mg_hatch.c -- Metal Gear REX hatch panel actor.                           */
 
-SVECTOR s17a_800C5430 = { 0, 0, 300 };
-
-typedef struct tagMGHATCHACT
+typedef struct _Work
 {
-    MATRIX         world;      /* 0x00 */
-    int            where;      /* 0x20 */
-    OBJECT_NO_ROTS obj;        /* 0x24 */
-    MATRIX         light;      /* 0x48 */
-    u_char         pad_68[ 0x40 ];
+    GV_ACT         actor;      /* 0x00 */
+    int            map;        /* 0x20 */
+    OBJECT_NO_ROTS body;       /* 0x24 */
+    MATRIX         light[ 2 ]; /* 0x48 */
+    u_char         pad_88[ 0x20 ];
     SVECTOR        ang;        /* 0xA8 */
     SVECTOR        pos;        /* 0xB0 */
     SVECTOR        rot;        /* 0xB8 */
     SVECTOR        vel;        /* 0xC0 */
     int            time;       /* 0xC8 */
-} MGHATCHACT, *PMGHATCHACT, *LPMGHATCHACT;
+} Work;
 
-void s17a_800E2B54( LPMGHATCHACT work );
-void s17a_800E2DEC( LPMGHATCHACT work );
-int  s17a_800E2E0C( LPMGHATCHACT work, MATRIX *mat );
+static SVECTOR s17a_800C5430 = { 0, 0, 300 };
 
 /*---------------------------------------------------------------------------*/
 
-void s17a_800E2B54( LPMGHATCHACT work )
+static void Act( Work *work )
 {
-    GM_CurrentMap = work->where;
+    GM_CurrentMap = work->map;
 
     if ( work->time < 6 )
     {
@@ -76,46 +66,46 @@ void s17a_800E2B54( LPMGHATCHACT work )
 
         if ( work->pos.vy < 0 )
         {
-            GV_DestroyActor( work );
+            GV_DestroyActor( &work->actor );
         }
     }
 
     DG_SetPos2( &work->pos, &work->rot );
-    GM_ActObject2( (OBJECT *)&work->obj );
+    GM_ActObject2( (OBJECT *)&work->body );
 
-    if ( work->time >= 0x3D )
+    if ( work->time > 60 )
     {
         if ( work->time & 1 )
         {
-            work->obj.objs->flag &= ~DG_FLAG_INVISIBLE;
+            DG_VisibleObjs( work->body.objs );
         }
         else
         {
-            work->obj.objs->flag |= DG_FLAG_INVISIBLE;
+            DG_InvisibleObjs( work->body.objs );
         }
     }
 
-    if ( work->time >= 0x51 )
+    if ( work->time > 80 )
     {
-        GV_DestroyActor( work );
+        GV_DestroyActor( &work->actor );
     }
 
     work->time++;
 }
 
-void s17a_800E2DEC( LPMGHATCHACT work )
+static void Die( Work *work )
 {
-    GM_FreeObject( (OBJECT *)&work->obj );
+    GM_FreeObject( (OBJECT *)&work->body );
 }
 
-int s17a_800E2E0C( LPMGHATCHACT work, MATRIX *mat )
+static int GetResources( Work *work, MATRIX *mat )
 {
-    OBJECT_NO_ROTS *obj;
+    OBJECT_NO_ROTS *body;
 
-    obj = &work->obj;
+    body = &work->body;
 
-    GM_InitObjectNoRots( obj, GV_StrCode( "rex_mhat" ), 0x6D, 0 );
-    GM_ConfigObjectLight( (OBJECT *)obj, &work->light );
+    GM_InitObjectNoRots( body, GV_StrCode( "rex_mhat" ), 0x6D, 0 );
+    GM_ConfigObjectLight( (OBJECT *)body, work->light );
 
     ApplyMatrixSV( mat, &s17a_800C5430, &work->vel );
 
@@ -123,32 +113,32 @@ int s17a_800E2E0C( LPMGHATCHACT work, MATRIX *mat )
     work->pos.vy = mat->t[ 1 ];
     work->pos.vz = mat->t[ 2 ];
 
-    work->ang.vx = GV_RandU( 0x100 );
-    work->ang.vy = GV_RandS( 0x100 );
-    work->ang.vz = GV_RandS( 0x100 );
+    work->ang.vx = GV_RandU( 256 );
+    work->ang.vy = GV_RandS( 256 );
+    work->ang.vz = GV_RandS( 256 );
 
     work->time = 0;
-    work->where = GM_CurrentMap;
+    work->map = GM_CurrentMap;
 
     NewSpark2( mat );
 
     return 0;
 }
 
-void *s17a_800E2EE4( MATRIX *mat )
+void *NewMGHatch( MATRIX *mat )
 {
-    LPMGHATCHACT work;
+    Work *work;
 
-    work = GV_NewActor( 5, sizeof( MGHATCHACT ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
 
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, s17a_800E2B54, s17a_800E2DEC, "mg_hatch.c" );
+        GV_SetNamedActor( &work->actor, Act, Die, "mg_hatch.c" );
 
-        if ( s17a_800E2E0C( work, mat ) < 0 )
+        if ( GetResources( work, mat ) < 0 )
         {
-            GV_DestroyActor( work );
-            return 0;
+            GV_DestroyActor( &work->actor );
+            return NULL;
         }
     }
 

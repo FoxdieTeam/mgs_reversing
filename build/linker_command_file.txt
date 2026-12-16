@@ -2859,8 +2859,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexatk.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\takabe\hmissile.obj", overlay
     include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\kojo\mg_laser.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\kojo\mg_hatch.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_laser.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_hatch.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexhzd.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexai.obj", overlay
 
