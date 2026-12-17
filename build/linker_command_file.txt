@@ -1,7 +1,7 @@
     org    $80010000
 
-    ; main/main.obj
-    include "{{OBJ_DIR}}\main\main.obj"
+    ; main/mgs.obj
+    include "{{OBJ_DIR}}\main\mgs.obj"
 
     ; libfs/select.c is compiled to hd.obj, cd.obj, db.obj, or cdd.obj
     ; depending on the configuration. We're just using select.obj for now.

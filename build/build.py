@@ -107,7 +107,7 @@ def ninja_run():
         r'select\.c:\d+: warning: control reaches end of non-void function',
         r'select\.c:\d+: warning: unsigned int format, pointer arg \(arg 2\)',
         # in main
-        r'main\.c:\d+: warning: control reaches end of non-void function',
+        r'mgs\.c:\d+: warning: control reaches end of non-void function',
         # in memcard
         r'memcard\.c:\d+: warning: `op\' might be used uninitialized in this function',
         r'memcard\.c:\d+: warning: `count\' might be used uninitialized in this function',
@@ -408,7 +408,7 @@ def get_file_global_size(file):
         "/libhzd/surface.c",
         "/libhzd/trap.c",
         "/libsio/dummy.c",
-        "/main/main.c",
+        "/main/mgs.c",
         "/menu/datasave.c",
         "/menu/debug.c",
         "/menu/item.c",
