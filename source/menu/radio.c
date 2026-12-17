@@ -1196,7 +1196,7 @@ skip_fading:
                     work->field_210_codec_state = 6;
                     break;
                 case 3:
-                    menu_cardman_save_file((int)pCharaStruct->field_C_pScript,
+                    init_save_file_mode((int)pCharaStruct->field_C_pScript,
                                               pCharaStruct->field_1A_index);
                     work->field_210_codec_state = 0xB;
                     gCodecFadingStep = 0x20;
@@ -1556,11 +1556,11 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                     init_radio_message_board_80040F74(work);
                     if (gRadioIncomingCall_8009E708.field_0 == 1)
                     {
-                        menu_cardman_load_file(gRadioIncomingCall_8009E708.field_4);
+                        init_load_file_mode(gRadioIncomingCall_8009E708.field_4);
                     }
                     else
                     {
-                        menu_cardman_save_file((int)gRadioIncomingCall_8009E708.field_4, 0);
+                        init_save_file_mode((int)gRadioIncomingCall_8009E708.field_4, 0);
                     }
                     work->field_210_codec_state = 14;
                     gMenuCallbackProc_800ABB08.type = 1;

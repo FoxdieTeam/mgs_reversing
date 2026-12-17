@@ -88,7 +88,7 @@ char        *SECTION(".bss") photo_buffer;
 char         SECTION(".bss") photo_card_no;
 int          SECTION(".bss") camera_dword_800D070C;
 char         SECTION(".bss") photo_file_name[24];
-int          SECTION(".bss") task_mode;
+int          SECTION(".bss") jpeg_cardman_task_mode;
 DATA_INFO   *SECTION(".bss") task_data_info;
 void        *SECTION(".bss") task_stack;
 int          SECTION(".bss") camera_dword_800D0734;
@@ -236,7 +236,7 @@ void camera_800C714C( MenuPrim *prim, SELECT_INFO *info );
 
 /*---------------------------------------------------------------------------*/
 
-void DecompressImageData(u_long *runlevel, RECT *rect)
+static void Dec_rl(u_long *rl, RECT *rect)
 {
     int x, y, w, h;
     u_long *cell;
@@ -253,7 +253,7 @@ void DecompressImageData(u_long *runlevel, RECT *rect)
 
     cell = PACK_ADDR0;
 
-    DecDCTin(runlevel, 0);
+    DecDCTin(rl, 0);
 
     while (rect->x < w)
     {
@@ -273,7 +273,7 @@ void DecompressImageData(u_long *runlevel, RECT *rect)
     rect->y = y;
 }
 
-void CompressImageData(Work *work, u_short *data)
+static void Decode(Work *work, u_short *data)
 {
     short  hdr;
     short  n;
@@ -341,7 +341,7 @@ void CompressImageData(Work *work, u_short *data)
     printf("out = %x\n", (int)data);
 }
 
-void InitImagePacks(Work *work)
+static void Init_Jpeg(Work *work)
 {
     POLY_FT4 *p;
     int len = 9;
@@ -390,7 +390,7 @@ void InitImagePacks(Work *work)
     work->z_image[1] = 0x800;
 }
 
-static void CopyPacks(Work *work)
+static void Jpeg_Draw(Work *work)
 {
     POLY_FT4 *src;
     POLY_FT4 *dst;
@@ -427,7 +427,7 @@ static void CopyPacks(Work *work)
     }
 }
 
-static int LoadGhostImage(Work *work, int index)
+static int Load_Texture(Work *work, int index)
 {
     int    id;
     int    sector;
@@ -461,7 +461,7 @@ static int LoadGhostImage(Work *work, int index)
     return id;
 }
 
-static void InitGhostPacks(Work *work)
+static void Init_SinreiPrim(Work *work)
 {
     POLY_FT4 *p;
     DG_TEX   *tex;
@@ -475,7 +475,7 @@ static void InitGhostPacks(Work *work)
     p->x1 = 0x7F;  p->y1 = -0x52;
     p->x2 = -0x7F; p->y2 = 0x4E;
     p->x3 = 0x7F;  p->y3 = 0x4E;
-    tex = DG_GetTexture(LoadGhostImage(work, work->ghost_num - 1));
+    tex = DG_GetTexture(Load_Texture(work, work->ghost_num - 1));
     {
         int off_x = tex->off_x;
         int w     = tex->w;
@@ -529,16 +529,14 @@ static void InitGhostPacks(Work *work)
     work->z_image[3] = 0;
 }
 
-
-
-void SetupGhostPhoto(Work *work)
+static void Sinrei_Set(Work *work)
 {
     printf("This is Sinrei Photo!\n");
     printf("Sinrei No = %d\n", work->ghost_num);
-    InitGhostPacks(work);
+    Init_SinreiPrim(work);
 }
 
-void camera_800C4394(Work *work)
+static void Jpeg_Decode(Work *work)
 {
     RECT rect;
     int i;
@@ -633,20 +631,20 @@ void camera_800C4394(Work *work)
     printf("r = %d g = %d b = %d\n", work->r, work->g, work->b);
     printf("pr = %d pg = %d pb = %d\n", work->pr, work->pg, work->pb);
     printf("comp_res = %x\n", (int)PACK_ADDR1);
-    CompressImageData(work, PACK_ADDR1);
+    Decode(work, PACK_ADDR1);
     rect.x = 0;
     rect.y = 256;
     rect.w = 288;
     rect.h = 176;
-    DecompressImageData(PACK_ADDR1, &rect);
-    InitImagePacks(work);
+    Dec_rl(PACK_ADDR1, &rect);
+    Init_Jpeg(work);
     if (work->ghost_num)
     {
-        SetupGhostPhoto(work);
+        Sinrei_Set(work);
     }
 }
 
-int camera_800C4790(MEMCARD *pMemcard)
+static int jpeg_cardman_save_file(MEMCARD *card)
 {
     char *buffer, *buffer_copy;
     int   size;
@@ -703,7 +701,7 @@ int camera_800C4790(MEMCARD *pMemcard)
     seconds = (u_short)GM_PlayTimeSeconds;
     minutes = seconds / 60;
 
-    task_data_info->make_title(buffer_copy + 4, pMemcard, hours, minutes);
+    task_data_info->make_title(buffer_copy + 4, card, hours, minutes);
     strcpy(card_title, MGS_MemoryCardName);
 
     card_title[12] = task_data_info->field_0[0];
@@ -718,9 +716,9 @@ int camera_800C4790(MEMCARD *pMemcard)
     {
         card_title[19] = 'A' + i;
         flags1 = 0;
-        for (file = 0; file < pMemcard->file_count; file++)
+        for (file = 0; file < card->file_count; file++)
         {
-            if (!strcmp(pMemcard->files[file].name, card_title))
+            if (!strcmp(card->files[file].name, card_title))
             {
                 flags1 = 1;
             }
@@ -737,7 +735,7 @@ int camera_800C4790(MEMCARD *pMemcard)
 
     for (retries = 4; retries > 0; retries--)
     {
-        memcard_write(pMemcard->port, card_title, 0, buffer, size);
+        memcard_write(card->port, card_title, 0, buffer, size);
         while ((i = memcard_status()) > 0)
         {
             mts_wait_vbl(2);
@@ -755,7 +753,7 @@ int camera_800C4790(MEMCARD *pMemcard)
     return success;
 }
 
-int LoadImageData(MEMCARD *card, int index)
+static int jpeg_cardman_load_file(MEMCARD *card, int index)
 {
     char         *buffer;
     int           result;
@@ -800,7 +798,6 @@ int LoadImageData(MEMCARD *card, int index)
     GM_PadResetDisable = 0;
     return result;
 }
-
 
 const char camera_dword_800CFD34[] = {0x82, '5', 0xc2, 0x9};
 const char camera_dword_800CFD38[] = {0xd0, 0x6, 0x82, 0x3e};
@@ -974,7 +971,7 @@ char *camera_dword_800C3878[] = {
 int card_sel = -1;
 int camera_dword_800C3884 = 0;
 
-int SendLoadRequest(int req)
+static int jpeg_cardman_send_result(int req)
 {
     task_request = req;
     printf("REQUEST %X\n", req);
@@ -985,7 +982,7 @@ int SendLoadRequest(int req)
     return task_result;
 }
 
-void camera_800C4D70(void)
+static void jpeg_cardman_task(void)
 {
     int           temp_a0;
     int           temp_a0_2;
@@ -1006,7 +1003,7 @@ reset_selection:
     camera_dword_800D0734 = 1;
 
 loop_3:
-    SendLoadRequest(0x100000A);
+    jpeg_cardman_send_result(0x100000A);
 
     temp_a0 = card_sel;
     var_s2 = 0;
@@ -1035,7 +1032,7 @@ loop_3:
 
         if (var_s2 == 0)
         {
-            SendLoadRequest(0x41000008);
+            jpeg_cardman_send_result(0x41000008);
 
             for (port = 0; port < 2; port++)
             {
@@ -1101,7 +1098,7 @@ loop_3:
 
             if (temp_v1_2 == -1)
             {
-                SendLoadRequest(0x80000000);
+                jpeg_cardman_send_result(0x80000000);
                 return;
             }
         check_selection:;
@@ -1131,24 +1128,24 @@ loop_3:
         {
             if (temp_s0 == 1)
             {
-                SendLoadRequest(0x43000005);
-                if (task_mode == 0)
+                jpeg_cardman_send_result(0x43000005);
+                if (jpeg_cardman_task_mode == 0)
                 {
-                    if (SendLoadRequest(0x10000001) == 0)
+                    if (jpeg_cardman_send_result(0x10000001) == 0)
                     {
                         err = memcard_check(card_sel) & 0xFF;
                         if (err != temp_s0)
                         {
-                            SendLoadRequest(0x45000003);
+                            jpeg_cardman_send_result(0x45000003);
                             goto loop_3;
                         }
 
-                        SendLoadRequest(0x0100000B);
+                        jpeg_cardman_send_result(0x0100000B);
 
                         if (!memcard_format(card_sel))
                         {
                             card_sel = -1;
-                            SendLoadRequest(0x45000007);
+                            jpeg_cardman_send_result(0x45000007);
                             goto block_72;
                         }
 
@@ -1161,7 +1158,7 @@ loop_3:
                         }
                         else
                         {
-                            SendLoadRequest(0x45000003);
+                            jpeg_cardman_send_result(0x45000003);
                             goto block_72;
                         }
                     }
@@ -1183,12 +1180,12 @@ loop_3:
 
             if (pMemcard == NULL)
             {
-                SendLoadRequest(0x45000003);
+                jpeg_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
         loop_52:
-            fidx = SendLoadRequest(0x20000000);
+            fidx = jpeg_cardman_send_result(0x20000000);
 
             if (fidx < 0)
             {
@@ -1198,28 +1195,28 @@ loop_3:
 
             if (memcard_check(card_sel) != 0)
             {
-                SendLoadRequest(0x45000003);
+                jpeg_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
-            if (task_mode == 0)
+            if (jpeg_cardman_task_mode == 0)
             {
                 if (fidx < 16)
                 {
-                    if (SendLoadRequest(0x10000000) != 0)
+                    if (jpeg_cardman_send_result(0x10000000) != 0)
                     {
                         goto loop_52;
                     }
 
                     if (memcard_check(card_sel) != 0)
                     {
-                        SendLoadRequest(0x45000003);
+                        jpeg_cardman_send_result(0x45000003);
                         goto loop_3;
                     }
 
                     if (memcard_delete(card_sel, pMemcard->files[fidx].name) == 0)
                     {
-                        SendLoadRequest(0x45000003);
+                        jpeg_cardman_send_result(0x45000003);
                         goto block_72;
                     }
 
@@ -1229,47 +1226,47 @@ loop_3:
 
                 if (pMemcard->free_blocks == 0)
                 {
-                    SendLoadRequest(0x43200004);
+                    jpeg_cardman_send_result(0x43200004);
                     goto block_72;
                 }
 
-                SendLoadRequest(0x01000009);
+                jpeg_cardman_send_result(0x01000009);
 
-                if (camera_800C4790(pMemcard) != 0)
+                if (jpeg_cardman_save_file(pMemcard) != 0)
                 {
                     goto block_75;
                 }
             }
             else
             {
-                SendLoadRequest(0x01000009);
+                jpeg_cardman_send_result(0x01000009);
 
-                if (LoadImageData(pMemcard, fidx) != 0)
+                if (jpeg_cardman_load_file(pMemcard, fidx) != 0)
                 {
                     goto block_69;
                 }
             }
         }
 
-        SendLoadRequest(0x45000003);
+        jpeg_cardman_send_result(0x45000003);
         goto block_72;
 
     block_69:
-        task_mode = 2;
+        jpeg_cardman_task_mode = 2;
     block_75:
         camera_dword_800D0734 = 0;
-        SendLoadRequest(0xC1000001);
+        jpeg_cardman_send_result(0xC1000001);
         return;
 
     block_72:
         camera_dword_800D0734 = 5;
 
     block_73:
-        SendLoadRequest(0xC5000002);
+        jpeg_cardman_send_result(0xC5000002);
     }
 }
 
-void StartLoadTask(int arg0)
+static void jpeg_cardman_init(int arg0)
 {
     task_stack = GV_AllocMemory(GV_NORMAL_MEMORY, 2048);
     if (task_stack == NULL)
@@ -1277,8 +1274,8 @@ void StartLoadTask(int arg0)
         printf("NO MEMORY FOR STACK\n");
     }
 
-    task_mode = arg0;
-    mts_start_task(MTSID_MEMORY_CARD, camera_800C4D70, task_stack + 2048, 2048);
+    jpeg_cardman_task_mode = arg0;
+    mts_start_task(MTSID_MEMORY_CARD, jpeg_cardman_task, task_stack + 2048, 2048);
 }
 
 static void move_coord( int *coord, int num )
@@ -2082,7 +2079,7 @@ int camera_800C6A40(MenuWork *work, MEMCARD *pMemcard, char *param_3, SELECT_INF
         }
     }
 
-    if (task_mode == 0 && pMemcard->free_blocks >= task_data_info->blocks_count)
+    if (jpeg_cardman_task_mode == 0 && pMemcard->free_blocks >= task_data_info->blocks_count)
     {
         memcpy(pIter->mes, "", 1);
         pIter->num = 16;
@@ -2105,7 +2102,7 @@ int camera_800C6A40(MenuWork *work, MEMCARD *pMemcard, char *param_3, SELECT_INF
     }
     else if (camera_dword_800C342C == -1 || camera_dword_800C342C >= info->max_num)
     {
-        if (task_mode == 0 && info->max_num && pIter[-1].num == 16)
+        if (jpeg_cardman_task_mode == 0 && info->max_num && pIter[-1].num == 16)
         {
             info->current = info->max_num - 1;
         }
@@ -2420,7 +2417,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
     int          flagsExtracted;
 
     ot = work->prim->ot;
-    if (task_mode == 0)
+    if (jpeg_cardman_task_mode == 0)
     {
         captions = camera_dword_800C3810;
         camera_dword_800C3888[0] = (char *)task_data_info->field_4_name;
@@ -2462,7 +2459,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
         }
         if (flags == 0xC1000001)
         {
-            if (task_mode == 0)
+            if (jpeg_cardman_task_mode == 0)
             {
                 strcpy(file_select_info->menu[file_select_info->current].mes,
                        card_title + 0xc);
@@ -2715,7 +2712,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             GV_FreeMemory(GV_NORMAL_MEMORY, task_stack);
             GM_Result = camera_dword_800D0734;
             printf("END STATE %d\n", GM_Result);
-            if (task_mode != 2)
+            if (jpeg_cardman_task_mode != 2)
             {
                 font_set_color(work->field_214_font, 1, 0x3BEF, 0);
                 return 1;
@@ -2762,7 +2759,7 @@ void camera_800C7FF4(int code, char **pAreaNameForMenu, char **pAreaNameForSaveD
             return;
         }
         *pAreaNameForMenu = GCL_GetString(GCL_NextStr());
-        if (save_area_code > 0 && task_mode == 0)
+        if (save_area_code > 0 && jpeg_cardman_task_mode == 0)
         {
             *pAreaNameForSaveData = GCL_GetString(GCL_NextStr());
         }
@@ -2833,7 +2830,7 @@ void camera_800C82B0(DATA_INFO *arg0, int arg1)
     load_task_state = 0;
     task_data_info = arg0;
     jpeg_init_objects();
-    StartLoadTask(arg1);
+    jpeg_cardman_init(arg1);
 }
 
 
@@ -6287,7 +6284,7 @@ void camera_800CDF18( Work *work )
         }
         break;
     case 1:
-        camera_800C4394( work );
+        Jpeg_Decode( work );
         work->field_28 = 3;
 
         if ( work->ghost_num == 0 )
@@ -6403,7 +6400,7 @@ static void Act(Work *work)
     work->menu_prim.ot = DG_Chanl(1)->ot[GV_Clock];
 
     camera_800CDF18(work);
-    CopyPacks(work);
+    Jpeg_Draw(work);
     work->time++;
 }
 

@@ -555,9 +555,9 @@ int MENU_GetRadioCode(int param_1);
 
 /* datasave.c */
 int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad);
-void menu_cardman_save_file(int param_1, int param_2);
-void menu_cardman_load_file(int param_1);
-void menu_cardman_save_image(DATA_INFO *info);
+void init_save_file_mode(int param_1, int param_2);
+void init_load_file_mode(int param_1);
+void init_save_image_mode(DATA_INFO *info);
 int menu_radio_8004D334(GV_PAD *pad);
 void menu_radio_8004D35C(void);
 
