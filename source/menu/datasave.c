@@ -2339,7 +2339,7 @@ void init_load_file_mode(int param_1)
 
 void init_save_image_mode( DATA_INFO *info )
 {
-    init_radio_message_board_80040F74( &Work );
+    init_radio_message_board( &Work );
     init_file_mode( info, 0 );
 }
 

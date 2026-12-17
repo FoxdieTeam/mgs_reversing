@@ -30,7 +30,7 @@ enum ShapePalKeyState {
     SHAPE_STATE_COLD = 2
 };
 
-typedef struct menu_chara_struct_sub {
+typedef struct _FACE_ANIM {
     // 1 = field_14_face_anim is FACE_ANIM_SIMPLE
     // 2 = field_14_face_anim is FACE_ANIM_FULL
     short          field_0_animState;
@@ -45,7 +45,7 @@ typedef struct menu_chara_struct_sub {
     short          field_4C_mouthAnimFrame; // values 0-3.
     short          field_12;
     face_anim      field_14_face_anim;
-} menu_chara_struct_sub;
+} FACE_ANIM;
 
 typedef struct {
     int            field_0_state;
@@ -58,13 +58,13 @@ typedef struct {
     short          field_1A_index;
     char          *field_1C_radioDatFragment;
     faces_group   *field_20_pFacesGroup;
-    void          *field_24_pImgData256;
+    void          *clut;
     char          *stack;
     short         *field_2C_pSaveText;
     int            field_30_face_count;
     face_header   *field_34_faces;
     int            field_38;
-    menu_chara_struct_sub field_3C[2];
+    FACE_ANIM      anims[2];
 } RADIO_T;
 
 typedef struct _PANEL_TEXTURE {
@@ -474,7 +474,7 @@ void menu_radio_load_palette_80046B74(void *image, int idx);
 void sub_80046BD8(int idx);
 
 /* radioanim.c */
-int sub_80046C90(menu_chara_struct_sub *pSub, int idx, face_full_anim *pFullAnim, int pFrameNum);
+int sub_80046C90(FACE_ANIM *pSub, int idx, face_full_anim *pFullAnim, int pFrameNum);
 void menu_radio_draw_face_helper_helper_80046DF4(int idx, RADIO_T *pChara, int chara, int code, int a5);
 void menu_radio_codec_task_proc_helper_80046F3C(RADIO_T *pStru, faces_group *pFacesGroup);
 unsigned char *menu_gcl_read_word_80047098(int *pOut, unsigned char *pScript);
@@ -502,7 +502,7 @@ void menu_radio_codec_start_task_80047C3C(void);
 void ResetCharacterCodecStruct(RADIO_T *unknown);
 void menu_radio_codec_create_state_80047CE4(MenuWork *menuMan);
 void menu_radio_update_helper6_80047D40(MenuWork *work);
-void sub_80047D70(MenuWork *work, int param_2, int pRadioCode);
+void menu_init_radio_call(MenuWork *work, int param_2, int pRadioCode);
 void menu_radio_codec_helper_helper10_80047EFC(MenuWork *work, int param_2);
 void menu_radio_codec_helper_helper3_80047F44(MenuWork *work, int param_2);
 int menu_radio_codec_helper_helper9_80047FF4();
@@ -514,11 +514,11 @@ void ResetCodecState();
 /* radiofacedraw.c */
 void sub_80048124(void);
 void radio_draw_face_frame(MenuPrim *pGlue, int x, int y, int w, int h);
-void menu_radio_draw_face_helper6_800486A0(menu_chara_struct_sub *a1, int idx);
-void menu_radio_draw_face_helper2_800486F4(menu_chara_struct_sub *pSub, int idx);
+void menu_radio_draw_face_helper6_800486A0(FACE_ANIM *a1, int idx);
+void menu_radio_draw_face_helper2_800486F4(FACE_ANIM *pSub, int idx);
 void menu_radio_draw_face_helper3_800487DC(RADIO_T *pStru, int idx);
-void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, menu_chara_struct_sub *a2, int idx);
-void menu_radio_draw_face_helper5_8004896C(MenuPrim *prim, menu_chara_struct_sub *a2, int idx);
+void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, FACE_ANIM *a2, int idx);
+void menu_radio_draw_face_helper5_8004896C(MenuPrim *prim, FACE_ANIM *a2, int idx);
 void menu_radio_draw_face(MenuWork *work, RADIO_T *chara_struct);
 int menu_radio_end_check(void);
 

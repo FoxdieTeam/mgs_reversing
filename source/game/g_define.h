@@ -46,7 +46,6 @@ enum {
 
 #define GAME_FLAG_BIT_08 0x80    // cleared when unpausing, never set though
 #define GAME_FLAG_BIT_09 0x100   // set by s12c dog.c, used in bullet.c
-#define GAME_FLAG_BIT_13 0x1000  // enables menu when STATE_VOX_STREAM is set
 
 /*---------------------------------------------------------------------------*/
 
@@ -59,10 +58,11 @@ enum {
     STATE_BEHIND_CAMERA = 0x00000010,
     STATE_VOX_STREAM    = 0x00000020,
     STATE_CUT_IN        = 0x00000040,
+    // ...
     STATE_ENEMY_OFF     = 0x00000200,
     STATE_TAKING_PHOTO  = 0x00000400,
     STATE_CAMERA_ACTIVE = 0x00000800,
-    // ...
+    STATE_VOX_MENU      = 0x00001000,
     STATE_RADIO_OFF     = 0x00002000,
     STATE_PAUSE_OFF     = 0x00004000,
     STATE_SHOW_LIFEBAR  = 0x00008000,

@@ -738,7 +738,7 @@ void menu_radio_codec_helper_helper14_80040DC4(MenuWork *work, int param_2)
 
 STATIC RECT RADIO_MES_VRAM_POS_800AB630 = {960, 260, 63, 76};
 
-void init_radio_message_board_80040F74(MenuWork *work)
+void init_radio_message_board(MenuWork *work)
 {
     KCB  local_kcb;
     KCB *allocated_kcb;
@@ -912,52 +912,51 @@ int menu_radio_codec_helper_helper12_80041280(MenuWork *work, u_long *ot, GV_PAD
     return 0;
 }
 
-void draw_radio_wait_mark(MenuWork *work, u_long *ot)
+void draw_radio_wait_mark( MenuWork *work, u_long *ot )
 {
-    MenuPrim *pOtBuffer; // $v1
-    POLY_F3 *pPrim; // $a0
+    MenuPrim *prim;
+    POLY_F3 *pack;
 
-    if ( GV_Time % 16 >= 4 )
+    if ( ( GV_Time % 16 ) >= 4 )
     {
-        pOtBuffer = work->prim;
-        _NEW_PRIM(pPrim, pOtBuffer);
-        pPrim->x1 = 288;
-        pPrim->y1 = 210;
-
-        pPrim->x0 = pPrim->x1 - 4;
-        pPrim->x2 = pPrim->x1 + 4;
-
-        pPrim->y0 = pPrim->y2 = pPrim->y1 - 4;
-
-         *(int *)&pPrim->r0 = 0x80808080;
-        setPolyF3(pPrim);
-        addPrim(ot, pPrim);
+        prim = work->prim;
+        _NEW_PRIM( pack, prim );
+        pack->x1 = 288;
+        pack->y1 = 210;
+        pack->x0 = pack->x1 - 4;
+        pack->x2 = pack->x1 + 4;
+        pack->y0 = pack->y2 = pack->y1 - 4;
+        LSTORE( 0x80808080, &pack->r0 );
+        setPolyF3( pack );
+        addPrim( ot, pack );
     }
 }
 
 STATIC int codec_freq_800AB638 = 14000;
 
 // call a frequency
-STATIC void menu_radio_codec_helper_helper11_8004150C(MenuWork *work)
+STATIC void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
 {
-    int   pRadioCode;
-    short codec_freq_800AB638_copy;
+    int code;
 
-    init_radio_message_board_80040F74(work);
-    work->field_212 = 0x1e;
-    GM_SeSet2(0, 0x3f, SE_RADIO_SEND);
-    pRadioCode = MENU_GetRadioCode(codec_freq_800AB638);
-    if (pRadioCode >= 0)
+    init_radio_message_board( work );
+    work->field_212 = 30;
+
+    GM_SeSet2( 0, 63, SE_RADIO_SEND );
+
+    code = MENU_GetRadioCode( codec_freq_800AB638 );
+    if ( code >= 0 )
     {
-        sub_80047D70(work, codec_freq_800AB638, pRadioCode);
-        codec_freq_800AB638_copy = codec_freq_800AB638;
+        menu_init_radio_call( work, codec_freq_800AB638, code );
         work->field_210_codec_state = 2;
         gMenuCallbackProc_800ABB08.type = 0;
-        gMenuCallbackProc_800ABB08.param2 = codec_freq_800AB638_copy;
-        return;
+        gMenuCallbackProc_800ABB08.param2 = codec_freq_800AB638;
+    }
+    else
+    {
+        work->field_210_codec_state = 9;
     }
 
-    work->field_210_codec_state = 9;
 }
 
 STATIC int   dword_800AB63C = 0;
@@ -1024,9 +1023,9 @@ skip_fading:
             }
             gMenuCallbackProc_800ABB08.param2 = gRadioIncomingCall_8009E708.field_0;
             codec_freq_800AB638 = gRadioIncomingCall_8009E708.field_0;
-            sub_80047D70(work, gRadioIncomingCall_8009E708.field_0, gRadioIncomingCall_8009E708.field_4);
+            menu_init_radio_call(work, gRadioIncomingCall_8009E708.field_0, gRadioIncomingCall_8009E708.field_4);
             work->field_210_codec_state = 2;
-            init_radio_message_board_80040F74(work);
+            init_radio_message_board(work);
             gRadioIncomingCall_8009E708.field_0 = 0;
         }
         else
@@ -1553,7 +1552,7 @@ STATIC void menu_radio_act(MenuWork *work, u_long *ot)
                 GM_SetSound(SNG_SYUKAN_ON, SD_ASYNC);
                 if (gRadioIncomingCall_8009E708.field_0 >= 1 && gRadioIncomingCall_8009E708.field_0 <= 2)
                 {
-                    init_radio_message_board_80040F74(work);
+                    init_radio_message_board(work);
                     if (gRadioIncomingCall_8009E708.field_0 == 1)
                     {
                         init_load_file_mode(gRadioIncomingCall_8009E708.field_4);
