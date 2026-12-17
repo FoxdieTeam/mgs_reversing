@@ -25,7 +25,7 @@
 
 #define CODEC_TASK_STACK_SIZE 0x800
 
-void radio_anim_with_subtitles_800471AC(menu_chara_struct *unk, unsigned char *pScript)
+void radio_anim_with_subtitles_800471AC(RADIO_T *unk, unsigned char *pScript)
 {
     int            faceCharaCode;
     int            faceImageName;
@@ -52,7 +52,7 @@ void radio_anim_with_subtitles_800471AC(menu_chara_struct *unk, unsigned char *p
     mts_slp_tsk();
 }
 
-void radio_anim_face_80047280(menu_chara_struct *unk, unsigned char *pScript)
+void radio_anim_face_80047280(RADIO_T *unk, unsigned char *pScript)
 {
     int faceCharaCode;
     int faceImageName;
@@ -79,7 +79,7 @@ void radio_anim_face_80047280(menu_chara_struct *unk, unsigned char *pScript)
     printf("ANIME CHARA %d CODE %d\n", faceCharaCode, faceImageName);
 }
 
-void radio_voice_80047330(menu_chara_struct *unk, unsigned char *pScript)
+void radio_voice_80047330(RADIO_T *unk, unsigned char *pScript)
 {
     unsigned int voxCode = MakeVoxCode(pScript);
 
@@ -104,7 +104,7 @@ void radio_voice_80047330(menu_chara_struct *unk, unsigned char *pScript)
     }
 }
 
-void radio_sound_80047414(menu_chara_struct *unk, unsigned char *pScript)
+void radio_sound_80047414(RADIO_T *unk, unsigned char *pScript)
 {
     unsigned char *ptr;
     int            val;
@@ -141,7 +141,7 @@ unsigned char *radio_getNextValue_800474EC(int *retValue, unsigned char *pScript
     return GCL_GetNextValue(pScript, &code, retValue);
 }
 
-void radio_if_80047514(menu_chara_struct *unk, unsigned char *pScript)
+void radio_if_80047514(RADIO_T *unk, unsigned char *pScript)
 {
     int expr_result;
     int code;
@@ -183,7 +183,7 @@ void radio_if_80047514(menu_chara_struct *unk, unsigned char *pScript)
     }
 }
 
-void radio_switch_800475B8(menu_chara_struct *unk, unsigned char *pScript)
+void radio_switch_800475B8(RADIO_T *unk, unsigned char *pScript)
 {
     int switchValue;
     int caseValue;
@@ -223,7 +223,7 @@ void radio_switch_800475B8(menu_chara_struct *unk, unsigned char *pScript)
     }
 }
 
-void radio_randSwitch_80047660(menu_chara_struct *unk, unsigned char *pScript)
+void radio_randSwitch_80047660(RADIO_T *unk, unsigned char *pScript)
 {
     int randValue;
     int caseValue;
@@ -257,14 +257,14 @@ void radio_randSwitch_80047660(menu_chara_struct *unk, unsigned char *pScript)
     }
 }
 
-void radio_eval_80047748(menu_chara_struct *unk, unsigned char *pScript)
+void radio_eval_80047748(RADIO_T *unk, unsigned char *pScript)
 {
     int value;
 
     radio_getNextValue_800474EC(&value, pScript);
 }
 
-void radio_add_contact_80047768(menu_chara_struct *unk, unsigned char *pScript)
+void radio_add_contact_80047768(RADIO_T *unk, unsigned char *pScript)
 {
     int contact_freq;
 
@@ -273,7 +273,7 @@ void radio_add_contact_80047768(menu_chara_struct *unk, unsigned char *pScript)
     MENU_SetRadioMesg(contact_freq, pScript);
 }
 
-void radio_memsave_800477B0(menu_chara_struct *unk, unsigned char *pScript)
+void radio_memsave_800477B0(RADIO_T *unk, unsigned char *pScript)
 {
     int stageIndex = GCL_StrToInt(pScript);
 
@@ -284,7 +284,7 @@ void radio_memsave_800477B0(menu_chara_struct *unk, unsigned char *pScript)
     unk->field_18 &= ~0x100;
 }
 
-void radio_prompt_8004780C(menu_chara_struct *unk, unsigned char *pScript)
+void radio_prompt_8004780C(RADIO_T *unk, unsigned char *pScript)
 {
     unk->field_0_state = BAR_STATE_FORCE_HIDE;
     unk->field_C_pScript = pScript;
@@ -292,7 +292,7 @@ void radio_prompt_8004780C(menu_chara_struct *unk, unsigned char *pScript)
     mts_slp_tsk();
 }
 
-void radio_varsave_80047838(menu_chara_struct *unk, unsigned char *pScript)
+void radio_varsave_80047838(RADIO_T *unk, unsigned char *pScript)
 {
     while (*pScript)
     {
@@ -300,7 +300,7 @@ void radio_varsave_80047838(menu_chara_struct *unk, unsigned char *pScript)
     }
 }
 
-unsigned char *radio_moveToNext_80047880(menu_chara_struct *unk, unsigned char *pScript)
+unsigned char *radio_moveToNext_80047880(RADIO_T *unk, unsigned char *pScript)
 {
     int size;
 
@@ -309,7 +309,7 @@ unsigned char *radio_moveToNext_80047880(menu_chara_struct *unk, unsigned char *
     return pScript + size;
 }
 
-unsigned char *menu_gcl_exec_block_800478B4(menu_chara_struct *unk, unsigned char *pScript)
+unsigned char *menu_gcl_exec_block_800478B4(RADIO_T *unk, unsigned char *pScript)
 {
     const int      totalSize = ((pScript[1] << 8) | (pScript[2]));
     unsigned char *ptr = pScript + 3;
@@ -386,7 +386,7 @@ unsigned char *menu_gcl_exec_block_800478B4(menu_chara_struct *unk, unsigned cha
     return totalSize + 1 + pScript;
 }
 
-menu_chara_struct *SECTION(".sbss") dword_800ABB38;
+RADIO_T *SECTION(".sbss") dword_800ABB38;
 
 //alloc mem for face dat file
 void menu_radio_codec_task_proc_80047AA0()
@@ -476,21 +476,21 @@ void menu_radio_codec_start_task_80047C3C(void)
  *
  * @param pChara Pointer to the struct to clear.
  */
-void ResetCharacterCodecStruct(menu_chara_struct *pChara)
+void ResetCharacterCodecStruct(RADIO_T *pChara)
 {
-    GV_ZeroMemory(pChara, sizeof(menu_chara_struct));
+    GV_ZeroMemory(pChara, sizeof(RADIO_T));
     pChara->field_3C[0].field_0_animState = 0;
     pChara->field_3C[1].field_0_animState = 0;
 }
 
 void menu_radio_codec_create_state_80047CE4(MenuWork *work)
 {
-    menu_chara_struct *pAllocated = GV_AllocMemory(GV_PACKET_MEMORY0, sizeof(menu_chara_struct));
+    RADIO_T *pAllocated = GV_AllocMemory(GV_PACKET_MEMORY0, sizeof(RADIO_T));
     if (!pAllocated)
     {
         printf("no memory\n");
     }
-    work->field_218 = pAllocated;
+    work->radio = pAllocated;
     dword_800ABB38 = pAllocated;
     ResetCharacterCodecStruct(pAllocated);
     pAllocated->field_38 = 0;
@@ -498,15 +498,15 @@ void menu_radio_codec_create_state_80047CE4(MenuWork *work)
 
 void menu_radio_update_helper6_80047D40(MenuWork *work)
 {
-    GV_FreeMemory(GV_PACKET_MEMORY0, work->field_218);
-    work->field_218 = NULL;
+    GV_FreeMemory(GV_PACKET_MEMORY0, work->radio);
+    work->radio = NULL;
 }
 
 //init from face dat file
 void sub_80047D70(MenuWork *work, int param_2, int pRadioCode)
 {
     menu_chara_struct_sub *pCharaStructSub;
-    menu_chara_struct     *pCharaStruct;
+    RADIO_T     *pCharaStruct;
 
     int   startSector, size;
     void *radioDatFragment;
@@ -539,7 +539,7 @@ void sub_80047D70(MenuWork *work, int param_2, int pRadioCode)
         printf("no memory\n");
     }
 
-    pCharaStruct = work->field_218;
+    pCharaStruct = work->radio;
 
     sub_80048124();
     sub_800469F0(pCharaStruct);
@@ -584,10 +584,10 @@ void sub_80047D70(MenuWork *work, int param_2, int pRadioCode)
 void menu_radio_codec_helper_helper10_80047EFC(MenuWork *work, int param_2)
 {
     int                    i;
-    menu_chara_struct     *pStru;
+    RADIO_T     *pStru;
     menu_chara_struct_sub *pSub;
 
-    pStru = work->field_218;
+    pStru = work->radio;
     pStru->field_38 = 1;
 
     for (i = 0; i < 2; i++)
@@ -607,10 +607,10 @@ void menu_radio_codec_helper_helper10_80047EFC(MenuWork *work, int param_2)
 void menu_radio_codec_helper_helper3_80047F44(MenuWork *work, int param_2)
 {
     int                    i;
-    menu_chara_struct     *pStru;
+    RADIO_T     *pStru;
     menu_chara_struct_sub *pSub;
 
-    pStru = work->field_218;
+    pStru = work->radio;
 
     for (i = 0; i < 2; i++)
     {

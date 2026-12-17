@@ -10,7 +10,7 @@
 STATIC RECT rect_800AB6C8 = {768, 256, 256, 4};
 STATIC RECT rect_800AB6D0 = {896, 336, 64, 96};
 
-void sub_800469F0(menu_chara_struct *pStru)
+void sub_800469F0(RADIO_T *pStru)
 {
     int    offsetImage2;
     int    totalSize;
@@ -32,7 +32,7 @@ void sub_800469F0(menu_chara_struct *pStru)
     StoreImage(&rect_800AB6D0, (u_long *)(pSaveTextCopy + offsetImage2));
 }
 
-void menu_radio_codec_helper_helper7_helper_80046A98(menu_chara_struct *pStru)
+void menu_radio_codec_helper_helper7_helper_80046A98(RADIO_T *pStru)
 {
     char *pSaveText;
     int   imageSize;

@@ -83,7 +83,7 @@ typedef struct _Work
 } Work;
 
 extern MenuPrim      rank_dword_800E1978;
-extern Menu_Triangle rank_dword_800CB454;
+extern MENU_TRI rank_dword_800CB454;
 extern TextConfig    rank_dword_800E1998;
 extern PKT_JOB      *rank_dword_800E59F4; /* job list */
 extern int           rank_dword_800E59F0; /* number of jobs */

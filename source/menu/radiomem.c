@@ -24,8 +24,8 @@ short                    SECTION(".sbss") gRadioCodecFrequency_800ABB9E;
 
 STATIC int current_call = 0;
 
-Menu_Triangle stru_8009EC44 = {155, 125, 160, 120, 165, 125, 0x80808080};
-Menu_Triangle stru_8009EC54 = {156, 212, 160, 216, 164, 212, 0x80808080};
+MENU_TRI stru_8009EC44 = {155, 125, 160, 120, 165, 125, 0x80808080};
+MENU_TRI stru_8009EC54 = {156, 212, 160, 216, 164, 212, 0x80808080};
 
 static RadioMemory *FindEntry( int freq )
 {
@@ -380,7 +380,7 @@ void menu_radio_codec_helper_helper4_8004DE20(MenuWork *work)
     stru_800ABB98_copy->field_6 = 2;
     stru_800ABB98_copy->field_8 = 14;
     word_800ABB9C = -1;
-    stru_800ABB98->field_c_kcb = work->field_214_font;
+    stru_800ABB98->field_c_kcb = work->kcb;
     work->field_212 = 4;
     sub_8004D580(0);
     font_set_color(stru_800ABB98->field_c_kcb, 2, 0x1d05, 0);

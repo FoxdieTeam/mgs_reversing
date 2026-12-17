@@ -7,6 +7,7 @@
 #include <libpad.h>
 
 #include "mts.h"
+#include "taskid.h"
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
@@ -451,7 +452,7 @@ int rank_800CC658( MEMCARD *card, char *name )
     return 0;
 }
 
-int rank_800CC70C( int arg0 )
+int pocket_cardman_send_result( int arg0 )
 {
     rank_dword_800E1874 = arg0;
     mts_slp_tsk();
@@ -504,7 +505,7 @@ void rank_800CC798( int mode )
 
 loop_3:
     rank_dword_800C327C = -1;
-    rank_800CC70C( 0x0100000A );
+    pocket_cardman_send_result( 0x0100000A );
 
     temp_a0 = rank_dword_800C327C;
     var_s2 = 0;
@@ -540,7 +541,7 @@ loop_3:
 
         if ( var_s2 == 0 )
         {
-            rank_800CC70C( 0x41000008 );
+            pocket_cardman_send_result( 0x41000008 );
 
             for ( port = 0; port < 2; port++ )
             {
@@ -632,24 +633,24 @@ loop_3:
     {
         if ( temp_s0 == 1 )
         {
-            rank_800CC70C( 0x43000005 );
+            pocket_cardman_send_result( 0x43000005 );
             if ( s6 == 0 )
             {
-                if ( rank_800CC70C( 0x10000001 ) == 0 )
+                if ( pocket_cardman_send_result( 0x10000001 ) == 0 )
                 {
                     err = memcard_check( rank_dword_800C327C ) & 0xFF;
                     if ( err != temp_s0 )
                     {
-                        rank_800CC70C( 0x45000003 );
+                        pocket_cardman_send_result( 0x45000003 );
                         goto loop_3;
                     }
 
-                    rank_800CC70C( 0x0100000B );
+                    pocket_cardman_send_result( 0x0100000B );
 
                     if ( !memcard_format( rank_dword_800C327C ) )
                     {
                         rank_dword_800C327C = -1;
-                        rank_800CC70C( 0x45000007 );
+                        pocket_cardman_send_result( 0x45000007 );
                         goto block_72;
                     }
 
@@ -662,7 +663,7 @@ loop_3:
                     }
                     else
                     {
-                        rank_800CC70C( 0x45000003 );
+                        pocket_cardman_send_result( 0x45000003 );
                         goto block_72;
                     }
                 }
@@ -686,7 +687,7 @@ block_51:
 
         if ( pMem == NULL )
         {
-            rank_800CC70C( 0x45000003 );
+            pocket_cardman_send_result( 0x45000003 );
             goto loop_3;
         }
 
@@ -699,24 +700,24 @@ block_51:
 
             if ( fidx >= 0 )
             {
-                rank_800CC70C( 0x4300000C );
-                rank_800CC70C( 0x4300000D );
+                pocket_cardman_send_result( 0x4300000C );
+                pocket_cardman_send_result( 0x4300000D );
 
-                if ( rank_800CC70C( 0x10000000 ) != 0 )
+                if ( pocket_cardman_send_result( 0x10000000 ) != 0 )
                 {
                     goto loop_3;
                 }
 
                 if ( memcard_check( rank_dword_800C327C ) != 0 )
                 {
-                    rank_800CC70C( 0x45000003 );
+                    pocket_cardman_send_result( 0x45000003 );
                     rank_dword_800C327C = -1;
                     goto loop_3;
                 }
 
                 if ( memcard_delete( rank_dword_800C327C, pMem->files[ fidx ].name ) == 0 )
                 {
-                    rank_800CC70C( 0x45000003 );
+                    pocket_cardman_send_result( 0x45000003 );
                     goto block_72;
                 }
 
@@ -726,12 +727,12 @@ block_51:
 
             if ( pMemcard->free_blocks < 4 )
             {
-                rank_800CC70C( 0x43200004 );
+                pocket_cardman_send_result( 0x43200004 );
                 goto block_72;
             }
 
             rank_dword_800E0F60 = 0;
-            rank_800CC70C( 0x01000009 );
+            pocket_cardman_send_result( 0x01000009 );
 
             GM_PadResetDisable = 1;
 
@@ -747,11 +748,11 @@ block_51:
 
             if ( fidx < 0 )
             {
-                rank_800CC70C( 0x43200004 );
+                pocket_cardman_send_result( 0x43200004 );
                 goto block_72;
             }
 
-            rank_800CC70C( 0x01000009 );
+            pocket_cardman_send_result( 0x01000009 );
             strcpy( s4, pMem->files[ fidx ].name );
             GM_PadResetDisable = 1;
 
@@ -767,27 +768,27 @@ block_51:
     }
 
 block_71:
-    rank_800CC70C( 0x010000FF );
+    pocket_cardman_send_result( 0x010000FF );
 block_71_4500:
-    rank_800CC70C( 0x45000003 );
+    pocket_cardman_send_result( 0x45000003 );
     goto block_72;
 
 block_75:
-    rank_800CC70C( 0x010000FF );
+    pocket_cardman_send_result( 0x010000FF );
     GM_PadResetDisable = 0;
     rank_dword_800E1870 = 0;
-    rank_800CC70C( 0xC1000001 );
+    pocket_cardman_send_result( 0xC1000001 );
     return;
 
 exit_cancel:
-    rank_800CC70C( 0x80000000 );
+    pocket_cardman_send_result( 0x80000000 );
     rank_dword_800E1870 = 1;
     return;
 
 block_72:
     GM_PadResetDisable = 0;
     rank_dword_800E1870 = 5;
-    rank_800CC70C( 0xC5000002 );
+    pocket_cardman_send_result( 0xC5000002 );
 }
 
 void rank_800CCDC4( void )
@@ -1858,7 +1859,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
 
 int rank_800CE330( Work *work, GV_PAD *pad, int mode );
 
-void rank_800CEBA8( Work *work )
+void rank_800CEBA8( Work *work ) // Act
 {
     u_long *ot;
 
@@ -1874,7 +1875,7 @@ void rank_800CEBA8( Work *work )
     }
 }
 
-void rank_800CEC40( Work *work )
+void rank_800CEC40( Work *work ) // Die
 {
     GCL_ARGS arg;
     long data[2];
@@ -1937,7 +1938,7 @@ void *rank_800CECC0( int arg0 )
 
         rank_dword_800E1878 = -1;
 
-        mts_wup_tsk( 8 /* MTSID_POCKET */ );
+        mts_wup_tsk( MTSID_POCKET );
 
         rank_dword_800E18A0 = 0;
     }

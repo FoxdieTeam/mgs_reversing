@@ -890,7 +890,7 @@ static void JpegcamTakePhoto(Work *work)
             dword_800BDCD0 = 0;
         }
 
-        menu_cardman_save_image(&stru_8009F2D8);
+        init_save_image_mode(&stru_8009F2D8);
         DG_UnDrawFrameCount = 1;
         dword_800BDCC8 = work->field_88;
         dword_800BDCCC = work->field_8C_size;

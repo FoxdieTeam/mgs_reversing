@@ -12,8 +12,8 @@
 STATIC RECT rect_800AB6D8 = {1008, 432, 5, 20};
 STATIC int  dword_800AB6E0 = 0;
 
-menu_chara_struct *dword_800ABB38;
-menu_chara_struct *SECTION(".sbss") dword_800ABB38; // force gp
+RADIO_T *dword_800ABB38;
+RADIO_T *SECTION(".sbss") dword_800ABB38; // force gp
 
 int SECTION(".sbss") dword_800ABB3C;
 
@@ -24,7 +24,7 @@ void sub_80048124()
     PANEL_TEXTURE pPanelTex;
     RECT          rect;
 
-    menu_init_rpk_item_8003DDCC(&pPanelTex, 43, 42);
+    menu_panel_init(&pPanelTex, 43, 42);
     LoadImage(&rect_800AB6D8, pPanelTex.tex);
 
     rect = rect_800AB6D8;
@@ -200,7 +200,7 @@ void menu_radio_draw_face_helper2_800486F4(menu_chara_struct_sub *pSub, int idx)
     }
 }
 
-void menu_radio_draw_face_helper3_800487DC(menu_chara_struct *pStru, int idx)
+void menu_radio_draw_face_helper3_800487DC(RADIO_T *pStru, int idx)
 {
     RECT rect;
 
@@ -367,7 +367,7 @@ void menu_radio_draw_face_helper5_8004896C( MenuPrim *pPrim, menu_chara_struct_s
     addPrim( pPrim->ot, pPoly2 );
 }
 
-static inline void draw_face_anim(menu_chara_struct_sub *a1, int i, menu_chara_struct *chara_struct, MenuPrim *prim)
+static inline void draw_face_anim(menu_chara_struct_sub *a1, int i, RADIO_T *chara_struct, MenuPrim *prim)
 {
     switch ( a1->field_0_animState )
     {
@@ -421,7 +421,7 @@ static inline void draw_face_anim(menu_chara_struct_sub *a1, int i, menu_chara_s
     menu_radio_draw_face_helper5_8004896C( prim, a1, i );
 }
 
-void menu_radio_draw_face( MenuWork *work, menu_chara_struct *chara_struct )
+void menu_radio_draw_face( MenuWork *work, RADIO_T *chara_struct )
 {
     menu_chara_struct_sub *chara_struct_sub;
     MenuPrim              *prim;

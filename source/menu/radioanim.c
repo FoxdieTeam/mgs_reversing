@@ -77,7 +77,7 @@ int sub_80046C90(menu_chara_struct_sub *pSub, int idx, face_full_anim *pFullAnim
     }
 }
 
-void menu_radio_draw_face_helper_helper_80046DF4(int idx, menu_chara_struct *pChara, int chara, int code, int a5)
+void menu_radio_draw_face_helper_helper_80046DF4(int idx, RADIO_T *pChara, int chara, int code, int a5)
 {
     int                    i;
     face_header           *faceIter;
@@ -141,7 +141,7 @@ void menu_radio_draw_face_helper_helper_80046DF4(int idx, menu_chara_struct *pCh
     }
 }
 
-void menu_radio_codec_task_proc_helper_80046F3C(menu_chara_struct *pStru, faces_group *pFacesGroup)
+void menu_radio_codec_task_proc_helper_80046F3C(RADIO_T *pStru, faces_group *pFacesGroup)
 {
     int                   i, j;
     face_header          *faces;
@@ -202,7 +202,7 @@ unsigned char *menu_gcl_read_word_80047098(int *pOut, unsigned char *pScript)
 }
 
 //menu_set_struct
-void menu_800470B4(int idx, menu_chara_struct *pStru, int chara, int code, int faceUnk, int taskWup)
+void menu_800470B4(int idx, RADIO_T *pStru, int chara, int code, int faceUnk, int taskWup)
 {
     stru_800BDA48[idx].field_0_bUnknown = 1;
     stru_800BDA48[idx].field_10_pCharaStru = pStru;
