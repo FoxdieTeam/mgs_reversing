@@ -106,7 +106,7 @@ STATIC int dword_800AB6F4 = 0;
 
 static inline KCB* GET_KCB( MenuWork *work )
 {
-    return work->field_214_font;
+    return work->kcb;
 }
 
 static int menu_cardman_save_file(MEMCARD *card)
@@ -707,9 +707,9 @@ const char *dword_8009EBBC[] = {
 };
 
 // The small triangle above the files list suggesting that there are more entries.
-Menu_Triangle upperTriangle_8009EBD0 = {155, 79, 160, 74, 165, 79, 0x80808080};
+MENU_TRI upperTriangle_8009EBD0 = {155, 79, 160, 74, 165, 79, 0x80808080};
 // The small triangle below the files list suggesting that there are more entries.
-Menu_Triangle lowerTriangle_8009EBE0 = {156, 184, 160, 188, 164, 184, 0x80808080};
+MENU_TRI lowerTriangle_8009EBE0 = {156, 184, 160, 188, 164, 184, 0x80808080};
 
 static void add_select_info(MenuPrim *prim, SELECT_INFO *info);
 
@@ -1011,7 +1011,7 @@ static void menu_init_radio_message_board(MenuWork *menuWork, const char *captio
     int height;
     KCB  *kcb;
 
-    kcb = menuWork->field_214_font;
+    kcb = menuWork->kcb;
 
     height = kcb->height;
     kcb->height = 14;
@@ -1519,7 +1519,7 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *ca
         pIter++;
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = pIter - info->menu;
 
     if (data_info->field_0[0] != 71)
@@ -1682,7 +1682,7 @@ STATIC void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *para
         infoChild = &info->menu[1];
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = infoChild - info->menu;
 
     if (idx_copy < 0)
@@ -1723,7 +1723,7 @@ STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char
         dest->num = i;
     }
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     info->max_num = dest - info->menu;
     info->current = index;
@@ -1865,8 +1865,8 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
     case 0:
         sub_80048124();
         dword_800ABB84 = 0;
-        font_set_color(work->field_214_font, 1, 0x19F2, 0);
-        font_clut_update(work->field_214_font);
+        font_set_color(work->kcb, 1, 0x19F2, 0);
+        font_clut_update(work->kcb);
         dword_800ABB80 = 1;
         dword_800ABB88 = NULL;
         dword_800ABB78 = NULL;
@@ -2141,7 +2141,7 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
             printf("END STATE %d\n", GM_Result);
             if (cardman_task_mode != 2)
             {
-                font_set_color(work->field_214_font, 1, 0x3BEF, 0);
+                font_set_color(work->kcb, 1, 0x3BEF, 0);
                 return 1;
             }
             return 2;
