@@ -80,6 +80,10 @@ void *NewBloodHazard( MATRIX *world, int width, int height, int size,
         {
             tex = DG_GetTexture( GV_StrCode( "chi_05" ) );
         }
+        else if ( ( vec.vx * 2 ) & 1 && ( vec.vy * 2 ) & 1 )
+        {
+            tex = DG_GetTexture( GV_StrCode( "chi_05" ) );
+        }
 
         {
             int u;
@@ -193,19 +197,6 @@ void *NewBloodHazard( MATRIX *world, int width, int height, int size,
 
         DG_SetPos2( &to, &vec );
         DG_PutVector( lpAct->verts + i * 4, lpAct->verts + i * 4, 4 );
-    }
-
-    // Dead code that messes up the codegen :)
-    {
-        struct { int x; } a, b;
-
-        if ( ( a.x * 2 ) & 1 )
-        {
-            if ( ( b.x * 2 ) & 1 )
-            {
-                GetMatrix( 0, 0, 0 );
-            }
-        }
     }
 
     return lpAct;
