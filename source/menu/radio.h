@@ -3,16 +3,14 @@
 
 #include "menuman.h"
 
-typedef struct RadioIncomingCall // @ 8009E708
-{
+typedef struct RadioIncomingCall {
     short field_0;
     short field_2_timer; // counts down then call is missed
     int   field_4;
     int   field_8;
 } RadioIncomingCall;
 
-typedef struct RadioCoordsStru_8009E6FC
-{
+typedef struct RadioCoordsStru_8009E6FC {
     char field_0;
     char field_1;
     char field_2;
@@ -21,14 +19,12 @@ typedef struct RadioCoordsStru_8009E6FC
     char field_5;
 } RadioCoordsStru_8009E6FC;
 
-typedef struct MENU_CURPOS
-{
+typedef struct MENU_CURPOS {
     char mes[ 32 ];
     int  num;
 } MENU_CURPOS;
 
-typedef struct SELECT_INFO
-{
+typedef struct SELECT_INFO {
     short       xofs;
     short       yofs;
     short       current;
@@ -53,79 +49,69 @@ typedef struct SELECT_INFO
     MENU_CURPOS menu[ 0 ];
 } SELECT_INFO;
 
-struct RadioFileModeUnk1;
-struct RadioFileModeStruElem;
+struct _MENU_OBJENT;
 
-typedef void (*TRadioFileModeFn)(MenuPrim *, struct RadioFileModeStruElem *); // param types not final
+typedef void ( *MENUOBJFUNC )( MenuPrim *, struct _MENU_OBJENT * );
 
-typedef struct RadioFileModeStruElem
-{
-    int                       field_0;
-    int                       field_4;
-    TRadioFileModeFn          field_8_pFn;
-    struct RadioFileModeUnk1 *field_C_unk1; // probably wrong type of pointer, it points to some smaller struct
-} RadioFileModeStruElem;
+typedef struct _MENU_OBJENT {
+    int state;
+    int time;
+    MENUOBJFUNC func;
+    void *data;
+} MENU_OBJENT;
 
-typedef struct RadioFileModeUnk1 // guessed size, could be larger
-{
-    int field_0;
-    int field_4;
-    int field_8;
-    int field_C;
-    int field_10;
-    int field_14;
-    int field_18;
-    int field_1C;
-    int field_20;
-    int field_24;
-} RadioFileModeUnk1;
+typedef struct _MOJI_OBJ {
+    char pad[4];
+    const char *message;
+    int x;
+    int dx;
+    int y;
+    int dy;
+    int color;
+} MOJI_OBJ;
 
-typedef struct RadioFileModeUnk2
-{
-    int         field_0;
-    const char *field_4;
-    int         field_8;
-    int         field_C;
-    int         field_10;
-    int         field_14;
-    int         field_18;
-} RadioFileModeUnk2;
+typedef struct _LINE_OBJ {
+    char pad[4];
+    int x0;
+    int dx0;
+    int y0;
+    int dy0;
+    int x1;
+    int dx1;
+    int y1;
+    int dy1;
+    int color;
+} LINE_OBJ;
 
-typedef struct RadioFileModeStru_800ABB7C
-{
-    RadioFileModeStruElem field_0_array[12]; // guessed length
-    RadioFileModeUnk2     field_c0_array[4];
+typedef struct _CURSOR_OBJ {
+    char pad[4];
+    int x;
+    int dx;
+    int y;
+    int dy;
+    int w;
+    int dw;
+    int h;
+    int dh;
+    int color; /* unused */
+} CURSOR_OBJ;
 
-    // could be larger? (but only 0..3 are explicitly indexed as far as I can tell)
-    RadioFileModeUnk1 field_130_array[4];
-    int               field_1d0;
-    int               field_1d4;
-    int               field_1d8;
-    int               field_1dc;
-    int               field_1e0;
-    int               field_1e4;
-    int               field_1e8;
-    int               field_1ec;
-    int               field_1f0;
-    int               field_1f4;
-    int               field_1f8;
-    int               field_1fc;
-    int               field_200;
-    int               field_204;
-    int               field_208;
-    int               field_20c;
-    int               field_210;
-    int               field_214;
-    int               field_218;
-    int               field_21c;
-    RadioFileModeUnk1 field_220_unk1; // guessed size, could be larger
-    int               field_248;
-    int               field_24c;
-    int               field_250;
-    int               field_254;
-    int               field_258;
-    int               field_25c;
-} RadioFileModeStru_800ABB7C;
+typedef struct _MENU_OBJ {
+    char pad[4];
+    int x;
+    int dx;
+    int y;
+    int dy;
+    SELECT_INFO *info;
+} MENU_OBJ;
+
+typedef struct MENU_OBJBUF {
+    MENU_OBJENT obj[12];
+    MOJI_OBJ moji[4];
+    LINE_OBJ line[6];
+    MENU_OBJ menu;
+    CURSOR_OBJ cursor;
+} MENU_OBJBUF;
 
 typedef struct _RadioUnknown
 {
@@ -202,13 +188,12 @@ void menu_number_draw_magazine(MenuWork *work, u_long *ot, int xoff, int yoff, i
 int menu_number_draw(MenuWork *work, u_long *ot, int xpos, int ypos, int number, int flags);
 int menu_number_draw_number2(MenuWork *work, int xpos, int ypos, int current, int total);
 int menu_number_draw_string(MenuWork *work, u_long *ot, int xpos, int ypos, const char *str, int flags);
-void menu_set_string2(void);
 // void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const char *str);
 // void menu_restore_nouse(void);
 // void menu_init_nouse(void);
 void menu_draw_nouse(MenuPrim *pGlue, int offset_x, int offset_y);
 void menu_draw_frozen(MenuPrim *pGlue, int offset_x, int offset_y);
-void menu_draw_triangle(MenuPrim *pGlue, Menu_Triangle *pTriangle);
+void menu_draw_triangle(MenuPrim *pGlue, MENU_TRI *pTriangle);
 
 // from game/jimctrl.c
 void *menu_radio_codec_helper_helper17_80038678(void);

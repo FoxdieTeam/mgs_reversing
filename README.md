@@ -87,7 +87,7 @@ Individual overlay progress:
             <td><b>camera</b></td>
             <td>54 KB</td>
             <td>JPEG Photo Menu</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>change</b></td>

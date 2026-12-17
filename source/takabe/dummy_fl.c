@@ -17,7 +17,7 @@ extern void Takabe_FreeObjs(DG_OBJS *objs);
 extern void Takabe_ReshadeModel(DG_OBJS *, DG_LITS *);
 extern void Takabe_RefreshObjectPacks(DG_OBJS *);
 
-extern void s01a_800E2364(MATRIX *mtx, SVECTOR *in, VECTOR *out);
+extern void ApplyInverseMatrix(MATRIX *mtx, SVECTOR *in, VECTOR *out);
 
 /*----------------------------------------------------------------*/
 
@@ -99,7 +99,7 @@ static void Act(Work *work)
 
     GM_CurrentMap = work->map;
 
-    s01a_800E2364(&work->f164, &GM_PlayerControl->mov, &sp10);
+    ApplyInverseMatrix(&work->f164, &GM_PlayerControl->mov, &sp10);
 
     sp10.vx = ABS(sp10.vx);
     sp10.vy = ABS(sp10.vy);

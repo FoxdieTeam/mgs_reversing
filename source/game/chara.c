@@ -3,7 +3,7 @@
 #include <sys/types.h>
 #include "game.h"
 
-extern CHARA MainCharacterEntries[];    /* in main.c */
+extern CHARA MainCharacterEntries[];    /* in mgs.c */
 extern CHARA _StageCharacterEntries[];  /* only visible when built-in */
 
 // force gp usage

@@ -28,10 +28,10 @@ int SECTION(".sbss") dword_800ABAF4;
  * the actual health (`GM_Vitality`). It uses a delay counter to control the speed
  * of the update, making the health bar decrease more slowly when Snake takes damage.
  *
- * @param pBars Pointer to the MenuMan_MenuBars structure containing the health bar state.
+ * @param pBars Pointer to the BAR_T structure containing the health bar state.
  * @return 1 if the displayed health was updated, 0 otherwise.
  */
-int menu_life_update_helper_8003ECCC(MenuMan_MenuBars *pBars)
+int menu_life_update_helper_8003ECCC(BAR_T *pBars)
 {
     short displayedHp;
 
@@ -206,9 +206,9 @@ void menu_draw_bar(MenuPrim *prim, long x, long y, long rest, long now, long max
  * of the life bar text to red when Snake takes damage.
  *
  * @param prim Pointer to the MenuPrim structure containing the primitive.
- * @param pBars Pointer to the MenuMan_MenuBars structure containing the bar states.
+ * @param pBars Pointer to the BAR_T structure containing the bar states.
  */
-void menu_life_update_helper2_8003F30C(MenuPrim *prim, MenuMan_MenuBars *pBars)
+void menu_life_update_helper2_8003F30C(MenuPrim *prim, BAR_T *pBars)
 {
     MENU_BAR_CONF *pBar;
 
@@ -227,7 +227,7 @@ void menu_life_update_helper2_8003F30C(MenuPrim *prim, MenuMan_MenuBars *pBars)
     if (gTakeDamageCounter_800AB5FC > 0)
     {
         --gTakeDamageCounter_800AB5FC;
-        pBar = UNTAG_PTR(MENU_BAR_CONF, pBar); // pointer flag to make it render in red
+        pBar = (void *)( (u_int)pBar & ~0x80000000 ); // pointer flag to make it render in red
     }
 
     menu_draw_bar(prim,
@@ -292,8 +292,6 @@ void menu_font_kill_helper_8003F50C(void)
     GM_GameStatus &= ~STATE_SHOW_LIFEBAR;
 }
 
-
-
 /**
  * @brief Display the life bar and oxygen bar according to the bar state.
  *
@@ -303,15 +301,15 @@ void menu_font_kill_helper_8003F50C(void)
  * @param work Pointer to the MenuWork structure containing the bar states.
  * @param unused
  */
-void menu_life_update_8003F530(MenuWork *work, u_long *ot)
+void menu_life_act(MenuWork *work, u_long *ot)
 {
     int               updated;
-    MenuMan_MenuBars *pBars;
+    BAR_T *pBars;
     int               state;
 
-    updated = menu_life_update_helper_8003ECCC(&work->field_204_bars);
-    pBars = &work->field_204_bars;
-    state = work->field_2A_state;
+    updated = menu_life_update_helper_8003ECCC(&work->bars);
+    pBars = &work->bars;
+    state = work->state;
 
     // if the oxygen is not full
     if (GM_O2 < 1024)
@@ -420,22 +418,22 @@ void menu_life_update_8003F530(MenuWork *work, u_long *ot)
  *
  * @param work Pointer to the Menu actor.
  */
-void menu_life_init_8003F7E0(MenuWork *work)
+void menu_life_init(MenuWork *work)
 {
-    MenuMan_MenuBars *pBar;
+    BAR_T *bars;
 
-    work->field_2C_modules[MENU_LIFE] = menu_life_update_8003F530;
-    // Set initialized flag
-    work->field_28_flags |= 1;
+    work->modules[MENU_LIFE] = menu_life_act;
 
-    pBar = &work->field_204_bars;
-    pBar->field_6_snake_hp = GM_Vitality;
-    pBar->health_delay_counter = 10;
-    pBar->field_2_bar_x = 16;
-    pBar->field_0_state = BAR_STATE_HIDDEN;
+    work->flag |= 0x1;
+
+    bars = &work->bars;
+    bars->field_6_snake_hp = GM_Vitality;
+    bars->health_delay_counter = 10;
+    bars->field_2_bar_x = 16;
+    bars->field_0_state = BAR_STATE_HIDDEN;
     // start with the bars off screen
-    pBar->field_4_bar_y = -48;
-    pBar->field_1_O2_hp = 0;
+    bars->field_4_bar_y = -48;
+    bars->field_1_O2_hp = 0;
     gSnakeLifeYPos_800ABAF0 = -48;
 }
 
@@ -444,10 +442,9 @@ void menu_life_init_8003F7E0(MenuWork *work)
  *
  * @param work Pointer to the Menu actor.
  */
-void menu_life_kill_8003F838(MenuWork *work)
+void menu_life_kill(MenuWork *work)
 {
-    // Clear the initialized flag
-    work->field_28_flags &= ~1u;
+    work->flag &= ~0x1;
 }
 
 // possible file split

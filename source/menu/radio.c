@@ -254,13 +254,13 @@ void sub_8003FD50(MenuPrim *pMenuPrim, int xoff, int yoff, int param_4, RadioUnk
     }
 }
 
-void menu_init_sprt_8003D0D0(SPRT *pPrim, PANEL_TEXTURE *pUnk, int offset_x, int offset_y);
+void menu_panel_init_sprite(SPRT *pPrim, PANEL_TEXTURE *pUnk, int offset_x, int offset_y);
 
-void sub_8003FFB0(MenuPrim *pGlue, int x0, int y0, int rgb)
+void sub_8003FFB0(MenuPrim *prim, int x0, int y0, int rgb)
 {
     TILE *pPrim;
 
-    _NEW_PRIM(pPrim, pGlue);
+    _NEW_PRIM(pPrim, prim);
 
     pPrim->w = 2;
     pPrim->h = 2;
@@ -269,14 +269,14 @@ void sub_8003FFB0(MenuPrim *pGlue, int x0, int y0, int rgb)
     pPrim->y0 = y0 + 15;
 
     setTile(pPrim);
-    addPrim(pGlue->ot, pPrim);
+    addPrim(prim->ot, pPrim);
 }
 
 extern RadioUnknown dword_8009E618;
 extern RadioUnknown dword_8009E63C;
 extern char         dword_8009E660[]; // This should have at least 5 elements (loop in menu_radio_codec_helper_helper14_helper_80040034 has 5 iterations)
 
-void menu_radio_codec_helper_helper14_helper_80040034(MenuPrim *pGlue, int x, int y, int param_4)
+void menu_radio_codec_helper_helper14_helper_80040034(MenuPrim *prim, int x, int y, int param_4)
 {
     int           color;
     int           idx;
@@ -294,11 +294,11 @@ void menu_radio_codec_helper_helper14_helper_80040034(MenuPrim *pGlue, int x, in
 
     while (count > 0)
     {
-        sub_8003FD50(pGlue, x, y, (param_4 / count) % 10, pRadioUnknown, 0);
+        sub_8003FD50(prim, x, y, (param_4 / count) % 10, pRadioUnknown, 0);
 
         if (count == 100)
         {
-            sub_8003FFB0(pGlue, x, y, color);
+            sub_8003FFB0(prim, x, y, color);
         }
         else if (count == 1000)
         {
@@ -313,7 +313,7 @@ void menu_radio_codec_helper_helper14_helper_80040034(MenuPrim *pGlue, int x, in
     }
 }
 
-void menu_radio_codec_helper_helper14_helper2_800401AC(MenuPrim *pGlue, int xoff, int yoff)
+void menu_radio_codec_helper_helper14_helper2_800401AC(MenuPrim *prim, int xoff, int yoff)
 {
     RadioUnknown *pUnk;
     int           i;
@@ -326,7 +326,7 @@ void menu_radio_codec_helper_helper14_helper2_800401AC(MenuPrim *pGlue, int xoff
 
     for (i = 0; i < 5; xoff += dword_8009E660[i], i++) // TODO: does this read one past the end of dword_8009E660?
     {
-        sub_8003FD50(pGlue, xoff, yoff, 8, pUnk, 0);
+        sub_8003FD50(prim, xoff, yoff, 8, pUnk, 0);
         if (i == 1)
         {
             pUnk = &dword_8009E618;
@@ -336,12 +336,12 @@ void menu_radio_codec_helper_helper14_helper2_800401AC(MenuPrim *pGlue, int xoff
         }
         else if (i == 2)
         {
-            sub_8003FFB0(pGlue, xoff, yoff, color);
+            sub_8003FFB0(prim, xoff, yoff, color);
         }
     }
 }
 
-void menu_radio_codec_helper_helper14_helper5_800402A0(MenuPrim *pGlue, int xoff, int yoff, int param_4)
+void menu_radio_codec_helper_helper14_helper5_800402A0(MenuPrim *prim, int xoff, int yoff, int param_4)
 {
     int   color, color2;
     int   i;
@@ -372,7 +372,7 @@ void menu_radio_codec_helper_helper14_helper5_800402A0(MenuPrim *pGlue, int xoff
             }
         }
 
-        _NEW_PRIM(pTile, pGlue);
+        _NEW_PRIM(pTile, prim);
 
         pTile->x0 = xoff;
         pTile->y0 = yoff + i;
@@ -391,7 +391,7 @@ void menu_radio_codec_helper_helper14_helper5_800402A0(MenuPrim *pGlue, int xoff
         LSTORE(color, &pTile->r0);
 
         setTile(pTile);
-        addPrim(pGlue->ot, pTile);
+        addPrim(prim->ot, pTile);
     }
 }
 
@@ -422,12 +422,12 @@ void menu_RadioCall_helper_800403E4(void)
     LoadImage(pixel_rect, (u_long *)pixel_data);
 }
 
-void menu_radio_update_helper3_80040498(MenuPrim *pGlue)
+void menu_radio_update_helper3_80040498(MenuPrim *prim)
 {
     SPRT     *pPrim;
     DR_TPAGE *tpage;
 
-    _NEW_PRIM(pPrim, pGlue);
+    _NEW_PRIM(pPrim, prim);
 
     LSTORE(0x80808080, &pPrim->r0);
     setUV0(pPrim, 0, 116);
@@ -437,16 +437,16 @@ void menu_radio_update_helper3_80040498(MenuPrim *pGlue)
 
     setSprt(pPrim);
     setSemiTrans(pPrim, 1);
-    addPrim(pGlue->ot, pPrim);
+    addPrim(prim->ot, pPrim);
 
-    _NEW_PRIM(tpage, pGlue);
+    _NEW_PRIM(tpage, prim);
 
     setDrawTPage(tpage, 1, 0, getTPage(0, 1, 960, 256));
 
-    addPrim(pGlue->ot, tpage);
+    addPrim(prim->ot, tpage);
 }
 
-void menu_radio_codec_helper_helper14_helper3_80040590(MenuPrim *pGlue, Radio_8009E664 *param_2, int cnt, int xoff, int yoff)
+void menu_radio_codec_helper_helper14_helper3_80040590(MenuPrim *prim, Radio_8009E664 *param_2, int cnt, int xoff, int yoff)
 {
     Radio_8009E664 *tileInfo;
     TILE *tile;
@@ -454,7 +454,7 @@ void menu_radio_codec_helper_helper14_helper3_80040590(MenuPrim *pGlue, Radio_80
     tileInfo = param_2;
     while (cnt > 0)
     {
-        _NEW_PRIM(tile, pGlue);
+        _NEW_PRIM(tile, prim);
 
         setlen(tile, 3); // part of setTile()
         LCOPY(&tileInfo->r0, &tile->r0);
@@ -464,7 +464,7 @@ void menu_radio_codec_helper_helper14_helper3_80040590(MenuPrim *pGlue, Radio_80
         tile->w = tileInfo->w;
         tile->h = tileInfo->h;
 
-        addPrim(pGlue->ot, tile);
+        addPrim(prim->ot, tile);
         cnt--;
         tileInfo++;
     }
@@ -479,15 +479,15 @@ static inline RadioCoordsStru_8009E6FC *get_gRadioCoords(int idx)
 
 // Highlight the codec arrow buttons when changing frequency
 // (idx 0 = right, idx 1 = left)
-void menu_radio_codec_helper_helper14_helper6_helper_8004064C(MenuPrim *pGlue, int xpos, int ypos, int color, int idx)
+void menu_radio_codec_helper_helper14_helper6_helper_8004064C(MenuPrim *prim, int xpos, int ypos, int color, int idx)
 {
     short                     coord;
     POLY_F3                  *pPoly;
     LINE_F4                  *pLine;
     RadioCoordsStru_8009E6FC *radioCoords;
 
-    _NEW_PRIM(pPoly, pGlue);
-    _NEW_PRIM(pLine, pGlue);
+    _NEW_PRIM(pPoly, prim);
+    _NEW_PRIM(pLine, prim);
 
     LSTORE(color, &pPoly->r0);
     LSTORE(color, &pLine->r0);
@@ -517,12 +517,12 @@ void menu_radio_codec_helper_helper14_helper6_helper_8004064C(MenuPrim *pGlue, i
     pLine->y2 = coord;
     pPoly->y2 = coord;
 
-    addPrim(pGlue->ot, pPoly);
-    addPrim(pGlue->ot, pLine);
+    addPrim(prim->ot, pPoly);
+    addPrim(prim->ot, pLine);
 }
 
 // Highlight codec ui element depending on the action flags
-void menu_radio_codec_helper_helper14_helper6_800407A4(MenuPrim *pGlue, int xpos, int ypos, int flags)
+void menu_radio_codec_helper_helper14_helper6_800407A4(MenuPrim *prim, int xpos, int ypos, int flags)
 {
     unsigned color;
 
@@ -544,7 +544,7 @@ void menu_radio_codec_helper_helper14_helper6_800407A4(MenuPrim *pGlue, int xpos
         conf.ypos = ypos + 0x28;
         conf.color = 0x64000000 | color;
         conf.flags = 0;
-        _menu_number_draw_string2(pGlue, &conf, "P#3T#3T");
+        _menu_number_draw_string2(prim, &conf, "P#3T#3T");
     }
     // Highlight MEMORY text when browsing the codec memory
     if (flags & CODEC_ACTION_MEMORY)
@@ -554,20 +554,20 @@ void menu_radio_codec_helper_helper14_helper6_800407A4(MenuPrim *pGlue, int xpos
         conf.ypos = ypos + 0x77;
         conf.color = 0x64000000 | color;
         conf.flags = 0;
-        _menu_number_draw_string2(pGlue, &conf, "MEMORY");
+        _menu_number_draw_string2(prim, &conf, "MEMORY");
     }
     if (flags & CODEC_ACTION_RIGHT)
     {
-        menu_radio_codec_helper_helper14_helper6_helper_8004064C(pGlue, xpos, ypos, color, 0);
+        menu_radio_codec_helper_helper14_helper6_helper_8004064C(prim, xpos, ypos, color, 0);
     }
     if (flags & CODEC_ACTION_LEFT)
     {
-        menu_radio_codec_helper_helper14_helper6_helper_8004064C(pGlue, xpos, ypos, color, 1);
+        menu_radio_codec_helper_helper14_helper6_helper_8004064C(prim, xpos, ypos, color, 1);
     }
     return;
 }
 
-void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, int y, int w, int h, int x2, int y2)
+void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *prim, int x, int y, int w, int h, int x2, int y2)
 {
     TILE     *pTile;
     DR_TPAGE *pTpage;
@@ -578,7 +578,7 @@ void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, i
     int       color;
     int       color2;
 
-    _NEW_PRIM(pTile, pGlue);
+    _NEW_PRIM(pTile, prim);
 
     LSTORE(0, &pTile->r0);
     pTile->x0 = x;
@@ -586,10 +586,10 @@ void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, i
     pTile->w = w;
     pTile->h = h;
     setTile(pTile);
-    addPrim(pGlue->ot, pTile);
+    addPrim(prim->ot, pTile);
 
-    _NEW_PRIM(pTpage, pGlue);
-    _NEW_PRIM(pSprt, pGlue);
+    _NEW_PRIM(pTpage, prim);
+    _NEW_PRIM(pSprt, prim);
 
     color2 = COLOR_GRAY;
     if (GV_Clock == 0)
@@ -610,7 +610,7 @@ void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, i
     setSprt(pSprt);
     LSTORE(0x66000000 | color2, &pSprt->r0);
 
-    addPrim(pGlue->ot, pSprt);
+    addPrim(prim->ot, pSprt);
     color2 >>= 1;
 
     for (i = -1; i <= 1; i++)
@@ -629,7 +629,7 @@ void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, i
 
             if ((j != 0) || (i != 0))
             {
-                _NEW_PRIM(pSprt2, pGlue);
+                _NEW_PRIM(pSprt2, prim);
 
                 *pSprt2 = *pSprt;
                 LSTORE(0x66000000 | color, &pSprt2->r0);
@@ -637,15 +637,15 @@ void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int x, i
                 pSprt2->x0 += j;
                 pSprt2->y0 += i;
 
-                addPrim(pGlue->ot, pSprt2);
+                addPrim(prim->ot, pSprt2);
             }
         }
     }
 
-    addPrim(pGlue->ot, pTpage);
+    addPrim(prim->ot, pTpage);
 }
 
-void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *pGlue)
+void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *prim)
 {
     DR_TPAGE *tpage1, *tpage2;
     SPRT     *sprt1, *sprt2;
@@ -655,8 +655,8 @@ void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *pGlue)
 
     time = (GV_Time / 2) % 128;
 
-    _NEW_PRIM(tpage1, pGlue);
-    _NEW_PRIM(tpage2, pGlue);
+    _NEW_PRIM(tpage1, prim);
+    _NEW_PRIM(tpage2, prim);
 
     if (GV_Clock == 0)
     {
@@ -679,7 +679,7 @@ void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *pGlue)
         w_2 = 128;
     }
 
-    _NEW_PRIM(sprt1, pGlue);
+    _NEW_PRIM(sprt1, prim);
 
     LSTORE(0x181818, &sprt1->r0);
     sprt1->y0 = time;
@@ -692,18 +692,18 @@ void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *pGlue)
     setSprt(sprt1);
     setSemiTrans(sprt1, 1);
 
-    addPrim(pGlue->ot, sprt1);
-    addPrim(pGlue->ot, tpage1);
+    addPrim(prim->ot, sprt1);
+    addPrim(prim->ot, tpage1);
 
-    _NEW_PRIM(sprt2, pGlue);
+    _NEW_PRIM(sprt2, prim);
 
     *sprt2 = *sprt1;
     sprt2->x0 = w;
     sprt2->w = w_2;
     sprt2->u0 = u0_2;
 
-    addPrim(pGlue->ot, sprt2);
-    addPrim(pGlue->ot, tpage2);
+    addPrim(prim->ot, sprt2);
+    addPrim(prim->ot, tpage2);
 }
 
 extern Radio_8009E664 dword_8009E664[];
@@ -712,27 +712,27 @@ void menu_radio_codec_helper_helper14_80040DC4(MenuWork *work, int param_2)
 {
     DR_TPAGE *tpage;
     DR_STP   *stp;
-    MenuPrim *pGlue;
+    MenuPrim *prim;
 
     if (work->field_210_codec_state != 11 && work->field_210_codec_state != 14)
     {
-        pGlue = work->prim;
-        menu_radio_codec_helper_helper14_helper4_800408BC(pGlue, 0, 128, 140, 89, 90, 30);
-        menu_radio_codec_helper_helper14_helper6_800407A4(pGlue, -90, 90, gCodecAction);
-        menu_radio_codec_helper_helper14_helper_80040034(pGlue, 51, 178, param_2);
-        menu_radio_codec_helper_helper14_helper5_800402A0(pGlue, 32, 149, dword_800ABAF8);
-        menu_radio_codec_helper_helper14_helper6_800407A4(pGlue, 0, -8, -1);
-        menu_radio_codec_helper_helper14_helper2_800401AC(pGlue, 141, 80);
-        menu_radio_codec_helper_helper14_helper5_800402A0(pGlue, 122, 51, -1);
-        menu_radio_codec_helper_helper14_helper3_80040590(pGlue, dword_8009E664, 19, 0, -8);
+        prim = work->prim;
+        menu_radio_codec_helper_helper14_helper4_800408BC(prim, 0, 128, 140, 89, 90, 30);
+        menu_radio_codec_helper_helper14_helper6_800407A4(prim, -90, 90, gCodecAction);
+        menu_radio_codec_helper_helper14_helper_80040034(prim, 51, 178, param_2);
+        menu_radio_codec_helper_helper14_helper5_800402A0(prim, 32, 149, dword_800ABAF8);
+        menu_radio_codec_helper_helper14_helper6_800407A4(prim, 0, -8, -1);
+        menu_radio_codec_helper_helper14_helper2_800401AC(prim, 141, 80);
+        menu_radio_codec_helper_helper14_helper5_800402A0(prim, 122, 51, -1);
+        menu_radio_codec_helper_helper14_helper3_80040590(prim, dword_8009E664, 19, 0, -8);
 
-        _NEW_PRIM(stp, pGlue);
+        _NEW_PRIM(stp, prim);
         SetDrawStp(stp, 1);
-        addPrim(pGlue->ot, stp);
+        addPrim(prim->ot, stp);
 
-        _NEW_PRIM(tpage, pGlue);
+        _NEW_PRIM(tpage, prim);
         setDrawTPage(tpage, 1, 0, getTPage(0, 0, 960, 256));
-        addPrim(pGlue->ot, tpage);
+        addPrim(prim->ot, tpage);
     }
 }
 
@@ -743,7 +743,7 @@ void init_radio_message_board_80040F74(MenuWork *work)
     KCB  local_kcb;
     KCB *allocated_kcb;
 
-    if (work->field_214_font == NULL)
+    if (work->kcb == NULL)
     {
         KCB *ptr_local_kcb = &local_kcb;
 
@@ -761,7 +761,7 @@ void init_radio_message_board_80040F74(MenuWork *work)
         font_set_color(ptr_local_kcb, 3, 0x1094, 0);
         font_clut_update(ptr_local_kcb);
 
-        work->field_214_font = allocated_kcb;
+        work->kcb = allocated_kcb;
         memcpy(allocated_kcb, ptr_local_kcb, sizeof(KCB));
 
         dword_800ABB04 = NULL;
@@ -770,7 +770,7 @@ void init_radio_message_board_80040F74(MenuWork *work)
 
 void menu_radio_codec_helper__helper13_800410E4(MenuWork *work, char *string)
 {
-    KCB *kcb = work->field_214_font;
+    KCB *kcb = work->kcb;
     dword_800ABB04 = string;
     font_print_string(kcb, string);
     font_update(kcb);
@@ -778,7 +778,7 @@ void menu_radio_codec_helper__helper13_800410E4(MenuWork *work, char *string)
 
 void sub_80041118(MenuWork *work)
 {
-    KCB *kcb = work->field_214_font;
+    KCB *kcb = work->kcb;
     dword_800ABB04 = NULL;
     font_clear(kcb);
     font_update(kcb);
@@ -794,7 +794,7 @@ int draw_radio_message(MenuWork *work, u_long *ot)
         return 0;
     }
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     NEW_PRIM(pPrim, work);
 
@@ -814,8 +814,8 @@ int draw_radio_message(MenuWork *work, u_long *ot)
 
 void sub_8004124C(MenuWork *work)
 {
-    GV_FreeMemory(GV_PACKET_MEMORY0, work->field_214_font);
-    work->field_214_font = NULL;
+    GV_FreeMemory(GV_PACKET_MEMORY0, work->kcb);
+    work->kcb = NULL;
     dword_800ABB04 = NULL;
 }
 
@@ -825,7 +825,7 @@ void sub_8004124C(MenuWork *work)
 
 int menu_radio_codec_helper_helper12_80041280(MenuWork *work, u_long *ot, GV_PAD *pPad)
 {
-    menu_chara_struct *pMenuChara;
+    RADIO_T *pMenuChara;
     KCB               *kcb;
     int                last_index;
     int                var_s7;
@@ -835,8 +835,8 @@ int menu_radio_codec_helper_helper12_80041280(MenuWork *work, u_long *ot, GV_PAD
     int                color;
     char              *string;
 
-    pMenuChara = work->field_218;
-    kcb = work->field_214_font;
+    pMenuChara = work->radio;
+    kcb = work->kcb;
 
     dword_800ABB04 = pMenuChara->field_C_pScript;
     last_index = pMenuChara->field_1A_index;
@@ -966,9 +966,9 @@ STATIC int   dword_800AB644 = -1;
 
 STATIC void menu_radio_codec_helper_8004158C(MenuWork *work, u_long *ot, GV_PAD *pPad)
 {
-    menu_chara_struct *pCharaStruct;
-    menu_chara_struct *pCharaStruct2;
-    menu_chara_struct *pCharaStruct3;
+    RADIO_T *pCharaStruct;
+    RADIO_T *pCharaStruct2;
+    RADIO_T *pCharaStruct3;
     int                ret1;
     int                ret2;
     int                direction;
@@ -1150,7 +1150,7 @@ skip_fading:
         }
         break;
     case 3: // codec call started?
-        pCharaStruct = work->field_218;
+        pCharaStruct = work->radio;
         if (pCharaStruct->field_0_state != 5)
         {
             if (work->field_212 > 0)
@@ -1196,7 +1196,7 @@ skip_fading:
                     work->field_210_codec_state = 6;
                     break;
                 case 3:
-                    menu_radio_init_save_mode((int)pCharaStruct->field_C_pScript,
+                    init_save_file_mode((int)pCharaStruct->field_C_pScript,
                                               pCharaStruct->field_1A_index);
                     work->field_210_codec_state = 0xB;
                     gCodecFadingStep = 0x20;
@@ -1228,7 +1228,7 @@ skip_fading:
         }
         break;
     case 5: // codec call in progress
-        pCharaStruct2 = work->field_218;
+        pCharaStruct2 = work->radio;
         if (!(GV_Time & 3))
         {
             if (rand() % 4 <= 0)
@@ -1343,7 +1343,7 @@ skip_fading:
         }
         work->field_210_codec_state = 7;
     case 7: // codec call terminating
-        pCharaStruct3 = work->field_218;
+        pCharaStruct3 = work->radio;
         dword_800ABAF8 = 0;
         if (gMenuCallbackProc_800ABB08.type & 0x20)
         {
@@ -1460,7 +1460,7 @@ skip_fading:
     addPrim(ot, tpage1);
 
     menu_radio_codec_helper_helper15_80040B8C(work->prim);
-    menu_radio_draw_face(work, work->field_218);
+    menu_radio_draw_face(work, work->radio);
     menu_radio_codec_helper_helper14_80040DC4(work, codec_freq_800AB638);
 
     NEW_PRIM(tpage2, work);
@@ -1483,7 +1483,7 @@ STATIC void menu_radio_init_nullsub_80042190(MenuWork *work)
 
 STATIC int dword_800AB648 = 0;
 
-STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
+STATIC void menu_radio_act(MenuWork *work, u_long *ot)
 {
     GCL_ARGS args;
     long     argv[2];
@@ -1494,8 +1494,8 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
     int          lastCode;
     unsigned int state;
 
-    state = work->field_2A_state;
-    pPad = work->field_24_pInput;
+    state = work->state;
+    pPad = work->pad;
     if (GM_PlayerStatus & PLAYER_MENU_DISABLE)
     {
         return;
@@ -1511,7 +1511,7 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                 DG_FrameRate = 2;
                 gMenuCallbackProc_800ABB08.type = 0xF;
                 GM_GameStatus &= ~(STATE_PADMASK | STATE_PADRELEASE);
-                work->field_2A_state = MENU_CODEC_OPEN;
+                work->state = MENU_CODEC_OPEN;
                 menu_radio_update_helper2_80038A7C();
                 MENU_JimakuClear();
                 GV_PauseLevel |= GV_PAUSE_STOP;
@@ -1535,7 +1535,7 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                 {
                     gRadioIncomingCall_8009E708.field_2_timer = -1;
                 }
-                work->field_214_font = NULL;
+                work->kcb = NULL;
                 streamStatus = GM_StreamStatus();
                 if (streamStatus != -1)
                 {
@@ -1556,11 +1556,11 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                     init_radio_message_board_80040F74(work);
                     if (gRadioIncomingCall_8009E708.field_0 == 1)
                     {
-                        menu_radio_update_helper4_8004D2D0(gRadioIncomingCall_8009E708.field_4);
+                        init_load_file_mode(gRadioIncomingCall_8009E708.field_4);
                     }
                     else
                     {
-                        menu_radio_init_save_mode((int)gRadioIncomingCall_8009E708.field_4, 0);
+                        init_save_file_mode((int)gRadioIncomingCall_8009E708.field_4, 0);
                     }
                     work->field_210_codec_state = 14;
                     gMenuCallbackProc_800ABB08.type = 1;
@@ -1603,7 +1603,7 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
     {
         if (work->field_210_codec_state == 20 && GM_StreamStatus() != 0)
         {
-            work->field_2A_state = MENU_CLOSED;
+            work->state = MENU_CLOSED;
             menu_radio_update_helper_80038A6C();
             menu_radio_update_helper6_80047D40(work);
             GV_ResetPacketMemory();
@@ -1644,13 +1644,13 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
 
 void menu_radio_init(MenuWork *work)
 {
-    work->field_2C_modules[MENU_RADIO] = menu_radio_update_80042198;
-    work->field_28_flags |= 0x10u;
+    work->modules[MENU_RADIO] = menu_radio_act;
+    work->flag |= 0x10u;
 }
 
 void menu_radio_kill(MenuWork *work)
 {
-    work->field_28_flags &= ~0x10u;
+    work->flag &= ~0x10u;
 }
 
 void MENU_RadioCall(int param_1, int param_2, int time)
@@ -1718,6 +1718,8 @@ void MENU_SetRadioCallbackProc(int proc_id)
 // under the "8 bytes" threshold in G8). Without it, it would force
 // us to compile this function (and the entire file) with -G0.
 STATIC RECT SECTION(".sdata") rect_800AB64C[] = {{960, 488, 64, 10}};
+
+void menu_set_string2( void );
 
 void menu_number_init(MenuWork *work)
 {
@@ -1883,7 +1885,7 @@ STATIC int _menu_draw_number_draw_helper(SPRT *pPrim, char *pFreeLocation, int x
     return x;
 }
 
-void _menu_number_draw_string(MenuPrim *pGlue, TextConfig *pTextConfig, const char *str)
+void _menu_number_draw_string(MenuPrim *prim, TextConfig *pTextConfig, const char *str)
 {
     SPRT        *pSprt;
     int          width;
@@ -1901,7 +1903,7 @@ void _menu_number_draw_string(MenuPrim *pGlue, TextConfig *pTextConfig, const ch
     pSprt = NULL;
     width = 0;
 
-    ot = pGlue->ot;
+    ot = prim->ot;
     color = pTextConfig->color;
 
     str2 = str;
@@ -1910,10 +1912,10 @@ void _menu_number_draw_string(MenuPrim *pGlue, TextConfig *pTextConfig, const ch
     {
         if (c == '\n')
         {
-            _menu_draw_number_draw_helper(pSprt, pGlue->next, pTextConfig->xpos, width, pTextConfig->flags);
+            _menu_draw_number_draw_helper(pSprt, prim->next, pTextConfig->xpos, width, pTextConfig->flags);
             // move to the next line
             pTextConfig->ypos += 8;
-            pSprt = (SPRT *)pGlue->next;
+            pSprt = (SPRT *)prim->next;
             width = 0;
             continue;
         }
@@ -1993,7 +1995,7 @@ void _menu_number_draw_string(MenuPrim *pGlue, TextConfig *pTextConfig, const ch
             }
         }
 
-        _NEW_PRIM(pSprt2, pGlue);
+        _NEW_PRIM(pSprt2, prim);
 
         if (!pSprt)
         {
@@ -2012,7 +2014,7 @@ void _menu_number_draw_string(MenuPrim *pGlue, TextConfig *pTextConfig, const ch
         width += skip;
     }
 
-    pTextConfig->xpos = _menu_draw_number_draw_helper(pSprt, pGlue->next, pTextConfig->xpos, width, pTextConfig->flags);
+    pTextConfig->xpos = _menu_draw_number_draw_helper(pSprt, prim->next, pTextConfig->xpos, width, pTextConfig->flags);
 }
 
 void menu_number_draw_magazine(MenuWork *work, u_long *ot, int xoff, int yoff,
@@ -2110,18 +2112,18 @@ void menu_set_string2(void)
     PANEL_TEXTURE pPanelTex;
     RECT          rect;
 
-    menu_init_rpk_item_8003DDCC(&pPanelTex, 45, 44);
+    menu_panel_init(&pPanelTex, 45, 44);
 
-    gRadioStringRect_800AB658.w = pPanelTex.field_10_w / 4;
-    gRadioStringRect_800AB658.h = pPanelTex.field_12_h;
-    LoadImage(&gRadioStringRect_800AB658, pPanelTex.field_0_pixels);
+    gRadioStringRect_800AB658.w = pPanelTex.w / 4;
+    gRadioStringRect_800AB658.h = pPanelTex.h;
+    LoadImage(&gRadioStringRect_800AB658, pPanelTex.tex);
 
     rect.x = 976;
     rect.y = 511;
     rect.w = 16;
     rect.h = 1;
 
-    LoadImage(&rect, pPanelTex.field_4_word_ptr_pixels);
+    LoadImage(&rect, pPanelTex.clut);
 
     gRadioStringSprt_800BD9F0.u0 = 0;
     LSTORE(0x80808080, &gRadioStringSprt_800BD9F0.r0);
@@ -2133,7 +2135,7 @@ void menu_set_string2(void)
 }
 
 // wider spacing because of the larger font
-void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const char *str)
+void _menu_number_draw_string2(MenuPrim *prim, TextConfig *pTextConfig, const char *str)
 {
     SPRT        *pSprt;
     int          width;
@@ -2152,7 +2154,7 @@ void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const c
     pSprt = NULL;
     width = 0;
 
-    ot = pGlue->ot;
+    ot = prim->ot;
     color = pTextConfig->color;
 
     str2 = str;
@@ -2164,10 +2166,10 @@ void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const c
 
         if (c == '\n')
         {
-            _menu_draw_number_draw_helper(pSprt, pGlue->next, pTextConfig->xpos, width, pTextConfig->flags);
+            _menu_draw_number_draw_helper(pSprt, prim->next, pTextConfig->xpos, width, pTextConfig->flags);
             // move to the next line
             pTextConfig->ypos += 8;
-            pSprt = (SPRT *)pGlue->next;
+            pSprt = (SPRT *)prim->next;
             width = 0;
             continue;
         }
@@ -2245,7 +2247,7 @@ void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const c
             }
         }
 
-        _NEW_PRIM(pSprt2, pGlue);
+        _NEW_PRIM(pSprt2, prim);
 
         test = !pSprt;
         if (test)
@@ -2266,57 +2268,57 @@ void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const c
 loop:
     }
 
-    pTextConfig->xpos = _menu_draw_number_draw_helper(pSprt, pGlue->next, pTextConfig->xpos, width, pTextConfig->flags);
+    pTextConfig->xpos = _menu_draw_number_draw_helper(pSprt, prim->next, pTextConfig->xpos, width, pTextConfig->flags);
 }
 
 void menu_restore_nouse(void)
 {
-    sub_8003CFE0(&dword_800BDA10, 2);
-    sub_8003CFE0(&dword_800BDA30, 3);
+    menu_panel_set(&dword_800BDA10, 2);
+    menu_panel_set(&dword_800BDA30, 3);
 }
 
 void menu_init_nouse(void)
 {
-    dword_800BDA10.field_8_bufid = 0;
-    menu_init_rpk_item_8003DDCC(&dword_800BDA10, 40, 39);
-    menu_init_rpk_item_8003DDCC(&dword_800BDA30, 48, 39);
+    dword_800BDA10.bufid = 0;
+    menu_panel_init(&dword_800BDA10, 40, 39);
+    menu_panel_init(&dword_800BDA30, 48, 39);
     menu_restore_nouse();
 }
 
-STATIC void sub_800434F4(MenuPrim *pGlue, int offset_x, int offset_y, PANEL_TEXTURE *pUnk)
+STATIC void sub_800434F4(MenuPrim *prim, int offset_x, int offset_y, PANEL_TEXTURE *pUnk)
 {
     SPRT *pPrim;
 
-    _NEW_PRIM(pPrim, pGlue);
+    _NEW_PRIM(pPrim, prim);
 
     LSTORE(0x80808080, &pPrim->r0);
-    menu_init_sprt_8003D0D0(pPrim, pUnk, offset_x - 2, offset_y + 6);
+    menu_panel_init_sprite(pPrim, pUnk, offset_x - 2, offset_y + 6);
 
     setSprt(pPrim);
-    addPrim(pGlue->ot, pPrim);
+    addPrim(prim->ot, pPrim);
 }
 
-void menu_draw_nouse(MenuPrim *pGlue, int offset_x, int offset_y)
+void menu_draw_nouse(MenuPrim *prim, int offset_x, int offset_y)
 {
-    sub_800434F4(pGlue, offset_x, offset_y, &dword_800BDA10);
+    sub_800434F4(prim, offset_x, offset_y, &dword_800BDA10);
 }
 
-void menu_draw_frozen(MenuPrim *pGlue, int offset_x, int offset_y)
+void menu_draw_frozen(MenuPrim *prim, int offset_x, int offset_y)
 {
-    sub_800434F4(pGlue, offset_x, offset_y, &dword_800BDA30);
+    sub_800434F4(prim, offset_x, offset_y, &dword_800BDA30);
 }
 
-void menu_draw_triangle(MenuPrim *pGlue, Menu_Triangle *pTriangle)
+void menu_draw_triangle(MenuPrim *prim, MENU_TRI *tri)
 {
     POLY_F3 *pPrim;
 
-    _NEW_PRIM(pPrim, pGlue);
+    _NEW_PRIM(pPrim, prim);
 
-    LCOPY(&pTriangle->field_0_x0, &pPrim->x0);
-    LCOPY(&pTriangle->field_4_x1, &pPrim->x1);
-    LCOPY(&pTriangle->field_8_x2, &pPrim->x2);
-    LCOPY(&pTriangle->field_C_rgb, &pPrim->r0);
+    LCOPY(&tri->x0, &pPrim->x0);
+    LCOPY(&tri->x1, &pPrim->x1);
+    LCOPY(&tri->x2, &pPrim->x2);
+    LCOPY(&tri->color, &pPrim->r0);
 
     setPolyF3(pPrim);
-    addPrim(pGlue->ot, pPrim);
+    addPrim(prim->ot, pPrim);
 }

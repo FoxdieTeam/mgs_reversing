@@ -11,7 +11,7 @@ extern int rank_dword_800E59F4;
 
 void rank_800D11EC( void )
 {
-    menu_draw_triangle( (MenuPrim *)&rank_dword_800E1978, (Menu_Triangle *)&rank_dword_800CB454 );
+    menu_draw_triangle( (MenuPrim *)&rank_dword_800E1978, (MENU_TRI *)&rank_dword_800CB454 );
 }
 
 void rank_800D1218( int a0, int a1, int a2 )

@@ -758,6 +758,9 @@ static void s07b_800C5598( Work *work )
             {
                 GM_ConfigObjectOverride( &work->body, 0, 0, 4, 0 );
             }
+
+            GM_VoxInit();
+            work->target->class &= ~TARGET_DOWN;
         }
         else
         {
@@ -784,14 +787,14 @@ static void s07b_800C5598( Work *work )
                 work->field_8C4 = 0;
                 work->control.turn.vz = 0;
                 work->control.turn.vx = 0;
-                goto reset;
+            }
+            else
+            {
+                GM_VoxInit();
+                work->target->class &= ~TARGET_DOWN;
             }
         }
 
-        GM_VoxInit();
-        work->target->class &= ~TARGET_DOWN;
-// FIXME: goto
-reset:
         work->flags &= ~0x10;
         GM_ConfigMotionAdjust( &work->body, NULL );
         for ( i = 0; i < 16; i++ )
@@ -1334,13 +1337,10 @@ static void s07b_800C6634( Work *work, int time )
                 AN_Piyopiyo( &pos );
                 work->field_8C4 = 160;
             }
+
             work->flags |= 0x1000;
-            if ( work->target->vital <= 0 )
-            {
-// FIXME: goto
-                goto dead;
-            }
-            if ( work->field_840 == 2 || work->field_840 == 3 )
+
+            if ( work->target->vital > 0 && ( work->field_840 == 2 || work->field_840 == 3 ) )
             {
                 GM_SeSetMode( &work->control.mov, 140, GM_SEMODE_BOMB );
             }
@@ -1352,7 +1352,6 @@ static void s07b_800C6634( Work *work, int time )
 
         if ( work->target->vital <= 0 )
         {
-dead:
             work->flags |= 8;
             if ( work->field_840 < 2 || work->field_840 == 4 )
             {
@@ -2009,12 +2008,6 @@ static void s07b_800C796C( Work *work, int time )
     s07b_800C4E90( work );
 }
 
-// FIXME: the negation must happen on an int (lh, not lhu)
-static inline int s07b_Negate( short value )
-{
-    return -value;
-}
-
 static void s07b_800C7AA8( Work *work, int time )
 {
     SVECTOR dir;
@@ -2041,8 +2034,8 @@ static void s07b_800C7AA8( Work *work, int time )
              GM_PlayerPosition.vz > work->control.mov.vz )
         {
             dir = work->turn_dir;
-            dir.vx = s07b_Negate( dir.vx );
-            dir.vz = s07b_Negate( dir.vz );
+            dir.vx *= -1;
+            dir.vz *= -1;
             GM_PlayerControl->turn.vy = GV_VecDir2( &dir );
         }
         GM_ZoneNavi( &work->navi, &work->control );

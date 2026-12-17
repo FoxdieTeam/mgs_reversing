@@ -197,7 +197,7 @@ signed char open_800C3400[] =
 
 int SECTION(".bss") has_clear_data = 0;
 
-extern char *MGS_MemoryCardName; /* in main.c */
+extern char *MGS_MemoryCardName; /* in mgs.c */
 extern int   FS_DiskNum;
 
 extern int fonttext_kill_name;
