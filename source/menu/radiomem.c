@@ -6,7 +6,7 @@
 
 typedef struct RadioCodecStru_800ABB98
 {
-    short       field_0_idx;
+    short       idx;
     short       field_2;
     short       field_4_count;
     short       field_6; // Last pressed button in menu_radio_codec_helper_helper2_8004DF68
@@ -122,12 +122,12 @@ void sub_8004D580(int pressed)
     }
 
     pStru = stru_800ABB98;
-    stru_800ABB98->field_0_idx += pressed;
-    new_idx = stru_800ABB98->field_0_idx;
+    stru_800ABB98->idx += pressed;
+    new_idx = stru_800ABB98->idx;
 
     if (new_idx < 0 || new_idx >= pStru->field_4_count)
     {
-        pStru->field_0_idx -= pressed;
+        pStru->idx -= pressed;
     }
     else if (new_idx < pStru->field_2)
     {
@@ -231,7 +231,7 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
             setSprt(pSprt);
             addPrim(ot, pSprt);
 
-            if ((temp_s0 + i) == pCodec->field_0_idx)
+            if ((temp_s0 + i) == pCodec->idx)
             {
                 LSTORE(0x66C0C0C0, &pSprt->r0);
 
@@ -375,7 +375,7 @@ void menu_radio_codec_helper_helper4_8004DE20(MenuWork *work)
     }
 
     stru_800ABB98_copy->field_4_count = count;
-    stru_800ABB98_copy->field_0_idx = current_call;
+    stru_800ABB98_copy->idx = current_call;
     stru_800ABB98->field_2 = 0;
     stru_800ABB98_copy->field_6 = 2;
     stru_800ABB98_copy->field_8 = 14;
@@ -433,7 +433,7 @@ int menu_radio_codec_helper_helper2_8004DF68( MenuWork *work, GV_PAD *pad )
 
     if ( pad->press & PAD_CIRCLE )
     {
-        current_call = pStru->field_0_idx;
+        current_call = pStru->idx;
         gRadioCodecFrequency_800ABB9E = pStru->field_10_array[current_call].freq;
         word_800ABB9C = 1;
         GM_SeSet2(0, 0x3f, SE_RADIO_SELECT);

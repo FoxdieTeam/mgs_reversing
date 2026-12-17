@@ -16,31 +16,28 @@
 
 /*---------------------------------------------------------------------------*/
 // gp
-int                         SECTION(".sbss") dword_800ABB44;
-int                         SECTION(".sbss") dword_800ABB48;
-DATA_INFO                  *SECTION(".sbss") data_info;
-void                       *SECTION(".sbss") stack_800ABB50;
-int                         SECTION(".sbss") dword_800ABB54;
-int                         SECTION(".sbss") dword_800ABB58;
-int                         SECTION(".sbss") dword_800ABB5C;
-int                         SECTION(".sbss") mcd_last_check_800ABB60[2];
-MEMCARD                   *SECTION(".sbss") mcd_last_file_800ABB68[2];
-SELECT_INFO                *SECTION(".sbss") dword_800ABB70;
-SELECT_INFO                *SECTION(".sbss") dword_800ABB74;
-SELECT_INFO                *SECTION(".sbss") dword_800ABB78;
-RadioFileModeStru_800ABB7C *SECTION(".sbss") stru_800ABB7C;
-int                         SECTION(".sbss") dword_800ABB80;
-int                         SECTION(".sbss") dword_800ABB84;
-SELECT_INFO                *SECTION(".sbss") dword_800ABB88;
-int                         SECTION(".sbss") dword_800ABB8C;
-int                         SECTION(".sbss") dword_800ABB90;
-int                         SECTION(".sbss") dword_800ABB94;
+int          SECTION(".sbss") dword_800ABB44;
+int          SECTION(".sbss") cardman_task_mode;
+DATA_INFO   *SECTION(".sbss") data_info;
+void        *SECTION(".sbss") stack_800ABB50;
+int          SECTION(".sbss") dword_800ABB54;
+int          SECTION(".sbss") dword_800ABB58;
+int          SECTION(".sbss") dword_800ABB5C;
+int          SECTION(".sbss") mcd_last_check_800ABB60[2];
+MEMCARD     *SECTION(".sbss") mcd_last_file_800ABB68[2];
+SELECT_INFO *SECTION(".sbss") dword_800ABB70;
+SELECT_INFO *SECTION(".sbss") dword_800ABB74;
+SELECT_INFO *SECTION(".sbss") dword_800ABB78;
+MENU_OBJBUF *SECTION(".sbss") objbuf;
+int          SECTION(".sbss") dword_800ABB80;
+int          SECTION(".sbss") dword_800ABB84;
+SELECT_INFO *SECTION(".sbss") dword_800ABB88;
+int          SECTION(".sbss") dword_800ABB8C;
+int          SECTION(".sbss") dword_800ABB90;
+int          SECTION(".sbss") dword_800ABB94;
 /*---------------------------------------------------------------------------*/
 
-extern char *MGS_MemoryCardName; /* in main.c */
-
-extern char aRequestX[];
-extern char aResultX[];
+extern char *MGS_MemoryCardName; /* in mgs.c */
 
 int clutsAndIcons_8009E774[6][40] = {
     {
@@ -101,11 +98,6 @@ int clutsAndIcons_8009E774[6][40] = {
 
 extern MenuWork Work;
 
-extern const int  dword_800120B4[];
-extern const int  dword_800120CC[];
-extern const int  dword_800120E4[];
-
-extern char memoryCardFileName[];
 char memoryCardFileName[] = "BISLPM-99999        ";
 
 STATIC int dword_800AB6EC = 0;
@@ -399,7 +391,7 @@ STATIC int init_file_mode_helper_helper_helper3_80049E94(int param_1)
 STATIC int dword_800AB6FC = -1;
 STATIC int dword_800AB700 = 0;
 
-STATIC void init_file_mode_helper_helper_80049EDC(void)
+STATIC void menu_cardman_task(void)
 {
     int temp_a0;
     int temp_a0_2;
@@ -555,7 +547,7 @@ block_40:
             if (temp_s0 == 1)
             {
                 init_file_mode_helper_helper_helper3_80049E94(0x43000005);
-                if (dword_800ABB48 == 0)
+                if (cardman_task_mode == 0)
                 {
                     if (init_file_mode_helper_helper_helper3_80049E94(0x10000001) == 0)
                     {
@@ -625,7 +617,7 @@ loop_52:
                 goto loop_3;
             }
 
-            if (dword_800ABB48 == 0)
+            if (cardman_task_mode == 0)
             {
                 if (fidx < 16)
                 {
@@ -678,7 +670,7 @@ loop_52:
         goto block_72;
 
 block_69:
-        dword_800ABB48 = 2;
+        cardman_task_mode = 2;
 block_75:
         dword_800ABB54 = 0;
         init_file_mode_helper_helper_helper3_80049E94(0xC1000001);
@@ -692,20 +684,19 @@ block_73:
     }
 }
 
-STATIC void init_file_mode_helper_8004A424(int param_1)
+STATIC void init_file_mode_helper_8004A424( int mode )
 {
-    int size = 2048;
-
-    stack_800ABB50 = GV_AllocMemory(GV_PACKET_MEMORY0, size);
-
-    if (!stack_800ABB50)
+    stack_800ABB50 = GV_AllocMemory( GV_PACKET_MEMORY0, 2048 );
+    if ( stack_800ABB50 == NULL )
     {
-        printf("NO MEMORY FOR STACK\n");
+        printf( "NO MEMORY FOR STACK\n" );
     }
 
-    dword_800ABB48 = param_1;
-    mts_start_task(MTSID_MEMORY_CARD, init_file_mode_helper_helper_80049EDC, stack_800ABB50 + size, size);
+    cardman_task_mode = mode;
+    mts_start_task( MTSID_MEMORY_CARD, menu_cardman_task, stack_800ABB50 + 2048, 2048 );
 }
+
+//file may be split here
 
 const char *dword_8009EBBC[] = {
     NULL,
@@ -720,307 +711,302 @@ Menu_Triangle upperTriangle_8009EBD0 = {155, 79, 160, 74, 165, 79, 0x80808080};
 // The small triangle below the files list suggesting that there are more entries.
 Menu_Triangle lowerTriangle_8009EBE0 = {156, 184, 160, 188, 164, 184, 0x80808080};
 
-void move_coord(int *arr, int len)
+static void add_select_info(MenuPrim *prim, SELECT_INFO *info);
+
+static void move_coord( int *coord, int num )
 {
     int i;
 
-    for (i = 0; i < len; i++, arr += 2) {
-        arr[0] += arr[1];
+    for ( i = 0; i < num; i++, coord += 2 )
+    {
+        coord[ 0 ] += coord[ 1 ];
     }
 }
 
-STATIC void menu_radio_do_file_mode_helper2_helper_8004A4C4(MenuPrim *pGlue, RadioFileModeStruElem *pElem)
+static void menu_do_obj_moji( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    TextConfig         textConfig;
+    TextConfig config;
+    MOJI_OBJ *moji; 
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    moji = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord(&pUnk->field_8, 2);
-        pUnk->field_18 = 0x3d482e;
+        move_coord( &moji->x, 2 );
+        moji->color = 0x3d482e;
     }
-    textConfig.xpos = pUnk->field_8 >> 16;
-    textConfig.ypos = pUnk->field_10 >> 16; // pUnk->field_10 / 65536 wouldn't match
-    textConfig.flags = 0x12;
-    textConfig.color = pUnk->field_18 | 0x66000000;
 
-    _menu_number_draw_string2(pGlue, &textConfig, (char *)pUnk->field_4); // TODO: Fix cast
+    config.xpos = moji->x >> 16;
+    config.ypos = moji->y >> 16;
+    config.flags = 0x12;
+    config.color = moji->color | 0x66000000;
+    _menu_number_draw_string2( prim, &config, moji->message );
 }
 
-STATIC void menu_radio_do_file_mode_helper4_helper_8004A54C(MenuPrim *pGlue, RadioFileModeStruElem *pElem)
+static void menu_do_obj_line( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    LINE_F2           *pPrim;
-    RadioFileModeUnk1 *pUnk;
+    LINE_OBJ *line;
+    LINE_F2 *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    line = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord(&pUnk->field_4, 4);
+        move_coord( &line->x0, 4 );
     }
 
-    if (pUnk->field_4 != pUnk->field_14 || pUnk->field_C != pUnk->field_1C)
+    if ( line->x0 != line->x1 || line->y0 != line->y1 )
     {
-        _NEW_PRIM(pPrim, pGlue);
-
-        LSTORE(pUnk->field_24, &pPrim->r0);
-        pPrim->x0 = pUnk->field_4 >> 16;
-        pPrim->y0 = pUnk->field_C >> 16;
-        pPrim->x1 = pUnk->field_14 >> 16;
-        pPrim->y1 = pUnk->field_1C >> 16; // pUnk->field_1C / 65536 wouldn't match
-        setLineF2(pPrim);
-        addPrim(pGlue->ot, pPrim);
+        _NEW_PRIM( pack, prim );
+        LSTORE( line->color, &pack->r0 );
+        pack->x0 = line->x0 >> 16;
+        pack->y0 = line->y0 >> 16;
+        pack->x1 = line->x1 >> 16;
+        pack->y1 = line->y1 >> 16;
+        setLineF2( pack );
+        addPrim( prim->ot, pack );
     }
 }
 
-STATIC void sub_8004A648(MenuPrim *pGlue, RadioFileModeStruElem *pElem)
+static void menu_do_cursor( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    int                x, y, w, h;
-    TILE              *pTile;
+    CURSOR_OBJ *cursor;
+    int x, y, w, h;
+    TILE *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    cursor = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord(&pUnk->field_4, 4);
+        move_coord( &cursor->x, 4 );
     }
-    x = (pUnk->field_4 >> 16);
-    y = (pUnk->field_C >> 16);
-    w = pUnk->field_14 >> 16;
-    h = pUnk->field_1C >> 16;
+
+    x = cursor->x >> 16;
+    y = cursor->y >> 16;
+    w = cursor->w >> 16;
+    h = cursor->h >> 16;
+
     x -= w / 2;
     y -= h / 2;
 
-    _NEW_PRIM(pTile, pGlue);
+    _NEW_PRIM( pack, prim );
+    LSTORE( 0x72A452, &pack->r0 );
+    setTile( pack );
+    setXY0( pack, x, y );
+    setWH( pack, w, h );
+    setSemiTrans( pack, 0 );
+    addPrim( prim->ot, pack );
 
-    LSTORE(0x72A452, &pTile->r0);
-    setTile(pTile);
-    pTile->x0 = x;
-    pTile->y0 = y;
-    pTile->w = w;
-    pTile->h = h;
-    setSemiTrans(pTile, 0);
-    addPrim(pGlue->ot, pTile);
-
-    radio_draw_face_frame(pGlue, x, y, w, h);
-    radio_draw_face_frame(pGlue, x, y, w, h);
+    radio_draw_face_frame( prim, x, y, w, h );
+    radio_draw_face_frame( prim, x, y, w, h );
 }
 
-STATIC void menu_radio_do_file_mode_helper16_8004C164(MenuPrim *pGlue, SELECT_INFO *info);
-
-STATIC void menu_radio_do_file_mode_helper3_helper_8004A790(MenuPrim *pGlue, RadioFileModeStruElem *pElem)
+static void menu_do_obj_menu( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
+    MENU_OBJ *menu;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    menu = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord(&pUnk->field_4, 2);
+        move_coord( &menu->x, 2 );
     }
 
-    *(short *)pUnk->field_14 = pUnk->field_4 >> 16; // TODO: Fix type of field_14
-    *(short *)(pUnk->field_14 + 2) = pUnk->field_C >> 16; // pUnk->field_C / 65536 wouldn't match
-    menu_radio_do_file_mode_helper16_8004C164(pGlue, (SELECT_INFO *)pUnk->field_14);
+    menu->info->xofs = menu->x >> 16;
+    menu->info->yofs = menu->y >> 16;
+    add_select_info( prim, menu->info );
 }
 
-//file may be split here
-
-STATIC void init_file_mode_helper2_8004A800(void)
+static void menu_init_objects( void )
 {
     int i;
 
-    stru_800ABB7C = (RadioFileModeStru_800ABB7C *)GV_AllocMemory(GV_PACKET_MEMORY0, sizeof(RadioFileModeStru_800ABB7C));
-    if (stru_800ABB7C == NULL)
+    objbuf = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof(MENU_OBJBUF) );
+    if ( objbuf == NULL )
     {
-        printf("NO MEMORY FOR OBJ\n");
+        printf( "NO MEMORY FOR OBJ\n" );
     }
 
-    for (i = 0; i < 12; i++)
+    for ( i = 0; i < 12; i++ )
     {
-        stru_800ABB7C->field_0_array[i].field_0 = 0;
+        objbuf->obj[ i ].state = 0;
     }
 }
 
-STATIC void menu_radio_do_file_mode_helper_8004A858(void)
+static void menu_close_objects( void )
 {
-    GV_FreeMemory(GV_PACKET_MEMORY0, stru_800ABB7C);
+    GV_FreeMemory(GV_PACKET_MEMORY0, objbuf);
 }
 
-STATIC void menu_radio_do_file_mode_helper2_8004A87C(int idx, int param_2, int param_3, int divisor, int idx2)
+static void menu_set_moji_obj( int index, int x, int y, int time, int message )
 {
-    RadioFileModeStruElem *pElem;
-    RadioFileModeUnk2     *pUnk;
+    MENU_OBJENT *obj;
+    MOJI_OBJ *moji;
 
-    pUnk = &stru_800ABB7C->field_c0_array[idx];
-    pElem = &stru_800ABB7C->field_0_array[idx];
+    obj = &objbuf->obj[ index ];
+    moji = &objbuf->moji[ index ];
 
-    // Callers call this function with: idx2 = -1 ... 4
-    pUnk->field_4 = dword_8009EBBC[idx2];
+    moji->message = dword_8009EBBC[ message ];
 
-    pElem->field_8_pFn = menu_radio_do_file_mode_helper2_helper_8004A4C4;
-    pElem->field_C_unk1 = (RadioFileModeUnk1 *)pUnk; // TODO: Fix cast
+    obj->func = menu_do_obj_moji;
+    obj->data = moji;
 
-    if (idx2 < 0)
+    if ( message < 0 )
     {
-        pElem->field_0 = 0;
+        obj->state = 0;
         return;
     }
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_8 = param_2 * 65536;
-        pUnk->field_10 = param_3 * 65536;
-        pElem->field_0 = 2;
+        moji->x = x << 16;
+        moji->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_C = (param_2 * 65536 - pUnk->field_8) / divisor;
-        pUnk->field_14 = (param_3 * 65536 - pUnk->field_10) / divisor;
-        pElem->field_0 = 1;
+        moji->dx = ( ( x << 16 ) - moji->x ) / time;
+        moji->dy = ( ( y << 16 ) - moji->y ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_18 = 0x748956;
-    pElem->field_4 = divisor;
+    moji->color = 0x748956;
+    obj->time = time;
 }
 
-STATIC void menu_radio_do_file_mode_helper3_8004A994(int idx, int param_2, int param_3, int divisor, SELECT_INFO *field_14)
+static void menu_set_menu_obj( int index, int x, int y, int time, SELECT_INFO *info )
 {
-    RadioFileModeUnk1     *pUnk;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    MENU_OBJ *menu;
 
-    pElem = &stru_800ABB7C->field_0_array[idx];
-    pUnk = &stru_800ABB7C->field_220_unk1;
+    obj = &objbuf->obj[ index ];
+    menu = &objbuf->menu;
 
-    pElem->field_8_pFn = menu_radio_do_file_mode_helper3_helper_8004A790;
-    pElem->field_C_unk1 = pUnk;
+    obj->func = menu_do_obj_menu;
+    obj->data = menu;
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_2 * 65536;
-        pUnk->field_C = param_3 * 65536;
-        pElem->field_0 = 2;
+        menu->x = x << 16;
+        menu->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_2 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_3 * 65536 - pUnk->field_C) / divisor;
-        pElem->field_0 = 1;
+        menu->dx = ( ( x << 16 ) - menu->x ) / time;
+        menu->dy = ( ( y << 16 ) - menu->y ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_14 = (int)field_14;
-    pElem->field_4 = divisor;
+    menu->info = info;
+    obj->time = time;
 }
 
-STATIC void menu_radio_do_file_mode_helper4_8004AA68(int idx, int param_2, int param_3, int param_4, int param_5, int divisor)
+static void menu_set_line_obj( int index, int x0, int y0, int x1, int y1, int time )
 {
-    RadioFileModeUnk1     *pUnk;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    LINE_OBJ *line;
 
-    pElem = &stru_800ABB7C->field_0_array[idx];
+    obj = &objbuf->obj[ index ];
+    line = &objbuf->line[ index - 5 ];
 
-    // callers to this function use idx in range 5..8
-    pUnk = &stru_800ABB7C->field_130_array[idx - 5]; // TODO: really -5?
+    obj->func = menu_do_obj_line;
+    obj->data = line;
 
-    pElem->field_8_pFn = menu_radio_do_file_mode_helper4_helper_8004A54C;
-    pElem->field_C_unk1 = pUnk;
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_2 * 65536;
-        pUnk->field_C = param_3 * 65536;
-        pUnk->field_14 = param_4 * 65536;
-        pUnk->field_1C = param_5 * 65536;
-        pElem->field_0 = 2;
+        line->x0 = x0 << 16;
+        line->y0 = y0 << 16;
+        line->x1 = x1 << 16;
+        line->y1 = y1 << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_2 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_3 * 65536 - pUnk->field_C) / divisor;
-        pUnk->field_18 = (param_4 * 65536 - pUnk->field_14) / divisor;
-        pUnk->field_20 = (param_5 * 65536 - pUnk->field_1C) / divisor;
-        pElem->field_0 = 1;
+        line->dx0 = ( ( x0 << 16 ) - line->x0 ) / time;
+        line->dy0 = ( ( y0 << 16 ) - line->y0 ) / time;
+        line->dx1 = ( ( x1 << 16 ) - line->x1 ) / time;
+        line->dy1 = ( ( y1 << 16 ) - line->y1 ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_24 = 0x3d482e;
-    pElem->field_4 = divisor;
+    line->color = 0x3d482e;
+    obj->time = time;
 }
 
-STATIC int *menu_radio_do_file_mode_helper5_8004ABDC(int idx)
+static void menu_set_obj_off( int index )
 {
-    int *result;
-
-    result = &stru_800ABB7C->field_0_array[idx].field_0;
-    *result = 0;
-    return result;
+    objbuf->obj[ index ].state = 0;
 }
 
-STATIC void sub_8004ABF0(int param_1, int param_2, int param_3, int param_4, int divisor)
+static void menu_set_cursor( int x, int y, int w, int h, int time )
 {
-    RadioFileModeStruElem *pElem = &stru_800ABB7C->field_0_array[11];
+    MENU_OBJENT *obj;
+    CURSOR_OBJ *cursor;
 
-    // TODO: WTF??? Why is it reinterpreting a middle of RadioFileModeUnk1 as another RadioFileModeUnk1,
-    // going past the memory of original RadioFileModeUnk1?
-    RadioFileModeUnk1 *pUnk = (RadioFileModeUnk1 *)&(stru_800ABB7C->field_220_unk1).field_18;
+    obj = &objbuf->obj[ 11 ];
+    cursor = &objbuf->cursor;
 
-    pElem->field_8_pFn = sub_8004A648;
-    pElem->field_C_unk1 = pUnk;
+    obj->func = menu_do_cursor;
+    obj->data = cursor;
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_1 * 65536;
-        pUnk->field_C = param_2 * 65536;
-        pUnk->field_14 = param_3 * 65536;
-        pUnk->field_1C = param_4 * 65536;
-        pElem->field_0 = 2;
+        cursor->x = x << 16;
+        cursor->y = y << 16;
+        cursor->w = w << 16;
+        cursor->h = h << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_1 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_2 * 65536 - pUnk->field_C) / divisor;
-        pUnk->field_18 = (param_3 * 65536 - pUnk->field_14) / divisor;
-        pUnk->field_20 = (param_4 * 65536 - pUnk->field_1C) / divisor;
-        pElem->field_0 = 1;
+        cursor->dx = ( ( x << 16 ) - cursor->x ) / time;
+        cursor->dy = ( ( y << 16 ) - cursor->y ) / time;
+        cursor->dw = ( ( w << 16 ) - cursor->w ) / time;
+        cursor->dh = ( ( h << 16 ) - cursor->h ) / time;
+        obj->state = 1;
     }
 
-    pElem->field_4 = divisor;
+    obj->time = time;
 }
 
-STATIC void menu_radio_do_file_mode_helper6_8004AD40(MenuPrim *pGlue)
+static void menu_do_objects( MenuPrim *prim )
 {
-    int                    i;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    int i;
 
-    pElem = stru_800ABB7C->field_0_array;
-    for (i = 0; i < 12; i++, pElem++)
+    obj = objbuf->obj;
+
+    for ( i = 0; i < 12; i++, obj++ )
     {
-        if (pElem->field_0 != 0)
+        if ( obj->state != 0 )
         {
-            if (pElem->field_4 < 0)
+            if ( obj->time < 0 )
             {
-                pElem->field_4++;
+                obj->time++;
             }
             else
             {
-                pElem->field_8_pFn(pGlue, pElem);
-                if (pElem->field_0 == 1 && --pElem->field_4 == 0)
+                obj->func( prim, obj );
+
+                if ( obj->state == 1 && --obj->time == 0 )
                 {
-                    pElem->field_0 = 2;
+                    obj->state = 2;
                 }
             }
         }
     }
 }
 
-#define setRGB0_Fast(prim, rgbExtra) *(unsigned int *)&prim->r0 = rgbExtra
-
 static void set_sprt_default(SPRT *sprt)
 {
-    setRGB0_Fast(sprt, 0x80808080);
-    setSprt(sprt);
-    setClut(sprt, 960, 510);
+    LSTORE( 0x80808080, &sprt->r0 );
+    setSprt( sprt );
+    setClut( sprt, 960, 510 );
 }
 
 // See also drawCaption_800C5EB4() in camera.c
-STATIC void drawCaption_8004AE3C(MenuWork *menuWork, const char *caption)
+static void menu_init_radio_message_board(MenuWork *menuWork, const char *caption)
 {
     int height;
     KCB  *kcb;
@@ -1038,7 +1024,7 @@ STATIC void drawCaption_8004AE3C(MenuWork *menuWork, const char *caption)
 
 #define FONT_SIZE       14
 
-STATIC void sub_8004AEA8(SELECT_INFO *info)
+static void menu_draw_string(SELECT_INFO *info)
 {
     int   top;
     int   i, y;
@@ -1107,7 +1093,7 @@ static void show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
 }
 // clang-format on
 
-STATIC void menu_radio_do_file_mode_save_memcard_8004B0A0(MenuWork *work, u_long *ot, SELECT_INFO *info)
+static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
 {
     TextConfig config;
 
@@ -1262,7 +1248,7 @@ STATIC void menu_radio_do_file_mode_save_memcard_8004B0A0(MenuWork *work, u_long
         {
             do
             {
-                sub_8004ABF0(160, var_s5 + 9, info->height, 16, 2);
+                menu_set_cursor(160, var_s5 + 9, info->height, 16, 2);
             } while (0);
         }
 
@@ -1440,7 +1426,7 @@ STATIC void menu_radio_do_file_mode_helper12_helper_8004B8FC(char *param_1, char
     strcpy(param_1, param_2 + 0xc);
 }
 
-STATIC void freeMemoryForSelectInfo(SELECT_INFO *selectInfo)
+STATIC void menu_close_select_info(SELECT_INFO *selectInfo)
 {
     printf("close info\n");
     if (selectInfo)
@@ -1449,7 +1435,7 @@ STATIC void freeMemoryForSelectInfo(SELECT_INFO *selectInfo)
     }
 }
 
-STATIC void allocMemoryForSelectInfo(SELECT_INFO **selectInfo, int num)
+STATIC void menu_alloc_select_info(SELECT_INFO **selectInfo, int num)
 {
     if (!*selectInfo)
     {
@@ -1498,7 +1484,7 @@ STATIC void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
     {
         GM_SeSet2(0, 0x3F, SE_MENU_CURSOR);
     }
-    sub_8004AEA8(info);
+    menu_draw_string(info);
 }
 
 STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pMemcard, const char *param_3,
@@ -1526,7 +1512,7 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pM
         }
     }
 
-    if (dword_800ABB48 == 0 && pMemcard->free_blocks >= data_info->blocks_count)
+    if (cardman_task_mode == 0 && pMemcard->free_blocks >= data_info->blocks_count)
     {
         memcpy(pIter->mes, "", 1);
         pIter->num = 16;
@@ -1549,7 +1535,7 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pM
     }
     else if (dword_800AB6EC == -1 || dword_800AB6EC >= info->max_num)
     {
-        if (dword_800ABB48 == 0 && info->max_num && pIter[-1].num == 16)
+        if (cardman_task_mode == 0 && info->max_num && pIter[-1].num == 16)
         {
             info->current = info->max_num - 1;
         }
@@ -1578,7 +1564,7 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pM
 }
 
 // See also SelectAct_800C32D8() in select.c
-STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pPad, int *pOut, SELECT_INFO *info)
+STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pad, int *pOut, SELECT_INFO *info)
 {
     int newDir;
     int field_20;
@@ -1588,11 +1574,11 @@ STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pPad, int *pOut, SE
     if (dword_800AB6F4 != 0)
     {
         dword_800AB6F4 = 0;
-        pPad->press |= PAD_CIRCLE;
+        pad->press |= PAD_CIRCLE;
     }
     else
     {
-        status = pPad->status;
+        status = pad->status;
         if (info->max_num != 0)
         {
             if (status & (PAD_DOWN | PAD_UP))
@@ -1623,7 +1609,7 @@ STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pPad, int *pOut, SE
             }
         }
     }
-    press = pPad->press;
+    press = pad->press;
     if (press & PAD_CIRCLE)
     {
         GM_SeSet2(0, 0x3F, SE_MENU_SELECT);
@@ -1754,24 +1740,24 @@ STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char
     info->kcb = kcb;
 }
 
-STATIC void menu_radio_do_file_mode_helper16_8004C164(MenuPrim *pGlue, SELECT_INFO *info)
+static void add_select_info(MenuPrim *prim, SELECT_INFO *info)
 {
     int        i;
     int        xpos, ypos;
-    TextConfig textConfig;
+    TextConfig config;
 
-    textConfig.flags = 0x12;
+    config.flags = 0x12;
     if (info->enable != 0)
     {
-        textConfig.color = 0x66748956;
+        config.color = 0x66748956;
     }
     else
     {
-        textConfig.color = 0x663d482e;
+        config.color = 0x663d482e;
     }
-    textConfig.xpos = info->xofs;
-    textConfig.ypos = info->yofs;
-    _menu_number_draw_string2(pGlue, &textConfig, info->message);
+    config.xpos = info->xofs;
+    config.ypos = info->yofs;
+    _menu_number_draw_string2(prim, &config, info->message);
     if (info->max_num == 1)
     {
         xpos = info->xofs;
@@ -1782,28 +1768,28 @@ STATIC void menu_radio_do_file_mode_helper16_8004C164(MenuPrim *pGlue, SELECT_IN
     }
     for (i = 0; i < info->max_num; i++, xpos += info->width)
     {
-        textConfig.xpos = xpos;
+        config.xpos = xpos;
         ypos = info->yofs;
-        textConfig.ypos = ypos + 12;
+        config.ypos = ypos + 12;
 
         if (i == info->current)
         {
-            textConfig.color = 0x66748956;
+            config.color = 0x66748956;
             if (info->enable != 0)
             {
                 ypos += 16;
-                sub_8004ABF0(textConfig.xpos, ypos, info->height, 12, 2);
+                menu_set_cursor(config.xpos, ypos, info->height, 12, 2);
             }
         }
         else
         {
-            textConfig.color = 0x663d482e;
+            config.color = 0x663d482e;
         }
-        _menu_number_draw_string2(pGlue, &textConfig, info->menu[i].mes);
+        _menu_number_draw_string2(prim, &config, info->menu[i].mes);
     }
 }
 
-STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pPad, int *outParam, SELECT_INFO *info)
+STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pad, int *outParam, SELECT_INFO *info)
 {
     short status;
 
@@ -1813,7 +1799,7 @@ STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pPad, int *outParam
         return 0;
     }
 
-    status = pPad->status;
+    status = pad->status;
     if (info->max_num >= 2)
     {
         if (status & PAD_LEFT)
@@ -1830,13 +1816,13 @@ STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pPad, int *outParam
             info->current = 1;
         }
     }
-    if (pPad->press & PAD_CIRCLE)
+    if (pad->press & PAD_CIRCLE)
     {
         *outParam = info->menu[info->current].num;
         GM_SeSet2(0, 0x3F, SE_MENU_SELECT);
         return 1;
     }
-    if (pPad->press & PAD_CROSS)
+    if (pad->press & PAD_CROSS)
     {
         GM_SeSet2(0, 0x3F, SE_MENU_EXIT);
         *outParam = info->field_E;
@@ -1845,7 +1831,7 @@ STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pPad, int *outParam
     return 0;
 }
 
-int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
+int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
 {
     TextConfig     textConfig1, textConfig2;
     int            res1, res2, res3;
@@ -1860,7 +1846,7 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
     int            flagsExtracted;
 
     ot = work->prim->ot;
-    if (dword_800ABB48 == 0)
+    if (cardman_task_mode == 0)
     {
         captions = (char **)saveCaptions_8009EB4C;
         dword_8009EBBC[0] = data_info->field_4_name;
@@ -1886,14 +1872,14 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         dword_800ABB78 = NULL;
         dword_800ABB74 = NULL;
         dword_800ABB70 = NULL;
-        menu_radio_do_file_mode_helper2_8004A87C(0, 160, 100, 0, 0);
-        sub_8004ABF0(160, 0x67, 0x60, 0xC, 0);
+        menu_set_moji_obj(0, 160, 100, 0, 0);
+        menu_set_cursor(160, 0x67, 0x60, 0xC, 0);
         GM_SeSet2(0, 0x3F, SE_MENU_SELECT);
         dword_800AB6F4 = 0;
         dword_800AB6FC = -1;
         break;
     case 1:
-        menu_radio_do_file_mode_helper2_8004A87C(3, 160, 0x80, 0, -1);
+        menu_set_moji_obj(3, 160, 0x80, 0, -1);
         flags = dword_800ABB58;
         if (flags == 0)
         {
@@ -1901,28 +1887,28 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         }
         if (flags == 0xC1000001)
         {
-            if (dword_800ABB48 == 0)
+            if (cardman_task_mode == 0)
             {
                 strcpy(dword_800ABB70->menu[dword_800ABB70->current].mes, memoryCardFileName + 0xc);
                 dword_800ABB70->menu[dword_800ABB70->current].num = 0;
-                sub_8004AEA8(dword_800ABB70);
+                menu_draw_string(dword_800ABB70);
             }
-            menu_radio_do_file_mode_helper2_8004A87C(2, 160, 0x80, 0, 2);
+            menu_set_moji_obj(2, 160, 0x80, 0, 2);
         }
         if (flags == 0x1000009)
         {
-            menu_radio_do_file_mode_helper2_8004A87C(2, 160, 0x80, 0, 1);
-            menu_radio_do_file_mode_helper4_8004AA68(8, 160, 0x6E, 160, 0x7A, 0);
-            sub_8004ABF0(160, 0x83, 0x60, 0xC, 4);
+            menu_set_moji_obj(2, 160, 0x80, 0, 1);
+            menu_set_line_obj(8, 160, 0x6E, 160, 0x7A, 0);
+            menu_set_cursor(160, 0x83, 0x60, 0xC, 4);
         }
         if (flags & 0x04000000)
         {
-            menu_radio_do_file_mode_helper2_8004A87C(2, 160, 0x80, 0, 4);
-            sub_8004ABF0(160, 0x83, 0x60, 0xC, 4);
+            menu_set_moji_obj(2, 160, 0x80, 0, 4);
+            menu_set_cursor(160, 0x83, 0x60, 0xC, 4);
         }
         if (flags & 0x01000000)
         {
-            drawCaption_8004AE3C(work, captions[(unsigned char)dword_800ABB58]);
+            menu_init_radio_message_board(work, captions[(unsigned char)dword_800ABB58]);
             dword_800ABB84 = 0xF;
         }
         if (flags & 0x40000000)
@@ -1937,19 +1923,19 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
             {
             case 0:
                 dword_800ABB80 = 4;
-                allocMemoryForSelectInfo(&dword_800ABB70, 0x11);
+                menu_alloc_select_info(&dword_800ABB70, 0x11);
                 dword_800ABB88 = dword_800ABB70;
                 if (menu_radio_do_file_mode_helper12_8004BA80(work, mcd_last_file_800ABB68[dword_800AB6FC], "", dword_800ABB70) == 0)
                 {
-                    drawCaption_8004AE3C(work, captions[4]);
+                    menu_init_radio_message_board(work, captions[4]);
                     dword_800ABB84 = 1;
-                    menu_radio_do_file_mode_helper2_8004A87C(3, 160, 0x80, 0, 3);
-                    sub_8004ABF0(160, 0x83, 0x60, 0xC, 4);
+                    menu_set_moji_obj(3, 160, 0x80, 0, 3);
+                    menu_set_cursor(160, 0x83, 0x60, 0xC, 4);
                     dword_800ABB54 = 3;
                 }
                 if (dword_800ABB74 == NULL)
                 {
-                    allocMemoryForSelectInfo(&dword_800ABB74, 3);
+                    menu_alloc_select_info(&dword_800ABB74, 3);
                     menu_radio_do_file_mode_helper14_8004BE98(work, "SELECT MEMORY CARD", dword_800ABB74);
                     divisor = -4;
                     dword_800ABB74->enable = 0;
@@ -1958,10 +1944,10 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
                 {
                     divisor = 4;
                 }
-                menu_radio_do_file_mode_helper2_8004A87C(0, 0x40, 0x18, 4, 0);
-                menu_radio_do_file_mode_helper3_8004A994(4, 160, 0x28, divisor, dword_800ABB74);
-                menu_radio_do_file_mode_helper4_8004AA68(5, 0x6C, 0x1A, 160, 0x1A, divisor);
-                menu_radio_do_file_mode_helper4_8004AA68(6, 160, 0x1A, 160, 0x24, divisor);
+                menu_set_moji_obj(0, 0x40, 0x18, 4, 0);
+                menu_set_menu_obj(4, 160, 0x28, divisor, dword_800ABB74);
+                menu_set_line_obj(5, 0x6C, 0x1A, 160, 0x1A, divisor);
+                menu_set_line_obj(6, 160, 0x1A, 160, 0x24, divisor);
                 info = dword_800ABB74;
                 if (dword_800ABB74->max_num == 1)
                 {
@@ -1985,8 +1971,8 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
                 {
                     var_v0_2 = 0x40;
                 }
-                menu_radio_do_file_mode_helper4_8004AA68(7, xpos, 0x3C, xpos, var_v0_2, -4);
-                menu_radio_do_file_mode_helper5_8004ABDC(8);
+                menu_set_line_obj(7, xpos, 0x3C, xpos, var_v0_2, -4);
+                menu_set_obj_off(8);
                 break;
             case 1:
                 if (dword_800ABB74 != NULL)
@@ -1999,19 +1985,19 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
                 }
                 if (dword_800ABB70 != NULL)
                 {
-                    freeMemoryForSelectInfo(dword_800ABB70);
+                    menu_close_select_info(dword_800ABB70);
                     dword_800ABB70 = NULL;
                 }
-                allocMemoryForSelectInfo(&dword_800ABB74, 3);
+                menu_alloc_select_info(&dword_800ABB74, 3);
                 dword_800ABB88 = dword_800ABB74;
                 menu_radio_do_file_mode_helper14_8004BE98(work, "SELECT MEMORY CARD", dword_800ABB74);
                 dword_800ABB80 = 3;
-                menu_radio_do_file_mode_helper2_8004A87C(0, 160, 0x18, 4, 0);
-                menu_radio_do_file_mode_helper3_8004A994(4, 160, 100, divisor, dword_800ABB74);
-                menu_radio_do_file_mode_helper4_8004AA68(5, 160, 0x1A, 160, 0x1A, divisor);
-                menu_radio_do_file_mode_helper4_8004AA68(6, 160, 0x20, 160, 0x60, divisor);
-                menu_radio_do_file_mode_helper5_8004ABDC(7);
-                menu_radio_do_file_mode_helper5_8004ABDC(8);
+                menu_set_moji_obj(0, 160, 0x18, 4, 0);
+                menu_set_menu_obj(4, 160, 100, divisor, dword_800ABB74);
+                menu_set_line_obj(5, 160, 0x1A, 160, 0x1A, divisor);
+                menu_set_line_obj(6, 160, 0x20, 160, 0x60, divisor);
+                menu_set_obj_off(7);
+                menu_set_obj_off(8);
                 break;
             }
         }
@@ -2022,11 +2008,11 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
             flagsExtracted = ((flags >> 20) ^ 1);
             flagsExtracted &= 1;
             dword_800ABB80 = 5;
-            allocMemoryForSelectInfo(&dword_800ABB78, 2);
+            menu_alloc_select_info(&dword_800ABB78, 2);
             dword_800ABB88 = dword_800ABB78;
             menu_radio_do_file_mode_helper15_8004C04C(work, off_8009EC08, 2, flagsExtracted,
                                                       save_prompt_msg_en_8009EBB4[(unsigned char)dword_800ABB58], dword_800ABB78);
-            drawCaption_8004AE3C(work, save_prompt_msg_jp_8009EBAC[(unsigned char)dword_800ABB58]);
+            menu_init_radio_message_board(work, save_prompt_msg_jp_8009EBAC[(unsigned char)dword_800ABB58]);
             dword_800ABB84 = 1;
         }
         else if ((int)flags < 0)
@@ -2043,7 +2029,7 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         }
         break;
     case 2:
-        if (pPad->press & (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE))
+        if (pad->press & (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE))
         {
             dword_800ABB84 = 0;
             if (dword_800ABB58 < 0)
@@ -2057,8 +2043,8 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
                 dword_800ABB58 = 0;
             }
             mts_wup_tsk(MTSID_MEMORY_CARD);
-            menu_radio_do_file_mode_helper2_8004A87C(3, 160, 0x80, 0, -1);
-            menu_radio_do_file_mode_helper2_8004A87C(2, 160, 0x80, 0, -1);
+            menu_set_moji_obj(3, 160, 0x80, 0, -1);
+            menu_set_moji_obj(2, 160, 0x80, 0, -1);
         }
         else
         {
@@ -2076,7 +2062,7 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         textConfig1.flags = 0x12;
         textConfig1.color = 0x66748956;
         _menu_number_draw_string2(work->prim, &textConfig1, "PRESS * TO EXIT");
-        if (menu_radio_do_file_mode_helper17_8004C2E4(pPad, &res1, dword_800ABB74) != 0)
+        if (menu_radio_do_file_mode_helper17_8004C2E4(pad, &res1, dword_800ABB74) != 0)
         {
             printf("Res %d\n", res1);
             dword_800ABB58 = 0;
@@ -2087,13 +2073,13 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         }
         break;
     case 5:
-        if (menu_radio_do_file_mode_helper17_8004C2E4(pPad, &res2, dword_800ABB78) != 0)
+        if (menu_radio_do_file_mode_helper17_8004C2E4(pad, &res2, dword_800ABB78) != 0)
         {
             printf("Res %d\n", res2);
             dword_800ABB78->enable = 0;
             if (res2 == -1)
             {
-                menu_radio_do_file_mode_helper5_8004ABDC(8);
+                menu_set_obj_off(8);
             }
             dword_800ABB58 = 0;
             dword_800ABB5C = res2;
@@ -2103,10 +2089,10 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         }
         else
         {
-            menu_radio_do_file_mode_helper16_8004C164(work->prim, dword_800ABB88);
+            add_select_info(work->prim, dword_800ABB88);
             if (dword_800ABB70 != NULL)
             {
-                menu_radio_do_file_mode_helper4_8004AA68(8, 160, 0x6E, 160, 0x7A, 0);
+                menu_set_line_obj(8, 160, 0x6E, 160, 0x7A, 0);
             }
         }
         break;
@@ -2119,13 +2105,13 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
             textConfig2.color = 0x66748956;
             _menu_number_draw_string2(work->prim, &textConfig2, "PRESS * TO SELECT MEMORY CARD");
         }
-        if (menu_radio_do_file_mode_helper13_8004BCF8(pPad, &res3, dword_800ABB70) != 0)
+        if (menu_radio_do_file_mode_helper13_8004BCF8(pad, &res3, dword_800ABB70) != 0)
         {
             printf("Res %d\n", res3);
             dword_800ABB70->enable = 0;
             if (res3 == -1)
             {
-                freeMemoryForSelectInfo(dword_800ABB70);
+                menu_close_select_info(dword_800ABB70);
                 dword_800ABB70 = NULL;
             }
             else
@@ -2146,14 +2132,14 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
         if (mts_get_task_status(MTSID_MEMORY_CARD) == 0)
         {
             printf("END SAVE MODE\n");
-            freeMemoryForSelectInfo(dword_800ABB70);
-            freeMemoryForSelectInfo(dword_800ABB74);
-            freeMemoryForSelectInfo(dword_800ABB78);
-            menu_radio_do_file_mode_helper_8004A858();
+            menu_close_select_info(dword_800ABB70);
+            menu_close_select_info(dword_800ABB74);
+            menu_close_select_info(dword_800ABB78);
+            menu_close_objects();
             GV_FreeMemory(GV_PACKET_MEMORY0, stack_800ABB50);
             GM_Result = dword_800ABB54;
             printf("END STATE %d\n", GM_Result);
-            if (dword_800ABB48 != 2)
+            if (cardman_task_mode != 2)
             {
                 font_set_color(work->field_214_font, 1, 0x3BEF, 0);
                 return 1;
@@ -2175,9 +2161,9 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad)
     addPrim(ot, tpage);
     if (dword_800ABB70 != NULL)
     {
-        menu_radio_do_file_mode_save_memcard_8004B0A0(work, ot, dword_800ABB70);
+        menu_show_menu(work, ot, dword_800ABB70);
     }
-    menu_radio_do_file_mode_helper6_8004AD40(work->prim);
+    menu_do_objects(work->prim);
     return 0;
 }
 
@@ -2207,16 +2193,14 @@ STATIC void getAreaName_8004CF20(int code, char **pAreaNameForMenu, char **pArea
             return;
         }
         *pAreaNameForMenu = GCL_GetString(GCL_NextStr());
-        if (dword_800ABB90 > 0 && dword_800ABB48 == 0)
+        if (dword_800ABB90 > 0 && cardman_task_mode == 0)
         {
             *pAreaNameForSaveData = GCL_GetString(GCL_NextStr());
         }
     }
 }
 
-extern char  dword_800122F4[];
-
-char dockAreaName_8009EC10[] = { "\x82\x63\x82\x8F\x82\x83\x82\x8B" }; // Ｄｏｃｋ
+char dockAreaName_8009EC10[] = "\x82\x63\x82\x8F\x82\x83\x82\x8B"; // Ｄｏｃｋ
 
 const char *diff_names_8009EC1C[] = {
     "\x81\x6D\x82\x75\x82\x64\x81\x6E", /* ［ＶＥ］ */
@@ -2313,11 +2297,11 @@ STATIC void writeGameData(char *saveBuf)
     }
 }
 
-void init_file_mode(DATA_INFO *pSaveMode, int param_2)
+static void init_file_mode(DATA_INFO *info, int param_2)
 {
     dword_800ABB80 = 0;
-    data_info = pSaveMode;
-    init_file_mode_helper2_8004A800();
+    data_info = info;
+    menu_init_objects();
     init_file_mode_helper_8004A424(param_2);
 }
 
@@ -2331,7 +2315,7 @@ DATA_INFO dataInfo_8009EC30 = {
     (void *)writeGameData                   // make_game_data
 };
 
-void menu_radio_init_save_mode(int param_1, int param_2)
+void menu_cardman_save_file(int param_1, int param_2)
 {
     dataInfo_8009EC30.field_0[1] = 0;
     if (param_2 == 0)
@@ -2347,21 +2331,21 @@ void menu_radio_init_save_mode(int param_1, int param_2)
     init_file_mode(&dataInfo_8009EC30, 0);
 }
 
-void menu_radio_update_helper4_8004D2D0(int param_1)
+void menu_cardman_load_file(int param_1)
 {
     dword_800ABB8C = param_1;
     init_file_mode(&dataInfo_8009EC30, 1);
 }
 
-void menu_radio_8004D2FC(DATA_INFO *pSaveMode)
+void menu_cardman_save_image( DATA_INFO *info )
 {
-    init_radio_message_board_80040F74(&Work);
-    init_file_mode(pSaveMode, 0);
+    init_radio_message_board_80040F74( &Work );
+    init_file_mode( info, 0 );
 }
 
-int menu_radio_8004D334(GV_PAD *pPad)
+int menu_radio_8004D334( GV_PAD *pad )
 {
-    return menu_radio_do_file_mode(&Work, pPad);
+    return menu_radio_do_file_mode( &Work, pad );
 }
 
 void menu_radio_8004D35C(void)

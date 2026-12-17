@@ -1196,7 +1196,7 @@ skip_fading:
                     work->field_210_codec_state = 6;
                     break;
                 case 3:
-                    menu_radio_init_save_mode((int)pCharaStruct->field_C_pScript,
+                    menu_cardman_save_file((int)pCharaStruct->field_C_pScript,
                                               pCharaStruct->field_1A_index);
                     work->field_210_codec_state = 0xB;
                     gCodecFadingStep = 0x20;
@@ -1494,8 +1494,8 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
     int          lastCode;
     unsigned int state;
 
-    state = work->field_2A_state;
-    pPad = work->field_24_pInput;
+    state = work->state;
+    pPad = work->pad;
     if (GM_PlayerStatus & PLAYER_MENU_DISABLE)
     {
         return;
@@ -1511,7 +1511,7 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                 DG_FrameRate = 2;
                 gMenuCallbackProc_800ABB08.type = 0xF;
                 GM_GameStatus &= ~(STATE_PADMASK | STATE_PADRELEASE);
-                work->field_2A_state = MENU_CODEC_OPEN;
+                work->state = MENU_CODEC_OPEN;
                 menu_radio_update_helper2_80038A7C();
                 MENU_JimakuClear();
                 GV_PauseLevel |= GV_PAUSE_STOP;
@@ -1556,11 +1556,11 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
                     init_radio_message_board_80040F74(work);
                     if (gRadioIncomingCall_8009E708.field_0 == 1)
                     {
-                        menu_radio_update_helper4_8004D2D0(gRadioIncomingCall_8009E708.field_4);
+                        menu_cardman_load_file(gRadioIncomingCall_8009E708.field_4);
                     }
                     else
                     {
-                        menu_radio_init_save_mode((int)gRadioIncomingCall_8009E708.field_4, 0);
+                        menu_cardman_save_file((int)gRadioIncomingCall_8009E708.field_4, 0);
                     }
                     work->field_210_codec_state = 14;
                     gMenuCallbackProc_800ABB08.type = 1;
@@ -1603,7 +1603,7 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
     {
         if (work->field_210_codec_state == 20 && GM_StreamStatus() != 0)
         {
-            work->field_2A_state = MENU_CLOSED;
+            work->state = MENU_CLOSED;
             menu_radio_update_helper_80038A6C();
             menu_radio_update_helper6_80047D40(work);
             GV_ResetPacketMemory();
@@ -1644,13 +1644,13 @@ STATIC void menu_radio_update_80042198(MenuWork *work, u_long *ot)
 
 void menu_radio_init(MenuWork *work)
 {
-    work->field_2C_modules[MENU_RADIO] = menu_radio_update_80042198;
-    work->field_28_flags |= 0x10u;
+    work->modules[MENU_RADIO] = menu_radio_update_80042198;
+    work->flag |= 0x10u;
 }
 
 void menu_radio_kill(MenuWork *work)
 {
-    work->field_28_flags &= ~0x10u;
+    work->flag &= ~0x10u;
 }
 
 void MENU_RadioCall(int param_1, int param_2, int time)
@@ -2112,16 +2112,16 @@ void menu_set_string2(void)
 
     menu_init_rpk_item_8003DDCC(&pPanelTex, 45, 44);
 
-    gRadioStringRect_800AB658.w = pPanelTex.field_10_w / 4;
-    gRadioStringRect_800AB658.h = pPanelTex.field_12_h;
-    LoadImage(&gRadioStringRect_800AB658, pPanelTex.field_0_pixels);
+    gRadioStringRect_800AB658.w = pPanelTex.w / 4;
+    gRadioStringRect_800AB658.h = pPanelTex.h;
+    LoadImage(&gRadioStringRect_800AB658, pPanelTex.tex);
 
     rect.x = 976;
     rect.y = 511;
     rect.w = 16;
     rect.h = 1;
 
-    LoadImage(&rect, pPanelTex.field_4_word_ptr_pixels);
+    LoadImage(&rect, pPanelTex.clut);
 
     gRadioStringSprt_800BD9F0.u0 = 0;
     LSTORE(0x80808080, &gRadioStringSprt_800BD9F0.r0);
@@ -2277,7 +2277,7 @@ void menu_restore_nouse(void)
 
 void menu_init_nouse(void)
 {
-    dword_800BDA10.field_8_bufid = 0;
+    dword_800BDA10.bufid = 0;
     menu_init_rpk_item_8003DDCC(&dword_800BDA10, 40, 39);
     menu_init_rpk_item_8003DDCC(&dword_800BDA30, 48, 39);
     menu_restore_nouse();

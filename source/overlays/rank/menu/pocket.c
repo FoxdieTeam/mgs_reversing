@@ -21,7 +21,7 @@ typedef struct _Work {
     int       mode;
     MenuPrim *prim_ptr;
     MenuPrim  prim;
-    char      primbuf[ 2 ][ 0x2000 ];
+    char      primbuf[2][0x2000];
 } Work;
 
 /* Memory card check actor (rank_800CCFC4) */
@@ -66,7 +66,7 @@ extern MEMCARD *rank_dword_800E1888[ 2 ];
 extern SELECT_INFO *rank_dword_800E1890;
 extern SELECT_INFO *rank_dword_800E1894;
 extern SELECT_INFO *rank_dword_800E1898;
-extern RadioFileModeStru_800ABB7C *rank_dword_800E189C;
+extern MENU_OBJBUF *pocket_objbuf;
 extern int    rank_dword_800E18A0;
 extern int    rank_dword_800E18A4;
 extern SELECT_INFO *rank_dword_800E18A8;
@@ -74,9 +74,6 @@ extern int    rank_dword_800E196C;
 extern const char *rank_dword_800C330C[];
 extern const char *rank_dword_800C3320[];
 
-void rank_800CD1A8( MenuPrim *prim, RadioFileModeStruElem *elem );
-void rank_800CD230( MenuPrim *prim, RadioFileModeStruElem *elem );
-void rank_800CD32C( MenuPrim *prim, RadioFileModeStruElem *elem );
 void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info );
 void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
 
@@ -905,301 +902,294 @@ void rank_800CD074( Work *work )
     font_clut_update( kcb );
 }
 
-void rank_800CD178( int *arr, int len )
+void move_coord( int *coord, int num )
 {
     int i;
 
-    for ( i = 0; i < len; i++, arr += 2 )
+    for ( i = 0; i < num; i++, coord += 2 )
     {
-        arr[ 0 ] += arr[ 1 ];
+        coord[ 0 ] += coord[ 1 ];
     }
 }
 
-void rank_800CD1A8( MenuPrim *pGlue, RadioFileModeStruElem *pElem )
+void pocket_do_obj_moji( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    TextConfig         textConfig;
+    TextConfig config;
+    MOJI_OBJ *moji;
 
-    pUnk = pElem->field_C_unk1;
-    if ( pElem->field_0 == 1 )
+    moji = obj->data;
+
+    if ( obj->state == 1 )
     {
-        rank_800CD178( &pUnk->field_8, 2 );
-        pUnk->field_18 = 0x3d482e;
+        move_coord( &moji->x, 2 );
+        moji->color = 0x3d482e;
     }
-    textConfig.xpos = pUnk->field_8 >> 16;
-    textConfig.ypos = pUnk->field_10 >> 16;
-    textConfig.flags = 0x12;
-    textConfig.color = pUnk->field_18 | 0x66000000;
 
-    _menu_number_draw_string2( pGlue, &textConfig, (char *)pUnk->field_4 );
+    config.xpos = moji->x >> 16;
+    config.ypos = moji->y >> 16;
+    config.flags = 0x12;
+    config.color = moji->color | 0x66000000;
+    _menu_number_draw_string2( prim, &config, moji->message );
 }
 
-void rank_800CD230( MenuPrim *pGlue, RadioFileModeStruElem *pElem )
+void pocket_do_obj_line( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    LINE_F2           *pPrim;
-    RadioFileModeUnk1 *pUnk;
+    LINE_OBJ *line;
+    LINE_F2 *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if ( pElem->field_0 == 1 )
+    line = obj->data;
+
+    if ( obj->state == 1 )
     {
-        rank_800CD178( &pUnk->field_4, 4 );
+        move_coord( &line->x0, 4 );
     }
 
-    if ( pUnk->field_4 != pUnk->field_14 || pUnk->field_C != pUnk->field_1C )
+    if ( line->x0 != line->x1 || line->y0 != line->y1 )
     {
-        _NEW_PRIM( pPrim, pGlue );
-
-        LSTORE( pUnk->field_24, &pPrim->r0 );
-        pPrim->x0 = pUnk->field_4 >> 16;
-        pPrim->y0 = pUnk->field_C >> 16;
-        pPrim->x1 = pUnk->field_14 >> 16;
-        pPrim->y1 = pUnk->field_1C >> 16;
-        setLineF2( pPrim );
-        addPrim( pGlue->ot, pPrim );
+        _NEW_PRIM( pack, prim );
+        LSTORE( line->color, &pack->r0 );
+        pack->x0 = line->x0 >> 16;
+        pack->y0 = line->y0 >> 16;
+        pack->x1 = line->x1 >> 16;
+        pack->y1 = line->y1 >> 16;
+        setLineF2( pack );
+        addPrim( prim->ot, pack );
     }
 }
 
-void rank_800CD32C( MenuPrim *pGlue, RadioFileModeStruElem *pElem )
+void pocket_do_cursor( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    int                x, y, w, h;
-    TILE              *pTile;
+    CURSOR_OBJ *cursor;
+    int x, y, w, h;
+    TILE *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if ( pElem->field_0 == 1 )
+    cursor = obj->data;
+
+    if ( obj->state == 1 )
     {
-        rank_800CD178( &pUnk->field_4, 4 );
+        move_coord( &cursor->x, 4 );
     }
-    x = ( pUnk->field_4 >> 16 );
-    y = ( pUnk->field_C >> 16 );
-    w = pUnk->field_14 >> 16;
-    h = pUnk->field_1C >> 16;
+
+    x = cursor->x >> 16;
+    y = cursor->y >> 16;
+    w = cursor->w >> 16;
+    h = cursor->h >> 16;
+
     x -= w / 2;
     y -= h / 2;
 
-    _NEW_PRIM( pTile, pGlue );
+    _NEW_PRIM( pack, prim );
+    LSTORE( 0x72A452, &pack->r0 );
+    setTile( pack );
+    setXY0( pack, x, y );
+    setWH( pack, w, h );
+    setSemiTrans( pack, 0 );
+    addPrim( prim->ot, pack );
 
-    LSTORE( 0x72A452, &pTile->r0 );
-    setTile( pTile );
-    pTile->x0 = x;
-    pTile->y0 = y;
-    pTile->w = w;
-    pTile->h = h;
-    setSemiTrans( pTile, 0 );
-    addPrim( pGlue->ot, pTile );
-
-    radio_draw_face_frame( pGlue, x, y, w, h );
-    radio_draw_face_frame( pGlue, x, y, w, h );
+    radio_draw_face_frame( prim, x, y, w, h );
+    radio_draw_face_frame( prim, x, y, w, h );
 }
 
-void rank_800CD474( MenuPrim *prim, RadioFileModeStruElem *elem )
+void pocket_do_obj_menu( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *unk;
+    MENU_OBJ *menu;
 
-    unk = elem->field_C_unk1;
-    if ( elem->field_0 == 1 )
+    menu = obj->data;
+
+    if ( obj->state == 1 )
     {
-        rank_800CD178( &unk->field_4, 2 );
+        move_coord( &menu->x, 2 );
     }
 
-    ( (SELECT_INFO *)unk->field_14 )->xofs = unk->field_4 >> 16;
-    ( (SELECT_INFO *)unk->field_14 )->yofs = unk->field_C >> 16;
-    rank_800CDFC8( prim, (SELECT_INFO *)unk->field_14 );
+    menu->info->xofs = menu->x >> 16;
+    menu->info->yofs = menu->y >> 16;
+    rank_800CDFC8( prim, menu->info );
 }
 
-void rank_800CD4E4( void )
+void pocket_init_objects( void )
 {
     int i;
 
-    rank_dword_800E189C = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof( RadioFileModeStru_800ABB7C ) );
-    if ( !rank_dword_800E189C )
+    pocket_objbuf = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof(MENU_OBJBUF) );
+    if ( pocket_objbuf == NULL )
     {
         printf( (char *)rank_dword_800E06D0 );
     }
 
-    for ( i = 11; i >= 0; i-- )
+    for ( i = 0; i < 12; i++ )
     {
-        rank_dword_800E189C->field_0_array[ i ].field_0 = 0;
+        pocket_objbuf->obj[ i ].state = 0;
     }
 }
 
-void rank_800CD540( void )
+void pocket_close_objects( void )
 {
-    GV_FreeMemory( GV_PACKET_MEMORY0, rank_dword_800E189C );
+    GV_FreeMemory( GV_PACKET_MEMORY0, pocket_objbuf );
 }
 
-void rank_800CD568( int idx, int x, int y, int divisor, int idx2 )
+void pocket_set_moji_obj( int index, int x, int y, int time, int message )
 {
-    RadioFileModeStru_800ABB7C *rfm;
-    RadioFileModeUnk2          *unk;
-    RadioFileModeStruElem      *elem;
+    MENU_OBJENT *obj;
+    MOJI_OBJ *moji;
 
-    rfm = rank_dword_800E189C;
-    unk = &rfm->field_c0_array[ idx ];
-    elem = &rfm->field_0_array[ idx ];
+    obj = &pocket_objbuf->obj[ index ];
+    moji = &pocket_objbuf->moji[ index ];
 
-    unk->field_4 = rank_dword_800C330C[ idx2 ];
+    moji->message = rank_dword_800C330C[ message ];
 
-    elem->field_8_pFn = rank_800CD1A8;
-    elem->field_C_unk1 = (RadioFileModeUnk1 *)unk;
+    obj->func = pocket_do_obj_moji;
+    obj->data = moji;
 
-    if ( idx2 < 0 )
+    if ( message < 0 )
     {
-        elem->field_0 = 0;
+        obj->state = 0;
         return;
     }
 
-    if ( divisor <= 0 )
+    if ( time <= 0 )
     {
-        unk->field_8 = x * 65536;
-        unk->field_10 = y * 65536;
-        elem->field_0 = 2;
+        moji->x = x << 16;
+        moji->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        unk->field_C = ( x * 65536 - unk->field_8 ) / divisor;
-        unk->field_14 = ( y * 65536 - unk->field_10 ) / divisor;
-        elem->field_0 = 1;
+        moji->dx = ( ( x << 16 ) - moji->x ) / time;
+        moji->dy = ( ( y << 16 ) - moji->y ) / time;
+        obj->state = 1;
     }
 
-    unk->field_18 = 0x748956;
-    elem->field_4 = divisor;
+    moji->color = 0x748956;
+    obj->time = time;
 }
 
-void rank_800CD688( int idx, int x, int y, int divisor, SELECT_INFO *info )
+void pocket_set_menu_obj( int index, int x, int y, int time, SELECT_INFO *info )
 {
-    RadioFileModeStru_800ABB7C *rfm;
-    RadioFileModeUnk1          *unk;
-    RadioFileModeStruElem      *elem;
+    MENU_OBJENT *obj;
+    MENU_OBJ *menu;
 
-    rfm = rank_dword_800E189C;
-    elem = &rfm->field_0_array[ idx ];
-    unk = &rfm->field_220_unk1;
+    obj = &pocket_objbuf->obj[ index ];
+    menu = &pocket_objbuf->menu;
 
-    elem->field_8_pFn = rank_800CD474;
-    elem->field_C_unk1 = unk;
+    obj->func = pocket_do_obj_menu;
+    obj->data = menu;
 
-    if ( divisor <= 0 )
+    if ( time <= 0 )
     {
-        unk->field_4 = x * 65536;
-        unk->field_C = y * 65536;
-        elem->field_0 = 2;
+        menu->x = x << 16;
+        menu->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        unk->field_8 = ( x * 65536 - unk->field_4 ) / divisor;
-        unk->field_10 = ( y * 65536 - unk->field_C ) / divisor;
-        elem->field_0 = 1;
+        menu->dx = ( ( x << 16 ) - menu->x ) / time;
+        menu->dy = ( ( y << 16 ) - menu->y ) / time;
+        obj->state = 1;
     }
 
-    unk->field_14 = (int)info;
-    elem->field_4 = divisor;
+    menu->info = info;
+    obj->time = time;
 }
 
-void rank_800CD760( int idx, int x0, int y0, int x1, int y1, int divisor )
+void pocket_set_line_obj( int index, int x0, int y0, int x1, int y1, int time )
 {
-    RadioFileModeStru_800ABB7C *rfm;
-    RadioFileModeUnk1          *unk;
-    RadioFileModeStruElem      *elem;
+    MENU_OBJENT *obj;
+    LINE_OBJ *line;
 
-    rfm = rank_dword_800E189C;
-    elem = &rfm->field_0_array[ idx ];
-    unk = &rfm->field_130_array[ idx - 5 ];
+    obj = &pocket_objbuf->obj[ index ];
+    line = &pocket_objbuf->line[ index - 5 ];
 
-    elem->field_8_pFn = rank_800CD230;
-    elem->field_C_unk1 = unk;
-    if ( divisor <= 0 )
+    obj->func = pocket_do_obj_line;
+    obj->data = line;
+
+    if ( time <= 0 )
     {
-        unk->field_4 = x0 * 65536;
-        unk->field_C = y0 * 65536;
-        unk->field_14 = x1 * 65536;
-        unk->field_1C = y1 * 65536;
-        elem->field_0 = 2;
+        line->x0 = x0 << 16;
+        line->y0 = y0 << 16;
+        line->x1 = x1 << 16;
+        line->y1 = y1 << 16;
+        obj->state = 2;
     }
     else
     {
-        unk->field_8 = ( x0 * 65536 - unk->field_4 ) / divisor;
-        unk->field_10 = ( y0 * 65536 - unk->field_C ) / divisor;
-        unk->field_18 = ( x1 * 65536 - unk->field_14 ) / divisor;
-        unk->field_20 = ( y1 * 65536 - unk->field_1C ) / divisor;
-        elem->field_0 = 1;
+        line->dx0 = ( ( x0 << 16 ) - line->x0 ) / time;
+        line->dy0 = ( ( y0 << 16 ) - line->y0 ) / time;
+        line->dx1 = ( ( x1 << 16 ) - line->x1 ) / time;
+        line->dy1 = ( ( y1 << 16 ) - line->y1 ) / time;
+        obj->state = 1;
     }
 
-    unk->field_24 = 0x3d482e;
-    elem->field_4 = divisor;
+    line->color = 0x3d482e;
+    obj->time = time;
 }
 
-void rank_800CD8D8( int index )
+void pocket_set_obj_off( int index )
 {
-    RadioFileModeStruElem *entry;
-
-    entry = &rank_dword_800E189C->field_0_array[ index ];
-    entry->field_0 = 0;
+    pocket_objbuf->obj[ index ].state = 0;
 }
 
-void rank_800CD8F0( int x0, int y0, int x1, int y1, int divisor )
+void pocket_set_cursor( int x, int y, int w, int h, int time )
 {
-    RadioFileModeStru_800ABB7C *rfm;
-    RadioFileModeStruElem      *elem;
-    RadioFileModeUnk1          *unk;
+    MENU_OBJENT *obj;
+    CURSOR_OBJ *cursor;
 
-    rfm = rank_dword_800E189C;
-    elem = &rfm->field_0_array[ 11 ];
-    unk = (RadioFileModeUnk1 *)&rfm->field_220_unk1.field_18;
+    obj = &pocket_objbuf->obj[ 11 ];
+    cursor = &pocket_objbuf->cursor;
 
-    elem->field_8_pFn = rank_800CD32C;
-    elem->field_C_unk1 = unk;
+    obj->func = pocket_do_cursor;
+    obj->data = cursor;
 
-    if ( divisor <= 0 )
+    if ( time <= 0 )
     {
-        unk->field_4 = x0 * 65536;
-        unk->field_C = y0 * 65536;
-        unk->field_14 = x1 * 65536;
-        unk->field_1C = y1 * 65536;
-        elem->field_0 = 2;
+        cursor->x = x << 16;
+        cursor->y = y << 16;
+        cursor->w = w << 16;
+        cursor->h = h << 16;
+        obj->state = 2;
     }
     else
     {
-        unk->field_8 = ( x0 * 65536 - unk->field_4 ) / divisor;
-        unk->field_10 = ( y0 * 65536 - unk->field_C ) / divisor;
-        unk->field_18 = ( x1 * 65536 - unk->field_14 ) / divisor;
-        unk->field_20 = ( y1 * 65536 - unk->field_1C ) / divisor;
-        elem->field_0 = 1;
+        cursor->dx = ( ( x << 16 ) - cursor->x ) / time;
+        cursor->dy = ( ( y << 16 ) - cursor->y ) / time;
+        cursor->dw = ( ( w << 16 ) - cursor->w ) / time;
+        cursor->dh = ( ( h << 16 ) - cursor->h ) / time;
+        obj->state = 1;
     }
 
-    elem->field_4 = divisor;
+    obj->time = time;
 }
 
-void rank_800CDA44( void *prim )
+void pocket_do_objects( void *prim )
 {
-    RadioFileModeStruElem *entry;
+    MENU_OBJENT *obj;
     int i;
 
-    entry = rank_dword_800E189C->field_0_array;
-    for ( i = 0; i < 12; i++, entry++ )
-    {
-        if ( entry->field_0 == 0 ) continue;
+    obj = pocket_objbuf->obj;
 
-        if ( entry->field_4 < 0 )
+    for ( i = 0; i < 12; i++, obj++ )
+    {
+        if ( obj->state == 0 ) continue;
+
+        if ( obj->time < 0 )
         {
-            entry->field_4++;
+            obj->time++;
         }
         else
         {
-            entry->field_8_pFn( prim, entry );
-            if ( entry->field_0 == 1 && --entry->field_4 == 0 ) entry->field_0 = 2;
+            obj->func( prim, obj );
+            if ( obj->state == 1 && --obj->time == 0 ) obj->state = 2;
         }
     }
 }
 
-void rank_800CDB1C( SPRT *sprt )
+void pocket_set_sprt_default( SPRT *sprt )
 {
     LSTORE( 0x80808080, &sprt->r0 );
     setSprt( sprt );
     setClut( sprt, 960, 510 );
 }
 
-void rank_800CDB44( Work *work, char *string )
+void pocket_draw_string( Work *work, char *string )
 {
     KCB *kcb;
     int height;
@@ -1215,30 +1205,38 @@ void rank_800CDB44( Work *work, char *string )
     font_update( kcb );
 }
 
-void rank_800CDBB0( Work *work, u_long *ot, SELECT_INFO *info )
+void pocket_show_message( Work *work, u_long *ot, SELECT_INFO *info )
 {
     KCB *kcb;
     SPRT *sprt;
 
     kcb = &work->kcb;
     _NEW_PRIM( sprt, work->prim_ptr );
-    rank_800CDB1C( sprt );
+    pocket_set_sprt_default( sprt );
     setXY0( sprt, 160 - kcb->max_width / 2, 200 );
     setUV0( sprt, 0, 4 );
     setWH( sprt, 252, 14 );
     addPrim( ot, sprt );
 }
 
-void rank_800CDC70( SELECT_INFO *info )
+void pocket_close_select_info( SELECT_INFO *info )
 {
-    if ( info != NULL ) GV_FreeMemory( GV_PACKET_MEMORY0, info );
+    if ( info != NULL )
+    {
+        GV_FreeMemory( GV_PACKET_MEMORY0, info );
+    }
 }
 
-void rank_800CDC98( SELECT_INFO **info, int num )
+void pocket_alloc_select_info( SELECT_INFO **info, int num )
 {
-    if ( *info != NULL ) return;
-    *info = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof(SELECT_INFO) + num * sizeof(MENU_CURPOS) );
-    if ( *info == NULL ) printf( (char *)rank_dword_800E06E4 );
+    if ( *info == NULL )
+    {
+        *info = GV_AllocMemory( GV_PACKET_MEMORY0, sizeof(SELECT_INFO) + num * sizeof(MENU_CURPOS) );
+        if ( *info == NULL )
+        {
+            printf( (char *)rank_dword_800E06E4 );
+        }
+    }
 }
 
 const char rank_dword_800E0448[] = {0x91, 0xb, 0x90, '\''};
@@ -1476,7 +1474,7 @@ void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info )
 }
 
 
-void rank_800CDEB8( Work *work, char **menu_text, int menu_num, int initial, char *message, SELECT_INFO *info )
+void rank_800CDEB8( Work *work, char **mes, int menu_num, int initial, char *message, SELECT_INFO *info )
 {
     MENU_CURPOS *menu;
     int i;
@@ -1484,7 +1482,7 @@ void rank_800CDEB8( Work *work, char **menu_text, int menu_num, int initial, cha
     menu = info->menu;
     for ( i = 0; i < menu_num; i++ )
     {
-        strcpy( menu->mes, menu_text[ i ] );
+        strcpy( menu->mes, mes[ i ] );
         menu->num = i;
         menu++;
     }
@@ -1543,7 +1541,7 @@ void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info )
             if ( info->enable != 0 )
             {
                 ypos += 16;
-                rank_800CD8F0( config.xpos, ypos, info->height, 12, 2 );
+                pocket_set_cursor( config.xpos, ypos, info->height, 12, 2 );
             }
         }
         else
@@ -1658,14 +1656,14 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         rank_dword_800E1898 = 0;
         rank_dword_800E1894 = 0;
         rank_dword_800E1890 = 0;
-        rank_800CD568( 0, 0xA0, 0x64, 0, 0 );
-        rank_800CD8F0( 0xA0, 0x67, 0x60, 0xC, 0 );
+        pocket_set_moji_obj( 0, 0xA0, 0x64, 0, 0 );
+        pocket_set_cursor( 0xA0, 0x67, 0x60, 0xC, 0 );
         GM_SeSet2( 0, 0x3F, 0x20 );
         rank_dword_800C3288 = 0;
         rank_dword_800C327C = -1;
         break;
     case 1:
-        rank_800CD568( 3, 0xA0, 0x80, 0, -1 );
+        pocket_set_moji_obj( 3, 0xA0, 0x80, 0, -1 );
         flags = rank_dword_800E1874;
         if ( flags == 0 )
         {
@@ -1673,27 +1671,27 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         }
         if ( flags == 0xC1000001 )
         {
-            rank_800CD568( 2, 0xA0, 0x80, 0, 2 );
+            pocket_set_moji_obj( 2, 0xA0, 0x80, 0, 2 );
         }
         if ( flags == 0x1000009 )
         {
-            rank_800CD568( 2, 0xA0, 0x80, 0, 1 );
-            rank_800CD8F0( 0xA0, 0x83, 0x60, 0xC, 4 );
+            pocket_set_moji_obj( 2, 0xA0, 0x80, 0, 1 );
+            pocket_set_cursor( 0xA0, 0x83, 0x60, 0xC, 4 );
             rank_dword_800E18A0 = 6;
             rank_dword_800E1874 = 0;
             mts_wup_tsk( 8 );
-            rank_800CDB44( work, captions[ 9 ] );
+            pocket_draw_string( work, captions[ 9 ] );
             rank_dword_800E18A4 = 0xF;
             break;
         }
         if ( flags & 0x4000000 )
         {
-            rank_800CD568( 2, 0xA0, 0x80, 0, 4 );
-            rank_800CD8F0( 0xA0, 0x83, 0x60, 0xC, 4 );
+            pocket_set_moji_obj( 2, 0xA0, 0x80, 0, 4 );
+            pocket_set_cursor( 0xA0, 0x83, 0x60, 0xC, 4 );
         }
         if ( flags & 0x1000000 )
         {
-            rank_800CDB44( work, captions[ (unsigned char)rank_dword_800E1874 ] );
+            pocket_draw_string( work, captions[ (unsigned char)rank_dword_800E1874 ] );
             rank_dword_800E18A4 = 0xF;
         }
         if ( flags & 0x40000000 )
@@ -1717,19 +1715,19 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
                 }
                 if ( rank_dword_800E1890 != 0 )
                 {
-                    rank_800CDC70( rank_dword_800E1890 );
+                    pocket_close_select_info( rank_dword_800E1890 );
                     rank_dword_800E1890 = 0;
                 }
-                rank_800CDC98( &rank_dword_800E1894, 3 );
+                pocket_alloc_select_info( &rank_dword_800E1894, 3 );
                 rank_dword_800E18A8 = rank_dword_800E1894;
                 rank_800CDCF4( work, rank_dword_800E0758, rank_dword_800E1894 );
                 rank_dword_800E18A0 = 3;
-                rank_800CD568( 0, 0xA0, 0x18, 4, 0 );
-                rank_800CD688( 4, 0xA0, 0x64, divisor, rank_dword_800E1894 );
-                rank_800CD760( 5, 0xA0, 0x1A, 0xA0, 0x1A, divisor );
-                rank_800CD760( 6, 0xA0, 0x20, 0xA0, 0x60, divisor );
-                rank_800CD8D8( 7 );
-                rank_800CD8D8( 8 );
+                pocket_set_moji_obj( 0, 0xA0, 0x18, 4, 0 );
+                pocket_set_menu_obj( 4, 0xA0, 0x64, divisor, rank_dword_800E1894 );
+                pocket_set_line_obj( 5, 0xA0, 0x1A, 0xA0, 0x1A, divisor );
+                pocket_set_line_obj( 6, 0xA0, 0x20, 0xA0, 0x60, divisor );
+                pocket_set_obj_off( 7 );
+                pocket_set_obj_off( 8 );
                 break;
             }
         }
@@ -1737,12 +1735,12 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         {
             initial = ( flags & 0x100000 ) == 0;
             rank_dword_800E18A0 = 5;
-            rank_800CDC98( &rank_dword_800E1898, 2 );
+            pocket_alloc_select_info( &rank_dword_800E1898, 2 );
             rank_dword_800E18A8 = rank_dword_800E1898;
             rank_800CDEB8( work, rank_dword_800C3328, 2, initial,
                            rank_dword_800C32FC[ (unsigned char)rank_dword_800E1874 ],
                            rank_dword_800E1898 );
-            rank_800CDB44( work, rank_dword_800C32F4[ (unsigned char)rank_dword_800E1874 ] );
+            pocket_draw_string( work, rank_dword_800C32F4[ (unsigned char)rank_dword_800E1874 ] );
             rank_dword_800E18A4 = 1;
         }
         else if ( (int)flags < 0 )
@@ -1772,8 +1770,8 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
             }
             rank_dword_800E1874 = 0;
             mts_wup_tsk( 8 );
-            rank_800CD568( 3, 0xA0, 0x80, 0, -1 );
-            rank_800CD568( 2, 0xA0, 0x80, 0, -1 );
+            pocket_set_moji_obj( 3, 0xA0, 0x80, 0, -1 );
+            pocket_set_moji_obj( 2, 0xA0, 0x80, 0, -1 );
         }
         else
         {
@@ -1808,7 +1806,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
             rank_dword_800E1898->enable = 0;
             if ( answer == -1 )
             {
-                rank_800CD8D8( 8 );
+                pocket_set_obj_off( 8 );
             }
             rank_dword_800E1874 = 0;
             rank_dword_800E1878 = answer;
@@ -1825,7 +1823,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         if ( mode == 0 )
         {
             sprintf( progress, (char *)rank_dword_800E078C, rank_dword_800E0F60 );
-            rank_dword_800E189C->field_c0_array[ 2 ].field_4 = progress;
+            pocket_objbuf->moji[ 2 ].message = progress;
         }
         if ( rank_dword_800E1874 == 0x10000FF )
         {
@@ -1836,10 +1834,10 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         break;
     case 7:
         printf( (char *)rank_dword_800E0794 );
-        rank_800CDC70( rank_dword_800E1890 );
-        rank_800CDC70( rank_dword_800E1894 );
-        rank_800CDC70( rank_dword_800E1898 );
-        rank_800CD540();
+        pocket_close_select_info( rank_dword_800E1890 );
+        pocket_close_select_info( rank_dword_800E1894 );
+        pocket_close_select_info( rank_dword_800E1898 );
+        pocket_close_objects();
         printf( (char *)rank_dword_800E07A4, GM_Result );
         return 1;
     }
@@ -1849,12 +1847,12 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
     }
     else if ( rank_dword_800E18A4 > 0 )
     {
-        rank_800CDBB0( work, ot, rank_dword_800E18A8 );
+        pocket_show_message( work, ot, rank_dword_800E18A8 );
     }
     _NEW_PRIM( tpage, work->prim_ptr );
     setDrawTPage( tpage, 0, 1, getTPage( 0, 1, 960, 256 ) );
     addPrim( ot, tpage );
-    rank_800CDA44( work->prim_ptr );
+    pocket_do_objects( work->prim_ptr );
     return 0;
 }
 
@@ -1879,7 +1877,7 @@ void rank_800CEBA8( Work *work )
 void rank_800CEC40( Work *work )
 {
     GCL_ARGS arg;
-    long data[ 2 ];
+    long data[2];
 
     GV_ResetPacketMemory();
     GV_PauseLevel &= ~GV_PAUSE_STOP;
@@ -1924,7 +1922,7 @@ void *rank_800CECC0( int arg0 )
         GV_SetPacketTempMemory();
 
         rank_800CD074( work );
-        rank_800CD4E4();
+        pocket_init_objects();
 
         work->mode = arg0;
 

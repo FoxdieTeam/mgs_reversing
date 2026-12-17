@@ -1,4 +1,6 @@
 #include "mgstype.h"
+#include "game.h"
+#include "menu/radio.h"
 #include "memcard/memcard.h"
 #include "overlays/rank/chara/pocket/pocket.h"
 
@@ -5268,13 +5270,13 @@ int SECTION(".bss") rank_dword_800E1878;
 int SECTION(".bss") rank_dword_800E187C;
 int SECTION(".bss") rank_dword_800E1880[2];
 MEMCARD * SECTION(".bss") rank_dword_800E1888[2];
-int SECTION(".bss") rank_dword_800E1890;
-int SECTION(".bss") rank_dword_800E1894;
-int SECTION(".bss") rank_dword_800E1898;
-int SECTION(".bss") rank_dword_800E189C;
+SELECT_INFO * SECTION(".bss") rank_dword_800E1890;
+SELECT_INFO * SECTION(".bss") rank_dword_800E1894;
+SELECT_INFO * SECTION(".bss") rank_dword_800E1898;
+MENU_OBJBUF * SECTION(".bss") pocket_objbuf;
 int SECTION(".bss") rank_dword_800E18A0;
 int SECTION(".bss") rank_dword_800E18A4;
-int SECTION(".bss") rank_dword_800E18A8;
+SELECT_INFO * SECTION(".bss") rank_dword_800E18A8;
 int SECTION(".bss") rank_dword_800E18AC;
 RankPocketOut SECTION(".bss") rank_dword_800E18B0;
 int SECTION(".bss") rank_dword_800E196C;

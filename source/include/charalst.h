@@ -113,7 +113,7 @@
 #define CHARA_JEEPDRUM          { 0xa27e, NewJeepDrum }             // GV_StrCode("ジープ戦ドラム") takabe/jeep/jdrum.c
 #define CHARA_JIMAKUDISP        { 0xb757, NewJimakuDisplay }        // GV_StrCode("字幕表示") takabe/ed_telop.c
 #define CHARA_JOHNNY            { 0x1ef9, NewJohnny }               // GV_StrCode("ジョニー") chara/torture/johnny.c
-#define CHARA_JPEG              { 0x81c7, NewJpeg }                 // GV_StrCode("ＪＰＥＧ") camera.c
+#define CHARA_JPEG              { 0x81c7, NewJpeg }                 // GV_StrCode("ＪＰＥＧ") onoda/camera/camera.c
 #define CHARA_JPEGCAMERA        { 0x4f02, ? }                       // GV_StrCode("ＪＰＥＧカメラ")
 #define CHARA_KEY_ITEM          { 0xc6ac, NewKeyItem }              // okajima/key_item.c
 #define CHARA_KIKENKUN          { 0x52bf, NewKikenKun }             // GV_StrCode("危険君") enemy/kiken.c
@@ -344,12 +344,12 @@
 #define DEMO_STEAMSMOKE2        { 0x0027, ? }                       // --> anime/animconv/anime.c
 #define DEMO_MONOTONE           { 0x0028, NewMonotone }             // takabe/sepia.c
 #define DEMO_RIFLESIGHT         { 0x0029, ? }                       // weapon/rfsight.c (PC-ONLY)
-#define DEMO_BLACKSMOKE         { 0x002a, ? }                       // ???
+#define DEMO_BLACKSMOKE         { 0x002a, ? }                       // --> anime/animconv/anime.c
 #define DEMO_URINATIONCIRCLE2   { 0x002b, NewKetchap_s }            // okajima/d_bloods.c
 #define DEMO_SIGHT              { 0x002c, ? }                       // thing/sight.c (PC-ONLY)
 #define DEMO_NINJASWORD         { 0x002d, NewDemoKatana }           // enemy/katana.c
 #define DEMO_SUBMARINEROOM      { 0x002e, NewSubRoom }              // okajima/sub_room.c
-#define DEMO_BLACKSMOKE2        { 0x002f, AN_BlackSmoke2 }          // ???
+#define DEMO_BLACKSMOKE2        { 0x002f, AN_BlackSmoke2 }          // --> anime/animconv/anime.c
 #define DEMO_BLASTLINE          { 0x0030, NewBlastLine }            // okajima/blst_ln.c
 #define DEMO_SMOKELINE          { 0x0031, NewSmokeLine }            // okajima/smke_ln.c
 #define DEMO_SHELLSMOKE         { 0x0032, NewM1E1Smoke }            // kojo/m1e1smke.c
@@ -400,7 +400,6 @@ extern NEWCHARA AN_CaterpillerSmoke2;           /* --> anime/animconv/anime.c   
 extern NEWCHARA AN_NinjaEye;                    /* --> anime/animconv/anime.c   */
 extern NEWCHARA NewRope;                        /* --> chara/rope/rope.c        */
 extern NEWCHARA NewCountdownGcl;                /* --> menu/countdwn.c          */
-extern NEWCHARA NewJpeg;                        /* ???/camera.c                 */
 extern NEWCHARA NewDemoDoll;                    /* animal/doll/doll.c           */
 extern NEWCHARA NewBombLed;                     /* animal/liquid/bombled.c      */
 extern NEWCHARA NewMeryl3;                      /* animal/meryl3/meryl3.c       */
@@ -546,6 +545,7 @@ extern NEWCHARA NewAbstractDemo1;               /* onoda/abst/ab_demo1.c        
 extern NEWCHARA NewAbstractDemo2;               /* onoda/abst/ab_demo2.c        */
 extern NEWCHARA NewAbstract;                    /* onoda/abst/abst.c            */
 extern NEWCHARA NewBriefingSelect;              /* onoda/brf/b_select.c         */
+extern NEWCHARA NewJpeg;                        /* onoda/camera/camera.c        */
 extern NEWCHARA NewCdChange;                    /* onoda/change/change.c        */
 extern NEWCHARA NewSafetyCheck;                 /* onoda/change/safety.c (?)    */
 extern NEWCHARA NewDemoSelect;                  /* onoda/demosel/demosel.c      */

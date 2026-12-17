@@ -1,7 +1,7 @@
     org    $80010000
 
-    ; main/main.obj
-    include "{{OBJ_DIR}}\main\main.obj"
+    ; main/mgs.obj
+    include "{{OBJ_DIR}}\main\mgs.obj"
 
     ; libfs/select.c is compiled to hd.obj, cd.obj, db.obj, or cdd.obj
     ; depending on the configuration. We're just using select.obj for now.
@@ -421,10 +421,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "camera" %}
     include "{{OBJ_DIR}}\stage\camera.obj", overlay
+    include "{{OBJ_DIR}}\overlays\camera\onoda\camera\camera.obj", overlay
 
-    include "{{OBJ_DIR}}\overlays\camera\overlay2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\camera\unknown\camera.obj", overlay
     inclib "libpress.lib", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "select" %}
@@ -599,7 +597,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
     include "{{OBJ_DIR}}\takabe\tracktrp.obj", overlay
-    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\env_snd.obj", overlay
     include "{{OBJ_DIR}}\takabe\lit_mdl.obj", overlay
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
@@ -626,7 +624,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
     include "{{OBJ_DIR}}\takabe\windcrcl.obj", overlay
-    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\lit_mdl.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
@@ -1031,7 +1029,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\mosaic.obj", overlay
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
-    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
@@ -1344,7 +1342,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
-    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\shakemdl.obj", overlay
     include "{{OBJ_DIR}}\takabe\env_snd.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
@@ -1647,7 +1645,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cineutil.obj", overlay
     include "{{OBJ_DIR}}\chara\torture\boxall.obj", overlay
     include "{{OBJ_DIR}}\chara\torture\info.obj", overlay
-    include "{{OBJ_DIR}}\chara\torture\unknown7.obj", overlay
+    include "{{OBJ_DIR}}\chara\torture\camera.obj", overlay
     include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
     include "{{OBJ_DIR}}\animal\doll\doll.obj", overlay
     include "{{OBJ_DIR}}\enemy\glight.obj", overlay
@@ -2109,7 +2107,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 
     include "{{OBJ_DIR}}\overlays\s19b\takabe\democame.obj", overlay
     include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
-    include "{{OBJ_DIR}}\takabe\unknown4.obj", overlay
+    include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
     include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
