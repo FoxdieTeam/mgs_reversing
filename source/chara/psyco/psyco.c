@@ -3473,7 +3473,7 @@ static void s07b_800D105C( Work *work )
         s07b_800D0F94( work, time );
         break;
     case 10:
-    game_over:
+game_over:
         s07b_800D0FC0( work, time );
         break;
     }
@@ -3513,6 +3513,7 @@ static void s07b_800D105C( Work *work )
     }
 
     mode( work, time );
+
     s07b_800CC704( work );
     s07b_800CBFB0( work );
 }

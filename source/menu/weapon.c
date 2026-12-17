@@ -112,8 +112,8 @@ void sub_8003CE40(PANEL_TEXTURE *items, int count)
 
     for (i = 0; i < count; i++)
     {
-        items->field_8_bufid = -1;
-        items->field_C_uvclut = 0;
+        items->bufid = -1;
+        items->uvclut = 0;
         items++;
     }
 
@@ -137,8 +137,8 @@ void menu_panel_free_garbage(void)
     {
         if (bitmask & bit)
         {
-            array_800BD748[i].field_4_panelTexture->field_C_uvclut = 0;
-            array_800BD748[i].field_4_panelTexture->field_8_bufid = -1;
+            array_800BD748[i].field_4_panelTexture->uvclut = 0;
+            array_800BD748[i].field_4_panelTexture->bufid = -1;
             array_800BD748[i].field_4_panelTexture = NULL;
             tex_used_flag &= ~bit;
         }
@@ -156,7 +156,7 @@ void menu_draw_texture_8003CEF8(PANEL_TEXTURE *pPanelTex)
     int                   bitmask;
     array_800BD748_child *iter;
 
-    if (pPanelTex->field_C_uvclut == 0)
+    if (pPanelTex->uvclut == 0)
     {
         bit = 1;
         bitmask = tex_used_flag;
@@ -169,24 +169,24 @@ void menu_draw_texture_8003CEF8(PANEL_TEXTURE *pPanelTex)
 
                 iter->field_4_panelTexture = pPanelTex;
 
-                pPanelTex->field_8_bufid = i;
-                pPanelTex->field_C_uvclut = LLOAD(&iter->field_0_u);
+                pPanelTex->bufid = i;
+                pPanelTex->uvclut = LLOAD(&iter->field_0_u);
 
                 tex_used_flag |= bit;
 
-                iter->field_8_rect1.w = pPanelTex->field_10_w / 4;
-                iter->field_8_rect1.h = pPanelTex->field_12_h;
-                LoadImage(&iter->field_8_rect1, pPanelTex->field_0_pixels);
-                LoadImage(&iter->field_10_rect2, pPanelTex->field_4_word_ptr_pixels);
+                iter->field_8_rect1.w = pPanelTex->w / 4;
+                iter->field_8_rect1.h = pPanelTex->h;
+                LoadImage(&iter->field_8_rect1, pPanelTex->tex);
+                LoadImage(&iter->field_10_rect2, pPanelTex->clut);
 
                 break;
             }
         }
     }
 
-    if (pPanelTex->field_8_bufid >= 0)
+    if (pPanelTex->bufid >= 0)
     {
-        tex_current_flag |= 1 << pPanelTex->field_8_bufid;
+        tex_current_flag |= 1 << pPanelTex->bufid;
     }
 }
 
@@ -195,12 +195,12 @@ void sub_8003CFE0(PANEL_TEXTURE *pPanelTex, int index)
     array_800BD748_child *elem;
     elem = &current_texture[index];
 
-    pPanelTex->field_8_bufid = 31 - index;
-    pPanelTex->field_C_uvclut = LLOAD(&elem->field_0_u);
-    elem->field_8_rect1.w = pPanelTex->field_10_w / 4;
-    elem->field_8_rect1.h = pPanelTex->field_12_h;
-    LoadImage(&elem->field_8_rect1, pPanelTex->field_0_pixels);
-    LoadImage(&elem->field_10_rect2, pPanelTex->field_4_word_ptr_pixels);
+    pPanelTex->bufid = 31 - index;
+    pPanelTex->uvclut = LLOAD(&elem->field_0_u);
+    elem->field_8_rect1.w = pPanelTex->w / 4;
+    elem->field_8_rect1.h = pPanelTex->h;
+    LoadImage(&elem->field_8_rect1, pPanelTex->tex);
+    LoadImage(&elem->field_10_rect2, pPanelTex->clut);
 }
 
 void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM *tim)
@@ -212,21 +212,21 @@ void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM *tim)
 
     pixel = &tim->pixel;
 
-    pPanelTex->field_9_xofs = pixel->rect.x;
-    pPanelTex->field_A_yofs = pixel->rect.y;
-    pPanelTex->field_10_w = pixel->rect.w << 2;
-    pPanelTex->field_12_h = pixel->rect.h;
-    pPanelTex->field_4_word_ptr_pixels = (u_long *)tim->clut_data;
-    pPanelTex->field_0_pixels = (u_long *)&tim->clut_data[tim->clut.bnum >> 1];
+    pPanelTex->xofs = pixel->rect.x;
+    pPanelTex->yofs = pixel->rect.y;
+    pPanelTex->w = pixel->rect.w << 2;
+    pPanelTex->h = pixel->rect.h;
+    pPanelTex->clut = (u_long *)tim->clut_data;
+    pPanelTex->tex = (u_long *)&tim->clut_data[tim->clut.bnum >> 1];
 }
 
 void menu_init_sprt_8003D0D0(SPRT *pPrim, PANEL_TEXTURE *pPanelTex, int offset_x, int offset_y)
 {
-    pPrim->x0 = pPanelTex->field_9_xofs + offset_x;
-    pPrim->y0 = pPanelTex->field_A_yofs + offset_y;
-    LSTORE(pPanelTex->field_C_uvclut, &pPrim->u0);
-    pPrim->w = pPanelTex->field_10_w;
-    pPrim->h = pPanelTex->field_12_h;
+    pPrim->x0 = pPanelTex->xofs + offset_x;
+    pPrim->y0 = pPanelTex->yofs + offset_y;
+    LSTORE(pPanelTex->uvclut, &pPrim->u0);
+    pPrim->w = pPanelTex->w;
+    pPrim->h = pPanelTex->h;
 }
 
 Menu_Item_Unknown *menu_alloc_panel_8003D124(int count)
@@ -252,17 +252,17 @@ void menu_panel_free_8003D184(Menu_Item_Unknown *pPanel)
 
 void AssignXY_8003D1A8(PANEL *pPanel, int idx, short amount)
 {
-    pPanel->field_0_id = idx;
-    pPanel->field_2_num = amount;
-    pPanel->field_6_current = 0;
+    pPanel->id = idx;
+    pPanel->num = amount;
+    pPanel->current = 0;
 }
 
 void AssignXYFromVec_8003D1B8(PANEL *pPanel, PANEL *pPanel2)
 {
-    pPanel->field_0_id = pPanel2->field_0_id;
-    pPanel->field_2_num = pPanel2->field_2_num;
-    pPanel->field_6_current = 1;
-    pPanel->field_4_pos = 0;
+    pPanel->id = pPanel2->id;
+    pPanel->num = pPanel2->num;
+    pPanel->current = 1;
+    pPanel->pos = 0;
 }
 
 void sub_8003D1DC(Menu_Item_Unknown *pMenuItem)
@@ -273,7 +273,7 @@ void sub_8003D1DC(Menu_Item_Unknown *pMenuItem)
     array_count = pMenuItem->field_0_main.field_0_array_count;
     array_half_count = array_count / 2;
 
-    pMenuItem->field_20_array[pMenuItem->field_0_main.field_4_selected_idx].field_4_pos = 0;
+    pMenuItem->field_20_array[pMenuItem->field_0_main.field_4_selected_idx].pos = 0;
     pMenuItem->field_0_main.field_8 = array_half_count * 256 + 128;
     for (i = 1; i <= array_half_count; i++)
     {
@@ -284,7 +284,7 @@ void sub_8003D1DC(Menu_Item_Unknown *pMenuItem)
         }
 
         // TODO: pMenuItem->field_20_array[idx] did not match
-        (idx + pMenuItem->field_20_array)->field_4_pos = i * 256;
+        (idx + pMenuItem->field_20_array)->pos = i * 256;
     }
 
     array_half_count = array_count - (array_half_count + 1);
@@ -298,7 +298,7 @@ void sub_8003D1DC(Menu_Item_Unknown *pMenuItem)
         }
 
         // TODO: pMenuItem->field_20_array[idx] did not match
-        (idx + pMenuItem->field_20_array)->field_4_pos = i * 256;
+        (idx + pMenuItem->field_20_array)->pos = i * 256;
     }
 }
 
@@ -311,7 +311,7 @@ int menu_panel_8003D2BC(Menu_Item_Unknown *pMenu, int itemId)
 
     while (i >= 0)
     {
-        if (pMenu->field_20_array[i].field_0_id == itemId)
+        if (pMenu->field_20_array[i].id == itemId)
         {
             pMenu->field_0_main.field_4_selected_idx = i;
         }
@@ -341,11 +341,11 @@ void panel_move_plus(Menu_Item_Unknown *pItem, int a2)
     pIter = &pItem->field_20_array[0];
     while (count > 0)
     {
-        pIter->field_4_pos += a2;
-        if (pIter->field_4_pos >= l_8)
+        pIter->pos += a2;
+        if (pIter->pos >= l_8)
         {
-            tmp = (pIter->field_4_pos - l_8);
-            pIter->field_4_pos = pItem->field_0_main.field_C + tmp;
+            tmp = (pIter->pos - l_8);
+            pIter->pos = pItem->field_0_main.field_C + tmp;
         }
         --count;
         pIter++;
@@ -364,11 +364,11 @@ void panel_move_minus(Menu_Item_Unknown *pItem, int a2)
     pIter = &pItem->field_20_array[0];
     while (count > 0)
     {
-        pIter->field_4_pos += a2;
-        if (l_8 >= pIter->field_4_pos)
+        pIter->pos += a2;
+        if (l_8 >= pIter->pos)
         {
-            tmp = (pIter->field_4_pos - l_8);
-            pIter->field_4_pos = pItem->field_0_main.field_8 + tmp;
+            tmp = (pIter->pos - l_8);
+            pIter->pos = pItem->field_0_main.field_8 + tmp;
         }
         --count;
         pIter++;
@@ -552,7 +552,7 @@ void menu_set_panel_config_8003D6A8(Menu_Inventory *pMenuLeft, int panelIdx, voi
 {
     struct PANEL_CONF *pPanelConf;
     pPanelConf = &stru_8009E544[panelIdx];
-    pMenuLeft->field_8_panel_conf = pPanelConf;
+    pMenuLeft->panel_conf = pPanelConf;
     pPanelConf->field_18_pFnUpdate = pUpdateFn;
 }
 
@@ -574,7 +574,7 @@ void menu_navigation_8003D6CC(Menu_Inventory *pLeftRight, GV_PAD *pPad)
     PANEL_CONF        *pPanelConf;
 
     pMenuItem = pLeftRight->field_C_alloc;
-    pPanelConf = pLeftRight->field_8_panel_conf;
+    pPanelConf = pLeftRight->panel_conf;
     bVar1 = panel_do_move(pMenuItem);
     if (pPad->press & (pPanelConf->field_8 | pPanelConf->field_C))
     {
@@ -634,9 +634,9 @@ void menu_8003D7DC(MenuWork *work, u_long *ot, Menu_Inventory *pSubMenu)
     sub_8003CE78();
     pItem = pSubMenu->field_C_alloc;
     pPanel = &pItem->field_20_array[pItem->field_0_main.field_4_selected_idx];
-    pPanelConf = pSubMenu->field_8_panel_conf;
+    pPanelConf = pSubMenu->panel_conf;
 
-    pos = pPanel->field_4_pos;
+    pos = pPanel->pos;
     array_count = pItem->field_0_main.field_0_array_count;
     if (pos >= 0)
     {
@@ -666,7 +666,7 @@ void menu_8003D7DC(MenuWork *work, u_long *ot, Menu_Inventory *pSubMenu)
             idx = idx - array_count_2;
         }
         pPanel_2 = &pItem->field_20_array[idx];
-        pos_2 = pPanel_2->field_4_pos;
+        pos_2 = pPanel_2->pos;
         if (pos_2 < 0 || pos_2 > field_8)
         {
             break;
@@ -691,7 +691,7 @@ void menu_8003D7DC(MenuWork *work, u_long *ot, Menu_Inventory *pSubMenu)
             idx = idx + pItem->field_0_main.field_0_array_count;
         }
         pPanel_2 = &pItem->field_20_array[idx];
-        pos_2 = pPanel_2->field_4_pos;
+        pos_2 = pPanel_2->pos;
         if (0 < pos_2 || pos_2 < field_C)
         {
             break;
@@ -706,17 +706,17 @@ void menu_sub_menu_update_8003DA0C(MenuWork *work, u_long *ot, Menu_Inventory *p
 {
     if ((GM_GameStatus & (STATE_VOX_STREAM | GAME_FLAG_BIT_13)) != STATE_VOX_STREAM)
     {
-        pSubMenu->field_8_panel_conf->field_18_pFnUpdate(work, ot, pSubMenu->field_8_panel_conf->field_0_xOffset,
-                                                         pSubMenu->field_8_panel_conf->field_2_yOffset,
-                                                         &pSubMenu->field_0_current);
+        pSubMenu->panel_conf->field_18_pFnUpdate(work, ot, pSubMenu->panel_conf->field_0_xOffset,
+                                                         pSubMenu->panel_conf->field_2_yOffset,
+                                                         &pSubMenu->current);
     }
 }
 
 void sub_8003DA60(MenuWork *work, u_long *ot, Menu_Inventory *pLeftRight, int off1, int off2)
 {
-    pLeftRight->field_8_panel_conf->field_18_pFnUpdate(
-        work, ot, pLeftRight->field_8_panel_conf->field_0_xOffset + off1,
-        pLeftRight->field_8_panel_conf->field_2_yOffset + off2, &pLeftRight->field_0_current);
+    pLeftRight->panel_conf->field_18_pFnUpdate(
+        work, ot, pLeftRight->panel_conf->field_0_xOffset + off1,
+        pLeftRight->panel_conf->field_2_yOffset + off2, &pLeftRight->current);
 }
 
 int menu_8003DA9C(Menu_Inventory *pMenu, GV_PAD *pPad)
@@ -737,7 +737,7 @@ int menu_8003DA9C(Menu_Inventory *pMenu, GV_PAD *pPad)
         goto ret_zero;
     }
 
-    pPanelConf = pMenu->field_8_panel_conf;
+    pPanelConf = pMenu->panel_conf;
 
     if (!(pPad->status & pPanelConf->field_4_input))
     {
@@ -750,7 +750,7 @@ int menu_8003DA9C(Menu_Inventory *pMenu, GV_PAD *pPad)
 
 int sub_8003DAFC(Menu_Inventory *pLeftRight, GV_PAD *pPad)
 {
-    if (!(pPad->status & pLeftRight->field_8_panel_conf->field_4_input))
+    if (!(pPad->status & pLeftRight->panel_conf->field_4_input))
     {
         dword_800AB584 = NULL;
         return 1;
@@ -858,12 +858,12 @@ void menu_init_rpk_item_8003DDCC(PANEL_TEXTURE *pPanelTex, int imgIdx, int palId
 
     pPal = menu_rpk_get_pal_8003DD9C(palIdx);
     pImg = menu_rpk_get_img_8003DDB4(imgIdx);
-    pPanelTex->field_9_xofs = pImg->x - 2;
-    pPanelTex->field_A_yofs = pImg->y - 2;
-    pPanelTex->field_10_w = pImg->w * 4;
-    pPanelTex->field_12_h = pImg->h;
-    pPanelTex->field_0_pixels = &pImg->data[0];
-    pPanelTex->field_4_word_ptr_pixels = &pPal->data[0];
+    pPanelTex->xofs = pImg->x - 2;
+    pPanelTex->yofs = pImg->y - 2;
+    pPanelTex->w = pImg->w * 4;
+    pPanelTex->h = pImg->h;
+    pPanelTex->tex = &pImg->data[0];
+    pPanelTex->clut = &pPal->data[0];
 }
 
 void menu_inventory_right_init_items_8003DE50(void)
@@ -1075,7 +1075,7 @@ void menu_weapon_init_helper_8003E0E8(MenuWork *work, u_long *ot, int off_x, int
     int                   offset_x;
     menu_weapon_rpk_info *weaponRpkInfo;
 
-    weaponIdx = pPanel->field_0_id;
+    weaponIdx = pPanel->id;
     offset_x = off_x;
     offset_x += 4;
 
@@ -1087,36 +1087,36 @@ void menu_weapon_init_helper_8003E0E8(MenuWork *work, u_long *ot, int off_x, int
             menu_draw_nouse(work->prim, offset_x, off_y);
         }
 
-        if (pPanel->field_2_num >= 0 && pPanel->field_2_num < 10000)
+        if (pPanel->num >= 0 && pPanel->num < 10000)
         {
-            menu_number_draw_number2(work, offset_x, off_y + 11, pPanel->field_2_num,
-                                     GM_WeaponsMax[pPanel->field_0_id]);
+            menu_number_draw_number2(work, offset_x, off_y + 11, pPanel->num,
+                                     GM_WeaponsMax[pPanel->id]);
         }
 
         weaponRpkInfo = &gMenuWeaponRpkInfo_8009E57C[weaponIdxCopy];
         pTexture = menu_weapon_get_weapon_rpk_info_8003DED8(weaponIdxCopy);
 
-        if (pPanel->field_6_current == 0)
+        if (pPanel->current == 0)
         {
             menu_draw_texture_8003CEF8(pTexture);
         }
 
-        else if (pTexture->field_8_bufid < 16)
+        else if (pTexture->bufid < 16)
         {
             sub_8003CFE0(pTexture, 1);
         }
 
-        if (pTexture->field_C_uvclut != 0)
+        if (pTexture->uvclut != 0)
         {
             NEW_PRIM(pPrim, work);
 
-            LSTORE(pPanel->field_4_pos == 0 ? 0x808080 : 0x404040, &pPrim->r0);
+            LSTORE(pPanel->pos == 0 ? 0x808080 : 0x404040, &pPrim->r0);
             menu_init_sprt_8003D0D0(pPrim, pTexture, offset_x, off_y);
             setSprt(pPrim);
             addPrim(ot, pPrim);
         }
 
-        if (pPanel->field_6_current && GM_MagazineMax > 0)
+        if (pPanel->current && GM_MagazineMax > 0)
         {
             pSubCnt2 = (GM_Weapon == WP_Famas ? 3 : 0);
             menu_number_draw_magazine(work, ot, offset_x + 45, off_y + 20, GM_Magazine,
@@ -1142,7 +1142,7 @@ void menu_weapon_init_helper_8003E0E8(MenuWork *work, u_long *ot, int off_x, int
     }
 
     Menu_item_render_frame_rects_8003DBAC(work->prim, offset_x, off_y,
-                                          (pPanel->field_4_pos == 0 && pPanel->field_6_current == 0));
+                                          (pPanel->pos == 0 && pPanel->current == 0));
 }
 
 void menu_weapon_update_helper2_helper2_8003E3B0(MenuWork *work)
@@ -1154,20 +1154,20 @@ void menu_weapon_update_helper2_helper2_8003E3B0(MenuWork *work)
     pItemUnknown = work->field_1F0_menu_weapon.field_C_alloc;
     work->field_1F0_menu_weapon.field_10_state = 0;
 
-    AssignXYFromVec_8003D1B8(&work->field_1F0_menu_weapon.field_0_current,
+    AssignXYFromVec_8003D1B8(&work->field_1F0_menu_weapon.current,
                              &pItemUnknown->field_20_array[pItemUnknown->field_0_main.field_4_selected_idx]);
 
-    id = work->field_1F0_menu_weapon.field_0_current.field_0_id;
+    id = work->field_1F0_menu_weapon.current.id;
     varbuf = linkvarbuf;
 
     if (id >= 0 && !menu_weapon_isWeaponDisabled_8003DF30(id))
     {
-        GM_Weapon = work->field_1F0_menu_weapon.field_0_current.field_0_id;
+        GM_Weapon = work->field_1F0_menu_weapon.current.id;
         GM_WeaponChanged = 1;
         if (GM_Weapon >= 0)
         {
             sub_8003CFE0(
-                menu_weapon_get_weapon_rpk_info_8003DED8(work->field_1F0_menu_weapon.field_0_current.field_0_id), 1);
+                menu_weapon_get_weapon_rpk_info_8003DED8(work->field_1F0_menu_weapon.current.id), 1);
         }
         work->field_1F0_menu_weapon.field_11 = varbuf[14]; // GM_Weapon would not match...
     }
@@ -1179,7 +1179,7 @@ void menu_weapon_update_helper2_helper2_8003E3B0(MenuWork *work)
             work->field_1F0_menu_weapon.field_11 = id;
         }
         GM_Weapon = -1;
-        work->field_1F0_menu_weapon.field_0_current.field_0_id = -1;
+        work->field_1F0_menu_weapon.current.id = -1;
         GM_WeaponChanged = 1;
     }
 
@@ -1270,7 +1270,7 @@ int menu_weapon_update_helper_8003E4B8(MenuWork *work)
     sub_8003D520();
     sub_8003CE40(gMenuRightItems_800BD888, 11);
     menu_panel_8003D2BC(work->field_1F0_menu_weapon.field_C_alloc,
-                        work->field_1F0_menu_weapon.field_0_current.field_0_id);
+                        work->field_1F0_menu_weapon.current.id);
     GM_SeSet2(0, 0x3f, SE_ITEM_OPENWINDOW);
     return 1;
 }
@@ -1299,8 +1299,8 @@ void menu_weapon_update_helper2_8003E674(MenuWork *work, u_long *ot)
                 menu_sub_menu_update_8003DA0C(work, ot, &work->field_1F0_menu_weapon);
 
                 if (((anim_frame2 & 3) == 3) &&
-                    (GM_Weapon != work->field_1F0_menu_weapon.field_0_current.field_0_id) &&
-                    menu_weapon_isWeaponDisabled_8003DF30(work->field_1F0_menu_weapon.field_0_current.field_0_id) &&
+                    (GM_Weapon != work->field_1F0_menu_weapon.current.id) &&
+                    menu_weapon_isWeaponDisabled_8003DF30(work->field_1F0_menu_weapon.current.id) &&
                     (DG_UnDrawFrameCount == 0))
                 {
                     GM_SeSet2(0, 63, SE_ITEM_CURSOR);
@@ -1322,18 +1322,18 @@ void menu_weapon_update_helper2_8003E674(MenuWork *work, u_long *ot)
                 break;
             }
 
-            if (GM_Weapon != work->field_1F0_menu_weapon.field_0_current.field_0_id)
+            if (GM_Weapon != work->field_1F0_menu_weapon.current.id)
             {
                 switched_weapon = 1;
                 GM_WeaponChanged = 1;
-                printf("HERE %d\n", work->field_1F0_menu_weapon.field_0_current.field_0_id);
+                printf("HERE %d\n", work->field_1F0_menu_weapon.current.id);
 
-                if (work->field_1F0_menu_weapon.field_0_current.field_0_id != -1)
+                if (work->field_1F0_menu_weapon.current.id != -1)
                 {
-                    dword_800ABAE8 = work->field_1F0_menu_weapon.field_0_current.field_0_id;
+                    dword_800ABAE8 = work->field_1F0_menu_weapon.current.id;
                 }
 
-                work->field_1F0_menu_weapon.field_0_current.field_0_id = GM_Weapon;
+                work->field_1F0_menu_weapon.current.id = GM_Weapon;
             }
 
             if (GM_Weapon >= 0)
@@ -1344,7 +1344,7 @@ void menu_weapon_update_helper2_8003E674(MenuWork *work, u_long *ot)
                     work->field_1F0_menu_weapon.field_11 = GM_Weapon;
                 }
 
-                work->field_1F0_menu_weapon.field_0_current.field_2_num = GM_Weapons[GM_Weapon];
+                work->field_1F0_menu_weapon.current.num = GM_Weapons[GM_Weapon];
                 menu_sub_menu_update_8003DA0C(work, ot, &work->field_1F0_menu_weapon);
             }
         }
@@ -1360,13 +1360,13 @@ void menu_weapon_update_helper2_8003E674(MenuWork *work, u_long *ot)
         pAlloc = work->field_1F0_menu_weapon.field_C_alloc;
         pPanel = &pAlloc->field_20_array[pAlloc->field_0_main.field_4_selected_idx];
 
-        if ((pPanel->field_4_pos == 0) && (pPanel->field_0_id >= 0))
+        if ((pPanel->pos == 0) && (pPanel->id >= 0))
         {
             if (dword_800AB5E4 == 0)
             {
                 if (++dword_800AB5E0 == 4)
                 {
-                    menu_weapon_printDescription_8003E030(pPanel->field_0_id);
+                    menu_weapon_printDescription_8003E030(pPanel->id);
                     dword_800AB5E4 = 1;
                 }
             }
@@ -1388,7 +1388,7 @@ void menu_weapon_update_helper2_8003E674(MenuWork *work, u_long *ot)
     case 3:
         if (sub_8003D568() != 0)
         {
-            work->field_2A_state = MENU_CLOSED;
+            work->state = MENU_CLOSED;
             GV_PauseLevel &= ~GV_PAUSE_MENU;
             menu_weapon_update_helper2_helper2_8003E3B0(work);
         }
@@ -1406,9 +1406,9 @@ void menu_weapon_update_8003E990(MenuWork *work, u_long *ot)
     Menu_Inventory *pMenu;
     int             selected_id, weapon_id, xoffset;
 
-    pPad = work->field_24_pInput;
+    pPad = work->pad;
 
-    if (work->field_2A_state == MENU_CLOSED)
+    if (work->state == MENU_CLOSED)
     {
         if (GM_GameStatus & (STATE_TAKING_PHOTO | STATE_MENU_DISABLE))
         {
@@ -1421,7 +1421,7 @@ void menu_weapon_update_8003E990(MenuWork *work, u_long *ot)
             {
                 if (menu_weapon_update_helper_8003E4B8(work))
                 {
-                    work->field_2A_state = MENU_RIGHT_OPEN;
+                    work->state = MENU_RIGHT_OPEN;
                     GV_PauseLevel |= GV_PAUSE_MENU;
                     sub_8003D520();
                 }
@@ -1452,7 +1452,7 @@ void menu_weapon_update_8003E990(MenuWork *work, u_long *ot)
             }
         }
     }
-    else if (work->field_2A_state == MENU_RIGHT_OPEN)
+    else if (work->state == MENU_RIGHT_OPEN)
     {
         pMenu = &work->field_1F0_menu_weapon;
 
@@ -1470,7 +1470,7 @@ void menu_weapon_update_8003E990(MenuWork *work, u_long *ot)
             }
         }
     }
-    else if (work->field_2A_state == MENU_CODEC_OPEN)
+    else if (work->state == MENU_CODEC_OPEN)
     {
         return;
     }
@@ -1502,7 +1502,7 @@ void sub_8003EBDC(MenuWork *work)
     PANEL_TEXTURE *pPanelTex;
     int            weapon_index;
 
-    weapon_index = work->field_1F0_menu_weapon.field_0_current.field_0_id;
+    weapon_index = work->field_1F0_menu_weapon.current.id;
     if (weapon_index != -1 || (weapon_index = work->field_1F0_menu_weapon.field_11) != -1)
     {
         pPanelTex = menu_weapon_get_weapon_rpk_info_8003DED8(weapon_index);
@@ -1512,14 +1512,14 @@ void sub_8003EBDC(MenuWork *work)
 
 void menu_weapon_init_8003EC2C(MenuWork *work)
 {
-    work->field_2C_modules[MENU_WEAPON] = menu_weapon_update_8003E990;
-    work->field_1F0_menu_weapon.field_0_current.field_0_id = -1;
+    work->modules[MENU_WEAPON] = menu_weapon_update_8003E990;
+    work->field_1F0_menu_weapon.current.id = -1;
     work->field_1F0_menu_weapon.field_10_state = 0;
     work->field_1F0_menu_weapon.field_12_flashingAnimationFrame = 0;
-    work->field_1F0_menu_weapon.field_0_current.field_4_pos = 0;
-    work->field_1F0_menu_weapon.field_0_current.field_6_current = 1;
+    work->field_1F0_menu_weapon.current.pos = 0;
+    work->field_1F0_menu_weapon.current.current = 1;
     work->field_1F0_menu_weapon.field_11 = -1;
-    work->field_28_flags |= 2;
+    work->flag |= 2;
     dword_800ABAE8 = 0;
     menu_set_panel_config_8003D6A8(&work->field_1F0_menu_weapon, 1, menu_weapon_init_helper_8003E0E8);
     menu_inventory_right_init_items_8003DE50();
@@ -1528,7 +1528,7 @@ void menu_weapon_init_8003EC2C(MenuWork *work)
 
 void menu_weapon_kill_8003ECAC(MenuWork *work)
 {
-    work->field_28_flags &= ~0x2;
+    work->flag &= ~0x2;
 }
 
 void MENU_ResetWeaponPos(void)

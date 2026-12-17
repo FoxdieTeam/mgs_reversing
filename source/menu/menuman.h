@@ -9,10 +9,7 @@
 #include "face.h"
 #include "memcard/memcard.h"
 
-#define UNTAG_PTR(Type, Ptr) (Type *)((unsigned int)Ptr & 0x7FFFFFFF)
-
-typedef struct
-{
+typedef struct {
     const char *field_0_weapon_name;
     int         field_4_rpk_idx;
 } menu_weapon_rpk_info;
@@ -73,17 +70,16 @@ typedef struct menu_chara_struct
     menu_chara_struct_sub field_3C[2];
 } menu_chara_struct;
 
-typedef struct PANEL_TEXTURE
-{
-    u_long       *field_0_pixels;
-    u_long       *field_4_word_ptr_pixels;
-    signed char   field_8_bufid;
-    signed char   field_9_xofs;
-    signed char   field_A_yofs;
-    char          field_B_pad;
-    unsigned long field_C_uvclut;
-    short         field_10_w;
-    short         field_12_h;
+typedef struct PANEL_TEXTURE {
+    u_long       *tex;
+    u_long       *clut;
+    signed char   bufid;
+    signed char   xofs;
+    signed char   yofs;
+    char          pad;
+    unsigned long uvclut;
+    short         w;
+    short         h;
 } PANEL_TEXTURE;
 
 typedef struct menu_0x14
@@ -161,24 +157,21 @@ typedef struct Menu_Item_Unknown_Main
     TMenuItemUnknownFn field_1C_fn;
 } Menu_Item_Unknown_Main;
 
-typedef struct PANEL
-{
-    short field_0_id;
-    short field_2_num;
-    short field_4_pos;
-    short field_6_current;
+typedef struct PANEL {
+    short id;
+    short num;
+    short pos;
+    short current;
 } PANEL;
 
-typedef struct Menu_Item_Unknown
-{
-    Menu_Item_Unknown_Main       field_0_main;
+typedef struct Menu_Item_Unknown {
+    Menu_Item_Unknown_Main field_0_main;
     PANEL field_20_array[0];
 } Menu_Item_Unknown;
 
-typedef struct Menu_Inventory
-{
-    PANEL              field_0_current;
-    PANEL_CONF        *field_8_panel_conf;
+typedef struct Menu_Inventory {
+    PANEL              current;
+    PANEL_CONF        *panel_conf;
     Menu_Item_Unknown *field_C_alloc;
     char               field_10_state;
     signed char        field_11; // item_idx ?
@@ -188,34 +181,26 @@ typedef struct Menu_Inventory
 
 typedef struct
 {
-    DR_ENV  dr_env[ 2 ]; // 0x00
-    RECT    clip_rect; // 0x80
-    DR_ENV  org_env[ 2 ]; // 0x88
-    // Radar X offset from default X position (not from top of screen).
-    short   pos_x; // 0x108
-    // Radar Y offset from default Y position (not from left of screen).
-    short   pos_y; // 0x10A
-    // Health bar display countdown from 0x96 to 0x0, handled by 8003F530():
-    // - 0x8003f784: resets the countdown to 0x96;
-    // - 0x8003f7a0: decrements the value.
-    char    display_flag; // 0x10C
-    char    prev_mode; // 0x10D
-    short   counter; // 0x10E
+    DR_ENV dr_env[2];
+    RECT   clip_rect;
+    DR_ENV org_env[2];
+    short  pos_x; 
+    short  pos_y; 
+    char   display_flag; 
+    char   prev_mode; 
+    short  counter; 
 } RADAR_T;
 
-typedef void (*TMenuUpdateFn)(struct _MenuWork *, u_long *); // todo
-typedef void (*ButtonStates)(void); // todo
+typedef void ( *MENUFUNC )( struct _MenuWork *, u_long * );
 
-typedef struct MenuPrim
-{
+typedef struct MenuPrim {
     u_char *next;
     u_long *ot;
     u_char *end;
     u_char *buf[2];
 } MenuPrim;
 
-typedef struct RPK_ITEM
-{
+typedef struct RPK_ITEM {
     char   x, y, w, h;
     u_long data[0];
 } RPK_ITEM;
@@ -261,50 +246,42 @@ typedef struct MenuMan_MenuBars
 
 typedef void (*TInitKillFn)(struct _MenuWork *);
 
-enum
-{
+enum {
     MENUFLAGS_CAN_OPEN_RIGHT_MENU = 0x2,
     MENUFLAGS_CAN_OPEN_LEFT_MENU = 0x4,
     MENUFLAGS_CAN_SEE_RADAR = 0x8,
     MENUFLAGS_CAN_OPEN_CODEC = 0x10
 };
 
-enum // MenuWork->field_2C_modules
-{
-    MENU_LIFE = 0,       // Life bars
-    MENU_WEAPON = 1,     // Weapons inventory
-    MENU_ITEM = 2,       // Items inventory
-    MENU_RADAR = 3,      // Radar
-    MENU_RADIO = 4,      // Codec
-    MENU_CARD = 5,       // Memcard ?
-    MENU_JIMAKU = 6,     // Subtitle
-    MENU_VIEWER = 7,     // Photo viewer
+enum {
+    MENU_LIFE = 0,
+    MENU_WEAPON,     
+    MENU_ITEM,       
+    MENU_RADAR,      
+    MENU_RADIO,      
+    MENU_CARD,   /* memory card */
+    MENU_JIMAKU, /* subtitle */
+    MENU_VIEWER, /* debug */
+    MENU_MODULE_MAX
 };
-#define MENU_MODULE_MAX 8
 
-typedef unsigned char MenuFlags;
-
-enum MenuState
-{
+enum MenuState {
     MENU_CLOSED = 0,
     MENU_RIGHT_OPEN = 1,
     MENU_LEFT_OPEN = 2,
     MENU_CODEC_OPEN = 4
 };
 
-typedef struct _MenuWork
-{
-    GV_ACT                 actor;
-    MenuPrim              *prim;
-    GV_PAD                *field_24_pInput; // Points to 0x800b05e0, ie gPad1_800B05C0[2].
-    MenuFlags              field_28_flags;
-    char                   field_29;
-    // Bit 0: browsing right menu.
-    // Bit 1: browsing left menu.
-    // Bit 2: using Codec.
-    unsigned char          field_2A_state;
-    char                   field_2B;
-    TMenuUpdateFn          field_2C_modules[ MENU_MODULE_MAX ];
+typedef struct _MenuWork {
+    GV_ACT    actor;
+    MenuPrim *prim;
+    GV_PAD   *pad;
+    u_char    flag;
+    u_char    unused;
+    u_char    state;
+    char      field_2B;
+    MENUFUNC  modules[ MENU_MODULE_MAX ];
+
 //    int                    field_48;
     DR_ENV                 field_4C_drawEnv[ 2 ];
     RADAR_T                radar;
@@ -577,13 +554,11 @@ void MENU_SetRadioOverCall(int contactFrequency, int radioTableCode);
 int MENU_GetRadioCode(int param_1);
 
 /* datasave.c */
-void move_coord(int *arr, int len);
 int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pPad);
-void init_file_mode(DATA_INFO *pSaveMode, int param_2);
-void menu_radio_init_save_mode(int param_1, int param_2);
-void menu_radio_update_helper4_8004D2D0(int param_1);
-void menu_radio_8004D2FC(DATA_INFO *pSaveMode);
-int menu_radio_8004D334(GV_PAD *pPad);
+void menu_cardman_save_file(int param_1, int param_2);
+void menu_cardman_load_file(int param_1);
+void menu_cardman_save_image(DATA_INFO *info);
+int menu_radio_8004D334(GV_PAD *pad);
 void menu_radio_8004D35C(void);
 
 /* radiomem.c */

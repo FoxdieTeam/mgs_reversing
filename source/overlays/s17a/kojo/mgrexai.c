@@ -28,7 +28,7 @@ void s17a_800E4A58( LPMGREXACT work, SVECTOR *pos );
 int  s17a_800E4B0C( int now, int dest, int step );
 int  MGRexOnlineHazardCheck( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_flag, int seg_flag );
 int  s17a_800DE900( SVECTOR *base, VECTOR *vec, SVECTOR *out, int len );
-void s01a_800E2364( MATRIX *mat, SVECTOR *in, VECTOR *out );
+void ApplyInverseMatrix( MATRIX *mat, SVECTOR *in, VECTOR *out );
 
 /*---------------------------------------------------------------------------*/
 void s17a_800E3BA8( LPMGREXACT work, int action )
@@ -132,7 +132,7 @@ void s17a_800E3C7C( LPMGREXACT work )
         int pitch0;
         int dist0;
 
-        s01a_800E2364( &mat, &GM_PlayerControl->mov, &vec );
+        ApplyInverseMatrix( &mat, &GM_PlayerControl->mov, &vec );
 
         vec.vx >>= 2;
         vec.vy >>= 2;
@@ -495,7 +495,7 @@ static void SetSearchDirection( LPMGREXACT work )
     ymat.t[ 1 ] = work->body[ 0 ].objs->objs[ 1 ].world.t[ 1 ];
     ymat.t[ 2 ] = work->body[ 0 ].objs->objs[ 1 ].world.t[ 2 ];
 
-    s01a_800E2364( &ymat, &work->field_1A2C, &vec );
+    ApplyInverseMatrix( &ymat, &work->field_1A2C, &vec );
 
     Square0( &vec, &sq );
 

@@ -227,7 +227,7 @@ void menu_life_update_helper2_8003F30C(MenuPrim *prim, MenuMan_MenuBars *pBars)
     if (gTakeDamageCounter_800AB5FC > 0)
     {
         --gTakeDamageCounter_800AB5FC;
-        pBar = UNTAG_PTR(MENU_BAR_CONF, pBar); // pointer flag to make it render in red
+        pBar = (void *)( (u_int)pBar & ~0x80000000 ); // pointer flag to make it render in red
     }
 
     menu_draw_bar(prim,
@@ -311,7 +311,7 @@ void menu_life_update_8003F530(MenuWork *work, u_long *ot)
 
     updated = menu_life_update_helper_8003ECCC(&work->field_204_bars);
     pBars = &work->field_204_bars;
-    state = work->field_2A_state;
+    state = work->state;
 
     // if the oxygen is not full
     if (GM_O2 < 1024)
@@ -424,9 +424,9 @@ void menu_life_init_8003F7E0(MenuWork *work)
 {
     MenuMan_MenuBars *pBar;
 
-    work->field_2C_modules[MENU_LIFE] = menu_life_update_8003F530;
+    work->modules[MENU_LIFE] = menu_life_update_8003F530;
     // Set initialized flag
-    work->field_28_flags |= 1;
+    work->flag |= 1;
 
     pBar = &work->field_204_bars;
     pBar->field_6_snake_hp = GM_Vitality;
@@ -447,7 +447,7 @@ void menu_life_init_8003F7E0(MenuWork *work)
 void menu_life_kill_8003F838(MenuWork *work)
 {
     // Clear the initialized flag
-    work->field_28_flags &= ~1u;
+    work->flag &= ~1u;
 }
 
 // possible file split

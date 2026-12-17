@@ -82,7 +82,7 @@ const SVECTOR SearchliCenter_800E46D8 = {0, 0, 3000, 0};
 
 void COM_CallBikkuriSe(SVECTOR *, int);
 void s01a_object_800D9424(CONTROL *, int);
-void s01a_800E2364(MATRIX *, SVECTOR *, VECTOR *);
+void ApplyInverseMatrix(MATRIX *, SVECTOR *, VECTOR *);
 void s01a_lit_mdl_800E2D3C(GV_ACT *, int angle);
 
 void s01a_searchli_800D7320(DG_PRIM *prim, DG_TEX *tex, int r, int g, int b)
@@ -700,7 +700,7 @@ void Searchli_800D80BC(Work *work)
     sp18 = GM_PlayerPosition;
     sp18.vy = GM_PlayerBody->objs->objs[6].world.t[1];
 
-    s01a_800E2364(&work->lit_mtx, &sp18, &sp20);
+    ApplyInverseMatrix(&work->lit_mtx, &sp18, &sp20);
 
     sp20.vx >>= 2;
     sp20.vy >>= 2;
@@ -782,7 +782,7 @@ void SearchlightAct_800D86F0(Work *work)
         pos.vz = GM_PlayerPosition.vz;
         pos.vy = work->height;
 
-        s01a_800E2364(&work->lit_mtx, &pos, &sp18);
+        ApplyInverseMatrix(&work->lit_mtx, &pos, &sp18);
 
         sp18.vx >>= 2;
         sp18.vy >>= 2;

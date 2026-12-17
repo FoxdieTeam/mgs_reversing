@@ -18,7 +18,7 @@ SVECTOR    s17a_800C5374 = { 1000, 1500, 1000 };
 extern int        s17a_800E5E30;
 
 extern void *NewWindCircle(MATRIX *world, int arg1);
-extern void s01a_800E2364(MATRIX *mat, SVECTOR *in, VECTOR *out);
+extern void ApplyInverseMatrix(MATRIX *mat, SVECTOR *in, VECTOR *out);
 
 typedef struct _HMissileSmoke
 {
@@ -157,7 +157,7 @@ static void Act(Work *work)
         scr->mat.t[1] >>= 2;
         scr->mat.t[2] >>= 2;
 
-        s01a_800E2364(&scr->mat, &work->target_pos, &scr->vec);
+        ApplyInverseMatrix(&scr->mat, &work->target_pos, &scr->vec);
         Square0(&scr->vec, &scr->sq);
         dist = SquareRoot0(scr->sq.vx + scr->sq.vz);
 

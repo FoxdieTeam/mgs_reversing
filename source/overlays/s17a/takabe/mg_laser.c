@@ -86,7 +86,7 @@ SVECTOR s17a_800C5428 = { 0, -500, 1800 };
 
 extern int            s17a_800E5E30;
 
-extern int            s01a_800E1FCC( SVECTOR *in0, VECTOR *in1, SVECTOR *out, int len );
+extern int            ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len );
 
 void s17a_800E28A4( Work *work, SVECTOR *sv );
 void s17a_800E2AF8( MATRIX *root, MATRIX *out );
@@ -247,7 +247,7 @@ static void Act( Work *work )
         vec.vy = ( vec.vy << 1 ) + pos.vy;
         vec.vz = ( vec.vz << 1 ) + pos.vz;
 
-        len = s01a_800E1FCC( &pos, &vec, &hit, 0x7530 );
+        len = ClampVector( &pos, &vec, &hit, 0x7530 );
 
         n = len / 20000 + 1;
 
