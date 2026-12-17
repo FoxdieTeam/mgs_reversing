@@ -5471,7 +5471,7 @@ int SECTION(".bss") rank_dword_800E188C;
 int SECTION(".bss") rank_dword_800E1890;
 int SECTION(".bss") rank_dword_800E1894;
 int SECTION(".bss") rank_dword_800E1898;
-int SECTION(".bss") rank_dword_800E189C;
+int SECTION(".bss") pocket_objbuf;
 int SECTION(".bss") rank_dword_800E18A0;
 int SECTION(".bss") rank_dword_800E18A4;
 int SECTION(".bss") rank_dword_800E18A8;

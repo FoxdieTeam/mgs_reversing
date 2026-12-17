@@ -62,11 +62,11 @@ static void Act(MenuWork *work)
 {
     u_long *pOtStart;
     int     idx_as_flag;
-    int     field_28_flags;
+    int     flag;
     int     i;
 
     pOtStart = (&menu_prim)->ot;
-    work->field_24_pInput = &GM_CurrentPadData[2];
+    work->pad = &GM_CurrentPadData[2];
     menu_jimaku_act(work, pOtStart);
     if ( ( !(GV_PauseLevel & GV_PAUSE_PAUSE) && (GM_LoadComplete > 0) ) &&
          ( !GM_LoadRequest ) )
@@ -74,12 +74,12 @@ static void Act(MenuWork *work)
         idx_as_flag = 1;
         if (GM_GameStatus >= 0)
         {
-            field_28_flags = work->field_28_flags;
+            flag = work->flag;
             for (i = 0; i < MENU_MODULE_MAX; i++)
             {
-                if ((field_28_flags & idx_as_flag) != 0)
+                if ((flag & idx_as_flag) != 0)
                 {
-                    work->field_2C_modules[i](work, pOtStart);
+                    work->modules[i](work, pOtStart);
                 }
                 idx_as_flag *= 2;
             }
@@ -108,9 +108,9 @@ static void InitWork(MenuWork *work)
     TInitKillFn *pIter;
     DRAWENV      drawEnv;
 
-    work->field_2A_state = MENU_CLOSED;
-    work->field_29 = 0;
-    work->field_28_flags = 0;
+    work->state = MENU_CLOSED;
+    work->unused = 0;
+    work->flag = 0;
 
     work->prim = &menu_prim;
 

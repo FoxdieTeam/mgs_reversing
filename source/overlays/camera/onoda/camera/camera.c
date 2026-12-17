@@ -79,7 +79,7 @@ typedef struct _Work {
     char    *field_49E4;
 } Work;
 
-extern char *MGS_MemoryCardName; /* in main.c */
+extern char *MGS_MemoryCardName; /* in mgs.c */
 
 /*---------------------------------------------------------------------------*/
 
@@ -99,7 +99,7 @@ MEMCARD     *SECTION(".bss") memcards[2];
 SELECT_INFO *SECTION(".bss") file_select_info;
 SELECT_INFO *SECTION(".bss") card_select_info;
 SELECT_INFO *SECTION(".bss") confirm_select_info;
-RadioFileModeStru_800ABB7C *SECTION(".bss") camera_dword_800D075C;
+MENU_OBJBUF *SECTION(".bss") jpeg_objbuf;
 char        *SECTION(".bss") camera_dword_800D0760;
 int          SECTION(".bss") load_task_state;
 int          SECTION(".bss") camera_dword_800D0768;
@@ -1281,110 +1281,109 @@ void StartLoadTask(int arg0)
     mts_start_task(MTSID_MEMORY_CARD, camera_800C4D70, task_stack + 2048, 2048);
 }
 
-void move_coord_800C5388(int *arr, int len)
+static void move_coord( int *coord, int num )
 {
     int i;
 
-    for (i = 0; i < len; i++, arr += 2)
+    for ( i = 0; i < num; i++, coord += 2 )
     {
-        arr[0] += arr[1];
+        coord[ 0 ] += coord[ 1 ];
     }
 }
 
-// Copy of menu_radio_do_file_mode_helper2_helper_8004A4C4
-void camera_800C53B8(MenuPrim *prim, RadioFileModeStruElem *pElem)
+void jpeg_do_obj_moji( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    TextConfig         textConfig;
+    TextConfig config;
+    MOJI_OBJ *moji;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    moji = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord_800C5388(&pUnk->field_8, 2);
-        pUnk->field_18 = 0x3d482e;
+        move_coord( &moji->x, 2 );
+        moji->color = 0x3d482e;
     }
-    textConfig.xpos = pUnk->field_8 >> 16;
-    textConfig.ypos = pUnk->field_10 >> 16; // pUnk->field_10 / 65536 wouldn't match
-    textConfig.flags = 0x12;
-    textConfig.color = pUnk->field_18 | 0x66000000;
 
-    _menu_number_draw_string2(prim, &textConfig, (char *)pUnk->field_4); // TODO: Fix cast
+    config.xpos = moji->x >> 16;
+    config.ypos = moji->y >> 16;
+    config.flags = 0x12;
+    config.color = moji->color | 0x66000000;
+
+    _menu_number_draw_string2( prim, &config, moji->message );
 }
 
-// Copy of menu_radio_do_file_mode_helper4_helper_8004A54C
-void camera_800C5440(MenuPrim *prim, RadioFileModeStruElem *pElem)
+void jpeg_do_obj_line( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    LINE_F2           *pPrim;
-    RadioFileModeUnk1 *pUnk;
+    LINE_OBJ *line;
+    LINE_F2 *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    line = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord_800C5388(&pUnk->field_4, 4);
+        move_coord( &line->x0, 4 );
     }
 
-    if (pUnk->field_4 != pUnk->field_14 || pUnk->field_C != pUnk->field_1C)
+    if ( line->x0 != line->x1 || line->y0 != line->y1 )
     {
-        _NEW_PRIM(pPrim, prim);
-
-        LSTORE(pUnk->field_24, &pPrim->r0);
-        pPrim->x0 = pUnk->field_4 >> 16;
-        pPrim->y0 = pUnk->field_C >> 16;
-        pPrim->x1 = pUnk->field_14 >> 16;
-        pPrim->y1 = pUnk->field_1C >> 16; // pUnk->field_1C / 65536 wouldn't match
-        setLineF2(pPrim);
-        addPrim(prim->ot, pPrim);
+        _NEW_PRIM( pack, prim );
+        LSTORE( line->color, &pack->r0 );
+        pack->x0 = line->x0 >> 16;
+        pack->y0 = line->y0 >> 16;
+        pack->x1 = line->x1 >> 16;
+        pack->y1 = line->y1 >> 16;
+        setLineF2( pack );
+        addPrim( prim->ot, pack );
     }
 }
 
-// duplicate of sub_8004A648
-void camera_800C553C(MenuPrim *prim, RadioFileModeStruElem *pElem)
+void jpeg_do_cursor( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
-    int                x, y, w, h;
-    TILE              *pTile;
+    CURSOR_OBJ *cursor;
+    int x, y, w, h;
+    TILE *pack;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    cursor = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord_800C5388(&pUnk->field_4, 4);
+        move_coord( &cursor->x, 4 );
     }
-    x = (pUnk->field_4 >> 16);
-    y = (pUnk->field_C >> 16);
-    w = pUnk->field_14 >> 16;
-    h = pUnk->field_1C >> 16;
+
+    x = cursor->x >> 16;
+    y = cursor->y >> 16;
+    w = cursor->w >> 16;
+    h = cursor->h >> 16;
+
     x -= w / 2;
     y -= h / 2;
 
-    _NEW_PRIM(pTile, prim);
+    _NEW_PRIM( pack, prim );
+    LSTORE( 0x72A452, &pack->r0 );
+    setTile( pack );
+    setXY0( pack, x, y );
+    setWH( pack, w, h );
+    setSemiTrans( pack, 0 );
+    addPrim( prim->ot, pack );
 
-    LSTORE(0x72A452, &pTile->r0);
-    setTile(pTile);
-    pTile->x0 = x;
-    pTile->y0 = y;
-    pTile->w = w;
-    pTile->h = h;
-    setSemiTrans(pTile, 0);
-    addPrim(prim->ot, pTile);
-
-    radio_draw_face_frame(prim, x, y, w, h);
-    radio_draw_face_frame(prim, x, y, w, h);
+    radio_draw_face_frame( prim, x, y, w, h );
+    radio_draw_face_frame( prim, x, y, w, h );
 }
 
-// duplicate of menu_radio_do_file_mode_helper3_helper_8004A790
-void camera_800C5684(MenuPrim *prim, RadioFileModeStruElem *pElem)
+void jpeg_do_obj_menu( MenuPrim *prim, MENU_OBJENT *obj )
 {
-    RadioFileModeUnk1 *pUnk;
+    MENU_OBJ *menu;
 
-    pUnk = pElem->field_C_unk1;
-    if (pElem->field_0 == 1)
+    menu = obj->data;
+
+    if ( obj->state == 1 )
     {
-        move_coord_800C5388(&pUnk->field_4, 2);
+        move_coord( &menu->x, 2 );
     }
 
-    *(short *)pUnk->field_14 = pUnk->field_4 >> 16; // TODO: Fix type of field_14
-    *(short *)(pUnk->field_14 + 2) = pUnk->field_C >> 16; // pUnk->field_C / 65536 wouldn't match
-    camera_800C714C(prim, (SELECT_INFO *)pUnk->field_14);
+    menu->info->xofs = menu->x >> 16;
+    menu->info->yofs = menu->y >> 16;
+    camera_800C714C( prim, menu->info );
 }
 
 char *camera_dword_800C3888[] = {
@@ -1395,203 +1394,197 @@ char *camera_dword_800C3888[] = {
     "ERROR",
 };
 
-// duplicate of init_file_mode_helper2_8004A800
-// but with GV_AllocMemory(GV_NORMAL_MEMORY, ...)
-// instead of GV_AllocMemory(0, ...)
-void camera_800C56F4()
+void jpeg_init_objects( void )
 {
     int i;
 
-    camera_dword_800D075C = GV_AllocMemory(GV_NORMAL_MEMORY, sizeof(RadioFileModeStru_800ABB7C));
-    if (camera_dword_800D075C == NULL)
+    jpeg_objbuf = GV_AllocMemory( GV_NORMAL_MEMORY, sizeof(MENU_OBJBUF) );
+    if ( jpeg_objbuf == NULL )
     {
-        printf("NO MEMORY FOR OBJ\n");
+        printf( "NO MEMORY FOR OBJ\n" );
     }
 
-    for (i = 0; i < 12; i++)
+    for ( i = 0; i < 12; i++ )
     {
-        camera_dword_800D075C->field_0_array[i].field_0 = 0;
+        jpeg_objbuf->obj[ i ].state = 0;
     }
 }
 
-void camera_800C5750(void)
+void jpeg_close_objects( void )
 {
-    GV_FreeMemory(GV_NORMAL_MEMORY, camera_dword_800D075C);
+    GV_FreeMemory( GV_NORMAL_MEMORY, jpeg_objbuf );
 }
 
-void camera_800C5778(int idx, int param_2, int param_3, int divisor, int idx2)
+void jpeg_set_moji_obj( int index, int x, int y, int time, int message )
 {
-    RadioFileModeUnk2     *pUnk;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    MOJI_OBJ *moji;
 
-    pUnk = &camera_dword_800D075C->field_c0_array[idx];
-    pElem = &camera_dword_800D075C->field_0_array[idx];
+    obj = &jpeg_objbuf->obj[ index ];
+    moji = &jpeg_objbuf->moji[ index ];
 
-    pUnk->field_4 = camera_dword_800C3888[idx2];
+    moji->message = camera_dword_800C3888[ message ];
 
-    pElem->field_8_pFn = camera_800C53B8;
-    pElem->field_C_unk1 = (RadioFileModeUnk1 *)pUnk;
+    obj->func = jpeg_do_obj_moji;
+    obj->data = moji;
 
-    if (idx2 < 0)
+    if ( message < 0 )
     {
-        pElem->field_0 = 0;
+        obj->state = 0;
         return;
     }
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_8 = param_2 * 65536;
-        pUnk->field_10 = param_3 * 65536;
-        pElem->field_0 = 2;
+        moji->x = x << 16;
+        moji->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_C = (param_2 * 65536 - pUnk->field_8) / divisor;
-        pUnk->field_14 = (param_3 * 65536 - pUnk->field_10) / divisor;
-        pElem->field_0 = 1;
+        moji->dx = ( ( x << 16 ) - moji->x ) / time;
+        moji->dy = ( ( y << 16 ) - moji->y ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_18 = 0x748956;
-    pElem->field_4 = divisor;
+    moji->color = 0x748956;
+    obj->time = time;
 }
 
-void camera_800C5898(int idx, int param_2, int param_3, int divisor, SELECT_INFO *field_14)
+void jpeg_set_menu_obj( int index, int x, int y, int time, SELECT_INFO *info )
 {
-    RadioFileModeUnk1     *pUnk;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    MENU_OBJ *menu;
 
-    pElem = &camera_dword_800D075C->field_0_array[idx];
-    pUnk = &camera_dword_800D075C->field_220_unk1;
+    obj = &jpeg_objbuf->obj[ index ];
+    menu = &jpeg_objbuf->menu;
 
-    pElem->field_8_pFn = camera_800C5684;
-    pElem->field_C_unk1 = pUnk;
+    obj->func = jpeg_do_obj_menu;
+    obj->data = menu;
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_2 * 65536;
-        pUnk->field_C = param_3 * 65536;
-        pElem->field_0 = 2;
+        menu->x = x << 16;
+        menu->y = y << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_2 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_3 * 65536 - pUnk->field_C) / divisor;
-        pElem->field_0 = 1;
+        menu->dx = ( ( x << 16 ) - menu->x ) / time;
+        menu->dy = ( ( y << 16 ) - menu->y ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_14 = (int)field_14;
-    pElem->field_4 = divisor;
+    menu->info = info;
+    obj->time = time;
 }
 
-void camera_800C5970(int idx, int param_2, int param_3, int param_4, int param_5, int divisor) // duplicate of menu_radio_do_file_mode_helper4_8004AA68
+void jpeg_set_line_obj( int index, int x0, int y0, int x1, int y1, int time )
 {
-    RadioFileModeUnk1     *pUnk;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    LINE_OBJ *line;
 
-    pElem = &camera_dword_800D075C->field_0_array[idx];
+    obj = &jpeg_objbuf->obj[ index ];
+    line = &jpeg_objbuf->line[ index - 5 ];
 
-    // callers to this function use idx in range 5..8
-    pUnk = &camera_dword_800D075C->field_130_array[idx - 5]; // TODO: really -5?
+    obj->func = jpeg_do_obj_line;
+    obj->data = line;
 
-    pElem->field_8_pFn = camera_800C5440;
-    pElem->field_C_unk1 = pUnk;
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_2 * 65536;
-        pUnk->field_C = param_3 * 65536;
-        pUnk->field_14 = param_4 * 65536;
-        pUnk->field_1C = param_5 * 65536;
-        pElem->field_0 = 2;
+        line->x0 = x0 << 16;
+        line->y0 = y0 << 16;
+        line->x1 = x1 << 16;
+        line->y1 = y1 << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_2 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_3 * 65536 - pUnk->field_C) / divisor;
-        pUnk->field_18 = (param_4 * 65536 - pUnk->field_14) / divisor;
-        pUnk->field_20 = (param_5 * 65536 - pUnk->field_1C) / divisor;
-        pElem->field_0 = 1;
+        line->dx0 = ( ( x0 << 16 ) - line->x0 ) / time;
+        line->dy0 = ( ( y0 << 16 ) - line->y0 ) / time;
+        line->dx1 = ( ( x1 << 16 ) - line->x1 ) / time;
+        line->dy1 = ( ( y1 << 16 ) - line->y1 ) / time;
+        obj->state = 1;
     }
 
-    pUnk->field_24 = 0x3d482e;
-    pElem->field_4 = divisor;
+    line->color = 0x3d482e;
+    obj->time = time;
 }
 
-void camera_800C5AE8(int index)
+void jpeg_set_obj_off( int index )
 {
-    camera_dword_800D075C->field_0_array[index].field_0 = 0;
+    jpeg_objbuf->obj[ index ].state = 0;
 }
 
-void camera_800C5B00(int param_1, int param_2, int param_3, int param_4, int divisor)
+void jpeg_set_cursor( int x, int y, int w, int h, int time )
 {
-    RadioFileModeStruElem *pElem;
-    RadioFileModeUnk1     *pUnk;
+    MENU_OBJENT *obj;
+    CURSOR_OBJ *cursor;
 
-    pElem = &camera_dword_800D075C->field_0_array[11];
-    pUnk = (RadioFileModeUnk1 *)&camera_dword_800D075C->field_220_unk1.field_18;
+    obj = &jpeg_objbuf->obj[ 11 ];
+    cursor = &jpeg_objbuf->cursor;
 
-    pElem->field_8_pFn = camera_800C553C;
-    pElem->field_C_unk1 = pUnk;
+    obj->func = jpeg_do_cursor;
+    obj->data = cursor;
 
-    if (divisor <= 0)
+    if ( time <= 0 )
     {
-        pUnk->field_4 = param_1 * 65536;
-        pUnk->field_C = param_2 * 65536;
-        pUnk->field_14 = param_3 * 65536;
-        pUnk->field_1C = param_4 * 65536;
-        pElem->field_0 = 2;
+        cursor->x = x << 16;
+        cursor->y = y << 16;
+        cursor->w = w << 16;
+        cursor->h = h << 16;
+        obj->state = 2;
     }
     else
     {
-        pUnk->field_8 = (param_1 * 65536 - pUnk->field_4) / divisor;
-        pUnk->field_10 = (param_2 * 65536 - pUnk->field_C) / divisor;
-        pUnk->field_18 = (param_3 * 65536 - pUnk->field_14) / divisor;
-        pUnk->field_20 = (param_4 * 65536 - pUnk->field_1C) / divisor;
-        pElem->field_0 = 1;
+        cursor->dx = ( ( x << 16 ) - cursor->x ) / time;
+        cursor->dy = ( ( y << 16 ) - cursor->y ) / time;
+        cursor->dw = ( ( w << 16 ) - cursor->w ) / time;
+        cursor->dh = ( ( h << 16 ) - cursor->h ) / time;
+        obj->state = 1;
     }
 
-    pElem->field_4 = divisor;
+    obj->time = time;
 }
 
-void camera_800C5C54(MenuPrim *prim) // duplicate of menu_radio_do_file_mode_helper6_8004AD40
+void jpeg_do_objects( MenuPrim *prim )
 {
-    int                    i;
-    RadioFileModeStruElem *pElem;
+    MENU_OBJENT *obj;
+    int i;
 
-    pElem = camera_dword_800D075C->field_0_array;
-    for (i = 0; i < 12; i++, pElem++)
+    obj = jpeg_objbuf->obj;
+
+    for ( i = 0; i < 12; i++, obj++ )
     {
-        if (pElem->field_0 != 0)
+        if ( obj->state != 0 )
         {
-            if (pElem->field_4 < 0)
+            if ( obj->time < 0 )
             {
-                pElem->field_4++;
+                obj->time++;
             }
             else
             {
-                pElem->field_8_pFn(prim, pElem);
-                if (pElem->field_0 == 1 && --pElem->field_4 == 0)
+                obj->func( prim, obj );
+
+                if ( obj->state == 1 && --obj->time == 0 )
                 {
-                    pElem->field_0 = 2;
+                    obj->state = 2;
                 }
             }
         }
     }
 }
 
-void camera_800C5D2C(SPRT *sprt) // duplicate of menu/datasave.c: set_sprt_default
+void jpeg_set_sprt_default( SPRT *sprt )
 {
-    LSTORE(0x80808080, &sprt->r0);
-    setSprt(sprt);
-    setClut(sprt, 960, 510);
+    LSTORE( 0x80808080, &sprt->r0 );
+    setSprt( sprt );
+    setClut( sprt, 960, 510 );
 }
 
 RECT font_rect = {960, 260, 63, 76};
 
-// duplicate of init_radio_message_board_80040F74
-// but with GV_AllocMemory(GV_NORMAL_MEMORY, ...)
-// instead of GV_AllocMemory(0, ...)
-// and with one font_set_color missing
-void camera_800C5D54(MenuWork *work)
+void jpeg_init_radio_message_board( MenuWork *work )
 {
     KCB  local_kcb;
     KCB *allocated_kcb;
@@ -1621,8 +1614,7 @@ void camera_800C5D54(MenuWork *work)
     }
 }
 
-// duplicate of drawCaption_8004AE3C
-void drawCaption_800C5EB4(MenuWork *work, char *caption)
+void jpeg_draw_string( MenuWork *work, char *caption )
 {
     int  height;
     KCB *kcb;
@@ -1638,7 +1630,7 @@ void drawCaption_800C5EB4(MenuWork *work, char *caption)
     font_update(kcb);
 }
 
-void DrawInfo(SELECT_INFO *info)
+void jpeg_draw_menu( SELECT_INFO *info )
 {
     int   top;
     int   i, y;
@@ -1681,8 +1673,7 @@ void DrawInfo(SELECT_INFO *info)
     font_update(kcb);
 }
 
-// duplicate of show_message_8004AFE4
-void camera_800C6054(MenuWork *work, u_long *ot, SELECT_INFO *info)
+void jpeg_show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
 {
     u_int xoff;
     SPRT        *pPrim;
@@ -1692,7 +1683,7 @@ void camera_800C6054(MenuWork *work, u_long *ot, SELECT_INFO *info)
 
     NEW_PRIM(pPrim, work);
 
-    camera_800C5D2C(pPrim);
+    jpeg_set_sprt_default(pPrim);
 
     xoff = kcb->max_width;
 
@@ -1720,7 +1711,7 @@ Menu_Triangle down_triangle = {
     0x80808080,
 };
 
-void camera_800C6110(MenuWork *work, u_long *ot, SELECT_INFO *info)
+void jpeg_show_menu( MenuWork *work, u_long *ot, SELECT_INFO *info )
 {
     TextConfig config;
 
@@ -1860,7 +1851,7 @@ void camera_800C6110(MenuWork *work, u_long *ot, SELECT_INFO *info)
 
         if (((top + row) == info->current) && (info->enable != 0))
         {
-            camera_800C5B00(160, y + 9, info->height, 16, 2);
+            jpeg_set_cursor(160, y + 9, info->height, 16, 2);
         }
 
         config.color = 0x66748956;
@@ -1917,7 +1908,7 @@ void camera_800C6110(MenuWork *work, u_long *ot, SELECT_INFO *info)
         }
 
         _NEW_PRIM(pSprt, prim);
-        camera_800C5D2C(pSprt);
+        jpeg_set_sprt_default(pSprt);
 
         setUV0(pSprt, u, v);
         setWH(pSprt, 128, 14);
@@ -2002,7 +1993,7 @@ void camera_800C68BC(char *arg0, char *arg1)
     strcpy(arg0, arg1 + 0xC);
 }
 
-void CloseInfo(SELECT_INFO *info)
+void jpeg_close_select_info( SELECT_INFO *info )
 {
     printf( "close info\n" );
 
@@ -2012,7 +2003,7 @@ void CloseInfo(SELECT_INFO *info)
     }
 }
 
-void AllocInfo( SELECT_INFO **info, int num )
+void jpeg_alloc_select_info( SELECT_INFO **info, int num )
 {
     if ( *info == NULL )
     {
@@ -2063,7 +2054,7 @@ void MoveInfo( SELECT_INFO *info, int dir )
         GM_SeSet2( 0, 63, SE_MENU_CURSOR );
     }
 
-    DrawInfo( info );
+    jpeg_draw_menu( info );
 }
 
 // duplicate of menu_radio_do_file_mode_helper12_8004BA80
@@ -2328,20 +2319,20 @@ void camera_800C714C(MenuPrim *prim, SELECT_INFO *info)
 {
     int        i;
     int        xpos, ypos;
-    TextConfig textConfig;
+    TextConfig config;
 
-    textConfig.flags = 0x12;
+    config.flags = 0x12;
     if (info->enable != 0)
     {
-        textConfig.color = 0x66748956;
+        config.color = 0x66748956;
     }
     else
     {
-        textConfig.color = 0x663d482e;
+        config.color = 0x663d482e;
     }
-    textConfig.xpos = info->xofs;
-    textConfig.ypos = info->yofs;
-    _menu_number_draw_string2(prim, &textConfig, info->message);
+    config.xpos = info->xofs;
+    config.ypos = info->yofs;
+    _menu_number_draw_string2(prim, &config, info->message);
     if (info->max_num == 1)
     {
         xpos = info->xofs;
@@ -2352,24 +2343,24 @@ void camera_800C714C(MenuPrim *prim, SELECT_INFO *info)
     }
     for (i = 0; i < info->max_num; i++, xpos += info->width)
     {
-        textConfig.xpos = xpos;
+        config.xpos = xpos;
         ypos = info->yofs;
-        textConfig.ypos = ypos + 12;
+        config.ypos = ypos + 12;
 
         if (i == info->current)
         {
-            textConfig.color = 0x66748956;
+            config.color = 0x66748956;
             if (info->enable != 0)
             {
                 ypos += 16;
-                camera_800C5B00(textConfig.xpos, ypos, info->height, 12, 2);
+                jpeg_set_cursor(config.xpos, ypos, info->height, 12, 2);
             }
         }
         else
         {
-            textConfig.color = 0x663d482e;
+            config.color = 0x663d482e;
         }
-        _menu_number_draw_string2(prim, &textConfig, info->menu[i].mes);
+        _menu_number_draw_string2(prim, &config, info->menu[i].mes);
     }
 }
 
@@ -2448,7 +2439,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
     case 0:
         sub_80048124();
         camera_dword_800D0768 = 0;
-        camera_800C5D54(work);
+        jpeg_init_radio_message_board(work);
         font_set_color(work->field_214_font, 1, 0x19F2, 0);
         font_clut_update(work->field_214_font);
         load_task_state = 1;
@@ -2456,14 +2447,14 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
         confirm_select_info = NULL;
         card_select_info = NULL;
         file_select_info = NULL;
-        camera_800C5778(0, 160, 100, 0, 0);
-        camera_800C5B00(160, 0x67, 0x60, 0xC, 0);
+        jpeg_set_moji_obj(0, 160, 100, 0, 0);
+        jpeg_set_cursor(160, 0x67, 0x60, 0xC, 0);
         GM_SeSet2(0, 0x3F, SE_MENU_SELECT);
         camera_dword_800C3434 = 0;
         card_sel = -1;
         break;
     case 1:
-        camera_800C5778(3, 160, 0x80, 0, -1);
+        jpeg_set_moji_obj(3, 160, 0x80, 0, -1);
         flags = task_request;
         if (flags == 0)
         {
@@ -2476,24 +2467,24 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
                 strcpy(file_select_info->menu[file_select_info->current].mes,
                        card_title + 0xc);
                 file_select_info->menu[file_select_info->current].num = 0;
-                DrawInfo(file_select_info);
+                jpeg_draw_menu(file_select_info);
             }
-            camera_800C5778(2, 160, 0x80, 0, 2);
+            jpeg_set_moji_obj(2, 160, 0x80, 0, 2);
         }
         if (flags == 0x1000009)
         {
-            camera_800C5778(2, 160, 0x80, 0, 1);
-            camera_800C5970(8, 160, 0x6E, 160, 0x7A, 0);
-            camera_800C5B00(160, 0x83, 0x60, 0xC, 4);
+            jpeg_set_moji_obj(2, 160, 0x80, 0, 1);
+            jpeg_set_line_obj(8, 160, 0x6E, 160, 0x7A, 0);
+            jpeg_set_cursor(160, 0x83, 0x60, 0xC, 4);
         }
         if (flags & 0x04000000)
         {
-            camera_800C5778(2, 160, 0x80, 0, 4);
-            camera_800C5B00(160, 0x83, 0x60, 0xC, 4);
+            jpeg_set_moji_obj(2, 160, 0x80, 0, 4);
+            jpeg_set_cursor(160, 0x83, 0x60, 0xC, 4);
         }
         if (flags & 0x01000000)
         {
-            drawCaption_800C5EB4(work, captions[(u_char)task_request]);
+            jpeg_draw_string(work, captions[(u_char)task_request]);
             camera_dword_800D0768 = 0xF;
         }
         if (flags & 0x40000000)
@@ -2508,20 +2499,20 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             {
             case 0:
                 load_task_state = 4;
-                AllocInfo(&file_select_info, 17);
+                jpeg_alloc_select_info(&file_select_info, 17);
                 cur_select_info = file_select_info;
                 if (camera_800C6A40(work, memcards[card_sel], "",
                                     file_select_info) == 0)
                 {
-                    drawCaption_800C5EB4(work, captions[4]);
+                    jpeg_draw_string(work, captions[4]);
                     camera_dword_800D0768 = 1;
-                    camera_800C5778(3, 160, 0x80, 0, 3);
-                    camera_800C5B00(160, 0x83, 0x60, 0xC, 4);
+                    jpeg_set_moji_obj(3, 160, 0x80, 0, 3);
+                    jpeg_set_cursor(160, 0x83, 0x60, 0xC, 4);
                     camera_dword_800D0734 = 3;
                 }
                 if (card_select_info == NULL)
                 {
-                    AllocInfo(&card_select_info, 3);
+                    jpeg_alloc_select_info(&card_select_info, 3);
                     camera_800C6E78(work, "SELECT MEMORY CARD", card_select_info);
                     divisor = -4;
                     card_select_info->enable = 0;
@@ -2530,10 +2521,10 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
                 {
                     divisor = 4;
                 }
-                camera_800C5778(0, 0x40, 0x18, 4, 0);
-                camera_800C5898(4, 160, 0x28, divisor, card_select_info);
-                camera_800C5970(5, 0x6C, 0x1A, 160, 0x1A, divisor);
-                camera_800C5970(6, 160, 0x1A, 160, 0x24, divisor);
+                jpeg_set_moji_obj(0, 0x40, 0x18, 4, 0);
+                jpeg_set_menu_obj(4, 160, 0x28, divisor, card_select_info);
+                jpeg_set_line_obj(5, 0x6C, 0x1A, 160, 0x1A, divisor);
+                jpeg_set_line_obj(6, 160, 0x1A, 160, 0x24, divisor);
                 info = card_select_info;
                 if (card_select_info->max_num == 1)
                 {
@@ -2557,8 +2548,8 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
                 {
                     ypos = 0x40;
                 }
-                camera_800C5970(7, xpos, 0x3C, xpos, ypos, -4);
-                camera_800C5AE8(8);
+                jpeg_set_line_obj(7, xpos, 0x3C, xpos, ypos, -4);
+                jpeg_set_obj_off(8);
                 break;
             case 1:
                 if (card_select_info != NULL)
@@ -2571,19 +2562,19 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
                 }
                 if (file_select_info != NULL)
                 {
-                    CloseInfo(file_select_info);
+                    jpeg_close_select_info(file_select_info);
                     file_select_info = NULL;
                 }
-                AllocInfo(&card_select_info, 3);
+                jpeg_alloc_select_info(&card_select_info, 3);
                 cur_select_info = card_select_info;
                 camera_800C6E78(work, "SELECT MEMORY CARD", card_select_info);
                 load_task_state = 3;
-                camera_800C5778(0, 160, 0x18, 4, 0);
-                camera_800C5898(4, 160, 100, divisor, card_select_info);
-                camera_800C5970(5, 160, 0x1A, 160, 0x1A, divisor);
-                camera_800C5970(6, 160, 0x20, 160, 0x60, divisor);
-                camera_800C5AE8(7);
-                camera_800C5AE8(8);
+                jpeg_set_moji_obj(0, 160, 0x18, 4, 0);
+                jpeg_set_menu_obj(4, 160, 100, divisor, card_select_info);
+                jpeg_set_line_obj(5, 160, 0x1A, 160, 0x1A, divisor);
+                jpeg_set_line_obj(6, 160, 0x20, 160, 0x60, divisor);
+                jpeg_set_obj_off(7);
+                jpeg_set_obj_off(8);
                 break;
             }
         }
@@ -2594,11 +2585,11 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             flagsExtracted = ((flags >> 20) ^ 1);
             flagsExtracted &= 1;
             load_task_state = 5;
-            AllocInfo(&confirm_select_info, 2);
+            jpeg_alloc_select_info(&confirm_select_info, 2);
             cur_select_info = confirm_select_info;
             camera_800C703C(work, option_names, 2, flagsExtracted,
                             camera_dword_800C3878[(u_char)task_request], confirm_select_info);
-            drawCaption_800C5EB4(work, camera_dword_800C3870[(u_char)task_request]);
+            jpeg_draw_string(work, camera_dword_800C3870[(u_char)task_request]);
             camera_dword_800D0768 = 1;
         }
         else if ((int)flags < 0)
@@ -2628,8 +2619,8 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             }
             task_request = 0;
             mts_wup_tsk(MTSID_MEMORY_CARD);
-            camera_800C5778(3, 160, 0x80, 0, -1);
-            camera_800C5778(2, 160, 0x80, 0, -1);
+            jpeg_set_moji_obj(3, 160, 0x80, 0, -1);
+            jpeg_set_moji_obj(2, 160, 0x80, 0, -1);
         }
         else
         {
@@ -2664,7 +2655,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             confirm_select_info->enable = 0;
             if (res2 == -1)
             {
-                camera_800C5AE8(8);
+                jpeg_set_obj_off(8);
             }
             task_request = 0;
             task_result = res2;
@@ -2677,7 +2668,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             camera_800C714C(work->prim, cur_select_info);
             if (file_select_info != NULL)
             {
-                camera_800C5970(8, 160, 0x6E, 160, 0x7A, 0);
+                jpeg_set_line_obj(8, 160, 0x6E, 160, 0x7A, 0);
             }
         }
         break;
@@ -2696,7 +2687,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             file_select_info->enable = 0;
             if (res3 == -1)
             {
-                CloseInfo(file_select_info);
+                jpeg_close_select_info(file_select_info);
                 file_select_info = NULL;
             }
             else
@@ -2717,10 +2708,10 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
         if (mts_get_task_status(MTSID_MEMORY_CARD) == 0)
         {
             printf("END SAVE MODE\n");
-            CloseInfo(file_select_info);
-            CloseInfo(card_select_info);
-            CloseInfo(confirm_select_info);
-            camera_800C5750();
+            jpeg_close_select_info(file_select_info);
+            jpeg_close_select_info(card_select_info);
+            jpeg_close_select_info(confirm_select_info);
+            jpeg_close_objects();
             GV_FreeMemory(GV_NORMAL_MEMORY, task_stack);
             GM_Result = camera_dword_800D0734;
             printf("END STATE %d\n", GM_Result);
@@ -2739,16 +2730,16 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
     }
     else if (camera_dword_800D0768 > 0)
     {
-        camera_800C6054(work, ot, cur_select_info);
+        jpeg_show_message(work, ot, cur_select_info);
     }
     NEW_PRIM(tpage, work);
     setDrawTPage(tpage, 0, 1, getTPage(0, 1, 960, 256));
     addPrim(ot, tpage);
     if (file_select_info != NULL)
     {
-        camera_800C6110(work, ot, file_select_info);
+        jpeg_show_menu(work, ot, file_select_info);
     }
-    camera_800C5C54(work->prim);
+    jpeg_do_objects(work->prim);
     return 0;
 }
 
@@ -2841,7 +2832,7 @@ void camera_800C82B0(DATA_INFO *arg0, int arg1)
 {
     load_task_state = 0;
     task_data_info = arg0;
-    camera_800C56F4();
+    jpeg_init_objects();
     StartLoadTask(arg1);
 }
 
@@ -2976,7 +2967,6 @@ void camera_800C8554(CINFO *caption, int x, int y, int flag)
     caption->flag = flag;
 }
 
-/* TODO: not SELECT_INFO */
 void camera_800C8564(MenuPrim *prim, CINFO *caption, char *arg2)
 {
     char sp10[64];
@@ -5923,7 +5913,7 @@ void camera_800CD198(Work *work)
         MENU_Color(192, 192, 192);
         MENU_Printf("NO");
         camera_800CD0A0(&work->menu_prim, 188, 100, 40, 15);
-        drawCaption_800C5EB4(&work->menu, work->field_49E4);
+        jpeg_draw_string(&work->menu, work->field_49E4);
         work->field_49D0 = 3;
         return;
 
@@ -5938,7 +5928,7 @@ void camera_800CD198(Work *work)
         MENU_Color(46, 72, 61);
         MENU_Printf("NO");
         camera_800CD0A0(&work->menu_prim, 92, 100, 40, 15);
-        camera_800C6054(&work->menu, work->menu_prim.ot, NULL);
+        jpeg_show_message(&work->menu, work->menu_prim.ot, NULL);
 
         camera_AddTpage(work);
 
@@ -5977,7 +5967,7 @@ void camera_800CD198(Work *work)
         MENU_Color(192, 192, 192);
         MENU_Printf("NO");
         camera_800CD0A0(&work->menu_prim, 188, 100, 40, 15);
-        camera_800C6054(&work->menu, work->menu_prim.ot, NULL);
+        jpeg_show_message(&work->menu, work->menu_prim.ot, NULL);
 
         camera_AddTpage(work);
 
@@ -6154,7 +6144,7 @@ void camera_800CDAB4(Work *work)
             work->field_49C8 = 5;
             work->time = 0;
             printf( "phase is changed\n" );
-            drawCaption_800C5EB4(&work->menu, camera_dword_800C3910[6]);
+            jpeg_draw_string(&work->menu, camera_dword_800C3910[6]);
             work->field_49D0 = 3;
         }
         else
@@ -6162,7 +6152,7 @@ void camera_800CDAB4(Work *work)
             work->field_49C8 = 5;
             work->time = 0;
             printf( "phase is changed\n" );
-            drawCaption_800C5EB4(&work->menu, camera_dword_800C3910[6]);
+            jpeg_draw_string(&work->menu, camera_dword_800C3910[6]);
             work->field_49D0 = 3;
         }
     }
@@ -6177,7 +6167,7 @@ void camera_800CDAB4(Work *work)
         {
             work->field_49C8 = 5;
             work->time = 0;
-            drawCaption_800C5EB4(&work->menu, camera_dword_800C3910[2]);
+            jpeg_draw_string(&work->menu, camera_dword_800C3910[2]);
             work->field_49D0 = phase;
         }
     }
@@ -6207,7 +6197,7 @@ void camera_800CDCA4( Work *work )
     switch( work->field_49C8 )
     {
     case 0:
-        drawCaption_800C5EB4( &work->menu, camera_dword_800C3910[ 1 ] );
+        jpeg_draw_string( &work->menu, camera_dword_800C3910[ 1 ] );
         work->field_49D0 = 1;
         camera_800CDAB4( work );
         break;
@@ -6224,7 +6214,7 @@ void camera_800CDCA4( Work *work )
         else
         {
             printf( "delete fail\n" );
-            drawCaption_800C5EB4( &work->menu, camera_dword_800C3910[ 2 ] );
+            jpeg_draw_string( &work->menu, camera_dword_800C3910[ 2 ] );
             work->field_49D0 = 3;
         }
         break;
@@ -6247,7 +6237,7 @@ void camera_800CDCA4( Work *work )
             printf( "new data write ok\n" );
             work->field_49C8 = 4;
             work->time = 0;
-            drawCaption_800C5EB4( &work->menu, camera_dword_800C3910[ 3 ] );
+            jpeg_draw_string( &work->menu, camera_dword_800C3910[ 3 ] );
             work->field_49D0 = 3;
         }
         break;
@@ -6394,7 +6384,7 @@ void camera_800CDF18( Work *work )
         }
         else
         {
-            camera_800C6054( &work->menu, work->menu_prim.ot, NULL );
+            jpeg_show_message( &work->menu, work->menu_prim.ot, NULL );
             NEW_PRIM( tpage, ( &work->menu ) );
             setDrawTPage( tpage, 0, 1, getTPage( 0, 1, 960, 256 ) );
             addPrim( work->menu_prim.ot, tpage );

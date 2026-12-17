@@ -87,7 +87,7 @@ static SVECTOR s19b_dword_800C32F0 = {200, 500, 200};
 static SVECTOR s19b_dword_800C32F8 = {0, 0, 0};
 static SVECTOR s19b_dword_800C3300 = {5, -500, 80};
 
-void s01a_800E2364(MATRIX *mtx, SVECTOR *in, VECTOR *out);
+void ApplyInverseMatrix(MATRIX *mtx, SVECTOR *in, VECTOR *out);
 void *NewJeepBlood(MATRIX *world, int count, MATRIX *root);
 void *NewJeepBullet2(MATRIX *world, int side, int mode, int mode2);
 void Voicesys_800CE2D0(void);
@@ -167,7 +167,7 @@ static void Act(Work *work)
     GM_MoveTarget(work->target2, &work->control.mov);
 
     s19b_jbullet_800C5F7C(work);
-    s01a_800E2364(&DG_Chanl(0)->eye, &control->mov, &player_dist);
+    ApplyInverseMatrix(&DG_Chanl(0)->eye, &control->mov, &player_dist);
 
     if (player_dist.vz > 0)
     {

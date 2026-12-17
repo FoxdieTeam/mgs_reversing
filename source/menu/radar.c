@@ -1182,7 +1182,7 @@ void menu_radar_update_8003B350(MenuWork *work, u_long *ot)
 
     if (work->radar.display_flag)
     {
-        if (work->field_2A_state == MENU_CLOSED)
+        if (work->state == MENU_CLOSED)
         {
             if ( GM_GameStatus & STATE_RADAR_OFF_REQ )
             {
@@ -1225,14 +1225,14 @@ void menu_radar_update_8003B350(MenuWork *work, u_long *ot)
 
 void menu_radar_init_8003B474(MenuWork *work)
 {
-    unsigned char field_28_flags; // $v1
+    unsigned char flag; // $v1
 
-    field_28_flags = work->field_28_flags;
-    work->field_2C_modules[MENU_RADAR] = menu_radar_update_8003B350;
+    flag = work->flag;
+    work->modules[MENU_RADAR] = menu_radar_update_8003B350;
     work->radar.display_flag = 1;
     work->radar.pos_x = 0;
     work->radar.pos_y = 0;
-    work->field_28_flags = field_28_flags | 8;
+    work->flag = flag | 8;
     set_radar_pos(work, 0);
     set_radar_pos(work, 1);
 
@@ -1246,5 +1246,5 @@ void menu_radar_init_8003B474(MenuWork *work)
 
 void menu_radar_kill_8003B554(MenuWork *work)
 {
-    work->field_28_flags &= ~8u;
+    work->flag &= ~8u;
 }
