@@ -5,6 +5,7 @@
 #include <libgpu.h>
 
 #include "mts.h"
+#include "taskid.h"
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
@@ -53,18 +54,20 @@ void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC19C.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC1E0.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC260.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC3D4.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC658.s")
 
-int rank_800CC70C( int arg0 )
+#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC3D4.s") // pocket_cardman_save_file
+#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC658.s") // pocket_cardman_load_file
+
+int pocket_cardman_send_result( int arg0 )
 {
     rank_dword_800E1874 = arg0;
     mts_slp_tsk();
     return rank_dword_800E1878;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC738.s")
-#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC798.s")
+#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC738.s") // pocket_cardman_task
+#pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC798.s") // pocket_cardman_init
+
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CC7C0.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CCDC4.s")
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CCEC4.s")
@@ -476,7 +479,7 @@ void rank_800CE260( MenuPrim *prim, u_long *ot )
 #pragma INCLUDE_ASM("asm/overlays/rank/rank_800CE330.s")
 int rank_800CE330( Work *work, GV_PAD *pad, int field_50 );
 
-void rank_800CEBA8( Work *work )
+void rank_800CEBA8( Work *work ) // Act
 {
     u_long *ot;
 
@@ -492,7 +495,7 @@ void rank_800CEBA8( Work *work )
     }
 }
 
-void rank_800CEC40( Work *work )
+void rank_800CEC40( Work *work ) // Die
 {
     GCL_ARGS arg;
     long data[2];
@@ -555,7 +558,7 @@ void *rank_800CECC0( int arg0 )
 
         rank_dword_800E1878 = -1;
 
-        mts_wup_tsk( 8 /* MTSID_POCKET */ );
+        mts_wup_tsk( MTSID_POCKET );
 
         rank_dword_800E18A0 = 0;
     }

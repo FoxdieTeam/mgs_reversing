@@ -234,7 +234,7 @@ void load_item_texture(void)
                 palIdx = 0x2f;
             }
         }
-        menu_init_rpk_item_8003DDCC(&panel_tex[i], imgIdx, palIdx);
+        menu_panel_init(&panel_tex[i], imgIdx, palIdx);
     }
 }
 
@@ -365,9 +365,9 @@ void draw_shape_key(MenuWork *work, u_long *ot, int id)
  * @param ot Pointer to the ordering table.
  * @param xpos The x-coordinate where the item should be drawn.
  * @param ypos The y-coordinate where the item should be drawn.
- * @param pMenuSub Pointer to the current item in the inventory.
+ * @param window Pointer to the current item in the inventory.
  */
-void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *pMenuSub)
+void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, WINDOW_T *window)
 {
     PANEL_TEXTURE *pMenuSprt;       // $s6
     SPRT          *pIconSprt;       // $s0
@@ -376,30 +376,30 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
     TextConfig     textConfig;      // [sp+18h] [-10h] BYREF
 
     // If the current item is valid
-    if (pMenuSub->current.id >= 0)
+    if (window->current.id >= 0)
     {
-        pMenuSprt = get_panel_tex(pMenuSub->current.id);
+        pMenuSprt = get_panel_tex(window->current.id);
         menu_draw_texture_8003CEF8(pMenuSprt);
         // Draw "DISABLED" and "FROZEN" depending on the item state
-        if (is_disable_item(pMenuSub->current.id))
+        if (is_disable_item(window->current.id))
         {
             menu_draw_nouse(work->prim, xpos, ypos);
         }
         if (GM_FrozenItemsState == 1)
         {
-            if (pMenuSub->current.id == IT_Ration ||
-                pMenuSub->current.id == IT_Ketchup)
+            if (window->current.id == IT_Ration ||
+                window->current.id == IT_Ketchup)
             {
                 menu_draw_frozen(work->prim, xpos, ypos);
             }
         }
         // If the item is a consumable, draw the current and max values
-        if (GM_ItemTypes[pMenuSub->current.id + 1] & IT_TYPE_CONSUMABLE)
+        if (GM_ItemTypes[window->current.id + 1] & IT_TYPE_CONSUMABLE)
         {
-            menu_number_draw_number2(work, xpos, ypos + 11, pMenuSub->current.num,
-                                     GM_ItemsMax[pMenuSub->current.id - IT_Ration]);
+            menu_number_draw_number2(work, xpos, ypos + 11, window->current.num,
+                                     GM_ItemsMax[window->current.id - IT_Ration]);
         }
-        else if (pMenuSub->current.id == IT_Card)
+        else if (window->current.id == IT_Card)
         {
             // Draw the card level text
             textConfig.xpos = xpos;
@@ -410,7 +410,7 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
             textConfig.ypos -= 2;
             _menu_number_draw(work->prim, &textConfig, GM_Items[IT_Card]);
         }
-        else if (pMenuSub->current.id == IT_TimerBomb)
+        else if (window->current.id == IT_TimerBomb)
         {
             menu_number_draw(work, ot, xpos + 10, ypos + 10, GM_Items[IT_TimerBomb], 0);
         }
@@ -420,7 +420,7 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
         {
             NEW_PRIM(pIconSprt, work);
 
-            if (!pMenuSub->current.pos)
+            if (!window->current.pos)
             {
                 rgb = 0x808080;
             }
@@ -428,14 +428,14 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
             {
                 rgb = 0x404040;
             }
-            menu_init_sprt_8003D0D0(pIconSprt, pMenuSprt, xpos, ypos);
+            menu_panel_init_sprite(pIconSprt, pMenuSprt, xpos, ypos);
             LSTORE(rgb, &pIconSprt->r0);
             setSprt(pIconSprt);
             addPrim(ot, pIconSprt);
         }
         // Draw the name of the item/weapon
         menu_number_draw_string(work, ot, xpos + 46, ypos + 22,
-            gMenuItemRpkInfo_8009E484[pMenuSub->current.id].field_0_weapon_name, 1);
+            gMenuItemRpkInfo_8009E484[window->current.id].field_0_weapon_name, 1);
     }
     else
     {
@@ -444,9 +444,9 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
     // Draw the frame around the item.
     // Use a blue background for the item in the selection slot
     // while the menu is open.
-    if (!pMenuSub->current.pos)
+    if (!window->current.pos)
     {
-        bBlueBackground = pMenuSub->current.current == 0;
+        bBlueBackground = window->current.current == 0;
     }
     else
     {
@@ -457,28 +457,28 @@ void draw_item(MenuWork *work, u_long *ot, int xpos, int ypos, Menu_Inventory *p
 
 void menu_item_close(MenuWork *work)
 {
-    Menu_Item_Unknown *temp_v0 = work->field_1DC_menu_item.field_C_alloc;
+    Menu_Item_Unknown *temp_v0 = work->items.field_C_alloc;
     int                index;
     short             *pLinkVar;
 
-    work->field_1DC_menu_item.field_10_state = 0;
+    work->items.field_10_state = 0;
 
-    AssignXYFromVec_8003D1B8(&work->field_1DC_menu_item.current,
+    AssignXYFromVec_8003D1B8(&work->items.current,
                              &temp_v0->field_20_array[temp_v0->field_0_main.field_4_selected_idx]);
 
-    if (work->field_1DC_menu_item.current.num <= 0)
+    if (work->items.current.num <= 0)
     {
-        work->field_1DC_menu_item.current.id = IT_None;
+        work->items.current.id = IT_None;
     }
 
-    index = work->field_1DC_menu_item.current.id;
+    index = work->items.current.id;
     pLinkVar = linkvarbuf;
 
     if ((index >= 0) && !is_disable_item(index))
     {
         pLinkVar[15] = index;
-        sub_8003CFE0(get_panel_tex(index), 0);
-        work->field_1DC_menu_item.field_11 = pLinkVar[15];
+        menu_panel_set(get_panel_tex(index), 0);
+        work->items.field_11 = pLinkVar[15];
     }
     else
     {
@@ -488,12 +488,12 @@ void menu_item_close(MenuWork *work)
         }
 
         GM_Item = IT_None;
-        work->field_1DC_menu_item.current.id = IT_None;
+        work->items.current.id = IT_None;
     }
 
-    work->field_1DC_menu_item.field_12_flashingAnimationFrame = 10;
+    work->items.field_12_flashingAnimationFrame = 10;
 
-    menu_panel_free_8003D184(work->field_1DC_menu_item.field_C_alloc);
+    menu_panel_free_8003D184(work->items.field_C_alloc);
     menu_font_kill_8003FC0C();
 
     GM_SeSet2(0, 63, SE_ITEM_EQUIP);
@@ -523,7 +523,7 @@ int menu_item_open(MenuWork *work)
         }
 
         pPanels = menu_alloc_panel_8003D124(activeItems + 1);
-        work->field_1DC_menu_item.field_C_alloc = pPanels;
+        work->items.field_C_alloc = pPanels;
 
         if (!pPanels)
         {
@@ -587,7 +587,7 @@ int menu_item_open(MenuWork *work)
     else
     {
         pPanels = menu_alloc_panel_8003D124(1);
-        work->field_1DC_menu_item.field_C_alloc = pPanels;
+        work->items.field_C_alloc = pPanels;
 
         if (!pPanels)
         {
@@ -605,11 +605,11 @@ int menu_item_open(MenuWork *work)
 
     dword_800AB578 = 0;
     dword_800AB574 = 0;
-    work->field_1DC_menu_item.field_10_state = 2;
+    work->items.field_10_state = 2;
 
     sub_8003D520();
     sub_8003CE40(panel_tex, MENU_ITEM_COUNT);
-    menu_panel_8003D2BC(work->field_1DC_menu_item.field_C_alloc, work->field_1DC_menu_item.current.id);
+    menu_panel_8003D2BC(work->items.field_C_alloc, work->items.current.id);
     GM_SeSet2(0, 63, SE_ITEM_OPENWINDOW);
     return 1;
 }
@@ -623,23 +623,23 @@ void menu_item_draw(MenuWork *work, u_long *ot)
     Menu_Item_Unknown *pAlloc;
     PANEL             *pPanel;
 
-    switch (work->field_1DC_menu_item.field_10_state)
+    switch (work->items.field_10_state)
     {
     case 0:
-        anim_frame = work->field_1DC_menu_item.field_12_flashingAnimationFrame & 0xffff;
+        anim_frame = work->items.field_12_flashingAnimationFrame & 0xffff;
         anim_frame2 = anim_frame & 0xffff;
 
         if (anim_frame2 != 0)
         {
-            work->field_1DC_menu_item.field_12_flashingAnimationFrame--;
+            work->items.field_12_flashingAnimationFrame--;
 
             if ((anim_frame2 & 3) > 1)
             {
-                menu_sub_menu_update_8003DA0C(work, ot, &work->field_1DC_menu_item);
+                menu_sub_menu_update_8003DA0C(work, ot, &work->items);
 
                 if (((anim_frame2 & 3) == 3) &&
-                    (work->field_1DC_menu_item.current.id != GM_Item) &&
-                    is_disable_item(work->field_1DC_menu_item.current.id) &&
+                    (work->items.current.id != GM_Item) &&
+                    is_disable_item(work->items.current.id) &&
                     (DG_UnDrawFrameCount == 0))
                 {
                     GM_SeSet2(0, 63, SE_ITEM_CURSOR);
@@ -654,34 +654,34 @@ void menu_item_draw(MenuWork *work, u_long *ot)
             {
                 last_id = GM_Item;
                 GM_Item = IT_None;
-                work->field_1DC_menu_item.field_12_flashingAnimationFrame = 19;
+                work->items.field_12_flashingAnimationFrame = 19;
                 prev_current = last_id;
                 break;
             }
 
-            if (work->field_1DC_menu_item.current.id != GM_Item)
+            if (work->items.current.id != GM_Item)
             {
                 switched_weapon = 1;
 
-                if (work->field_1DC_menu_item.current.id != IT_None &&
-                    work->field_1DC_menu_item.current.id != IT_Card)
+                if (work->items.current.id != IT_None &&
+                    work->items.current.id != IT_Card)
                 {
-                    prev_current = work->field_1DC_menu_item.current.id;
+                    prev_current = work->items.current.id;
                 }
 
-                work->field_1DC_menu_item.current.id = GM_Item;
+                work->items.current.id = GM_Item;
             }
 
             if (GM_Item >= 0)
             {
                 if (switched_weapon != 0)
                 {
-                    sub_8003CFE0(get_panel_tex(GM_Item), 0);
-                    work->field_1DC_menu_item.field_11 = GM_Item;
+                    menu_panel_set(get_panel_tex(GM_Item), 0);
+                    work->items.field_11 = GM_Item;
                 }
 
-                work->field_1DC_menu_item.current.num = GM_Items[GM_Item];
-                menu_sub_menu_update_8003DA0C(work, ot, &work->field_1DC_menu_item);
+                work->items.current.num = GM_Items[GM_Item];
+                menu_sub_menu_update_8003DA0C(work, ot, &work->items);
             }
         }
         break;
@@ -689,13 +689,13 @@ void menu_item_draw(MenuWork *work, u_long *ot)
     case 2:
         if (menu_8003D538())
         {
-            work->field_1DC_menu_item.field_10_state = 1;
+            work->items.field_10_state = 1;
         }
 
         dword_800AB574 = 0;
 
     case 1:
-        pAlloc = work->field_1DC_menu_item.field_C_alloc;
+        pAlloc = work->items.field_C_alloc;
         pPanel = &pAlloc->field_20_array[pAlloc->field_0_main.field_4_selected_idx];
 
         if (GM_GameStatus & GAME_FLAG_BIT_13)
@@ -731,7 +731,7 @@ void menu_item_draw(MenuWork *work, u_long *ot)
             menu_drawDescriptionPanel_8003F9B4(work, ot, "EQUIP");
         }
 
-        menu_8003D7DC(work, ot, &work->field_1DC_menu_item);
+        menu_8003D7DC(work, ot, &work->items);
         break;
 
     case 3:
@@ -744,7 +744,7 @@ void menu_item_draw(MenuWork *work, u_long *ot)
         }
         else
         {
-            menu_8003D7DC(work, ot, &work->field_1DC_menu_item);
+            menu_8003D7DC(work, ot, &work->items);
         }
         break;
     }
@@ -1093,10 +1093,10 @@ void item_idle_check(void)
     }
 }
 
-void menu_item(MenuWork *work, u_long *ot)
+void menu_item_act(MenuWork *work, u_long *ot)
 {
-    GV_PAD         *pPad = work->pad;
-    Menu_Inventory *pLeftRight;
+    GV_PAD *pPad = work->pad;
+    WINDOW_T *window;
 
     // If not browsing items/weapons menu and not using Codec...
     if (work->state == MENU_CLOSED)
@@ -1108,7 +1108,7 @@ void menu_item(MenuWork *work, u_long *ot)
                   (PLAYER_PAD_OFF | PLAYER_ITEM_DISABLE | PLAYER_MENU_DISABLE)))
             {
                 // Menu button is pressed (L2)
-                if (menu_8003DA9C(&work->field_1DC_menu_item, pPad))
+                if (menu_8003DA9C(&work->items, pPad))
                 {
                     if (menu_item_open(work))
                     {
@@ -1127,11 +1127,11 @@ void menu_item(MenuWork *work, u_long *ot)
                     {
                         GM_Item = IT_None;
                     }
-                    else if (!is_disable_item(work->field_1DC_menu_item.field_11))
+                    else if (!is_disable_item(work->items.field_11))
                     {
-                        if (GM_Items[work->field_1DC_menu_item.field_11] > 0)
+                        if (GM_Items[work->items.field_11] > 0)
                         {
-                            GM_Item = work->field_1DC_menu_item.field_11;
+                            GM_Item = work->items.field_11;
                         }
                     }
 
@@ -1149,16 +1149,16 @@ void menu_item(MenuWork *work, u_long *ot)
     }
     else if (work->state == MENU_LEFT_OPEN) // ... else if browsing items menu...
     {
-        pLeftRight = &work->field_1DC_menu_item;
+        window = &work->items;
 
-        if (sub_8003DAFC(pLeftRight, pPad))
+        if (sub_8003DAFC(window, pPad))
         {
-            work->field_1DC_menu_item.field_10_state = 3;
+            work->items.field_10_state = 3;
         }
         else if (sub_8003D52C() > 255)
         {
-            menu_navigation_8003D6CC(pLeftRight, pPad);
-            item_use_check(work->field_1DC_menu_item.field_C_alloc, pPad->press);
+            menu_navigation_8003D6CC(window, pPad);
+            item_use_check(work->items.field_C_alloc, pPad->press);
         }
     }
     else if (work->state != MENU_CODEC_OPEN) // ... else if not using Codec (i.e. browsing weapons menu)...
@@ -1168,13 +1168,13 @@ void menu_item(MenuWork *work, u_long *ot)
             int ret = sub_8003D52C();
             if (ret < 255)
             {
-                sub_8003DA60(work, ot, &work->field_1DC_menu_item, -ret / 4, 0);
-                work->field_1DC_menu_item.field_12_flashingAnimationFrame = 0;
+                sub_8003DA60(work, ot, &work->items, -ret / 4, 0);
+                work->items.field_12_flashingAnimationFrame = 0;
             }
         }
         else
         {
-            work->field_1DC_menu_item.field_12_flashingAnimationFrame = 0;
+            work->items.field_12_flashingAnimationFrame = 0;
         }
         return;
     }
@@ -1193,34 +1193,34 @@ void sub_8003CB98(MenuWork *work)
     PANEL_TEXTURE *pItem;               // $v0
 
     menu_restore_nouse();
-    field_0_item_id_idx = work->field_1DC_menu_item.current.id;
+    field_0_item_id_idx = work->items.current.id;
     if (field_0_item_id_idx != IT_None ||
-        (field_0_item_id_idx = work->field_1DC_menu_item.field_11, field_0_item_id_idx != IT_None))
+        (field_0_item_id_idx = work->items.field_11, field_0_item_id_idx != IT_None))
     {
         pItem = get_panel_tex(field_0_item_id_idx);
-        sub_8003CFE0(pItem, 0);
+        menu_panel_set(pItem, 0);
     }
 }
 
-void menu_item_init_8003CBF0(MenuWork *work)
+void menu_item_init(MenuWork *work)
 {
     short val = -1;
 
-    work->modules[MENU_ITEM] = menu_item;
-    work->field_1DC_menu_item.current.id = val;
-    work->field_1DC_menu_item.field_10_state = 0;
-    work->field_1DC_menu_item.current.pos = 0;
-    work->field_1DC_menu_item.current.current = 1;
-    work->field_1DC_menu_item.field_11 = val;
+    work->modules[MENU_ITEM] = menu_item_act;
+    work->items.current.id = val;
+    work->items.field_10_state = 0;
+    work->items.current.pos = 0;
+    work->items.current.current = 1;
+    work->items.field_11 = val;
     work->flag |= 4;
     prev_current = 0;
-    menu_set_panel_config_8003D6A8(&work->field_1DC_menu_item, 0, draw_item);
+    menu_set_panel_config_8003D6A8(&work->items, 0, draw_item);
     load_item_texture();
     sub_8003CB98(work);
     menu_init_nouse();
 }
 
-void menu_item_kill_8003CC74(MenuWork *work)
+void menu_item_kill(MenuWork *work)
 {
     work->flag &= ~4u;
 }

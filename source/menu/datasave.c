@@ -106,10 +106,10 @@ STATIC int dword_800AB6F4 = 0;
 
 static inline KCB* GET_KCB( MenuWork *work )
 {
-    return work->field_214_font;
+    return work->kcb;
 }
 
-STATIC int saveFile_8004983C(MEMCARD *pMemcard)
+static int menu_cardman_save_file(MEMCARD *card)
 {
     int size;
     int hours, minutes;
@@ -176,7 +176,7 @@ STATIC int saveFile_8004983C(MEMCARD *pMemcard)
     }
 
     // 4: start position (offset) of save data title.
-    data_info->make_title(buffer_copy + 4, pMemcard, hours, minutes); // Calls makeTitle_8004D008()
+    data_info->make_title(buffer_copy + 4, card, hours, minutes); // Calls makeTitle_8004D008()
     strcpy(memoryCardFileName, MGS_MemoryCardName);
 
     // 12: start position (offset) of the public part of the memory card file name.
@@ -215,9 +215,9 @@ STATIC int saveFile_8004983C(MEMCARD *pMemcard)
     {
         flags1 = 0;
         memoryCardFileName[19] = 'A' + i;
-        for (file = 0; file < pMemcard->file_count; file++)
+        for (file = 0; file < card->file_count; file++)
         {
-            if (!strcmp(pMemcard->files[file].name, memoryCardFileName))
+            if (!strcmp(card->files[file].name, memoryCardFileName))
             {
                 flags1 = 1;
             }
@@ -236,7 +236,7 @@ STATIC int saveFile_8004983C(MEMCARD *pMemcard)
     success = 0;
     for (retries = 4; retries > 0; retries--)
     {
-        memcard_write(pMemcard->port, memoryCardFileName, 0, buffer, size);
+        memcard_write(card->port, memoryCardFileName, 0, buffer, size);
         while ((flags2 = memcard_status()) > 0)
         {
             mts_wait_vbl(2);
@@ -307,7 +307,7 @@ const char *loadCaptions_8009EB7C[] = {
     "\x82\x35\xc2\x09\xd0\x06\x82\x3e\xc2\x23\x82\x28\x81\x17\x81\x26\x81\x04\x81\x3e\x81\x19\xd0\x03",
 };
 
-STATIC int loadFile_80049CE8(MEMCARD *pMemcard, int idx)
+static int menu_cardman_load_file(MEMCARD *card, int idx)
 {
     int   success;
     int   optionFlag;
@@ -325,7 +325,7 @@ STATIC int loadFile_80049CE8(MEMCARD *pMemcard, int idx)
     success = 0;
     for (retries = 4; retries > 0; retries--)
     {
-        memcard_read(pMemcard->port, pMemcard->files[idx].name, 0, buf, MEMCARD_BLOCK_SIZE);
+        memcard_read(card->port, card->files[idx].name, 0, buf, MEMCARD_BLOCK_SIZE);
 
         while (memcard_status() > 0)
         {
@@ -379,7 +379,7 @@ const char *save_prompt_msg_jp_8009EBAC[] = {
 
 const char *save_prompt_msg_en_8009EBB4[] = {"OVERWRITE OK?", "FORMAT OK?"};
 
-STATIC int init_file_mode_helper_helper_helper3_80049E94(int param_1)
+static int menu_cardman_send_result(int param_1)
 {
     dword_800ABB58 = param_1;
     printf("REQUEST %X\n", param_1);
@@ -404,7 +404,7 @@ STATIC void menu_cardman_task(void)
     int temp_v1_2;
     int port;
     int var_s2;
-    MEMCARD *pMemcard;
+    MEMCARD *card;
     int negone;
     int one;
 
@@ -412,7 +412,7 @@ STATIC void menu_cardman_task(void)
     dword_800ABB54 = 1;
 
 loop_3:
-    init_file_mode_helper_helper_helper3_80049E94(0x100000A);
+    menu_cardman_send_result(0x100000A);
 
     temp_a0 = dword_800AB6FC;
     var_s2 = 0;
@@ -443,7 +443,7 @@ loop_3:
 
         if (var_s2 == 0)
         {
-            init_file_mode_helper_helper_helper3_80049E94(0x41000008);
+            menu_cardman_send_result(0x41000008);
 
             for (port = 0; port < 2; port++)
             {
@@ -520,7 +520,7 @@ block_34:
 
             goto block_40;
         }
-        init_file_mode_helper_helper_helper3_80049E94(0x80000000);
+        menu_cardman_send_result(0x80000000);
         return;
     }
     else
@@ -546,24 +546,24 @@ block_40:
         {
             if (temp_s0 == 1)
             {
-                init_file_mode_helper_helper_helper3_80049E94(0x43000005);
+                menu_cardman_send_result(0x43000005);
                 if (cardman_task_mode == 0)
                 {
-                    if (init_file_mode_helper_helper_helper3_80049E94(0x10000001) == 0)
+                    if (menu_cardman_send_result(0x10000001) == 0)
                     {
                         err = memcard_check(dword_800AB6FC) & 0xFF;
                         if (err != temp_s0)
                         {
-                            init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                            menu_cardman_send_result(0x45000003);
                             goto loop_3;
                         }
 
-                        init_file_mode_helper_helper_helper3_80049E94(0x0100000B);
+                        menu_cardman_send_result(0x0100000B);
 
                         if (!memcard_format(dword_800AB6FC))
                         {
                             dword_800AB6FC = -1;
-                            init_file_mode_helper_helper_helper3_80049E94(0x45000007);
+                            menu_cardman_send_result(0x45000007);
                             goto block_72;
                         }
 
@@ -576,7 +576,7 @@ block_40:
                         }
                         else
                         {
-                            init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                            menu_cardman_send_result(0x45000003);
                             goto block_72;
                         }
                     }
@@ -593,17 +593,17 @@ block_40:
                 }
             }
 block_51:
-            pMemcard = memcard_files(dword_800AB6FC);
-            mcd_last_file_800ABB68[dword_800AB6FC] = pMemcard;
+            card = memcard_files(dword_800AB6FC);
+            mcd_last_file_800ABB68[dword_800AB6FC] = card;
 
-            if (pMemcard == NULL)
+            if (card == NULL)
             {
-                init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                menu_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
 loop_52:
-            fidx = init_file_mode_helper_helper_helper3_80049E94(0x20000000);
+            fidx = menu_cardman_send_result(0x20000000);
 
             if (fidx < 0)
             {
@@ -613,7 +613,7 @@ loop_52:
 
             if (memcard_check(dword_800AB6FC) != 0)
             {
-                init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                menu_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
@@ -621,66 +621,66 @@ loop_52:
             {
                 if (fidx < 16)
                 {
-                    if (init_file_mode_helper_helper_helper3_80049E94(0x10000000) != 0)
+                    if (menu_cardman_send_result(0x10000000) != 0)
                     {
                         goto loop_52;
                     }
 
                     if (memcard_check(dword_800AB6FC) != 0)
                     {
-                        init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                        menu_cardman_send_result(0x45000003);
                         goto loop_3;
                     }
 
-                    if (memcard_delete(dword_800AB6FC, pMemcard->files[fidx].name) == 0)
+                    if (memcard_delete(dword_800AB6FC, card->files[fidx].name) == 0)
                     {
-                        init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+                        menu_cardman_send_result(0x45000003);
                         goto block_72;
                     }
 
-                    pMemcard = memcard_files(dword_800AB6FC);
-                    mcd_last_file_800ABB68[dword_800AB6FC] = pMemcard;
+                    card = memcard_files(dword_800AB6FC);
+                    mcd_last_file_800ABB68[dword_800AB6FC] = card;
                 }
 
-                if (pMemcard->free_blocks == 0)
+                if (card->free_blocks == 0)
                 {
-                    init_file_mode_helper_helper_helper3_80049E94(0x43200004);
+                    menu_cardman_send_result(0x43200004);
                     goto block_72;
                 }
 
-                init_file_mode_helper_helper_helper3_80049E94(0x01000009);
+                menu_cardman_send_result(0x01000009);
 
-                if (saveFile_8004983C(pMemcard) != 0)
+                if (menu_cardman_save_file(card) != 0)
                 {
                     goto block_75;
                 }
             }
             else
             {
-                init_file_mode_helper_helper_helper3_80049E94(0x01000009);
+                menu_cardman_send_result(0x01000009);
 
-                if (loadFile_80049CE8(pMemcard, fidx) != 0)
+                if (menu_cardman_load_file(card, fidx) != 0)
                 {
                     goto block_69;
                 }
             }
         }
 
-        init_file_mode_helper_helper_helper3_80049E94(0x45000003);
+        menu_cardman_send_result(0x45000003);
         goto block_72;
 
 block_69:
         cardman_task_mode = 2;
 block_75:
         dword_800ABB54 = 0;
-        init_file_mode_helper_helper_helper3_80049E94(0xC1000001);
+        menu_cardman_send_result(0xC1000001);
         return;
 
 block_72:
         dword_800ABB54 = 5;
 
 block_73:
-        init_file_mode_helper_helper_helper3_80049E94(0xC5000002);
+        menu_cardman_send_result(0xC5000002);
     }
 }
 
@@ -707,9 +707,9 @@ const char *dword_8009EBBC[] = {
 };
 
 // The small triangle above the files list suggesting that there are more entries.
-Menu_Triangle upperTriangle_8009EBD0 = {155, 79, 160, 74, 165, 79, 0x80808080};
+MENU_TRI upperTriangle_8009EBD0 = {155, 79, 160, 74, 165, 79, 0x80808080};
 // The small triangle below the files list suggesting that there are more entries.
-Menu_Triangle lowerTriangle_8009EBE0 = {156, 184, 160, 188, 164, 184, 0x80808080};
+MENU_TRI lowerTriangle_8009EBE0 = {156, 184, 160, 188, 164, 184, 0x80808080};
 
 static void add_select_info(MenuPrim *prim, SELECT_INFO *info);
 
@@ -1011,7 +1011,7 @@ static void menu_init_radio_message_board(MenuWork *menuWork, const char *captio
     int height;
     KCB  *kcb;
 
-    kcb = menuWork->field_214_font;
+    kcb = menuWork->kcb;
 
     height = kcb->height;
     kcb->height = 14;
@@ -1487,7 +1487,7 @@ STATIC void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
     menu_draw_string(info);
 }
 
-STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pMemcard, const char *param_3,
+STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *card, const char *param_3,
                                               SELECT_INFO *info)
 {
     MENU_CURPOS *pIter;
@@ -1499,9 +1499,9 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pM
     strcpy(memoryCardFileName, MGS_MemoryCardName);
     memoryCardFileName[12] = data_info->field_0[0];
 
-    for (i = 0; i < pMemcard->file_count; i++)
+    for (i = 0; i < card->file_count; i++)
     {
-        pMcFile = &pMemcard->files[i];
+        pMcFile = &card->files[i];
         printf("FILE %s\n", pMcFile->name);
 
         if (strncmp(pMcFile->name, memoryCardFileName, 13) == 0)
@@ -1512,14 +1512,14 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *pM
         }
     }
 
-    if (cardman_task_mode == 0 && pMemcard->free_blocks >= data_info->blocks_count)
+    if (cardman_task_mode == 0 && card->free_blocks >= data_info->blocks_count)
     {
         memcpy(pIter->mes, "", 1);
         pIter->num = 16;
         pIter++;
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = pIter - info->menu;
 
     if (data_info->field_0[0] != 71)
@@ -1682,7 +1682,7 @@ STATIC void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *para
         infoChild = &info->menu[1];
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = infoChild - info->menu;
 
     if (idx_copy < 0)
@@ -1723,7 +1723,7 @@ STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char
         dest->num = i;
     }
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     info->max_num = dest - info->menu;
     info->current = index;
@@ -1865,8 +1865,8 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
     case 0:
         sub_80048124();
         dword_800ABB84 = 0;
-        font_set_color(work->field_214_font, 1, 0x19F2, 0);
-        font_clut_update(work->field_214_font);
+        font_set_color(work->kcb, 1, 0x19F2, 0);
+        font_clut_update(work->kcb);
         dword_800ABB80 = 1;
         dword_800ABB88 = NULL;
         dword_800ABB78 = NULL;
@@ -2141,7 +2141,7 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
             printf("END STATE %d\n", GM_Result);
             if (cardman_task_mode != 2)
             {
-                font_set_color(work->field_214_font, 1, 0x3BEF, 0);
+                font_set_color(work->kcb, 1, 0x3BEF, 0);
                 return 1;
             }
             return 2;
@@ -2315,7 +2315,7 @@ DATA_INFO dataInfo_8009EC30 = {
     (void *)writeGameData                   // make_game_data
 };
 
-void menu_cardman_save_file(int param_1, int param_2)
+void init_save_file_mode(int param_1, int param_2)
 {
     dataInfo_8009EC30.field_0[1] = 0;
     if (param_2 == 0)
@@ -2331,13 +2331,13 @@ void menu_cardman_save_file(int param_1, int param_2)
     init_file_mode(&dataInfo_8009EC30, 0);
 }
 
-void menu_cardman_load_file(int param_1)
+void init_load_file_mode(int param_1)
 {
     dword_800ABB8C = param_1;
     init_file_mode(&dataInfo_8009EC30, 1);
 }
 
-void menu_cardman_save_image( DATA_INFO *info )
+void init_save_image_mode( DATA_INFO *info )
 {
     init_radio_message_board_80040F74( &Work );
     init_file_mode( info, 0 );

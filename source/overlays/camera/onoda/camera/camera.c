@@ -79,6 +79,12 @@ typedef struct _Work {
     char    *field_49E4;
 } Work;
 
+typedef struct _PHOTO {
+    char magic[4];
+    char title[64];
+    char data[188];
+} PHOTO;
+
 extern char *MGS_MemoryCardName; /* in mgs.c */
 
 /*---------------------------------------------------------------------------*/
@@ -88,7 +94,7 @@ char        *SECTION(".bss") photo_buffer;
 char         SECTION(".bss") photo_card_no;
 int          SECTION(".bss") camera_dword_800D070C;
 char         SECTION(".bss") photo_file_name[24];
-int          SECTION(".bss") task_mode;
+int          SECTION(".bss") jpeg_cardman_task_mode;
 DATA_INFO   *SECTION(".bss") task_data_info;
 void        *SECTION(".bss") task_stack;
 int          SECTION(".bss") camera_dword_800D0734;
@@ -162,7 +168,7 @@ BRF_IMAGE ghost_photos[] = {
     {0x4B59, 0x0AE4, 0x3601}    // GV_StrCode("scotto")
 };
 
-Menu_Triangle camera_dword_800C341C = {
+MENU_TRI camera_dword_800C341C = {
     295, 209,
     303, 209,
     299, 213,
@@ -230,13 +236,13 @@ int icon_data[6][40] = {
     }
 };
 
-char card_title[] = "BISLPM-99999        ";
+static char card_title[] = "BISLPM-99999        ";
 
 void camera_800C714C( MenuPrim *prim, SELECT_INFO *info );
 
 /*---------------------------------------------------------------------------*/
 
-void DecompressImageData(u_long *runlevel, RECT *rect)
+static void Dec_rl(u_long *rl, RECT *rect)
 {
     int x, y, w, h;
     u_long *cell;
@@ -253,7 +259,7 @@ void DecompressImageData(u_long *runlevel, RECT *rect)
 
     cell = PACK_ADDR0;
 
-    DecDCTin(runlevel, 0);
+    DecDCTin(rl, 0);
 
     while (rect->x < w)
     {
@@ -273,7 +279,7 @@ void DecompressImageData(u_long *runlevel, RECT *rect)
     rect->y = y;
 }
 
-void CompressImageData(Work *work, u_short *data)
+static void Decode(Work *work, u_short *data)
 {
     short  hdr;
     short  n;
@@ -341,7 +347,7 @@ void CompressImageData(Work *work, u_short *data)
     printf("out = %x\n", (int)data);
 }
 
-void InitImagePacks(Work *work)
+static void Init_Jpeg(Work *work)
 {
     POLY_FT4 *p;
     int len = 9;
@@ -390,7 +396,7 @@ void InitImagePacks(Work *work)
     work->z_image[1] = 0x800;
 }
 
-static void CopyPacks(Work *work)
+static void Jpeg_Draw(Work *work)
 {
     POLY_FT4 *src;
     POLY_FT4 *dst;
@@ -427,7 +433,7 @@ static void CopyPacks(Work *work)
     }
 }
 
-static int LoadGhostImage(Work *work, int index)
+static int Load_Texture(Work *work, int index)
 {
     int    id;
     int    sector;
@@ -461,7 +467,7 @@ static int LoadGhostImage(Work *work, int index)
     return id;
 }
 
-static void InitGhostPacks(Work *work)
+static void Init_SinreiPrim(Work *work)
 {
     POLY_FT4 *p;
     DG_TEX   *tex;
@@ -475,7 +481,7 @@ static void InitGhostPacks(Work *work)
     p->x1 = 0x7F;  p->y1 = -0x52;
     p->x2 = -0x7F; p->y2 = 0x4E;
     p->x3 = 0x7F;  p->y3 = 0x4E;
-    tex = DG_GetTexture(LoadGhostImage(work, work->ghost_num - 1));
+    tex = DG_GetTexture(Load_Texture(work, work->ghost_num - 1));
     {
         int off_x = tex->off_x;
         int w     = tex->w;
@@ -529,16 +535,14 @@ static void InitGhostPacks(Work *work)
     work->z_image[3] = 0;
 }
 
-
-
-void SetupGhostPhoto(Work *work)
+static void Sinrei_Set(Work *work)
 {
     printf("This is Sinrei Photo!\n");
     printf("Sinrei No = %d\n", work->ghost_num);
-    InitGhostPacks(work);
+    Init_SinreiPrim(work);
 }
 
-void camera_800C4394(Work *work)
+static void Jpeg_Decode(Work *work)
 {
     RECT rect;
     int i;
@@ -633,20 +637,20 @@ void camera_800C4394(Work *work)
     printf("r = %d g = %d b = %d\n", work->r, work->g, work->b);
     printf("pr = %d pg = %d pb = %d\n", work->pr, work->pg, work->pb);
     printf("comp_res = %x\n", (int)PACK_ADDR1);
-    CompressImageData(work, PACK_ADDR1);
+    Decode(work, PACK_ADDR1);
     rect.x = 0;
     rect.y = 256;
     rect.w = 288;
     rect.h = 176;
-    DecompressImageData(PACK_ADDR1, &rect);
-    InitImagePacks(work);
+    Dec_rl(PACK_ADDR1, &rect);
+    Init_Jpeg(work);
     if (work->ghost_num)
     {
-        SetupGhostPhoto(work);
+        Sinrei_Set(work);
     }
 }
 
-int camera_800C4790(MEMCARD *pMemcard)
+static int jpeg_cardman_save_file(MEMCARD *card)
 {
     char *buffer, *buffer_copy;
     int   size;
@@ -703,7 +707,7 @@ int camera_800C4790(MEMCARD *pMemcard)
     seconds = (u_short)GM_PlayTimeSeconds;
     minutes = seconds / 60;
 
-    task_data_info->make_title(buffer_copy + 4, pMemcard, hours, minutes);
+    task_data_info->make_title(buffer_copy + 4, card, hours, minutes);
     strcpy(card_title, MGS_MemoryCardName);
 
     card_title[12] = task_data_info->field_0[0];
@@ -718,9 +722,9 @@ int camera_800C4790(MEMCARD *pMemcard)
     {
         card_title[19] = 'A' + i;
         flags1 = 0;
-        for (file = 0; file < pMemcard->file_count; file++)
+        for (file = 0; file < card->file_count; file++)
         {
-            if (!strcmp(pMemcard->files[file].name, card_title))
+            if (!strcmp(card->files[file].name, card_title))
             {
                 flags1 = 1;
             }
@@ -737,7 +741,7 @@ int camera_800C4790(MEMCARD *pMemcard)
 
     for (retries = 4; retries > 0; retries--)
     {
-        memcard_write(pMemcard->port, card_title, 0, buffer, size);
+        memcard_write(card->port, card_title, 0, buffer, size);
         while ((i = memcard_status()) > 0)
         {
             mts_wait_vbl(2);
@@ -755,7 +759,7 @@ int camera_800C4790(MEMCARD *pMemcard)
     return success;
 }
 
-int LoadImageData(MEMCARD *card, int index)
+static int jpeg_cardman_load_file(MEMCARD *card, int index)
 {
     char         *buffer;
     int           result;
@@ -801,172 +805,66 @@ int LoadImageData(MEMCARD *card, int index)
     return result;
 }
 
-
-const char camera_dword_800CFD34[] = {0x82, '5', 0xc2, 0x9};
-const char camera_dword_800CFD38[] = {0xd0, 0x6, 0x82, 0x3e};
-const char camera_dword_800CFD3C[] = {0xc2, '#', 0x82, '('};
-const char camera_dword_800CFD40[] = {0x81, 0x17, 0x81, 0x26};
-const char camera_dword_800CFD44[] = {0x81, 0x4, 0x81, 0x3e};
-const char camera_dword_800CFD48[] = {0x81, 0x19, 0xd0, 0x3};
-const char camera_dword_800CFD4C[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFD50[] = {0x82, 'A', 0x82, 'B'};
-const char camera_dword_800CFD54[] = {0x82, 'J', 0xd0, 0x6};
-const char camera_dword_800CFD58[] = {0x82, 0xb, 0xd0, 0x6};
-const char camera_dword_800CFD5C[] = {0x82, ')', 0x81, 'R'};
-const char camera_dword_800CFD60[] = {0x82, '!', 0xc2, 0x7};
-const char camera_dword_800CFD64[] = {0xc2, '#', 0x82, 0xf};
-const char camera_dword_800CFD68[] = {0x81, 0x17, 0x81, 0x26};
-const char camera_dword_800CFD6C[] = {0x81, 0x4, 0x81, 0x3e};
-const char camera_dword_800CFD70[] = {0x81, 0x19, 0xd0, 0x3};
-const char camera_dword_800CFD74[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFD78[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800CFD7C[] = {0x82, '6', 0x90, 0xcd};
-const char camera_dword_800CFD80[] = {0x81, 0x27, 0x81, 0x19};
-const char camera_dword_800CFD84[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFD88[] = {0x82, 'A', 0x82, 'B'};
-const char camera_dword_800CFD8C[] = {0x82, 'J', 0xd0, 0x6};
-const char camera_dword_800CFD90[] = {0x82, 0xb, 0xd0, 0x6};
-const char camera_dword_800CFD94[] = {0x82, ')', 0x81, 0xc};
-const char camera_dword_800CFD98[] = {0x81, 0x15, 0x81, 0x15};
-const char camera_dword_800CFD9C[] = {0x81, 'L', 0x81, 0x26};
-const char camera_dword_800CFDA0[] = {0x81, 0x4, 0x81, 0x3e};
-const char camera_dword_800CFDA4[] = {0x81, 0x1b, 0x81, 'S'};
-const char camera_dword_800CFDA8[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFDAC[] = {0x82, '5', 0xc2, 0x9};
-const char camera_dword_800CFDB0[] = {0xd0, 0x6, 0x82, 0x3e};
-const char camera_dword_800CFDB4[] = {0xc2, '#', 0x82, '('};
-const char camera_dword_800CFDB8[] = {0x81, '+', 0x91, 0x9};
-const char camera_dword_800CFDBC[] = {0x91, '\n', 0x81, 0x17};
-const char camera_dword_800CFDC0[] = {0x81, 0x3e, 0x81, 0x17};
-const char camera_dword_800CFDC4[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800CFDC8[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFDCC[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800CFDD0[] = {0x82, '6', 0x81, 0x17};
-const char camera_dword_800CFDD4[] = {0x81, 0x3e, 0x81, 0x17};
-const char camera_dword_800CFDD8[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800CFDDC[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFDE0[] = {0x82, 'A', 0x82, 'B'};
-const char camera_dword_800CFDE4[] = {0x82, 'J', 0xd0, 0x6};
-const char camera_dword_800CFDE8[] = {0x82, 0xb, 0xd0, 0x6};
-const char camera_dword_800CFDEC[] = {0x82, ')', 0x81, 0xc};
-const char camera_dword_800CFDF0[] = {0x91, 0x10, 0x91, 0x11};
-const char camera_dword_800CFDF4[] = {0x90, 'd', 0x81, 0x15};
-const char camera_dword_800CFDF8[] = {0x81, 'L', 0x81, 0x26};
-const char camera_dword_800CFDFC[] = {0x81, 0x4, 0x81, 0x3e};
-const char camera_dword_800CFE00[] = {0x81, 0x1b, 0x81, 'S'};
-const char camera_dword_800CFE04[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFE08[] = {0x90, 0x92, 0x81, 0xd};
-const char camera_dword_800CFE0C[] = {0x82, '6', 0x82, 0x4d};
-const char camera_dword_800CFE10[] = {0xc2, '#', 0x82, 0xf};
-const char camera_dword_800CFE14[] = {0x81, 0xc, 0x81, 0x1f};
-const char camera_dword_800CFE18[] = {0x81, 'J', 0x81, 0x3e};
-const char camera_dword_800CFE1C[] = {0x81, 0x1b, 0x81, 'S'};
-const char camera_dword_800CFE20[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFE24[] = {0x82, 0x8, 0x82, 'I'};
-const char camera_dword_800CFE28[] = {0xd0, 0x6, 0x81, 0xc};
-const char camera_dword_800CFE2C[] = {0x90, '~', 0x90, 0xca};
-const char camera_dword_800CFE30[] = {0x81, 0x17, 0x81, 0x3e};
-const char camera_dword_800CFE34[] = {0x81, 0x17, 0x81, 0x1f};
-const char camera_dword_800CFE38[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFE3C[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800CFE40[] = {0x82, '6', 0x81, 0x27};
-const char camera_dword_800CFE44[] = {0x81, 0xd, 0x81, 0x3e};
-const char camera_dword_800CFE48[] = {0x81, 0x1b, 0x81, 'S'};
-const char camera_dword_800CFE4C[] = {0x81, 0x27, 0x81, 0x17};
-const char camera_dword_800CFE50[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800CFE54[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFE58[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800CFE5C[] = {0x82, '6', 0x81, 0xc};
-const char camera_dword_800CFE60[] = {0x91, 0x7, 0x91, 0x8};
-const char camera_dword_800CFE64[] = {0x81, 0x17, 0x81, 0x3e};
-const char camera_dword_800CFE68[] = {0x81, 0x17, 0x81, 0x1f};
-const char camera_dword_800CFE6C[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFE70[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFE74[] = {0x82, 0x4d, 0xd0, 0x6};
-const char camera_dword_800CFE78[] = {0x82, ')', 0x90, 0xcd};
-const char camera_dword_800CFE7C[] = {0x81, 0x27, 0x81, 0x19};
-const char camera_dword_800CFE80[] = {0xd0, 0x3, 0x0, 0x0};
-
-const char camera_dword_800CFE84[] = {0x82, 0x4d, 0xd0, 0x6};
-const char camera_dword_800CFE88[] = {0x82, ')', 0x81, 0x17};
-const char camera_dword_800CFE8C[] = {0x81, 0x3e, 0x81, 0x17};
-const char camera_dword_800CFE90[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800CFE94[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFE98[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800CFE9C[] = {0x82, '6', 0x82, '5'};
-const char camera_dword_800CFEA0[] = {0xc2, 0x1, 0x82, 0x4};
-const char camera_dword_800CFEA4[] = {0x82, 'K', 0x81, 0xc};
-const char camera_dword_800CFEA8[] = {0x81, 0x2, 0x81, 'J'};
-const char camera_dword_800CFEAC[] = {0x81, 0x3e, 0x81, 0x1b};
-const char camera_dword_800CFEB0[] = {0x81, 'S', 0xd0, 0x3};
-const char camera_dword_800CFEB4[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFEB8[] = {0x82, 0x4d, 0xd0, 0x6};
-const char camera_dword_800CFEBC[] = {0x82, ')', 0x81, 0x27};
-const char camera_dword_800CFEC0[] = {0x81, 0xd, 0x81, 0x3e};
-const char camera_dword_800CFEC4[] = {0x81, 0x1b, 0x81, 'S'};
-const char camera_dword_800CFEC8[] = {0x81, 0x27, 0x81, 0x17};
-const char camera_dword_800CFECC[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800CFED0[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800CFED4[] = {0x82, 0x4d, 0xd0, 0x6};
-const char camera_dword_800CFED8[] = {0x82, ')', 0x81, 0xc};
-const char camera_dword_800CFEDC[] = {0x91, 0x7, 0x91, 0x8};
-const char camera_dword_800CFEE0[] = {0x81, 0x17, 0x81, 0x3e};
-const char camera_dword_800CFEE4[] = {0x81, 0x17, 0x81, 0x1f};
-const char camera_dword_800CFEE8[] = {0xd0, 0x3, 0x0, 0x0};
-
-/* FIXME: inline */
-char *camera_dword_800C3810[] = {
-    (char *)0x800CFE70,
-    (char *)0x800CFE58,
-    (char *)0x800CFE3C,
-    (char *)0x800CFE24,
-    (char *)0x800CFE08,
-    (char *)0x800CFDE0,
-    (char *)0x800CFDCC,
-    (char *)0x800CFDAC,
-    (char *)0x800CFD88,
-    (char *)0x800CFD78,
-    (char *)0x800CFD50,
-    (char *)0x800CFD34
+static char *save_captions[] = {
+    ( char[] ){0},
+    /* セーブが完了しました。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x0C,0x91,0x07,0x91,0x08,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* セーブできませんでした。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x27,0x81,0x0D,0x81,0x3E,0x81,0x1B,0x81,0x53,0x81,0x27,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* エラーが発生しました。 */
+    ( char[] ){0x82,0x08,0x82,0x49,0xD0,0x06,0x81,0x0C,0x90,0x7E,0x90,0xCA,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* 空きブロックがたりません。 */
+    ( char[] ){0x90,0x92,0x81,0x0D,0x82,0x36,0x82,0x4D,0xC2,0x23,0x82,0x0F,0x81,0x0C,0x81,0x1F,0x81,0x4A,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* メモリーカードが初期化されていません。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x0C,0x91,0x10,0x91,0x11,0x90,0x64,0x81,0x15,0x81,0x4C,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* セーブしました。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* フォーマットに失敗しました。 */
+    ( char[] ){0x82,0x35,0xC2,0x09,0xD0,0x06,0x82,0x3E,0xC2,0x23,0x82,0x28,0x81,0x2B,0x91,0x09,0x91,0x0A,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* メモリーカードがさされていません。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x0C,0x81,0x15,0x81,0x15,0x81,0x4C,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* セーブ中です。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x90,0xCD,0x81,0x27,0x81,0x19,0xD0,0x03,0},
+    /* メモリーカードをチェックしています。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x52,0x82,0x21,0xC2,0x07,0xC2,0x23,0x82,0x0F,0x81,0x17,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x19,0xD0,0x03,0},
+    /* フォーマットしています。 */
+    ( char[] ){0x82,0x35,0xC2,0x09,0xD0,0x06,0x82,0x3E,0xC2,0x23,0x82,0x28,0x81,0x17,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x19,0xD0,0x03,0}
 };
 
-/* FIXME: inline */
-char *camera_dword_800C3840[] = {
-    (char *)0x800CFE70,
-    (char *)0x800CFED4,
-    (char *)0x800CFEB8,
-    (char *)0x800CFE24,
-    (char *)0x800CFE98,
-    (char *)0x800CFDE0,
-    (char *)0x800CFE84,
-    (char *)0x800CFDAC,
-    (char *)0x800CFD88,
-    (char *)0x800CFE74,
-    (char *)0x800CFD50,
-    (char *)0x800CFD34
+static char *load_captions[] = {
+    ( char[] ){0},
+    /* ロードが完了しました。 */
+    ( char[] ){0x82,0x4D,0xD0,0x06,0x82,0x29,0x81,0x0C,0x91,0x07,0x91,0x08,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* ロードできませんでした。 */
+    ( char[] ){0x82,0x4D,0xD0,0x06,0x82,0x29,0x81,0x27,0x81,0x0D,0x81,0x3E,0x81,0x1B,0x81,0x53,0x81,0x27,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* エラーが発生しました。 */
+    ( char[] ){0x82,0x08,0x82,0x49,0xD0,0x06,0x81,0x0C,0x90,0x7E,0x90,0xCA,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* セーブファイルがありません。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x82,0x35,0xC2,0x01,0x82,0x04,0x82,0x4B,0x81,0x0C,0x81,0x02,0x81,0x4A,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* メモリーカードが初期化されていません。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x0C,0x91,0x10,0x91,0x11,0x90,0x64,0x81,0x15,0x81,0x4C,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* ロードしました。 */
+    ( char[] ){0x82,0x4D,0xD0,0x06,0x82,0x29,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* フォーマットに失敗しました。 */
+    ( char[] ){0x82,0x35,0xC2,0x09,0xD0,0x06,0x82,0x3E,0xC2,0x23,0x82,0x28,0x81,0x2B,0x91,0x09,0x91,0x0A,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* メモリーカードがさされていません。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x0C,0x81,0x15,0x81,0x15,0x81,0x4C,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* ロード中です。 */
+    ( char[] ){0x82,0x4D,0xD0,0x06,0x82,0x29,0x90,0xCD,0x81,0x27,0x81,0x19,0xD0,0x03,0},
+    /* メモリーカードをチェックしています。 */
+    ( char[] ){0x82,0x41,0x82,0x42,0x82,0x4A,0xD0,0x06,0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x52,0x82,0x21,0xC2,0x07,0xC2,0x23,0x82,0x0F,0x81,0x17,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x19,0xD0,0x03,0},
+    /* フォーマットしています。 */
+    ( char[] ){0x82,0x35,0xC2,0x09,0xD0,0x06,0x82,0x3E,0xC2,0x23,0x82,0x28,0x81,0x17,0x81,0x26,0x81,0x04,0x81,0x3E,0x81,0x19,0xD0,0x03,0}
 };
 
-char *camera_dword_800C3870[] = {
+static char *camera_dword_800C3870[] = {
+    /* 上書きしてよろしいですか？ */
     ( char[] ){0x91,0x0B,0x90,0x27,0x81,0x0D,0x81,0x17,0x81,0x26,0x81,0x48,0x81,0x4D,0x81,0x17,0x81,0x04,0x81,0x27,0x81,0x19,0x81,0x0B,0xC0,0x3F,0},
+    /* フォーマットしますか？ */
     ( char[] ){0x82,0x35,0xC2,0x09,0xD0,0x06,0x82,0x3E,0xC2,0x23,0x82,0x28,0x81,0x17,0x81,0x3E,0x81,0x19,0x81,0x0B,0xC0,0x3F,0}
 };
 
-char *camera_dword_800C3878[] = {
+static char *camera_dword_800C3878[] = {
     "OVERWRITE OK?",
     "FORMAT OK?"
 };
@@ -974,7 +872,7 @@ char *camera_dword_800C3878[] = {
 int card_sel = -1;
 int camera_dword_800C3884 = 0;
 
-int SendLoadRequest(int req)
+static int jpeg_cardman_send_result(int req)
 {
     task_request = req;
     printf("REQUEST %X\n", req);
@@ -985,7 +883,7 @@ int SendLoadRequest(int req)
     return task_result;
 }
 
-void camera_800C4D70(void)
+static void jpeg_cardman_task(void)
 {
     int           temp_a0;
     int           temp_a0_2;
@@ -1006,7 +904,7 @@ reset_selection:
     camera_dword_800D0734 = 1;
 
 loop_3:
-    SendLoadRequest(0x100000A);
+    jpeg_cardman_send_result(0x100000A);
 
     temp_a0 = card_sel;
     var_s2 = 0;
@@ -1035,7 +933,7 @@ loop_3:
 
         if (var_s2 == 0)
         {
-            SendLoadRequest(0x41000008);
+            jpeg_cardman_send_result(0x41000008);
 
             for (port = 0; port < 2; port++)
             {
@@ -1101,7 +999,7 @@ loop_3:
 
             if (temp_v1_2 == -1)
             {
-                SendLoadRequest(0x80000000);
+                jpeg_cardman_send_result(0x80000000);
                 return;
             }
         check_selection:;
@@ -1131,24 +1029,24 @@ loop_3:
         {
             if (temp_s0 == 1)
             {
-                SendLoadRequest(0x43000005);
-                if (task_mode == 0)
+                jpeg_cardman_send_result(0x43000005);
+                if (jpeg_cardman_task_mode == 0)
                 {
-                    if (SendLoadRequest(0x10000001) == 0)
+                    if (jpeg_cardman_send_result(0x10000001) == 0)
                     {
                         err = memcard_check(card_sel) & 0xFF;
                         if (err != temp_s0)
                         {
-                            SendLoadRequest(0x45000003);
+                            jpeg_cardman_send_result(0x45000003);
                             goto loop_3;
                         }
 
-                        SendLoadRequest(0x0100000B);
+                        jpeg_cardman_send_result(0x0100000B);
 
                         if (!memcard_format(card_sel))
                         {
                             card_sel = -1;
-                            SendLoadRequest(0x45000007);
+                            jpeg_cardman_send_result(0x45000007);
                             goto block_72;
                         }
 
@@ -1161,7 +1059,7 @@ loop_3:
                         }
                         else
                         {
-                            SendLoadRequest(0x45000003);
+                            jpeg_cardman_send_result(0x45000003);
                             goto block_72;
                         }
                     }
@@ -1183,12 +1081,12 @@ loop_3:
 
             if (pMemcard == NULL)
             {
-                SendLoadRequest(0x45000003);
+                jpeg_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
         loop_52:
-            fidx = SendLoadRequest(0x20000000);
+            fidx = jpeg_cardman_send_result(0x20000000);
 
             if (fidx < 0)
             {
@@ -1198,28 +1096,28 @@ loop_3:
 
             if (memcard_check(card_sel) != 0)
             {
-                SendLoadRequest(0x45000003);
+                jpeg_cardman_send_result(0x45000003);
                 goto loop_3;
             }
 
-            if (task_mode == 0)
+            if (jpeg_cardman_task_mode == 0)
             {
                 if (fidx < 16)
                 {
-                    if (SendLoadRequest(0x10000000) != 0)
+                    if (jpeg_cardman_send_result(0x10000000) != 0)
                     {
                         goto loop_52;
                     }
 
                     if (memcard_check(card_sel) != 0)
                     {
-                        SendLoadRequest(0x45000003);
+                        jpeg_cardman_send_result(0x45000003);
                         goto loop_3;
                     }
 
                     if (memcard_delete(card_sel, pMemcard->files[fidx].name) == 0)
                     {
-                        SendLoadRequest(0x45000003);
+                        jpeg_cardman_send_result(0x45000003);
                         goto block_72;
                     }
 
@@ -1229,47 +1127,47 @@ loop_3:
 
                 if (pMemcard->free_blocks == 0)
                 {
-                    SendLoadRequest(0x43200004);
+                    jpeg_cardman_send_result(0x43200004);
                     goto block_72;
                 }
 
-                SendLoadRequest(0x01000009);
+                jpeg_cardman_send_result(0x01000009);
 
-                if (camera_800C4790(pMemcard) != 0)
+                if (jpeg_cardman_save_file(pMemcard) != 0)
                 {
                     goto block_75;
                 }
             }
             else
             {
-                SendLoadRequest(0x01000009);
+                jpeg_cardman_send_result(0x01000009);
 
-                if (LoadImageData(pMemcard, fidx) != 0)
+                if (jpeg_cardman_load_file(pMemcard, fidx) != 0)
                 {
                     goto block_69;
                 }
             }
         }
 
-        SendLoadRequest(0x45000003);
+        jpeg_cardman_send_result(0x45000003);
         goto block_72;
 
     block_69:
-        task_mode = 2;
+        jpeg_cardman_task_mode = 2;
     block_75:
         camera_dword_800D0734 = 0;
-        SendLoadRequest(0xC1000001);
+        jpeg_cardman_send_result(0xC1000001);
         return;
 
     block_72:
         camera_dword_800D0734 = 5;
 
     block_73:
-        SendLoadRequest(0xC5000002);
+        jpeg_cardman_send_result(0xC5000002);
     }
 }
 
-void StartLoadTask(int arg0)
+static void jpeg_cardman_init(int arg0)
 {
     task_stack = GV_AllocMemory(GV_NORMAL_MEMORY, 2048);
     if (task_stack == NULL)
@@ -1277,8 +1175,8 @@ void StartLoadTask(int arg0)
         printf("NO MEMORY FOR STACK\n");
     }
 
-    task_mode = arg0;
-    mts_start_task(MTSID_MEMORY_CARD, camera_800C4D70, task_stack + 2048, 2048);
+    jpeg_cardman_task_mode = arg0;
+    mts_start_task(MTSID_MEMORY_CARD, jpeg_cardman_task, task_stack + 2048, 2048);
 }
 
 static void move_coord( int *coord, int num )
@@ -1386,7 +1284,7 @@ void jpeg_do_obj_menu( MenuPrim *prim, MENU_OBJENT *obj )
     camera_800C714C( prim, menu->info );
 }
 
-char *camera_dword_800C3888[] = {
+static char *camera_dword_800C3888[] = {
     NULL,
     NULL,
     "COMPLETE",
@@ -1589,7 +1487,7 @@ void jpeg_init_radio_message_board( MenuWork *work )
     KCB  local_kcb;
     KCB *allocated_kcb;
 
-    if (work->field_214_font == NULL)
+    if (work->kcb == NULL)
     {
         KCB *ptr_local_kcb = &local_kcb;
 
@@ -1607,7 +1505,7 @@ void jpeg_init_radio_message_board( MenuWork *work )
         // font_set_color(ptr_local_kcb, 3, 0x1094, 0);
         font_clut_update(ptr_local_kcb);
 
-        work->field_214_font = allocated_kcb;
+        work->kcb = allocated_kcb;
         memcpy(allocated_kcb, ptr_local_kcb, sizeof(KCB));
 
         camera_dword_800D0760 = NULL;
@@ -1619,7 +1517,7 @@ void jpeg_draw_string( MenuWork *work, char *caption )
     int  height;
     KCB *kcb;
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     height = kcb->height;
     kcb->height = 14;
@@ -1679,7 +1577,7 @@ void jpeg_show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
     SPRT        *pPrim;
     KCB         *kcb;
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     NEW_PRIM(pPrim, work);
 
@@ -1697,14 +1595,14 @@ void jpeg_show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
     addPrim(ot, pPrim);
 }
 
-Menu_Triangle up_triangle = {
+MENU_TRI up_triangle = {
     155, 79,
     160, 74,
     165, 79,
     0x80808080,
 };
 
-Menu_Triangle down_triangle = {
+MENU_TRI down_triangle = {
     156, 184,
     160, 188,
     164, 184,
@@ -2082,14 +1980,14 @@ int camera_800C6A40(MenuWork *work, MEMCARD *pMemcard, char *param_3, SELECT_INF
         }
     }
 
-    if (task_mode == 0 && pMemcard->free_blocks >= task_data_info->blocks_count)
+    if (jpeg_cardman_task_mode == 0 && pMemcard->free_blocks >= task_data_info->blocks_count)
     {
         memcpy(pIter->mes, "", 1);
         pIter->num = 16;
         pIter++;
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = pIter - info->menu;
 
     if (task_data_info->field_0[0] != 71)
@@ -2105,7 +2003,7 @@ int camera_800C6A40(MenuWork *work, MEMCARD *pMemcard, char *param_3, SELECT_INF
     }
     else if (camera_dword_800C342C == -1 || camera_dword_800C342C >= info->max_num)
     {
-        if (task_mode == 0 && info->max_num && pIter[-1].num == 16)
+        if (jpeg_cardman_task_mode == 0 && info->max_num && pIter[-1].num == 16)
         {
             info->current = info->max_num - 1;
         }
@@ -2255,7 +2153,7 @@ void camera_800C6E78(MenuWork *work, char *param_2, SELECT_INFO *info)
         infoChild = &info->menu[1];
     }
 
-    info->kcb = work->field_214_font;
+    info->kcb = work->kcb;
     info->max_num = infoChild - info->menu;
 
     if (idx_copy < 0)
@@ -2297,7 +2195,7 @@ void camera_800C703C(MenuWork *work, char **srcs, int cnt, int field_4, char *fi
         dest->num = i;
     }
 
-    kcb = work->field_214_font;
+    kcb = work->kcb;
 
     info->max_num = dest - info->menu;
     info->current = field_4;
@@ -2420,16 +2318,16 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
     int          flagsExtracted;
 
     ot = work->prim->ot;
-    if (task_mode == 0)
+    if (jpeg_cardman_task_mode == 0)
     {
-        captions = camera_dword_800C3810;
+        captions = save_captions;
         camera_dword_800C3888[0] = (char *)task_data_info->field_4_name;
         camera_dword_800C3888[1] = "SAVING...";
         camera_dword_800C3888[3] = "NO SPACE";
     }
     else
     {
-        captions = camera_dword_800C3840;
+        captions = load_captions;
         camera_dword_800C3888[0] = "PHOTO DATA";
         camera_dword_800C3888[1] = "LOADING...";
         camera_dword_800C3888[3] = "NO FILE";
@@ -2440,8 +2338,8 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
         sub_80048124();
         camera_dword_800D0768 = 0;
         jpeg_init_radio_message_board(work);
-        font_set_color(work->field_214_font, 1, 0x19F2, 0);
-        font_clut_update(work->field_214_font);
+        font_set_color(work->kcb, 1, 0x19F2, 0);
+        font_clut_update(work->kcb);
         load_task_state = 1;
         cur_select_info = NULL;
         confirm_select_info = NULL;
@@ -2462,7 +2360,7 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
         }
         if (flags == 0xC1000001)
         {
-            if (task_mode == 0)
+            if (jpeg_cardman_task_mode == 0)
             {
                 strcpy(file_select_info->menu[file_select_info->current].mes,
                        card_title + 0xc);
@@ -2715,9 +2613,9 @@ int camera_800C73E4(MenuWork *work, GV_PAD *pPad)
             GV_FreeMemory(GV_NORMAL_MEMORY, task_stack);
             GM_Result = camera_dword_800D0734;
             printf("END STATE %d\n", GM_Result);
-            if (task_mode != 2)
+            if (jpeg_cardman_task_mode != 2)
             {
-                font_set_color(work->field_214_font, 1, 0x3BEF, 0);
+                font_set_color(work->kcb, 1, 0x3BEF, 0);
                 return 1;
             }
             return 2;
@@ -2762,14 +2660,15 @@ void camera_800C7FF4(int code, char **pAreaNameForMenu, char **pAreaNameForSaveD
             return;
         }
         *pAreaNameForMenu = GCL_GetString(GCL_NextStr());
-        if (save_area_code > 0 && task_mode == 0)
+        if (save_area_code > 0 && jpeg_cardman_task_mode == 0)
         {
             *pAreaNameForSaveData = GCL_GetString(GCL_NextStr());
         }
     }
 }
 
-char camera_dword_800C38D4[] = "\x82\x63\x82\x8F\x82\x83\x82\x8B"; /* Ｄｏｃｋ */
+/* Ｄｏｃｋ */
+static char camera_dword_800C38D4[] = "\x82\x63\x82\x8F\x82\x83\x82\x8B";
 
 void camera_800C80E4(char *out, MEMCARD *unused, int hours, int minutes)
 {
@@ -2833,7 +2732,7 @@ void camera_800C82B0(DATA_INFO *arg0, int arg1)
     load_task_state = 0;
     task_data_info = arg0;
     jpeg_init_objects();
-    StartLoadTask(arg1);
+    jpeg_cardman_init(arg1);
 }
 
 
@@ -2862,7 +2761,7 @@ void camera_800C8314(MenuPrim *prim, CINFO *caption)
     addPrim(prim->ot, tpage);
 }
 
-char camera_dword_800C38F4[] = {
+static char camera_dword_800C38F4[] = {
     '.', 2,
     '@', 2,
     ':', 2,
@@ -5797,24 +5696,6 @@ void camera_800CCBB0( Work *work )
     }
 }
 
-const char camera_dword_800D0384[] = {0x82, 0xb, 0xd0, 0x6};
-const char camera_dword_800D0388[] = {0x82, ')', 0x81, 0xc};
-const char camera_dword_800D038C[] = {0x90, '4', 0x81, '$'};
-const char camera_dword_800D0390[] = {0x81, 0xb, 0x81, 'J'};
-const char camera_dword_800D0394[] = {0x81, 0x3e, 0x81, 0x1b};
-const char camera_dword_800D0398[] = {0x81, 'S', 0xd0, 0x3};
-const char camera_dword_800D039C[] = {0x0, 0x0, 0x0, 0x0};
-
-const char camera_dword_800D03A0[] = {0x82, 0x1b, 0xd0, 0x6};
-const char camera_dword_800D03A4[] = {0x82, '6', 0x90, 0xcd};
-const char camera_dword_800D03A8[] = {0x81, '+', 0x82, 0x8};
-const char camera_dword_800D03AC[] = {0x82, 'I', 0xd0, 0x6};
-const char camera_dword_800D03B0[] = {0x81, 0xc, 0x90, '~'};
-const char camera_dword_800D03B4[] = {0x90, 0xca, 0x81, 0x17};
-const char camera_dword_800D03B8[] = {0x81, 0x3e, 0x81, 0x17};
-const char camera_dword_800D03BC[] = {0x81, 0x1f, 0xd0, 0x3};
-const char camera_dword_800D03C0[] = {0x0, 0x0, 0x0, 0x0};
-
 void camera_800CD0A0(MenuPrim *prim, int x, int y, int w, int h)
 {
     TILE *pTile;
@@ -5998,15 +5879,26 @@ void camera_800CD198(Work *work)
     }
 }
 
-typedef struct {
-    char magic[4];
-    char title[64];
-    char data[188];
-} PhotoHeader;
+static char *camera_dword_800C3910[] = {
+    /* 上書きしてよろしいですか？ */
+    ( char[] ){0x91,0x0B,0x90,0x27,0x81,0x0D,0x81,0x17,0x81,0x26,0x81,0x48,0x81,0x4D,0x81,0x17,0x81,0x04,0x81,0x27,0x81,0x19,0x81,0x0B,0xC0,0x3F,0},
+    /* セーブ中です。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x90,0xCD,0x81,0x27,0x81,0x19,0xD0,0x03,0},
+    /* セーブ中にエラーが発生しました。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x90,0xCD,0x81,0x2B,0x82,0x08,0x82,0x49,0xD0,0x06,0x81,0x0C,0x90,0x7E,0x90,0xCA,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* セーブが完了しました。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x0C,0x91,0x07,0x91,0x08,0x81,0x17,0x81,0x3E,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* カードが見つかりません。 */
+    ( char[] ){0x82,0x0B,0xD0,0x06,0x82,0x29,0x81,0x0C,0x90,0x34,0x81,0x24,0x81,0x0B,0x81,0x4A,0x81,0x3E,0x81,0x1B,0x81,0x53,0xD0,0x03,0},
+    /* セーブできませんでした。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x27,0x81,0x0D,0x81,0x3E,0x81,0x1B,0x81,0x53,0x81,0x27,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+    /* セーブできませんでした。 */
+    ( char[] ){0x82,0x1B,0xD0,0x06,0x82,0x36,0x81,0x27,0x81,0x0D,0x81,0x3E,0x81,0x1B,0x81,0x53,0x81,0x27,0x81,0x17,0x81,0x1F,0xD0,0x03,0},
+};
 
 void camera_800CD790(Work *work)
 {
-    PhotoHeader header;
+    PHOTO header;
     char title[64];
     char name[40];
     u_int packed;
@@ -6083,16 +5975,6 @@ void camera_800CD790(Work *work)
     file += 256;
     GV_CopyMemory(&packed, file, 4);
 }
-
-char *camera_dword_800C3910[] = {
-    (char *)0x800CFF04,
-    (char *)0x800CFD78,
-    (char *)0x800D03A0,
-    (char *)0x800CFE58,
-    (char *)0x800D0384,
-    (char *)0x800CFE3C,
-    (char *)0x800CFE3C,
-};
 
 void camera_800CDAB4(Work *work)
 {
@@ -6287,7 +6169,7 @@ void camera_800CDF18( Work *work )
         }
         break;
     case 1:
-        camera_800C4394( work );
+        Jpeg_Decode( work );
         work->field_28 = 3;
 
         if ( work->ghost_num == 0 )
@@ -6403,7 +6285,7 @@ static void Act(Work *work)
     work->menu_prim.ot = DG_Chanl(1)->ot[GV_Clock];
 
     camera_800CDF18(work);
-    CopyPacks(work);
+    Jpeg_Draw(work);
     work->time++;
 }
 
@@ -6414,7 +6296,7 @@ static void Die(Work *work)
     GM_FreePrim(work->prim);
 }
 
-static void InitPack(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int y1, int abe)
+static void Init_Res_NT(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int y1, int abe)
 {
     setPolyFT4(poly);
     setRGB0(poly, 128, 128, 128);
@@ -6433,7 +6315,7 @@ static void Init_Res(Work *work, int name, POLY_FT4 *poly, int x0, int y0, int x
 {
     DG_TEX *tex;
 
-    InitPack(work, poly, x0, y0, x1, y1, abe);
+    Init_Res_NT(work, poly, x0, y0, x1, y1, abe);
     tex = DG_GetTexture(name);
 
     if (mode == 0)

@@ -653,7 +653,7 @@ static inline void drawHeader_helper(MenuPrim *prim, int y, radar_uv *pRadarUV, 
 }
 
 // Draws the radar "header", i.e. "ALERT" / "EVASION" / "JAMMING" text and the dashed line under it.
-void draw_panel(MenuPrim *pGlue, int y, int idx)
+static void draw_panel(MenuPrim *pGlue, int y, int idx)
 {
     int       time, time2;
     int       rgbs[2];
@@ -1176,7 +1176,7 @@ void draw_radar(MenuWork *work, u_long *ot)
     addPrim(ot, &work->radar.dr_env[GV_Clock]);
 }
 
-void menu_radar_update_8003B350(MenuWork *work, u_long *ot)
+void menu_radar_act(MenuWork *work, u_long *ot)
 {
     int pos;
 
@@ -1223,28 +1223,25 @@ void menu_radar_update_8003B350(MenuWork *work, u_long *ot)
     }
 }
 
-void menu_radar_init_8003B474(MenuWork *work)
+void menu_radar_init(MenuWork *work)
 {
-    unsigned char flag; // $v1
-
-    flag = work->flag;
-    work->modules[MENU_RADAR] = menu_radar_update_8003B350;
+    work->modules[MENU_RADAR] = menu_radar_act;
     work->radar.display_flag = 1;
     work->radar.pos_x = 0;
     work->radar.pos_y = 0;
-    work->flag = flag | 8;
+    work->flag |= 0x8;
     set_radar_pos(work, 0);
     set_radar_pos(work, 1);
 
-    work->radar.org_env[0] = work->field_4C_drawEnv[0];
-    work->radar.org_env[1] = work->field_4C_drawEnv[1];
+    work->radar.org_env[0] = work->dr_env[0];
+    work->radar.org_env[1] = work->dr_env[1];
 
     menu_init_radar_helper_8003ADAC();
     gFn_radar_800AB48C = 0;
     MENU_SetRadarScale(4096);
 }
 
-void menu_radar_kill_8003B554(MenuWork *work)
+void menu_radar_kill(MenuWork *work)
 {
     work->flag &= ~8u;
 }

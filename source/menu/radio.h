@@ -188,13 +188,12 @@ void menu_number_draw_magazine(MenuWork *work, u_long *ot, int xoff, int yoff, i
 int menu_number_draw(MenuWork *work, u_long *ot, int xpos, int ypos, int number, int flags);
 int menu_number_draw_number2(MenuWork *work, int xpos, int ypos, int current, int total);
 int menu_number_draw_string(MenuWork *work, u_long *ot, int xpos, int ypos, const char *str, int flags);
-void menu_set_string2(void);
 // void _menu_number_draw_string2(MenuPrim *pGlue, TextConfig *pTextConfig, const char *str);
 // void menu_restore_nouse(void);
 // void menu_init_nouse(void);
 void menu_draw_nouse(MenuPrim *pGlue, int offset_x, int offset_y);
 void menu_draw_frozen(MenuPrim *pGlue, int offset_x, int offset_y);
-void menu_draw_triangle(MenuPrim *pGlue, Menu_Triangle *pTriangle);
+void menu_draw_triangle(MenuPrim *pGlue, MENU_TRI *pTriangle);
 
 // from game/jimctrl.c
 void *menu_radio_codec_helper_helper17_80038678(void);
