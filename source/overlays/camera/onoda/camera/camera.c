@@ -94,8 +94,7 @@ void        *SECTION(".bss") task_stack;
 int          SECTION(".bss") camera_dword_800D0734;
 int          SECTION(".bss") task_request;
 int          SECTION(".bss") task_result;
-int          SECTION(".bss") camera_dword_800D0740;
-int          SECTION(".bss") camera_dword_800D0744;
+int          SECTION(".bss") camera_dword_800D0740[2];
 MEMCARD     *SECTION(".bss") memcards[2];
 SELECT_INFO *SECTION(".bss") file_select_info;
 SELECT_INFO *SECTION(".bss") card_select_info;
@@ -986,8 +985,289 @@ int SendLoadRequest(int req)
     return task_result;
 }
 
-#pragma INCLUDE_ASM("asm/overlays/camera/camera_800C4D70.s")
-void camera_800C4D70(void);
+void camera_800C4D70(void)
+{
+    int           temp_a0;
+    int           temp_a0_2;
+    int           temp_s0;
+    int           err;
+    int           temp_v0;
+    int           temp_v0_2;
+    int           fidx;
+    int           temp_v1;
+    int           temp_v1_2;
+    int           port;
+    int           var_s2;
+    MEMCARD      *pMemcard;
+    unsigned char one;
+
+    mts_set_vsync_task();
+reset_selection:
+    camera_dword_800D0734 = 1;
+
+loop_3:
+    SendLoadRequest(0x100000A);
+
+    temp_a0 = card_sel;
+    var_s2 = 0;
+
+    if (temp_a0 == -1)
+    {
+        camera_dword_800C3884 = 0;
+
+        for (port = 0; port < 2; port++)
+        {
+            temp_v0 = memcard_check(port);
+            temp_v1 = temp_v0 & 0xFF;
+            camera_dword_800D0740[port] = temp_v1;
+
+            if ((temp_v0 & 0x1000000) && camera_dword_800C3430 == port)
+            {
+                camera_dword_800C3430 = -1;
+            }
+
+            if (temp_v1 != 3)
+            {
+                var_s2 += 1;
+                camera_dword_800C3884 |= 1 << port;
+            }
+        }
+
+        if (var_s2 == 0)
+        {
+            SendLoadRequest(0x41000008);
+
+            for (port = 0; port < 2; port++)
+            {
+                if ((memcard_check(port) & 0xFF) != 3)
+                {
+                    goto reset_selection;
+                }
+            }
+
+            camera_dword_800D0734 = 2;
+            camera_dword_800C3430 = -1;
+            goto block_73;
+        }
+
+        task_result = -2;
+        task_request = 0x20000001;
+        camera_dword_800C3884 &= ~0x80;
+        one = 1;
+
+        do
+        {
+            for (port = 0; port < 2; port++)
+            {
+                temp_a0_2 = memcard_check(port) & 0xFF;
+                if (temp_a0_2 != camera_dword_800D0740[port])
+                {
+                    camera_dword_800D0740[port] = temp_a0_2;
+                    if (temp_a0_2 == 3)
+                    {
+                        camera_dword_800C3884 &= ~(one << port);
+                        if (camera_dword_800C3430 == port)
+                        {
+                            camera_dword_800C3430 = -1;
+                        }
+                    }
+                    else if (temp_a0_2 != 0x80000000)
+                    {
+                        camera_dword_800C3884 |= (one << port);
+                    }
+                    camera_dword_800D0734 = one;
+                    camera_dword_800C3884 |= 0x80;
+                }
+            }
+
+            temp_v1_2 = task_result;
+
+            if (temp_v1_2 >= 0)
+            {
+                if ((camera_dword_800C3884 == 0) || !(camera_dword_800C3884 & (one << temp_v1_2)))
+                {
+                    card_sel = -1;
+                    camera_dword_800C3430 = -1;
+                    goto reset_selection;
+                }
+                card_sel = temp_v1_2;
+                if (camera_dword_800C3430 != temp_v1_2)
+                {
+                    camera_dword_800C342C = -1;
+                }
+                camera_dword_800C3430 = temp_v1_2;
+                goto check_selection;
+            }
+
+            if (temp_v1_2 == -1)
+            {
+                SendLoadRequest(0x80000000);
+                return;
+            }
+        check_selection:;
+        } while (task_result == -2);
+        goto block_40;
+    }
+    else
+    {
+        temp_v0_2 = memcard_check(temp_a0);
+        if (temp_v0_2 & 0x1000000)
+        {
+            camera_dword_800C342C = -1;
+        }
+        temp_v0_2 &= 0xFF;
+
+        camera_dword_800D0740[card_sel] = temp_v0_2;
+        if (camera_dword_800D0740[card_sel] == 3)
+        {
+            card_sel = -1;
+            camera_dword_800C342C = -1;
+            goto loop_3;
+        }
+
+    block_40:
+        temp_s0 = camera_dword_800D0740[card_sel];
+        if (temp_s0 != 0x80000000)
+        {
+            if (temp_s0 == 1)
+            {
+                SendLoadRequest(0x43000005);
+                if (task_mode == 0)
+                {
+                    if (SendLoadRequest(0x10000001) == 0)
+                    {
+                        err = memcard_check(card_sel) & 0xFF;
+                        if (err != temp_s0)
+                        {
+                            SendLoadRequest(0x45000003);
+                            goto loop_3;
+                        }
+
+                        SendLoadRequest(0x0100000B);
+
+                        if (!memcard_format(card_sel))
+                        {
+                            card_sel = -1;
+                            SendLoadRequest(0x45000007);
+                            goto block_72;
+                        }
+
+                        camera_dword_800D0740[card_sel] = memcard_check(card_sel) & 0xFF;
+
+                        if (camera_dword_800D0740[card_sel] == 0)
+                        {
+                            camera_dword_800C3434 = err;
+                            goto block_51;
+                        }
+                        else
+                        {
+                            SendLoadRequest(0x45000003);
+                            goto block_72;
+                        }
+                    }
+
+                    camera_dword_800D0734 = 4;
+                    card_sel = -1;
+                    goto loop_3;
+                }
+                else
+                {
+                    camera_dword_800D0734 = 4;
+                    card_sel = -1;
+                    goto loop_3;
+                }
+            }
+        block_51:
+            pMemcard = memcard_files(card_sel);
+            memcards[card_sel] = pMemcard;
+
+            if (pMemcard == NULL)
+            {
+                SendLoadRequest(0x45000003);
+                goto loop_3;
+            }
+
+        loop_52:
+            fidx = SendLoadRequest(0x20000000);
+
+            if (fidx < 0)
+            {
+                card_sel = -1;
+                goto loop_3;
+            }
+
+            if (memcard_check(card_sel) != 0)
+            {
+                SendLoadRequest(0x45000003);
+                goto loop_3;
+            }
+
+            if (task_mode == 0)
+            {
+                if (fidx < 16)
+                {
+                    if (SendLoadRequest(0x10000000) != 0)
+                    {
+                        goto loop_52;
+                    }
+
+                    if (memcard_check(card_sel) != 0)
+                    {
+                        SendLoadRequest(0x45000003);
+                        goto loop_3;
+                    }
+
+                    if (memcard_delete(card_sel, pMemcard->files[fidx].name) == 0)
+                    {
+                        SendLoadRequest(0x45000003);
+                        goto block_72;
+                    }
+
+                    pMemcard = memcard_files(card_sel);
+                    memcards[card_sel] = pMemcard;
+                }
+
+                if (pMemcard->free_blocks == 0)
+                {
+                    SendLoadRequest(0x43200004);
+                    goto block_72;
+                }
+
+                SendLoadRequest(0x01000009);
+
+                if (camera_800C4790(pMemcard) != 0)
+                {
+                    goto block_75;
+                }
+            }
+            else
+            {
+                SendLoadRequest(0x01000009);
+
+                if (LoadImageData(pMemcard, fidx) != 0)
+                {
+                    goto block_69;
+                }
+            }
+        }
+
+        SendLoadRequest(0x45000003);
+        goto block_72;
+
+    block_69:
+        task_mode = 2;
+    block_75:
+        camera_dword_800D0734 = 0;
+        SendLoadRequest(0xC1000001);
+        return;
+
+    block_72:
+        camera_dword_800D0734 = 5;
+
+    block_73:
+        SendLoadRequest(0xC5000002);
+    }
+}
 
 void StartLoadTask(int arg0)
 {
