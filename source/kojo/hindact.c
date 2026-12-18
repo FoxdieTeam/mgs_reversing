@@ -1,6 +1,24 @@
-#include "hind.h"
+/******************************************************************************
+ * System   : METALGEAR^3 for PlayStation
+ * Computer : PlayStation
+ * OS       : PlayStation
+ * Compiler : psyq
+ * Module   : 
+ */
+
+/******************************************************************************
+ * included
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
 
 #include "common.h"
+#include "hind.h"
 #include "unknown.h"
 
 /*---------------------------------------------------------------------------*/
@@ -12,7 +30,7 @@ extern void AN_Smoke_800CE240( SVECTOR *pos );
 
 void s11g_hind_800D5820( LPHINDACT lpAct );
 void s11g_hind_800DAAC8( LPHINDACT lpAct );
-void s11g_blastoff_800DBF88( LPHINDACT lpAct );
+void HindBullet( LPHINDACT lpAct );
 
 static TILE SECTION(".bss") RadarTile[2];
 static char SECTION(".bss") LifebarName[16];
@@ -584,7 +602,7 @@ void HindAct(LPHINDACT lpAct)
 
     if (lpAct->field_500 == 0)
     {
-        s11g_blastoff_800DBF88(lpAct);
+        HindBullet(lpAct);
     }
 
     iVar7 = len1;

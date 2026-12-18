@@ -18,7 +18,7 @@ typedef struct
     SVECTOR normal;
 } ScrPad;
 
-#define SCRPAD ((ScrPad *)SCRPAD_ADDR)
+#define SCRPAD ((ScrPad*)SCRPAD_ADDR)
 
 static SVECTOR FloorDir = {0, 255, 0, 0};
 
@@ -26,7 +26,12 @@ static SVECTOR FloorDir = {0, 255, 0, 0};
  * publics
  */
 
-void GetHazard2(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax)
+void GetHazard2(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    SVECTOR* lpsvectBoundMin,
+    SVECTOR* lpsvectBoundMax)
 {
     ScrPad *scrpad;
     SVECTOR *vec;
@@ -72,7 +77,7 @@ void GetHazard2(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *
     DG_PutVector(scrpad->bound1, scrpad->bound2, 8);
 
     vec = scrpad->bound2;
-    for (i = 4; i > 0; i--, vec++)
+    for(i = 4; i > 0; i--, vec++)
     {
         x = (vec[0].vx + vec[4].vx) / 2;
         z = (vec[0].vz + vec[4].vz) / 2;
@@ -203,7 +208,8 @@ void GetHazard2(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *
     lpFloor[1].b1.y = min;
     lpFloor[1].b2.y = max;
 
-    if (scrpad->normal.vy == 0) scrpad->normal.vy = 1;
+    if(scrpad->normal.vy == 0)
+        scrpad->normal.vy = 1;
 
     lpFloor[0].p1.h = scrpad->normal.vx;
     lpFloor[0].p2.h = scrpad->normal.vz;

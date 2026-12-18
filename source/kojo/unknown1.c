@@ -16,7 +16,7 @@ typedef struct
     SVECTOR bound2[8];
 } ScrPad;
 
-#define SCRPAD  ((ScrPad *)SCRPAD_ADDR)
+#define SCRPAD  ((ScrPad*)SCRPAD_ADDR)
 
 #define BOUND1  (SCRPAD->bound1)
 #define BOUND2  (SCRPAD->bound2)
@@ -29,7 +29,12 @@ typedef struct
  * publics
  */
 
-void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax)
+void GetHazard(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    SVECTOR* lpsvectBoundMin,
+    SVECTOR* lpsvectBoundMax)
 {
     VECTOR normal;
     SVECTOR *bound1, *bound2;
@@ -76,37 +81,42 @@ void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *l
     bound2[0] = bound1[0];
 
     first = 0;
-    for (i = 0; i < 8; i++)
+    for(i = 0; i < 8; i++)
     {
-        if ((bound1[i].vx < bound2[0].vx) || ((bound1[i].vx == bound2[0].vx) && (bound1[i].vz < bound2[0].vz)))
+        if((bound1[i].vx < bound2[0].vx)
+            || ((bound1[i].vx == bound2[0].vx) && (bound1[i].vz < bound2[0].vz)))
         {
             first = i;
             bound2[0] = bound1[i];
         }
     }
 
-    if (first >= 4) first -= 4;
+    if(first >= 4)
+        first -= 4;
 
     bound2[4] = bound2[0];
 
     bound2[0].vy = __min(bound1[first].vy, bound1[first + 4].vy);
     bound2[4].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++first >= 4) first = 0;
+    if(++first >= 4)
+        first = 0;
 
     bound2[1] = (bound1[first].vz >= bound1[first + 4].vz) ? bound1[first] : bound1[first + 4];
     bound2[5] = bound2[1];
     bound2[1].vy = __min(bound1[first].vy, bound1[first + 4].vy);
     bound2[5].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++first >= 4) first = 0;
+    if(++first >= 4)
+        first = 0;
 
     bound2[2] = (bound1[first].vx >= bound1[first + 4].vx) ? bound1[first] : bound1[first + 4];
     bound2[6] = bound2[2];
     bound2[2].vy = __min(bound1[first].vy, bound1[first + 4].vy);
     bound2[6].vy = __max(bound1[first].vy, bound1[first + 4].vy);
 
-    if (++first >= 4) first = 0;
+    if(++first >= 4)
+        first = 0;
 
     bound2[3] = (bound1[first].vz <= bound1[first + 4].vz) ? bound1[first] : bound1[first + 4];
     bound2[7] = bound2[3];
@@ -203,12 +213,14 @@ void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *l
 
     len = normal.vx * normal.vx + normal.vy * normal.vy + normal.vz * normal.vz;
     len = SquareRoot0(len);
-    if (len == 0) len = 1;
+    if(len == 0)
+        len = 1;
 
     lpFloor[0].p1.h = (normal.vx * 255) / len;
     lpFloor[0].p2.h = (normal.vz * 255) / len;
     lpFloor[0].p3.h = (normal.vy * 255) / len;
-    if (lpFloor[0].p3.h == 0) lpFloor[0].p3.h = 1;
+    if(lpFloor[0].p3.h == 0)
+        lpFloor[0].p3.h = 1;
 
     lpFloor[1].p1.x = bound2[4].vx;
     lpFloor[1].p1.z = bound2[4].vz;
@@ -250,7 +262,10 @@ void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *l
     lpFloor[1].p3.h = lpFloor[0].p3.h;
 }
 
-void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld)
+void GetMatrix(
+    SVECTOR* lpsvectPos,
+    SVECTOR* lpsvectRot,
+    MATRIX*  lpWorld)
 {
     MATRIX rot;
     SVECTOR svect1, svect2;
@@ -258,7 +273,7 @@ void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld)
 
     ReadRotMatrix(&rot);
 
-    DG_COPY_VEC(lpsvectPos, (VECTOR *)lpWorld->t);
+    DG_COPY_VEC(lpsvectPos, (VECTOR*)lpWorld->t);
 
     DG_SetPos(lpWorld);
     setVector(&svect1, 0, 0, 0);
@@ -278,7 +293,10 @@ void GetMatrix(SVECTOR *lpsvectPos, SVECTOR *lpsvectRot, MATRIX *lpWorld)
     DG_SetPos(&rot);
 }
 
-void CreateRay(LPRAY lpRay, VECTOR *lpvectFrom, VECTOR *lpvectTo)
+void CreateRay(
+    LPRAY   lpRay,
+    VECTOR* lpvectFrom,
+    VECTOR* lpvectTo)
 {
     lpRay->pos.vx = lpvectFrom->vx;
     lpRay->pos.vy = lpvectFrom->vy;
@@ -288,7 +306,11 @@ void CreateRay(LPRAY lpRay, VECTOR *lpvectFrom, VECTOR *lpvectTo)
     lpRay->dir.vz = lpvectTo->vz - lpvectFrom->vz;
 }
 
-void CreateCullPlane(VECTOR *lpvectPlane, VECTOR *lpvect1, VECTOR *lpvect2, VECTOR *lpvect3)
+void CreateCullPlane(
+    VECTOR* lpvectPlane,
+    VECTOR* lpvect1,
+    VECTOR* lpvect2,
+    VECTOR* lpvect3)
 {
     // cross(lpvect2 - lpvect1, lpvect3 - lpvect2)
     lpvectPlane->vx = (lpvect2->vy - lpvect1->vy) * (lpvect3->vz - lpvect2->vz) - (lpvect2->vz - lpvect1->vz) * (lpvect3->vy - lpvect2->vy);
@@ -299,13 +321,16 @@ void CreateCullPlane(VECTOR *lpvectPlane, VECTOR *lpvect1, VECTOR *lpvect2, VECT
     lpvectPlane->pad = lpvectPlane->vx * -lpvect1->vx + lpvectPlane->vy * -lpvect1->vy + lpvectPlane->vz * -lpvect1->vz;
 }
 
-VECTOR * PlaneTest(VECTOR *lpvectRes, LPRAY lpRay, VECTOR *lpvectPlane)
+VECTOR* PlaneTest(
+    VECTOR* lpvectRes,
+    LPRAY   lpRay,
+    VECTOR* lpvectPlane)
 {
     VECTOR vect1;
     int denom, t;
 
     denom = lpvectPlane->vx * lpRay->dir.vx + lpvectPlane->vy * lpRay->dir.vy + lpvectPlane->vz * lpRay->dir.vz;
-    if ( denom == 0 )
+    if(denom == 0)
     {
         vect1.vx = 0x7FFFFFFF;
         vect1.vy = 0x7FFFFFFF;

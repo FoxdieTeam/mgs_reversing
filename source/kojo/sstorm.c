@@ -16,15 +16,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "anime/animconv/anime.h"
 
 #include "common.h"
+#include "anime/animconv/anime.h"
 
 /******************************************************************************
  * definitions and typedefs and structures
  */
 
-typedef struct tagSNOWSTORM
+typedef struct tagSNOWSTORMACT
 {
     GV_ACT      actor;
     int         nName;
@@ -39,7 +39,7 @@ typedef struct tagSNOWSTORM
     ANIMATION   animation;
     char        script[80];
     PRESCRIPT   preScript;
-} SNOWSTORM, *PSNOWSTORM, *LPSNOWSTORM;
+} SNOWSTORMACT, *PSNOWSTORMACT, *LPSNOWSTORMACT;
 
 /******************************************************************************
  * locals
@@ -55,8 +55,8 @@ static char sstorm_script[] = {
  * functions
  */
 
-static void Act(LPSNOWSTORM lpAct);
-static void Die(LPSNOWSTORM lpAct);
+static void Act(LPSNOWSTORMACT lpAct);
+static void Die(LPSNOWSTORMACT lpAct);
 static int CheckMessage(u_short name, int n_mes_list, u_short *mes_list);
 
 /******************************************************************************
@@ -65,12 +65,12 @@ static int CheckMessage(u_short name, int n_mes_list, u_short *mes_list);
 
 void* NewSnowStorm(int nName, int nMap)
 {
-    LPSNOWSTORM lpAct;
-    SVECTOR     svectPos;
-    SVECTOR     svectRotate;
-    char*       lpstrParam;
+    LPSNOWSTORMACT lpAct;
+    SVECTOR        svectPos;
+    SVECTOR        svectRotate;
+    char*          lpstrParam;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SNOWSTORM))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SNOWSTORMACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "sstorm.c");
@@ -149,7 +149,7 @@ void* NewSnowStorm(int nName, int nMap)
  */
 
 static void Act(
-    LPSNOWSTORM lpAct)
+    LPSNOWSTORMACT lpAct)
 {
     VECTOR  vectPos;
     SVECTOR svectSpeed;
@@ -279,7 +279,7 @@ static void Act(
 }
 
 static void Die(
-    LPSNOWSTORM lpAct)
+    LPSNOWSTORMACT lpAct)
 {
     /* do nothing */
 }
