@@ -421,7 +421,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "camera" %}
     include "{{OBJ_DIR}}\stage\camera.obj", overlay
-    include "{{OBJ_DIR}}\overlays\camera\onoda\camera\camera.obj", overlay
+    include "{{OBJ_DIR}}\onoda\camera\camera.obj", overlay
 
     inclib "libpress.lib", overlay
 ;------------------------------------------------------------------------------
@@ -2844,10 +2844,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\overlays\s17a\takabe\drumfire.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\kojo\ninjalzr.obj", overlay
+    include "{{OBJ_DIR}}\kojo\ninjalzr.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\rcm.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexlzr.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\kojo\bloodhzd.obj", overlay
+    include "{{OBJ_DIR}}\kojo\bloodhzd.obj", overlay
     include "{{OBJ_DIR}}\kojo\blooddrp.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrex.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexact.obj", overlay

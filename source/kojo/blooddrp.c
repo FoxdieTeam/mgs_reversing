@@ -21,7 +21,7 @@
  * definitions and typedefs and structures
  */
 
-typedef struct tagBLOODDRIP {
+typedef struct tagBLOODDRIPACT {
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim;
@@ -30,7 +30,7 @@ typedef struct tagBLOODDRIP {
     int      nSize;
     int      nAccel;
     int      nSpeed;
-} BLOODDRIP, *PBLOODDRIP, *LPBLOODDRIP;
+} BLOODDRIPACT, *PBLOODDRIPACT, *LPBLOODDRIPACT;
 
 #define KETCHAP GV_StrCode("ketchap")
 
@@ -41,8 +41,8 @@ typedef struct tagBLOODDRIP {
  * functions
  */
 
-static void Act(LPBLOODDRIP lpAct);
-static void Die(LPBLOODDRIP lpAct);
+static void Act(LPBLOODDRIPACT lpAct);
+static void Die(LPBLOODDRIPACT lpAct);
 
 /******************************************************************************
  * publics
@@ -53,10 +53,10 @@ void* NewBloodDrip(
     int      nSize,
     int      nSpeed)
 {
-    LPBLOODDRIP lpAct;
+    LPBLOODDRIPACT lpAct;
     DG_TEX*     lpTex;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(BLOODDRIP))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(BLOODDRIPACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(lpAct, Act, Die, "blooddrp.c");
@@ -114,7 +114,7 @@ void* NewBloodDrip(
  */
 
 static void Act(
-    LPBLOODDRIP lpAct)
+    LPBLOODDRIPACT lpAct)
 {
     int         lFloor[2];
     SVECTOR     diff;
@@ -165,7 +165,7 @@ static void Act(
 }
 
 static void Die(
-    LPBLOODDRIP lpAct)
+    LPBLOODDRIPACT lpAct)
 {
     GM_FreePrim(lpAct->lpPrim);
 }
