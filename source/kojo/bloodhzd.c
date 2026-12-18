@@ -18,7 +18,6 @@
 #include "game.h"
 
 #include "common.h"
-#include "unknown.h"
 
 /******************************************************************************
  * definitions and typedefs and structures
