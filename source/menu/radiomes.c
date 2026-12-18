@@ -432,7 +432,7 @@ void menu_radio_codec_task_proc_80047AA0()
     // At the start of the game if you manually call
     // after the initial call, pFacesGroup is 0x25800 bytes
     // large and it is read from FACE.DAT offset 0x13a800.
-    FS_LoadFileRequest(2, startSector, pFacesGroupSize, pFacesGroup);
+    FS_LoadFileRequest(FS_FILE_FACE, startSector, pFacesGroupSize, pFacesGroup);
     while (FS_LoadFileSync() > 0)
     {
         mts_wait_vbl(1);
@@ -479,8 +479,8 @@ void menu_radio_codec_start_task_80047C3C(void)
 void ResetCharacterCodecStruct(RADIO_T *pChara)
 {
     GV_ZeroMemory(pChara, sizeof(RADIO_T));
-    pChara->field_3C[0].field_0_animState = 0;
-    pChara->field_3C[1].field_0_animState = 0;
+    pChara->anims[0].field_0_animState = 0;
+    pChara->anims[1].field_0_animState = 0;
 }
 
 void menu_radio_codec_create_state_80047CE4(MenuWork *work)
@@ -502,82 +502,70 @@ void menu_radio_update_helper6_80047D40(MenuWork *work)
     work->radio = NULL;
 }
 
-//init from face dat file
-void sub_80047D70(MenuWork *work, int param_2, int pRadioCode)
+void menu_init_radio_call( MenuWork *work, int freq, int code )
 {
-    menu_chara_struct_sub *pCharaStructSub;
-    RADIO_T     *pCharaStruct;
-
-    int   startSector, size;
-    void *radioDatFragment;
-
-    int i, i2;
-
-    short  *pImgData256Iter;
-    int     rgb;
-    int     tmpRgb1, tmpRgb2;
-
     char pad[8]; // unused stack...
+    int offset, size, i, j, r, g, b;
+    void *data;
+    RADIO_T *radio;
+    FACE_ANIM *anim;
+    short  *clut;
 
-    startSector = pRadioCode & 0xffff;
-    if (GM_Configuration & GM_CONFIG_ENGLISH)
+    offset = code & 0xffff;
+
+    if ( GM_Configuration & GM_CONFIG_ENGLISH )
     {
-        size = ((pRadioCode >> 16) & 0xff) * 2048;
-        startSector = startSector + ((unsigned int)pRadioCode / 0x1000000);
+        size = ( ( code >> 16 ) & 0xff ) * 2048;
+        offset += (u_int)code >> 24;
     }
     else
     {
-        size = ((unsigned int)pRadioCode / 0x1000000) * 2048;
+        size = ( (u_int)code >> 24 ) * 2048;
     }
 
-    // At the start of the game if you manually call
-    // after the initial call, radioDatFragment is 0x800 bytes
-    // large and it is read from RADIO.DAT offset 0x1f1000.
-    radioDatFragment = GV_AllocMemory(GV_PACKET_MEMORY0, size);
-    if (radioDatFragment == NULL)
+    data = GV_AllocMemory( GV_PACKET_MEMORY0, size );
+    if ( data == NULL )
     {
-        printf("no memory\n");
+        printf( "no memory\n" );
+        HANGUP();
     }
 
-    pCharaStruct = work->radio;
+    radio = work->radio;
 
     sub_80048124();
-    sub_800469F0(pCharaStruct);
-    pCharaStruct->field_1C_radioDatFragment = radioDatFragment;
-    pCharaStruct->field_8_radioDatFragment = radioDatFragment;
-    pCharaStruct->field_C_pScript = NULL;
-    pCharaStruct->field_4 = param_2;
-    pCharaStruct->field_0_state = 0;
-    pCharaStruct->field_38 = 0;
+    sub_800469F0( radio );
 
-    for (i = 0; i < 2; i++)
+    radio->field_1C_radioDatFragment = data;
+    radio->field_8_radioDatFragment = data;
+    radio->field_C_pScript = NULL;
+    radio->field_4 = freq;
+    radio->field_0_state = 0;
+    radio->field_38 = 0;
+
+    for ( i = 0; i < 2; i++ )
     {
-        pCharaStructSub = &pCharaStruct->field_3C[i];
-        pCharaStructSub->field_0_animState = 0;
-        pCharaStructSub->field_4 = 0;
+        anim = &radio->anims[ i ];
+        anim->field_0_animState = 0;
+        anim->field_4 = 0;
     }
 
-    // radioDatFragment is parsed in menu_radio_codec_task_proc_80047AA0()
-    FS_LoadFileRequest(1, startSector, size, radioDatFragment);
+    FS_LoadFileRequest( FS_FILE_RADIO, offset, size, data );
 
-    pCharaStruct->field_24_pImgData256 = GV_AllocMemory(GV_PACKET_MEMORY0, 0x200);
-    if (pCharaStruct->field_24_pImgData256 == NULL)
+    radio->clut = GV_AllocMemory( GV_PACKET_MEMORY0, 512 );
+    if ( radio->clut == NULL )
     {
-        printf("no memory\n");
+        printf( "no memory\n" );
+        HANGUP();
     }
 
-    pImgData256Iter = (short *)pCharaStruct->field_24_pImgData256;
-    for (i2 = 0; i2 < 0x100; i2++)
+    clut = radio->clut;
+    for ( j = 0; j < 256; j++ )
     {
-        tmpRgb1 = (i2 % 6) * 4 + 2;
-        tmpRgb2 = tmpRgb1 * 0x30;
-        while (0);
-        rgb = tmpRgb1 << 10;
-        tmpRgb2 &= 0x3E0;
-        tmpRgb2 |= ~0x7FFF;
-        rgb |= tmpRgb2;
-        rgb |= tmpRgb1;
-        pImgData256Iter[i2] = rgb;
+        r = ( j % 6 ) * 4 + 2;
+        g = r * 48;
+        b = r << 10;
+        g &= 31 << 5;
+        clut[ j ] = 0x8000 | b | g | r;
     }
 }
 
@@ -585,14 +573,14 @@ void menu_radio_codec_helper_helper10_80047EFC(MenuWork *work, int param_2)
 {
     int                    i;
     RADIO_T     *pStru;
-    menu_chara_struct_sub *pSub;
+    FACE_ANIM *pSub;
 
     pStru = work->radio;
     pStru->field_38 = 1;
 
     for (i = 0; i < 2; i++)
     {
-        pSub = &pStru->field_3C[i];
+        pSub = &pStru->anims[i];
         if (param_2 != 0)
         {
             pSub->field_6 = 1;
@@ -608,13 +596,13 @@ void menu_radio_codec_helper_helper3_80047F44(MenuWork *work, int param_2)
 {
     int                    i;
     RADIO_T     *pStru;
-    menu_chara_struct_sub *pSub;
+    FACE_ANIM *pSub;
 
     pStru = work->radio;
 
     for (i = 0; i < 2; i++)
     {
-        pSub = &pStru->field_3C[i];
+        pSub = &pStru->anims[i];
         if (pSub->field_0_animState != 0)
         {
             pSub->field_0_animState = 4;
@@ -662,7 +650,7 @@ void menu_radio_codec_helper_helper8_80048044(void)
 void menu_radio_codec_helper_helper7_80048080()
 {
     menu_radio_codec_helper_helper7_helper_80046A98(dword_800ABB38);
-    GV_FreeMemory(GV_PACKET_MEMORY0, dword_800ABB38->field_24_pImgData256);
+    GV_FreeMemory(GV_PACKET_MEMORY0, dword_800ABB38->clut);
     GV_FreeMemory(GV_PACKET_MEMORY0, dword_800ABB38->stack);
     GV_FreeMemory(GV_PACKET_MEMORY0, dword_800ABB38->field_20_pFacesGroup);
     GV_FreeMemory(GV_PACKET_MEMORY0, dword_800ABB38->field_1C_radioDatFragment);

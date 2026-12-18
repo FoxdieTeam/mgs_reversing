@@ -698,7 +698,7 @@ void menu_item_draw(MenuWork *work, u_long *ot)
         pAlloc = work->items.field_C_alloc;
         pPanel = &pAlloc->field_20_array[pAlloc->field_0_main.field_4_selected_idx];
 
-        if (GM_GameStatus & GAME_FLAG_BIT_13)
+        if (GM_GameStatus & STATE_VOX_MENU)
         {
             dword_800AB578 = 0;
             dword_800AB574 = 0;

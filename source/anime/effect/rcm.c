@@ -230,7 +230,7 @@ void s01a_object_800D9634(SVECTOR *pos)
     NewAnime(NULL, NULL, &anm_800C3C20);
 }
 
-void s01a_object_800D96B8(MATRIX *world, int arg1, char arg2, char arg3, char arg4, char arg5, char arg6, char arg7, char arg8, char *ptr)
+void AN_NinjaLaser(MATRIX *world, int size, char r, char g, char b, char count, char dr, char dg, char db, char *script)
 {
     ANIMATION anm;
     PRESCRIPT pre;
@@ -243,20 +243,20 @@ void s01a_object_800D96B8(MATRIX *world, int arg1, char arg2, char arg3, char ar
 
     anm = anm_800C3C90;
 
-    memcpy(ptr, anm.script, 32);
+    memcpy(script, anm.script, 32);
 
-    anm.script = ptr;
+    anm.script = script;
     anm.pre_script = &pre;
-    anm.size_w = arg1;
-    anm.size_h = arg1;
+    anm.size_w = size;
+    anm.size_h = size;
 
-    anm.script[6] = arg2;
-    anm.script[7] = arg3;
-    anm.script[8] = arg4;
-    anm.script[14] = arg5;
-    anm.script[16] = arg6;
-    anm.script[17] = arg7;
-    anm.script[18] = arg8;
+    anm.script[6] = r;
+    anm.script[7] = g;
+    anm.script[8] = b;
+    anm.script[14] = count;
+    anm.script[16] = dr;
+    anm.script[17] = dg;
+    anm.script[18] = db;
 
     NewAnime(NULL, 0, &anm);
 }

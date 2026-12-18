@@ -98,7 +98,7 @@ static void PadDemo_800DCBE8(Work *work)
     if (status & 0x800)
     {
         work->f44 = FALSE;
-        GM_GameStatus &= ~(STATE_PADDEMO | STATE_NOSLOW | STATE_PADRELEASE | GAME_FLAG_BIT_13);
+        GM_GameStatus &= ~(STATE_PADDEMO | STATE_NOSLOW | STATE_PADRELEASE | STATE_VOX_MENU);
         GV_DestroyActor(&work->actor);
     }
 }
@@ -117,7 +117,7 @@ static void Act(Work *work)
     {
         printf("Pad rec start\n");
         work->actor.act = (GV_ACTFUNC)PadDemo_800DCBE8;
-        GM_GameStatus |= (STATE_PADRELEASE | GAME_FLAG_BIT_13);
+        GM_GameStatus |= (STATE_PADRELEASE | STATE_VOX_MENU);
         DG_UnDrawFrameCount = 4;
         GV_PauseLevel &= ~GV_PAUSE_MENU;
         PadDemo_800DCBE8(work);

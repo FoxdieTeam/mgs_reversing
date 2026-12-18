@@ -1003,7 +1003,7 @@ static void abst_800C9954(Work *work, int opt)
     if (found != -1)
     {
         buf = GV_Malloc(size);
-        FS_LoadFileRequest(6, file, size, buf);
+        FS_LoadFileRequest(FS_FILE_BRF, file, size, buf);
         while (FS_LoadFileSync() > 0)
         {
             mts_wait_vbl(1);

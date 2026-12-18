@@ -230,7 +230,7 @@ static void Act(Work *work)
         if (work->field_28 == 3)
         {
             GV_PadMask = 0;
-            GM_GameStatus = (GM_GameStatus & ~(STATE_PADRELEASE | STATE_PAUSE_ONLY)) | (STATE_PADMASK | GAME_FLAG_BIT_13);
+            GM_GameStatus = (GM_GameStatus & ~(STATE_PADRELEASE | STATE_PAUSE_ONLY)) | (STATE_PADMASK | STATE_VOX_MENU);
             work->saved_item = linkvarbuf[14];
             linkvarbuf[14] = 4;
             work->saved_weapon = linkvarbuf[15];
@@ -252,7 +252,7 @@ static void Act(Work *work)
             linkvarbuf[15] = work->saved_weapon;
             linkvarbuf[14] = work->saved_item;
             GM_PlayerStatus &= ~PLAYER_PAD_OFF;
-            GM_GameStatus &= ~GAME_FLAG_BIT_13;
+            GM_GameStatus &= ~STATE_VOX_MENU;
             GCL_ExecProc(work->proc, NULL);
             GV_PadData[0].status = 0;
             GV_PadData[0].press = 0;

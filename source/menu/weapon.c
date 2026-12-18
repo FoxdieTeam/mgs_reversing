@@ -710,7 +710,7 @@ void menu_sub_menu_update_8003DA0C( MenuWork *work, u_long *ot, WINDOW_T *window
     PANEL_CONF *conf;
     int x, y;
 
-    if ( ( GM_GameStatus & (STATE_VOX_STREAM | GAME_FLAG_BIT_13) ) != STATE_VOX_STREAM )
+    if ( ( GM_GameStatus & (STATE_VOX_STREAM | STATE_VOX_MENU) ) != STATE_VOX_STREAM )
     {
         conf = window->panel_conf;
         x = conf->field_0_xOffset;
@@ -740,7 +740,7 @@ int menu_8003DA9C(WINDOW_T *window, GV_PAD *pPad)
         return 0;
     }
 
-    if ((GM_GameStatus & (STATE_VOX_STREAM | GAME_FLAG_BIT_13)) == STATE_VOX_STREAM)
+    if ((GM_GameStatus & (STATE_VOX_STREAM | STATE_VOX_MENU)) == STATE_VOX_STREAM)
     {
         // TODO: probably a fake match, every return 0
         // is supposed to point to ret_zero but
