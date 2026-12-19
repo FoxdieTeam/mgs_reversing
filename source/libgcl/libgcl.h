@@ -137,12 +137,16 @@ static inline char GCL_GetByte( char *ptr )
 
 extern GCL_ARGS gcl_null_args;
 
+/* 新バージョンプロトタイプ宣言 */
+
 /* gcl_init.c */
-void GCL_ChangeSenerioCode( int demo );
+
 void GCL_StartDaemon( void );
 void GCL_ResetSystem( void );
+void GCL_ChangeSenerioCode( int demo );
 
 /* command.c */
+
 int GCL_AddCommMulti( GCL_COMMANDDEF *def );
 int GCL_Command( char *ptr );
 void GCL_ForceExecProc( int proc_id, GCL_ARGS *arg );
@@ -152,12 +156,11 @@ int GCL_ExecBlock( char *top, GCL_ARGS *arg );
 void GCL_ExecScript( void );
 
 /* basic.c */
+
 void GCL_InitBasicCommands( void );
 
-/* expr.c */
-int GCL_Expr( char *data, int *value );
-
 /* parse.c */
+
 void GCL_SetArgTop( char *top );
 char *GCL_GetNextValue( char *top, int *type_p, int *value_p );
 void *GCL_SetArgStack( GCL_ARGS *args );
@@ -175,7 +178,12 @@ void GCL_GetNextSV( short *vec );
 void GCL_SkipCommand( char *ptr );
 void GCL_ParseInit( void );
 
+/* expr.c */
+
+int GCL_Expr( char *data, int *value );
+
 /* variable.c */
+
 void GCL_SaveLinkVar( short *ptr );
 int GCL_MakeSaveFile( char *ptr );
 int GCL_SetLoadFile( char *ptr );
