@@ -65,7 +65,7 @@ void M1E1Caterpiller(
         while(svect3.vy > 2048)
             svect3.vy -= 4096;
 
-        memset(&svect1, 0x00, sizeof(svect1));
+        memset(&svect1, 0x00, sizeof(SVECTOR));
 
         model1 = lpAct->objLeftCater[0].objs->objs[0].model;
         svect1.vx = model1->lx + (model1->ux - model1->lx) / 2;
@@ -143,7 +143,7 @@ void M1E1Caterpiller(
     else    /* 2 回に 1 回実行 */
     {
 // clang-format on
-        memset(&svect1, 0x00, sizeof(svect1));
+        memset(&svect1, 0x00, sizeof(SVECTOR));
 
         model2 = lpAct->objRightCater[0].objs->objs[0].model;
         svect1.vx = model2->lx + (model2->ux - model2->lx) / 2;
