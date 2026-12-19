@@ -289,11 +289,11 @@ ninja.newline()
 ninja.rule("psyq_aspsx_assemble_2_56", "$psyq_aspsx_2_56_exe -q $in -o $out", "Assemble $in -> $out")
 ninja.newline()
 
-ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in $psyq_sdk $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
-ninja.newline()
-
 # VR-DISC links with Runtime Library Release 4.5
 psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.4/lib'
+
+ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in {psyq_lib} $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
+ninja.newline()
 
 ninja.rule("psylink", f"$psyq_psylink_exe /l {psyq_lib} /c /n 4000 /q /gp .sdata /m \"@$src_dir/../{args.obj_directory}/linker_command_file$suffix.txt\",$src_dir/../{args.obj_directory}/_mgsi$suffix.cpe,$src_dir/../{args.obj_directory}/asm$suffix.sym,$src_dir/../{args.obj_directory}/asm$suffix.map", "Link $out")
 ninja.newline()
@@ -523,7 +523,7 @@ def gen_build_target(targetName):
 
     # preprocess linker_command_file.txt
     linkerCommandFile = f"../{args.obj_directory}/linker_command_file.txt"
-    ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables={'psyq_sdk': args.psyq_path})
+    ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt")
     ninja.newline()
 
     # run the linker to generate the cpe
@@ -747,7 +747,6 @@ def gen_build_target(targetName):
         linkerCommandPreprocessVars = {
             "overlay": f"OVERLAY={overlay}",
             "overlay_suffix": "OVERLAY_SUFFIX=lhs",
-            "psyq_sdk": args.psyq_path
         }
         ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables=linkerCommandPreprocessVars)
         ninja.newline()
@@ -761,7 +760,6 @@ def gen_build_target(targetName):
         linkerCommandPreprocessVars = {
             "overlay": f"OVERLAY={overlay}",
             "overlay_suffix": "OVERLAY_SUFFIX=rhs",
-            "psyq_sdk": args.psyq_path
         }
         ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables=linkerCommandPreprocessVars)
         ninja.newline()

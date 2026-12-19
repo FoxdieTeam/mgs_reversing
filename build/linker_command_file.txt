@@ -301,175 +301,188 @@
 {% endif %}
 
     ; PSX Runtime Libraries
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\EVENT.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\SYS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\BIOS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\MEMCPY.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\MEMSET.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\RAND.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRCMP.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRCPY.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRLEN.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRNCMP.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\SPRINTF.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\MEMCHR.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\MEMMOVE.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\PUTS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\PUTCHAR.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\CTYPE.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\SYS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P00.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P10.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P16.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P33.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P40.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\GEO_00.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\GEO_01.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SINCOS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MSC00.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SQRTBL.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MSC01.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MSC02.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_000.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_001.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_004.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_005.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_009.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_01.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_04.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_06.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_08.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_09.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_12.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_00.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_02.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_03.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_01.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_02.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_04.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_05.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_06.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RMAT_00.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RMAT_02.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\CSTBL.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RATAN.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\PATCHGTE.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_I.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_INI.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\SPU.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_DCB.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_Q.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_M_INIT.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_M_M.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_M_INT.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SNV.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SAV.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SR.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_M_UTIL.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SRMP.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SRA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_RRWA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SRD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SRV.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_CRWA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SI.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SIA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SIC.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_CB.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SK.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_GKS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_M.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\ZEROBUF.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_W.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_STSA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_STM.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_ITC.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SPLV.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SCA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\SR_GAKS.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_SVA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_N2P.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_GVA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_RMP0.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libspu\S_RMP2.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libetc\VSYNC.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libetc\INTR.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\SETJMP.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libetc\INTR_VB.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libetc\INTR_DMA.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libetc\VMODE.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libsn\LSEEK.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libsn\SNMAIN.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\C112.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\C171.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\C172.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A79.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\CARD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A78.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A80.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\INIT.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A74.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A75.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\A76.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\PATCH.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcard\END.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C57.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C68.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C73.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C81.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C113.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C114.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\C159.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A07.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A08.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A09.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A10.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A11.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A12.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A13.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A14.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A15.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A16.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A23.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A24.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A25.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A36.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A37.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A40.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A41.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A50.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A51.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A52.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A53.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A54.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A65.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A67.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A69.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A91.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A94.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A95.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\L10.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\COUNTER.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\SC2B.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\FIRST.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A66.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\PAD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A18.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A19.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A20.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A21.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\L02.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\L03.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\PATCH.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\CHCLRPAD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADENTRY.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADMAIN.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADCMD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADIF.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADPORTD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\BZERO.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\PADSEQD.OBJ"
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpad\WAITRC2.OBJ"
+    include "{{PSYQ_LIB}}\libcd\EVENT.OBJ"
+    include "{{PSYQ_LIB}}\libcd\SYS.OBJ"
+    include "{{PSYQ_LIB}}\libcd\BIOS.OBJ"
+    include "{{PSYQ_LIB}}\libc2\MEMCPY.OBJ"
+    include "{{PSYQ_LIB}}\libc2\MEMSET.OBJ"
+    include "{{PSYQ_LIB}}\libc2\RAND.OBJ"
+    include "{{PSYQ_LIB}}\libc2\STRCMP.OBJ"
+    include "{{PSYQ_LIB}}\libc2\STRCPY.OBJ"
+    include "{{PSYQ_LIB}}\libc2\STRLEN.OBJ"
+    include "{{PSYQ_LIB}}\libc2\STRNCMP.OBJ"
+    include "{{PSYQ_LIB}}\libc2\SPRINTF.OBJ"
+    include "{{PSYQ_LIB}}\libc2\MEMCHR.OBJ"
+    include "{{PSYQ_LIB}}\libc2\MEMMOVE.OBJ"
+    include "{{PSYQ_LIB}}\libc2\PUTS.OBJ"
+    include "{{PSYQ_LIB}}\libc2\PUTCHAR.OBJ"
+    include "{{PSYQ_LIB}}\libc2\CTYPE.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\SYS.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P00.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P10.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P16.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P33.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P40.OBJ"
+    include "{{PSYQ_LIB}}\libgte\GEO_00.OBJ"
+    include "{{PSYQ_LIB}}\libgte\GEO_01.OBJ"
+    include "{{PSYQ_LIB}}\libgte\SINCOS.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MSC00.OBJ"
+    include "{{PSYQ_LIB}}\libgte\SQRTBL.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MSC01.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MSC02.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_000.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_001.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_004.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_005.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_009.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_01.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_04.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_06.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_08.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_09.OBJ"
+    include "{{PSYQ_LIB}}\libgte\MTX_12.OBJ"
+    include "{{PSYQ_LIB}}\libgte\SMP_00.OBJ"
+    include "{{PSYQ_LIB}}\libgte\SMP_02.OBJ"
+    include "{{PSYQ_LIB}}\libgte\SMP_03.OBJ"
+    include "{{PSYQ_LIB}}\libgte\FGO_01.OBJ"
+    include "{{PSYQ_LIB}}\libgte\FGO_02.OBJ"
+    include "{{PSYQ_LIB}}\libgte\FGO_04.OBJ"
+    include "{{PSYQ_LIB}}\libgte\FGO_05.OBJ"
+    include "{{PSYQ_LIB}}\libgte\FGO_06.OBJ"
+    include "{{PSYQ_LIB}}\libgte\RMAT_00.OBJ"
+    include "{{PSYQ_LIB}}\libgte\RMAT_02.OBJ"
+    include "{{PSYQ_LIB}}\libgte\CSTBL.OBJ"
+    include "{{PSYQ_LIB}}\libgte\RATAN.OBJ"
+    include "{{PSYQ_LIB}}\libgte\PATCHGTE.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_I.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_INI.OBJ"
+    include "{{PSYQ_LIB}}\libspu\SPU.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_DCB.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_Q.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_M_INIT.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_M_M.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_M_INT.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SNV.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SAV.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SR.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_M_UTIL.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SRMP.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SRA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_RRWA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SRD.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SRV.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_CRWA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SI.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SIA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SIC.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_CB.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SK.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_GKS.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_M.OBJ"
+    include "{{PSYQ_LIB}}\libspu\ZEROBUF.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_W.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_STSA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_STM.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_ITC.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SPLV.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SCA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\SR_GAKS.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_SVA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_N2P.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_GVA.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_RMP0.OBJ"
+    include "{{PSYQ_LIB}}\libspu\S_RMP2.OBJ"
+    include "{{PSYQ_LIB}}\libetc\VSYNC.OBJ"
+    include "{{PSYQ_LIB}}\libetc\INTR.OBJ"
+    include "{{PSYQ_LIB}}\libc2\SETJMP.OBJ"
+    include "{{PSYQ_LIB}}\libetc\INTR_VB.OBJ"
+    include "{{PSYQ_LIB}}\libetc\INTR_DMA.OBJ"
+    include "{{PSYQ_LIB}}\libetc\VMODE.OBJ"
+    include "{{PSYQ_LIB}}\libsn\LSEEK.OBJ"
+    include "{{PSYQ_LIB}}\libsn\SNMAIN.OBJ"
+    include "{{PSYQ_LIB}}\libcard\C112.OBJ"
+    include "{{PSYQ_LIB}}\libcard\C171.OBJ"
+    include "{{PSYQ_LIB}}\libcard\C172.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A79.OBJ"
+    include "{{PSYQ_LIB}}\libcard\CARD.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A78.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A80.OBJ"
+    include "{{PSYQ_LIB}}\libcard\INIT.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A74.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A75.OBJ"
+    include "{{PSYQ_LIB}}\libcard\A76.OBJ"
+    include "{{PSYQ_LIB}}\libcard\PATCH.OBJ"
+    include "{{PSYQ_LIB}}\libcard\END.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C57.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C68.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C73.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C81.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C113.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C114.OBJ"
+    include "{{PSYQ_LIB}}\libapi\C159.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A07.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A08.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A09.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A10.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A11.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A12.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A13.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A14.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A15.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A16.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A23.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A24.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A25.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A36.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A37.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A40.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A41.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A50.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A51.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A52.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A53.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A54.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A65.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A67.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A69.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A91.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A94.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A95.OBJ"
+    include "{{PSYQ_LIB}}\libapi\L10.OBJ"
+    include "{{PSYQ_LIB}}\libapi\COUNTER.OBJ"
+    include "{{PSYQ_LIB}}\libapi\SC2B.OBJ"
+    include "{{PSYQ_LIB}}\libapi\FIRST.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A66.OBJ"
+    include "{{PSYQ_LIB}}\libapi\PAD.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A18.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A19.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A20.OBJ"
+    include "{{PSYQ_LIB}}\libapi\A21.OBJ"
+    include "{{PSYQ_LIB}}\libapi\L02.OBJ"
+    include "{{PSYQ_LIB}}\libapi\L03.OBJ"
+    include "{{PSYQ_LIB}}\libapi\PATCH.OBJ"
+    include "{{PSYQ_LIB}}\libapi\CHCLRPAD.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADENTRY.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADMAIN.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADCMD.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADIF.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADPORTD.OBJ"
+    include "{{PSYQ_LIB}}\libc2\BZERO.OBJ"
+    include "{{PSYQ_LIB}}\libpad\PADSEQD.OBJ"
+    include "{{PSYQ_LIB}}\libpad\WAITRC2.OBJ"
+
+{% if DEV_EXE %}
+    ; TODO: Just use inclib here as the order only matters for building overlays.
+    include "{{PSYQ_LIB}}\libc2\PRINTF.OBJ"
+    include "{{PSYQ_LIB}}\libc2\PRNT.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ"
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ"
+    include "{{PSYQ_LIB}}\libsn\CREAT.OBJ"
+    include "{{PSYQ_LIB}}\libsn\WRITE.OBJ"
+    include "{{PSYQ_LIB}}\libsn\SNWRITE.OBJ"
+{% endif %}
 
 text    group
     section .rdata, text
@@ -559,10 +572,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\safechk.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\EXIT.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\E03.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\E04.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A81.OBJ", overlay
+    include "{{PSYQ_LIB}}\libc2\EXIT.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\E04.OBJ", overlay
+    include "{{PSYQ_LIB}}\libapi\A81.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s16b" %}
     include "{{OBJ_DIR}}\stage\s16b.obj", overlay
@@ -578,7 +591,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\stage\camera.obj", overlay
     include "{{OBJ_DIR}}\onoda\camera\camera.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "select" %}
     include "{{OBJ_DIR}}\stage\select.obj", overlay
@@ -586,9 +599,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\vib_edit.obj", overlay
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libsn\CREAT.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libsn\WRITE.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libsn\SNWRITE.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\CREAT.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\WRITE.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\SNWRITE.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d11c" %}
     include "{{OBJ_DIR}}\stage\d11c.obj", overlay
@@ -600,7 +613,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s00a" %}
     include "{{OBJ_DIR}}\stage\s00a.obj", overlay
@@ -651,10 +664,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d03a" %}
     include "{{OBJ_DIR}}\stage\d03a.obj", overlay
@@ -668,8 +681,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s03e" or OVERLAY == "s03er" %}
     include "{{OBJ_DIR}}\stage\s03e.obj", overlay
@@ -698,11 +711,11 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
     include "{{OBJ_DIR}}\koba\vr\vrwindow.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRNCPY.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\EXIT.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\E03.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\E04.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libapi\A81.OBJ", overlay
+    include "{{PSYQ_LIB}}\libc2\STRNCPY.OBJ", overlay
+    include "{{PSYQ_LIB}}\libc2\EXIT.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\E04.OBJ", overlay
+    include "{{PSYQ_LIB}}\libapi\A81.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s01a" %}
     include "{{OBJ_DIR}}\stage\s01a.obj", overlay
@@ -758,7 +771,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d01a" %}
     include "{{OBJ_DIR}}\stage\d01a.obj", overlay
@@ -783,7 +796,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\lit_mdl.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s02c" or OVERLAY == "s02e" %}
     include "{{OBJ_DIR}}\stage\s02c.obj", overlay
@@ -838,10 +851,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s16c" %}
     include "{{OBJ_DIR}}\stage\s16c.obj", overlay
@@ -884,8 +897,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\shakemdl.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s06a" %}
     include "{{OBJ_DIR}}\stage\s06a.obj", overlay
@@ -935,7 +948,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s02a" %}
     include "{{OBJ_DIR}}\stage\s02a.obj", overlay
@@ -988,10 +1001,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s02d" %}
     include "{{OBJ_DIR}}\stage\s02d.obj", overlay
@@ -1042,10 +1055,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s12b" %}
     include "{{OBJ_DIR}}\stage\s12b.obj", overlay
@@ -1078,8 +1091,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_flr.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s12c" %}
     include "{{OBJ_DIR}}\stage\s12c.obj", overlay
@@ -1111,8 +1124,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s07a" %}
     include "{{OBJ_DIR}}\stage\s07a.obj", overlay
@@ -1187,7 +1200,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s02b" %}
     include "{{OBJ_DIR}}\stage\s02b.obj", overlay
@@ -1241,10 +1254,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\put_obj.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s16a" %}
     include "{{OBJ_DIR}}\stage\s16a.obj", overlay
@@ -1276,10 +1289,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\shakemdl.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d16e" %}
     include "{{OBJ_DIR}}\stage\d16e.obj", overlay
@@ -1310,8 +1323,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s16d" %}
     include "{{OBJ_DIR}}\stage\s16d.obj", overlay
@@ -1362,9 +1375,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s20a" or OVERLAY == "s20ar" %}
     include "{{OBJ_DIR}}\stage\s20a.obj", overlay
@@ -1383,8 +1396,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s03a" or OVERLAY == "s03ar" %}
     include "{{OBJ_DIR}}\stage\s03a.obj", overlay
@@ -1425,10 +1438,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d00a" %}
     include "{{OBJ_DIR}}\stage\d00a.obj", overlay
@@ -1475,10 +1488,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\shakemdl.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s15b" %}
     include "{{OBJ_DIR}}\stage\s15b.obj", overlay
@@ -1502,8 +1515,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\env_snd.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P34.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P34.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11e" %}
     include "{{OBJ_DIR}}\stage\s11e.obj", overlay
@@ -1542,8 +1555,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P34.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P34.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s07c" or OVERLAY == "s07cr" %}
     include "{{OBJ_DIR}}\stage\s07c.obj", overlay
@@ -1578,9 +1591,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s08c" or OVERLAY == "s08cr" %}
     include "{{OBJ_DIR}}\stage\s08c.obj", overlay
@@ -1617,9 +1630,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11i" %}
     include "{{OBJ_DIR}}\stage\s11i.obj", overlay
@@ -1695,8 +1708,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_flr.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "ending" or OVERLAY == "endingr" %}
     include "{{OBJ_DIR}}\stage\ending.obj", overlay
@@ -1714,23 +1727,23 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\envmap3.obj", overlay
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_03.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "preope" %}
     include "{{OBJ_DIR}}\stage\preope.obj", overlay
@@ -1759,12 +1772,12 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sub_efct.obj", overlay
     include "{{OBJ_DIR}}\takabe\optxtscn.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P34.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P34.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "roll" %}
     include "{{OBJ_DIR}}\stage\roll.obj", overlay
@@ -1773,22 +1786,22 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\ending2.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\BREAK.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\E03.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\BREAK.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s03b" %}
     include "{{OBJ_DIR}}\stage\s03b.obj", overlay
@@ -1818,9 +1831,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11g" %}
     include "{{OBJ_DIR}}\stage\s11g.obj", overlay
@@ -1859,8 +1872,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\blastoff.obj", overlay
     include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11c" %}
     include "{{OBJ_DIR}}\stage\s11c.obj", overlay
@@ -1888,8 +1901,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_flr.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s12a" %}
     include "{{OBJ_DIR}}\stage\s12a.obj", overlay
@@ -1927,24 +1940,24 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\kojo\sstorm.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "option" %}
     include "{{OBJ_DIR}}\stage\option.obj", overlay
@@ -1985,9 +1998,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\focus.obj", overlay
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11d" %}
     include "{{OBJ_DIR}}\stage\s11d.obj", overlay
@@ -2009,8 +2022,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\FGO_03.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s04c" %}
     include "{{OBJ_DIR}}\stage\s04c.obj", overlay
@@ -2043,27 +2056,27 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\onoda\s04b\at.obj", overlay
     include "{{OBJ_DIR}}\onoda\s04b\cape.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P19.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_11.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P19.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_11.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "demosel" %}
     include "{{OBJ_DIR}}\stage\demosel.obj", overlay
@@ -2115,10 +2128,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\melt_die.obj", overlay
     include "{{OBJ_DIR}}\takabe\wt_view.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P39.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P39.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s08a" %}
     include "{{OBJ_DIR}}\stage\s08a.obj", overlay
@@ -2161,9 +2174,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_11.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RMAT_01.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_11.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\RMAT_01.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "d18a" or OVERLAY == "d18ar" %}
     include "{{OBJ_DIR}}\stage\d18a.obj", overlay
@@ -2194,21 +2207,21 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s19b" or OVERLAY == "s19br" %}
     include "{{OBJ_DIR}}\stage\s19b.obj", overlay
@@ -2265,13 +2278,13 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_01.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_04.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP_01.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP_04.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\FGO_03.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s08b" or OVERLAY == "s08br" %}
     include "{{OBJ_DIR}}\stage\s08b.obj", overlay
@@ -2315,24 +2328,24 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\panel2.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "brf" %}
     include "{{OBJ_DIR}}\stage\brf.obj", overlay
@@ -2406,8 +2419,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s05a" %}
     include "{{OBJ_DIR}}\stage\s05a.obj", overlay
@@ -2453,10 +2466,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\kojo\m1e1sold.obj", overlay
     include "{{OBJ_DIR}}\kojo\m1e1came.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s04b" or OVERLAY == "s04br" %}
     include "{{OBJ_DIR}}\stage\s04b.obj", overlay
@@ -2494,28 +2507,28 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\onoda\s04b\at.obj", overlay
     include "{{OBJ_DIR}}\onoda\s04b\cape.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDROM.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\CDREAD2.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_004.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_005.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_007.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_008.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_009.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_010.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libcd\C_011.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P19.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_11.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\LIBPRESS.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\VLC_C.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libpress\BUILD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDROM.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\CDREAD2.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_004.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_005.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_007.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_008.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_009.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
+    include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P19.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_11.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
+    include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s07b" or OVERLAY == "s07br" %}
     include "{{OBJ_DIR}}\stage\s07b.obj", overlay
@@ -2564,10 +2577,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "rank" %}
     include "{{OBJ_DIR}}\stage\rank.obj", overlay
@@ -2580,12 +2593,12 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\onoda\rank\rank.obj", overlay
     include "{{OBJ_DIR}}\koba\vr\vrwindow.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRNCPY.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libmcx\MCXINIT.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libmcx\MCXMAIN.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libmcx\MCXCMD.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libmcx\MCXDSR.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libc2\STRINGS.OBJ", overlay
+    include "{{PSYQ_LIB}}\libc2\STRNCPY.OBJ", overlay
+    include "{{PSYQ_LIB}}\libmcx\MCXINIT.OBJ", overlay
+    include "{{PSYQ_LIB}}\libmcx\MCXMAIN.OBJ", overlay
+    include "{{PSYQ_LIB}}\libmcx\MCXCMD.OBJ", overlay
+    include "{{PSYQ_LIB}}\libmcx\MCXDSR.OBJ", overlay
+    include "{{PSYQ_LIB}}\libc2\STRINGS.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s09a" or OVERLAY == "s09ar" %}
     include "{{OBJ_DIR}}\stage\s09a.obj", overlay
@@ -2628,7 +2641,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11a" %}
     include "{{OBJ_DIR}}\stage\s11a.obj", overlay
@@ -2664,7 +2677,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\dymc_seg.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s14e" %}
     include "{{OBJ_DIR}}\stage\s14e.obj", overlay
@@ -2709,10 +2722,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\btn_chk.obj", overlay
     include "{{OBJ_DIR}}\kojo\famaslit.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P34.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P34.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11h" %}
     include "{{OBJ_DIR}}\stage\s11h.obj", overlay
@@ -2750,8 +2763,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\spark2.obj", overlay
     include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s11b" %}
     include "{{OBJ_DIR}}\stage\s11b.obj", overlay
@@ -2787,8 +2800,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\blastoff.obj", overlay
     include "{{OBJ_DIR}}\kojo\hindbul.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s10a" or OVERLAY == "s10ar" %}
     include "{{OBJ_DIR}}\stage\s10a.obj", overlay
@@ -2848,10 +2861,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\env_snd.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P36.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P36.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s15a" %}
     include "{{OBJ_DIR}}\stage\s15a.obj", overlay
@@ -2887,10 +2900,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
     include "{{OBJ_DIR}}\takabe\dymc_flr.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_10.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_10.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s17a" or OVERLAY == "s17ar" %}
     include "{{OBJ_DIR}}\stage\s17a.obj", overlay
@@ -2943,13 +2956,13 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexhzd.obj", overlay
     include "{{OBJ_DIR}}\overlays\s17a\kojo\mgrexai.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P22.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgpu\P26.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_002.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_03.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_04.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\RMAT_01.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P22.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_002.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP_04.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\RMAT_01.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% endif %}
 
@@ -2967,9 +2980,9 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\vib_edit.obj", overlay
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.5\lib\libsn\CREAT.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.5\lib\libsn\WRITE.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.5\lib\libsn\SNWRITE.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\CREAT.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\WRITE.OBJ", overlay
+    include "{{PSYQ_LIB}}\libsn\SNWRITE.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% endif %}
 
