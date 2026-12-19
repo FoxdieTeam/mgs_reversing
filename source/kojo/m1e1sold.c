@@ -39,7 +39,7 @@ int s05a_800DEC18(LPM1E1GUNNERACT lpAct, SVECTOR *s2, int a2);
 void s05a_800E0D38(CONTROL *control, HZD_HDL *lpHazard);
 void s05a_800E0E28(CONTROL *control, HZD_HDL *lpHazard);
 void s05a_800E0F64(CONTROL *control, HZD_HDL *lpHazard);
-void s05a_800E1014(CONTROL *control, HZD_HDL *lpHazard);
+void CheckLevelHazard(CONTROL *control, HZD_HDL *lpHazard);
 
 /* Unused actions for Snake */
 
@@ -1007,15 +1007,15 @@ int s05a_800E00D8(SnaInitWork *snake, SnaFlag1 flags)
 int M1E1SoldierActControl(GV_ACT *actor)
 {
     int      vy = 0;
-    SnaInitWork *work = (SnaInitWork *)actor;
-    HZD_HDL *lpHazard;
+    SnaInitWork *lpAct = (SnaInitWork *)actor;
+    HZD_HDL *hzd;
     SVECTOR  pos;
     SVECTOR  rot;
     int      time;
     int      dist;
 
     GM_uTenageMotion = -1;
-    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[0].flr[0], &work->control.mov) == 0 && !(GM_PlayerStatus & 0x1340))
+    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[0].flr[0], &lpAct->control.mov) == 0 && !(GM_PlayerStatus & 0x1340))
     {
         if (s05a_dword_800C362C->lpGunner != NULL)
         {
@@ -1025,9 +1025,9 @@ int M1E1SoldierActControl(GV_ACT *actor)
         {
             pos = s05a_dword_800C362C->control.mov;
         }
-        pos.vx = (pos.vx - work->control.mov.vx) >> 2;
-        pos.vy = (pos.vy - work->control.mov.vy) >> 2;
-        pos.vz = (pos.vz - work->control.mov.vz) >> 2;
+        pos.vx = (pos.vx - lpAct->control.mov.vx) >> 2;
+        pos.vy = (pos.vy - lpAct->control.mov.vy) >> 2;
+        pos.vz = (pos.vz - lpAct->control.mov.vz) >> 2;
         memset(&rot, 0x00, sizeof(SVECTOR));
         rot.vy = ratan2(pos.vx, pos.vz);
         while (rot.vy < -0x800) rot.vy += 0x1000;
@@ -1076,69 +1076,81 @@ int M1E1SoldierActControl(GV_ACT *actor)
         return 0;
     }
 
-    lpHazard = work->control.map->hzd;
-    s05a_800E0D38(&work->control, lpHazard);
-    GM_CurrentMap = work->control.map->index;
+    hzd = lpAct->control.map->hzd;
+    s05a_800E0D38(&lpAct->control, hzd);
+    GM_CurrentMap = lpAct->control.map->index;
 
-    if (work->control.r_sphere > 0)
+    if (lpAct->control.r_sphere > 0)
     {
-        work->control.n_touches = 0;
-        if (work->control.hzd_height != -0x7fff)
+        lpAct->control.n_touches = 0;
+        if (lpAct->control.hzd_height != -0x7fff)
         {
-            vy = work->control.mov.vy;
-            work->control.mov.vy = work->control.hzd_height;
+            vy = lpAct->control.mov.vy;
+            lpAct->control.mov.vy = lpAct->control.hzd_height;
         }
-        s05a_800E0E28(&work->control, lpHazard);
-        work->control.mov.vx += work->control.step.vx;
-        work->control.mov.vz += work->control.step.vz;
-        s05a_800E0F64(&work->control, lpHazard);
-        if (work->control.hzd_height != -0x7fff)
+        s05a_800E0E28(&lpAct->control, hzd);
+        lpAct->control.mov.vx += lpAct->control.step.vx;
+        lpAct->control.mov.vz += lpAct->control.step.vz;
+        s05a_800E0F64(&lpAct->control, hzd);
+        if (lpAct->control.hzd_height != -0x7fff)
         {
-            work->control.mov.vy = vy;
+            lpAct->control.mov.vy = vy;
         }
-        time = work->control.interp;
-        if (work->control.interp == 0)
+        time = lpAct->control.interp;
+        if (lpAct->control.interp == 0)
         {
-            GV_NearExp4PV(&work->control.rot.vx, &work->control.turn.vx, 3);
+            GV_NearExp4PV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, 3);
         }
         else
         {
-            GV_NearTimePV(&work->control.rot.vx, &work->control.turn.vx, work->control.interp, 3);
-            work->control.interp = time - 1;
+            GV_NearTimePV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, lpAct->control.interp, 3);
+            lpAct->control.interp = time - 1;
         }
-        s05a_800E1014(&work->control, lpHazard);
+        CheckLevelHazard(&lpAct->control, hzd);
     }
-    else if (work->control.r_sphere < 0)
+    else if (lpAct->control.r_sphere < 0)
     {
-        work->control.n_touches = 0;
-        time = work->control.interp;
-        work->control.mov.vx += work->control.step.vx;
-        work->control.mov.vz += work->control.step.vz;
+        lpAct->control.n_touches = 0;
+        time = lpAct->control.interp;
+        lpAct->control.mov.vx += lpAct->control.step.vx;
+        lpAct->control.mov.vz += lpAct->control.step.vz;
         if (time == 0)
         {
-            GV_NearExp4PV(&work->control.rot.vx, &work->control.turn.vx, 3);
+            GV_NearExp4PV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, 3);
         }
         else
         {
-            GV_NearTimePV(&work->control.rot.vx, &work->control.turn.vx, time, 3);
-            work->control.interp = time - 1;
+            GV_NearTimePV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, time, 3);
+            lpAct->control.interp = time - 1;
         }
-        if (work->control.r_sphere >= -1)
+        if (lpAct->control.r_sphere >= -1)
         {
-            s05a_800E1014(&work->control, lpHazard);
+// clang-format off
+            CheckLevelHazard( &lpAct->control, hzd ) ;
         }
     }
 
-    if (!(work->control.skip_flag & CTRL_SKIP_TRAP))
-    {
-        work->control.evt.coord = work->control.mov;
-        work->control.evt.coord.pad = work->control.rot.vy;
-        HZD_EnterTrap(lpHazard, &work->control.evt);
+    /* トラップチェック CheckMessage() から移動 M.Sonoyama */
+    if( !( lpAct->control.skip_flag & CTRL_SKIP_TRAP ) ){
+        /*
+           トラップに侵入／離脱した場合、イベントを発生
+           */
+        lpAct->control.evt.coord = lpAct->control.mov ;
+        lpAct->control.evt.coord.pad = lpAct->control.rot.vy ;
+        HZD_EnterTrap( hzd, &( lpAct->control.evt ) ) ;
     }
-    DG_SetPos2(&work->control.mov, &work->control.rot);
+
+    /*
+        定数回転マトリクスをセット
+    */
+    DG_SetPos2( &( lpAct->control.mov ), &( lpAct->control.rot ) ) ;
+
     return 1;
 }
 
+// clang-format on
+/******************************************************************************
+ */
 int M1E1SoldierActObject(SnaInitWork *work_)
 {
     SnaInitWork *work = work_;
@@ -1401,7 +1413,7 @@ void s05a_800E0F64(CONTROL *control, HZD_HDL *lpHazard)
     }
 }
 
-void s05a_800E1014(CONTROL *control, HZD_HDL *lpHazard)
+void CheckLevelHazard(CONTROL *control, HZD_HDL *lpHazard)
 {
     int height[2];
     int flags;
