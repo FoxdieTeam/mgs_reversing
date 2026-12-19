@@ -56,9 +56,9 @@ typedef struct tagLASERBUBBLEACT
     DG_PRIM* lpPrim;
     SVECTOR  vertices[32];
     SVECTOR  speeds[8];
-    short    nR;
-    short    nG;
-    short    nB;
+    short    nColorR;
+    short    nColorG;
+    short    nColorB;
     int      nTime;
 } LASERBUBBLEACT, *PLASERBUBBLEACT, *LPLASERBUBBLEACT;
 
@@ -75,13 +75,13 @@ static RECT Rect = {50, 50, 100, 100};
  * functions
  */
 
-extern void AN_NinjaLaser(MATRIX* lpWorld, int nSize, char nR, char nG, char nB, char nCount, char nDr, char nDg, char nDb, char* lpScript);
+extern void AN_NinjaLaser(MATRIX* lpWorld, int nSize, char nColorR, char nColorG, char nColorB, char nCount, char nDr, char nDg, char nDb, char* lpScript);
 
 extern void* NewMGRexLaser(MATRIX* lpWorld);
 
 static void Act(LPNINJALASERACT lpAct);
 static void Die(LPNINJALASERACT lpAct);
-static void PutLaser(LPNINJALASERACT lpAct, MATRIX* lpWorld, int nSize, u_char nR, u_char nG, u_char nB, u_char nCount, u_char nDr, u_char nDg, u_char nDb);
+static void PutLaser(LPNINJALASERACT lpAct, MATRIX* lpWorld, int nSize, u_char nColorR, u_char nColorG, u_char nColorB, u_char nCount, u_char nDr, u_char nDg, u_char nDb);
 
 static void* NewLaserBubble(MATRIX* lpWorld);
 static void BubbleAct(LPLASERBUBBLEACT lpAct);
@@ -357,9 +357,9 @@ static void PutLaser(
     LPNINJALASERACT lpAct,
     MATRIX*         lpWorld,
     int             nSize,
-    u_char          nR,
-    u_char          nG,
-    u_char          nB,
+    u_char          nColorR,
+    u_char          nColorG,
+    u_char          nColorB,
     u_char          nCount,
     u_char          nDr,
     u_char          nDg,
@@ -376,7 +376,7 @@ static void PutLaser(
     if(i < N_ANIM)
     {
         lpAct->anim[i].nCount = nCount + 1;
-        AN_NinjaLaser(lpWorld, nSize, nR, nG, nB, nCount, nDr, nDg, nDb, lpAct->anim[i].script);
+        AN_NinjaLaser(lpWorld, nSize, nColorR, nColorG, nColorB, nCount, nDr, nDg, nDb, lpAct->anim[i].script);
     }
 }
 
@@ -404,9 +404,9 @@ static void* NewLaserBubble(
     GV_SetNamedActor(lpAct, BubbleAct, BubbleDie, "ninjalzr.c");
 
     lpAct->nTime = 8;
-    lpAct->nR = 255;
-    lpAct->nG = 255;
-    lpAct->nB = 255;
+    lpAct->nColorR = 255;
+    lpAct->nColorG = 255;
+    lpAct->nColorB = 255;
     lpAct->nMap = GM_CurrentMap;
 
     DG_SetPos(lpWorld);
@@ -485,9 +485,9 @@ static void BubbleAct(
     }
 
     nBright = lpAct->nTime * 10;
-    svect1.vx = lpAct->nR * nBright / 256;
-    svect1.vy = lpAct->nG * nBright / 256;
-    svect1.vz = lpAct->nB * nBright / 256;
+    svect1.vx = lpAct->nColorR * nBright / 256;
+    svect1.vy = lpAct->nColorG * nBright / 256;
+    svect1.vz = lpAct->nColorB * nBright / 256;
 
     lpPacks = lpAct->lpPrim->packs[GV_Clock];
     for(i = 0; i < 8; i++)

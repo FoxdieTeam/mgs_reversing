@@ -33,9 +33,9 @@ typedef struct tagINVERSLIGHT2ACT
     DG_PRIM* lpPrim[8];
     RECT     rect[8];
     SVECTOR  svect[8];
-    int      nR;
-    int      nG;
-    int      nB;
+    int      nColorR;
+    int      nColorG;
+    int      nColorB;
     int      fD0;
     int      fD4;
     int      fD8;
@@ -61,9 +61,9 @@ void* NewInverseLight2(
     int      arg1,
     int      arg2,
     int      arg3,
-    int      nR,
-    int      nG,
-    int      nB,
+    int      nColorR,
+    int      nColorG,
+    int      nColorB,
     int      arg7,
     int      arg8)
 {
@@ -76,9 +76,9 @@ void* NewInverseLight2(
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "inverlt2.c");
 
-    lpAct->nR = nR;
-    lpAct->nG = nG;
-    lpAct->nB = nB;
+    lpAct->nColorR = nColorR;
+    lpAct->nColorG = nColorG;
+    lpAct->nColorB = nColorB;
 
     lpAct->fD0 = arg1;
     lpAct->fD4 = arg1;
@@ -89,14 +89,14 @@ void* NewInverseLight2(
 
     lpAct->svectPos = *svect1;
 
-    if(lpAct->nR < 5)
-        lpAct->nR = 5;
+    if(lpAct->nColorR < 5)
+        lpAct->nColorR = 5;
 
-    if(lpAct->nG < 5)
-        lpAct->nG = 5;
+    if(lpAct->nColorG < 5)
+        lpAct->nColorG = 5;
 
-    if(lpAct->nB < 5)
-        lpAct->nB = 5;
+    if(lpAct->nColorB < 5)
+        lpAct->nColorB = 5;
 
     if(lpAct->fD8 <= 0)
         lpAct->fD8 = 1;
@@ -141,8 +141,8 @@ void* NewInverseLight2(
 
         setPolyFT4(PACK0);
         setPolyFT4(PACK1);
-        setRGB0(PACK0, lpAct->nR, lpAct->nG, lpAct->nB);
-        setRGB0(PACK1, lpAct->nR - 5, lpAct->nG - 5, lpAct->nB - 5);
+        setRGB0(PACK0, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+        setRGB0(PACK1, lpAct->nColorR - 5, lpAct->nColorG - 5, lpAct->nColorB - 5);
 
         {
             int x, y, w, h;
@@ -194,7 +194,7 @@ static void Act(
     int temp_s3;
     int temp_lo;
     int temp_a1;
-    int nR, nG, nB;
+    int nColorR, nColorG, nColorB;
     int i;
 
     ACTASSERT(lpAct->fD0 <= 0);
@@ -227,28 +227,28 @@ static void Act(
         else
             temp_lo = ((lpAct->fD4 - temp_s3) * 100) / temp_a1;
 
-        nR = (lpAct->nR * temp_lo) / 100;
-        nG = (lpAct->nG * temp_lo) / 100;
-        nB = (lpAct->nB * temp_lo) / 100;
+        nColorR = (lpAct->nColorR * temp_lo) / 100;
+        nColorG = (lpAct->nColorG * temp_lo) / 100;
+        nColorB = (lpAct->nColorB * temp_lo) / 100;
 
-        if(nR < 5)
-            nR = 5;
+        if(nColorR < 5)
+            nColorR = 5;
 
-        if(nG < 5)
-            nG = 5;
+        if(nColorG < 5)
+            nColorG = 5;
 
-        if(nB < 5)
-            nB = 5;
+        if(nColorB < 5)
+            nColorB = 5;
 
         for(i = 0; i < 8; i++)
         {
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].r0 = nR;
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].g0 = nG;
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].b0 = nB;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].r0 = nColorR;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].g0 = nColorG;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].b0 = nColorB;
 
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].r0 = nR - 5;
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].g0 = nG - 5;
-            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].b0 = nB - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].r0 = nColorR - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].g0 = nColorG - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].b0 = nColorB - 5;
         }
     }
 
