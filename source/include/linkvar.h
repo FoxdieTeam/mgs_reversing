@@ -47,13 +47,13 @@
 
 // 0x36 Weapons max ammo (Use GM_WeaponsMax[] instead)
 #define GM_SocomMax             linkvarbuf[ 27 ]
-#define GM_FamasMax             linkvarbuf[ 28 ]
-#define GM_GrenadeMax           linkvarbuf[ 29 ]
-#define GM_RemoteMissileMax     linkvarbuf[ 30 ]
-#define GM_StingerMax           linkvarbuf[ 31 ]
-#define GM_LandMineMax          linkvarbuf[ 32 ]
-#define GM_BombMax              linkvarbuf[ 33 ]
-#define GM_StunGrenadeMax       linkvarbuf[ 34 ]
+#define GM_FamasMax             linkvarbuf[ 28 ]    // $w:ファマス弾数
+#define GM_GrenadeMax           linkvarbuf[ 29 ]    // $w:グレネード弾数
+#define GM_RemoteMissileMax     linkvarbuf[ 30 ]    // $w:リモコンミサイル弾数
+#define GM_StingerMax           linkvarbuf[ 31 ]    // $w:スティンガー弾数
+#define GM_LandMineMax          linkvarbuf[ 32 ]    // $w:クレイモア弾数
+#define GM_BombMax              linkvarbuf[ 33 ]    // $w:Ｃ４弾数
+#define GM_StunGrenadeMax       linkvarbuf[ 34 ]    // $w:スタングレネード弾数
 #define GM_ChaffGrenadeMax      linkvarbuf[ 35 ]    // $w:チャフグレネード弾数
 #define GM_RifleMax             linkvarbuf[ 36 ]    // $w:ライフル弾数
 
@@ -91,9 +91,9 @@
 #define GM_ItemsMax             (GM_Items + 24)
 
 // 0x7a Items max capacity (use GM_ItemsMax[] instead)
-#define GM_RationMax            linkvarbuf[ 61 ]
-#define GM_ColdMedicineMax      linkvarbuf[ 62 ]
-#define GM_TranquilizerMax      linkvarbuf[ 63 ]
+#define GM_RationMax            linkvarbuf[ 61 ]    // $w:レーション最大数
+#define GM_ColdMedicineMax      linkvarbuf[ 62 ]    // $w:風邪薬最大数
+#define GM_TranquilizerMax      linkvarbuf[ 63 ]    // $w:精神安定剤最大数
 
 /*---------------------------------------------------------------------------*/
 // 0x80 PAL Key
