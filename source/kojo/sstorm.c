@@ -126,21 +126,24 @@ void* NewSnowStorm(int nName, int nMap)
             lpAct->svectPos.vz = svectPos.vz;
         }
     }
-
+// clang-format off
     lpAct->animation.size_w = lpAct->svectMax.vx - lpAct->svectMin.vx;
-    lpAct->animation.size_w = __max(lpAct->animation.size_w, lpAct->svectMax.vy - lpAct->svectMin.vy);
-    lpAct->animation.size_w = __max(lpAct->animation.size_w, lpAct->svectMax.vz - lpAct->svectMin.vz);
-    lpAct->animation.texdev_x = 1;
-    lpAct->animation.texdev_y = 1;
-    lpAct->animation.n_anime = 1;
-    lpAct->animation.unit_num = 1;
-    lpAct->animation.amb = 3;
-    lpAct->animation.v = 255;
-    lpAct->animation.pre_script = &lpAct->preScript;
-    lpAct->animation.script = lpAct->script;
-    lpAct->animation.raise = lpAct->nSStormRaise;
-    lpAct->animation.size_h = lpAct->animation.size_w;
+    lpAct->animation.size_w = __max(
+        lpAct->animation.size_w, lpAct->svectMax.vy - lpAct->svectMin.vy);
+    lpAct->animation.size_w = __max(
+        lpAct->animation.size_w, lpAct->svectMax.vz - lpAct->svectMin.vz);
 
+    lpAct->animation.texdev_x   = 1;        /* テクスチャ分割数 */
+    lpAct->animation.texdev_y   = 1;        /* テクスチャ分割数 */
+    lpAct->animation.n_anime    = 1;        /* アニメパターン数 */
+    lpAct->animation.unit_num   = 1;        /* キャラ表示個数 */
+    lpAct->animation.amb        = 3;        /* 半透??? */
+    lpAct->animation.v          = 255;
+    lpAct->animation.pre_script = &lpAct->preScript;
+    lpAct->animation.script     = lpAct->script;
+    lpAct->animation.raise      = lpAct->nSStormRaise;  /* 表示優先 */
+    lpAct->animation.size_h     = lpAct->animation.size_w;
+// clang-format on
     return (void*)lpAct;
 }
 
