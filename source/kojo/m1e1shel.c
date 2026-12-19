@@ -246,11 +246,12 @@ static void Act(
         GV_DestroyActor(lpAct);
     }
     else
-    {
-        NewShellLocus(lpAct);
-    }
+        NewShellLocus(lpAct);   /* 砲弾軌跡を描く */
 }
 
+/******************************************************************************
+ * デアクションプロシージャ
+ */
 static void Die(
     LPSHELLACT lpAct)
 {
