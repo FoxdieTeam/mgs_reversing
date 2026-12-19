@@ -17,11 +17,16 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "common.h"
+
 /******************************************************************************
  * definitions and typedefs and structures
  */
 
-typedef struct tagBLOODDRIPACT {
+#define KETCHAP     GV_StrCode("ketchap")
+
+typedef struct tagBLOODDRIPACT
+{
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim;
@@ -32,10 +37,8 @@ typedef struct tagBLOODDRIPACT {
     int      nSpeed;
 } BLOODDRIPACT, *PBLOODDRIPACT, *LPBLOODDRIPACT;
 
-#define KETCHAP GV_StrCode("ketchap")
-
-#define PACK0   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 0)
-#define PACK1   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 1)
+#define PACK0   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 0)
+#define PACK1   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 1)
 
 /******************************************************************************
  * functions
@@ -54,7 +57,7 @@ void* NewBloodDrip(
     int      nSpeed)
 {
     LPBLOODDRIPACT lpAct;
-    DG_TEX*     lpTex;
+    DG_TEX*        lpTex;
 
     if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(BLOODDRIPACT))) == NULL)
         return NULL;

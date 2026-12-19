@@ -49,7 +49,7 @@ typedef struct tagLOCUSACT
     DG_PRIM* lpPrim;
     SVECTOR  verts[8];
     int      nTime;
-    int      nR, nG, nB;
+    int      nColorR, nColorG, nColorB;
 } LOCUSACT, *PLOCUSACT, *LPLOCUSACT;
 
 typedef struct tagSMOKEACT
@@ -246,11 +246,12 @@ static void Act(
         GV_DestroyActor(lpAct);
     }
     else
-    {
-        NewShellLocus(lpAct);
-    }
+        NewShellLocus(lpAct);   /* 砲弾軌跡を描く */
 }
 
+/******************************************************************************
+ * デアクションプロシージャ
+ */
 static void Die(
     LPSHELLACT lpAct)
 {
@@ -274,9 +275,9 @@ static void* NewShellLocus(
 
     GV_SetNamedActor(lpAct, LocusAct, LocusDie, "m1e1shel.c");
 
-    lpAct->nR = 255;
-    lpAct->nG = 224;
-    lpAct->nB = 192;
+    lpAct->nColorR = 255;
+    lpAct->nColorG = 224;
+    lpAct->nColorB = 192;
     lpAct->nMap = GM_CurrentMap;
 
     lpAct->lpPrim = GM_MakePrim(DG_PRIM_POLY_FT4, 2, lpAct->verts, NULL);
@@ -324,11 +325,11 @@ static void* NewShellLocus(
     lpAct->verts[7].vy = lpParent->control.mov.vy;
     lpAct->verts[7].vz = lpParent->control.mov.vz;
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nR, lpAct->nG, lpAct->nB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nR, lpAct->nG, lpAct->nB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nR, lpAct->nG, lpAct->nB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nR, lpAct->nG, lpAct->nB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
     return (void*)lpAct;
 }
@@ -339,17 +340,17 @@ static void LocusAct(
     GM_SetCurrentMap(lpAct->nMap);
     lpAct->nTime++;
 
-    if((lpAct->nR -= 25) < 0)
-        lpAct->nR = 0;
-    if((lpAct->nG -= 22) < 0)
-        lpAct->nG = 0;
-    if((lpAct->nB -= 19) < 0)
-        lpAct->nB = 0;
+    if((lpAct->nColorR -= 25) < 0)
+        lpAct->nColorR = 0;
+    if((lpAct->nColorG -= 22) < 0)
+        lpAct->nColorG = 0;
+    if((lpAct->nColorB -= 19) < 0)
+        lpAct->nColorB = 0;
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nR, lpAct->nG, lpAct->nB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nR, lpAct->nG, lpAct->nB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nR, lpAct->nG, lpAct->nB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nR, lpAct->nG, lpAct->nB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
     if(lpAct->nTime >= 11)
         GV_DestroyActor(lpAct);

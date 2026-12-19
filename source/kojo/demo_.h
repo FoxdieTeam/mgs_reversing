@@ -127,24 +127,6 @@ extern "C" {
 #define EFFECT_MGCROOMDISPLAY       73
 #define EFFECT_TEXT2                74
 
-/***** XXX *****/
-typedef struct tagMODELM1E1
-{
-    OBJECT  object[2][3];
-    int     nIndex[2];
-    int     field_560;
-    SVECTOR field_564[2];
-} MODELM1E1, *PMODELM1E1, *LPMODELM1E1;
-
-typedef struct tagMODELMI24HIND
-{
-    int field_0;
-    int field_4;
-    int field_8;
-    int field_C;
-} MODELMI24HIND, *PMODELMI24HIND, *LPMODELMI24HIND;
-/***** XXX *****/
-
 typedef struct tagMGSDEMOSTAGE  /* stage */
 {
     int nCacheID;   /**/
@@ -251,127 +233,142 @@ typedef struct tagMGSDEMOACT
     int                 nWeaponSave;        /**/
 } MGSDEMOACT, *PMGSDEMOACT, *LPMGSDEMOACT;
 
-/***** XXX *****/
-/***** XXX *****/
+/******************************************************************************
+ */
 
-// 0x03 EFFECT_FADEIN  --> NewFadeInOut
-// 0x04 EFFECT_FADEOUT --> NewFadeInOut
-typedef struct tagEFFECTFADEINOUT {
-    int   field_14;
-    short field_18;
+typedef struct tagMODELM1E1
+{
+    OBJECT  object[2][3];
+    int     nIndex[2];
+    int     field_560;
+    SVECTOR field_564[2];
+} MODELM1E1, *PMODELM1E1, *LPMODELM1E1;
+
+typedef struct tagMODELMI24HIND
+{
+    int field_0;
+    int field_4;
+    int field_8;
+    int field_C;
+} MODELMI24HIND, *PMODELMI24HIND, *LPMODELMI24HIND;
+
+typedef struct tagEFFECTFADEINOUT
+{
+    int   nShade;
+    short bWhiteFade;
 } EFFECTFADEINOUT, *PEFFECTFADEINOUT, *LPEFFECTFADEINOUT;
 
-// 0x05 EFFECT_TEXT
-typedef struct tagEFFECTTEXT {
-    int   field_14;
-    short field_18;
-    short field_1A;
-    int   field_1C;
+typedef struct tagEFFECTTEXT
+{
+    int   nReload;
+    short nX;
+    short nY;
+    int   nTexture;
 } EFFECTTEXT, *PEFFECTTEXT, *LPEFFECTTEXT;
 
-// 0x06 EFFECT_SURPRISEDMARK
-typedef struct tagEFFECTSURPRISEDMARK {
+typedef struct tagEFFECTSURPRISEDMARK
+{
     short field_14;
 } EFFECTSURPRISEDMARK, *PEFFECTSURPRISEDMARK, *LPEFFECTSURPRISEDMARK;
 
-// 0x07 EFFECT_QUESTIONMARK
-typedef struct tagEFFECTQUESTIONMARK {
+typedef struct tagEFFECTQUESTIONMARK
+{
     short field_14;
 } EFFECTQUESTIONMARK, *PEFFECTQUESTIONMARK, *LPEFFECTQUESTIONMARK;
 
-// 0x09 EFFECT_BLOOD
-typedef struct tagEFFECTBLOOD {
-    short field_14;
+typedef struct tagEFFECTBLOOD
+{
+    short nCount;
 } EFFECTBLOOD, *PEFFECTBLOOD, *LPEFFECTBLOOD;
 
-// 0x0A EFFECT_BULLET
-typedef struct tagEFFECTBULLET {
-    int   field_14;
-    short field_18;
-    short field_1A;
-    short field_1C;
-    short field_1E;
-    short field_20;
-    short field_22;
-    short field_24;
+typedef struct tagEFFECTBULLET
+{
+    int   flag;
+    short nSide;
+    short nColor;
+    short nType;
+    short nSize;
+    short nDamage;
+    short nLength;
+    short nSpeed;
 } EFFECTBULLET, *PEFFECTBULLET, *LPEFFECTBULLET;
 
-// 0x0C EFFECT_BLOODCIRCLE
-typedef struct tagEFFECTBLOODCIRCLE {
-    short field_14;
+typedef struct tagEFFECTBLOODCIRCLE
+{
+    short nType;
     short field_16;
-    int   field_18;
-    int   field_1C;
+    int   nSize;
+    int   nSpeed;
 } EFFECTBLOODCIRCLE, *PEFFECTBLOODCIRCLE, *LPEFFECTBLOODCIRCLE;
 
-// 0x0E EFFECT_SHADOW
-typedef struct tagEFFECTSHADOW {
+typedef struct tagEFFECTSHADOW
+{
     int     nSceneID;
-    SVECTOR field_18;
+    SVECTOR svect1;
     short   field_20;
-    short   field_22;
-    short   field_24;
-    short   field_26;
+    short   nColorR;
+    short   nColorG;
+    short   nColorB;
 } EFFECTSHADOW, *PEFFECTSHADOW, *LPEFFECTSHADOW;
 
-// 0x0F EFFECT_FOOTPRINTS
-typedef struct tagEFFECTFOOTPRINTS {
-    short field_14;
+typedef struct tagEFFECTFOOTPRINTS
+{
+    short nWhich;
 } EFFECTFOOTPRINTS, *PEFFECTFOOTPRINTS, *LPEFFECTFOOTPRINTS;
 
-// 0x10 EFFECT_MESSAGE
-typedef struct tagEFFECTMESSAGE {
+typedef struct tagEFFECTMESSAGE
+{
     int address;
     int message[7];
 } EFFECTMESSAGE, *PEFFECTMESSAGE, *LPEFFECTMESSAGE;
 
-// 0x12 EFFECT_BUBBLE
-typedef struct tagEFFECTBUBBLE {
+typedef struct tagEFFECTBUBBLE
+{
     short     field_14;
     SVECTOREX svect1;
     int       field_1C;
-    int       field_20;
-    short     field_24;
+    int       nHeight;
+    short     nRipple;
     short     field_26;
     short     field_28;
     short     field_2A;
 } EFFECTBUBBLE, *PEFFECTBUBBLE, *LPEFFECTBUBBLE;
 
-// 0x13 EFFECT_SCOPE
-typedef struct tagEFFECTSCOPE {
+typedef struct tagEFFECTSCOPE
+{
     short field_14;
 } EFFECTSCOPE, *PEFFECTSCOPE, *LPEFFECTSCOPE;
 
-// 0x14 EFFECT_DARKVISIBLEGOGGLE
-typedef struct tagEFFECTDARKVISIBLEGOGGLE {
+typedef struct tagEFFECTDARKVISIBLEGOGGLE
+{
     short field_14;
     short field_16;
 } EFFECTDARKVISIBLEGOGGLE, *PEFFECTDARKVISIBLEGOGGLE, *LPEFFECTDARKVISIBLEGOGGLE;
 
-// 0x15 EFFECT_IRRAYSGOGGLE
-typedef struct tagEFFECTIRRAYSGOGGLE {
+typedef struct tagEFFECTIRRAYSGOGGLE
+{
     short field_14;
     short field_16;
 } EFFECTIRRAYSGOGGLE, *PEFFECTIRRAYSGOGGLE, *LPEFFECTIRRAYSGOGGLE;
 
-// 0x17 EFFECT_OPTICSCAMOUFLAGE
-typedef struct tagEFFECTOPTICSCAMOUFLAGE {
+typedef struct tagEFFECTOPTICSCAMOUFLAGE
+{
     short field_14;
     short field_16;
     int   field_18;
     short field_1C;
 } EFFECTOPTICSCAMOUFLAGE, *PEFFECTOPTICSCAMOUFLAGE, *LPEFFECTOPTICSCAMOUFLAGE;
 
-// 0x18 EFFECT_ENVIRONMENTMAPPING
-typedef struct tagEFFECTENVIRONMENTMAPPING {
+typedef struct tagEFFECTENVIRONMENTMAPPING
+{
     short field_14;
     short field_16;
     int   field_18;
-    int   field_1C;
+    int   nTexture;
 } EFFECTENVIRONMENTMAPPING, *PEFFECTENVIRONMENTMAPPING, *LPEFFECTENVIRONMENTMAPPING;
 
-// 0x19 EFFECT_PLASMA
-typedef struct tagEFFECTPLASMA {
+typedef struct tagEFFECTPLASMA
+{
     int   field_14;
     short field_18;
     short field_1A;
@@ -379,64 +376,64 @@ typedef struct tagEFFECTPLASMA {
     short field_20;
 } EFFECTPLASMA, *PEFFECTPLASMA, *LPEFFECTPLASMA;
 
-// 0x1A EFFECT_WINDCIRCLE
-typedef struct tagEFFECTWINDCIRCLE {
+typedef struct tagEFFECTWINDCIRCLE
+{
     int field_14;
 } EFFECTWINDCIRCLE, *PEFFECTWINDCIRCLE, *LPEFFECTWINDCIRCLE;
 
-// 0x1B EFFECT_SEPIA
-typedef struct tagEFFECTSEPIA {
+typedef struct tagEFFECTSEPIA
+{
     short field_14;
-    short field_16;
-    short field_18;
-    short field_1A;
+    short nColorR;
+    short nColorG;
+    short nColorB;
 } EFFECTSEPIA, *PEFFECTSEPIA, *LPEFFECTSEPIA;
 
-// 0x1C EFFECT_METALGEARLASER
-typedef struct tagEFFECTMETALGEARLASER {
+typedef struct tagEFFECTMETALGEARLASER
+{
     SVECTOREX svectMove;
     SVECTOREX svectRotate;
 } EFFECTMETALGEARLASER, *PEFFECTMETALGEARLASER, *LPEFFECTMETALGEARLASER;
 
-// 0x1D EFFECT_UNSHAPEVIEW
-typedef struct tagEFFECTUNSHAPEVIEW {
+typedef struct tagEFFECTUNSHAPEVIEW
+{
     short field_14;
     short field_16;
-    int   field_18;
-    int   field_1C;
+    int   nName;
+    int   nMap;
 } EFFECTUNSHAPEVIEW, *PEFFECTUNSHAPEVIEW, *LPEFFECTUNSHAPEVIEW;
 
-// 0x1E EFFECT_GUSMASK
-typedef struct {
+typedef struct tagEFFECTGUSMASK
+{
     short field_14;
 } EFFECTGUSMASK, *PEFFECTGUSMASK, *LPEFFECTGUSMASK;
 
-// 0x20 EFFECT_URINATIONCIRCLE
-typedef struct tagEFFECTURINATIONCIRCLE {
-    short field_14;
+typedef struct tagEFFECTURINATIONCIRCLE
+{
+    short nType;
     short field_16;
-    int   field_18;
-    int   field_1C;
+    int   nSize;
+    int   nSpeed;
     short field_20;
 } EFFECTURINATIONCIRCLE, *PEFFECTURINATIONCIRCLE, *LPEFFECTURINATIONCIRCLE;
 
-// 0x21 EFFECT_PLASMA2
-typedef struct tagEFFECTPLASMA2 {
+typedef struct tagEFFECTPLASMA2
+{
     SVECTOREX svect1;
     short     field_1A;
     int       field_1C;
 } EFFECTPLASMA2, *PEFFECTPLASMA2, *LPEFFECTPLASMA2;
 
-// 0x22 EFFECT_BLUR
-typedef struct tagEFFECTBLUR {
+typedef struct tagEFFECTBLUR
+{
     short field_14;
     short field_16;
     short field_18;
     short field_1A;
 } EFFECTBLUR, *PEFFECTBLUR, *LPEFFECTBLUR;
 
-// 0x23 EFFECT_STEAMSMOKE
-typedef struct tagEFFECTSTEAMSMOKE {
+typedef struct tagEFFECTSTEAMSMOKE
+{
     SVECTOREX svect1;
     short     field_1A;
     short     field_1C;
@@ -444,32 +441,32 @@ typedef struct tagEFFECTSTEAMSMOKE {
     int       field_20;
 } EFFECTSTEAMSMOKE, *PEFFECTSTEAMSMOKE, *LPEFFECTSTEAMSMOKE;
 
-// 0x24 EFFECT_MONOTONE
-typedef struct tagEFFECTMONOTONE {
+typedef struct tagEFFECTMONOTONE
+{
     short field_14;
 } EFFECTMONOTONE, *PEFFECTMONOTONE, *LPEFFECTMONOTONE;
 
-// 0x25 EFFECT_RIFLESIGHT
-typedef struct tagEFFECTRIFLESIGHT {
+typedef struct tagEFFECTRIFLESIGHT
+{
     short field_14;
 } EFFECTRIFLESIGHT, *PEFFECTRIFLESIGHT, *LPEFFECTRIFLESIGHT;
 
-// 0x26 EFFECT_MI24HIND
-typedef struct tagEFFECTMI24HIND {
+typedef struct tagEFFECTMI24HIND
+{
     DG_OBJS* lpObjs;
     int      nFlags;
 } EFFECTMI24HIND, *PEFFECTMI24HIND, *LPEFFECTMI24HIND;
 
-// 0x28 EFFECT_URINATIONCIRCLE2
-typedef struct tagEFFECTURINATIONCIRCLE2 {
-    short field_14;
+typedef struct tagEFFECTURINATIONCIRCLE2
+{
+    short nType;
     short field_16;
-    int   field_18;
-    int   field_1C;
+    int   nSize;
+    int   nSpeed;
 } EFFECTURINATIONCIRCLE2, *PEFFECTURINATIONCIRCLE2, *LPEFFECTURINATIONCIRCLE2;
 
-// 0x29 EFFECT_SIGHT
-typedef struct tagEFFECTSIGHT {
+typedef struct tagEFFECTSIGHT
+{
     short field_14;
     short field_16;
     short field_18;
@@ -477,26 +474,26 @@ typedef struct tagEFFECTSIGHT {
     int   field_1C;
 } EFFECTSIGHT, *PEFFECTSIGHT, *LPEFFECTSIGHT;
 
-// 0x2A EFFECT_NINJASWORD
-typedef struct tagEFFECTNINJASWORD {
+typedef struct tagEFFECTNINJASWORD
+{
     int   field_14;
     short field_18;
 } EFFECTNINJASWORD, *PEFFECTNINJASWORD, *LPEFFECTNINJASWORD;
 
-// 0x2B EFFECT_SUBMARINEROOM
-typedef struct tagEFFECTSUBMARINEROOM {
+typedef struct tagEFFECTSUBMARINEROOM
+{
     short field_14;
 } EFFECTSUBMARINEROOM, *PEFFECTSUBMARINEROOM, *LPEFFECTSUBMARINEROOM;
 
-// 0x2C EFFECT_BLACKSMOKE2
-typedef struct tagEFFECTBLACKSMOKE2 {
+typedef struct tagEFFECTBLACKSMOKE2
+{
     SVECTOREX svect1;
-    short     field_1A;
-    short     field_1C;
+    short     nIndex;
+    short     nScript;
 } EFFECTBLACKSMOKE2, *PEFFECTBLACKSMOKE2, *LPEFFECTBLACKSMOKE2;
 
-// 0x2D EFFECT_BLASTLINE
-typedef struct tagEFFECTBLASTLINE {
+typedef struct tagEFFECTBLASTLINE
+{
     SVECTOREX svect1;
     short     field_1A;
     int       field_1C;
@@ -504,57 +501,57 @@ typedef struct tagEFFECTBLASTLINE {
     short     field_22;
 } EFFECTBLASTLINE, *PEFFECTBLASTLINE, *LPEFFECTBLASTLINE;
 
-// 0x2E EFFECT_SMOKELINE
-typedef struct tagEFFECTSMOKELINE {
+typedef struct tagEFFECTSMOKELINE
+{
     SVECTOREX svect1;
     SVECTOREX svect2;
     int       field_20;
     short     field_24;
     short     field_26;
-    short     field_28;
-    short     field_2A;
-    short     field_2C;
+    short     nColorR;
+    short     nColorG;
+    short     nColorB;
 } EFFECTSMOKELINE, *PEFFECTSMOKELINE, *LPEFFECTSMOKELINE;
 
-// 0x2F EFFECT_SHELLSMOKE
-typedef struct tagEFFECTSHELLSMOKE {
-    short field_14;
+typedef struct tagEFFECTSHELLSMOKE
+{
+    short nType;
 } EFFECTSHELLSMOKE, *PEFFECTSHELLSMOKE, *LPEFFECTSHELLSMOKE;
 
-// 0x34 EFFECT_ENVIRONMENTLIGHT
-typedef struct tagEFFECTENVIRONMENTLIGHT {
-    int       field_14;
-    int       field_18;
-    short     field_1C;
+typedef struct tagEFFECTENVIRONMENTLIGHT
+{
+    int       nName;
+    int       nFadeTime;
+    short     abr;
     short     field_1E;
-    int       field_20;
+    int       nTime;
     SVECTOREX svect1;
     SVECTOREX svect2;
     short     field_30;
 } EFFECTENVIRONMENTLIGHT, *PEFFECTENVIRONMENTLIGHT, *LPEFFECTENVIRONMENTLIGHT;
 
-// 0x35 EFFECT_CRASHSMOKE
-typedef struct tagEFFECTCRASHSMOKE {
+typedef struct tagEFFECTCRASHSMOKE
+{
     short field_14;
     short field_16;
-    int   field_18;
-    short field_1C;
-    short field_1E;
-    short field_20;
-    short field_22;
-    short field_24;
-    short field_26;
+    int   nSpeed;
+    short nNum;
+    short nType;
+    short nMode;
+    short nColorR;
+    short nColorG;
+    short nColorB;
 } EFFECTCRASHSMOKE, *PEFFECTCRASHSMOKE, *LPEFFECTCRASHSMOKE;
 
-// 0x36 EFFECT_PADVIBRATION(2)
-typedef struct tagEFFECTPADVIBRATION {
+typedef struct tagEFFECTPADVIBRATION
+{
     short field_14;
     short field_16;
     int   field_18;
 } EFFECTPADVIBRATION, *PEFFECTPADVIBRATION, *LPEFFECTPADVIBRATION;
 
-// 0x37 EFFECT_CELOFAN
-typedef struct tagEFFECTCELOFAN {
+typedef struct tagEFFECTCELOFAN
+{
     short field_14;
     short field_16;
     int   field_18;
@@ -572,32 +569,32 @@ typedef struct tagEFFECTCELOFAN {
     short field_32;
 } EFFECTCELOFAN, *PEFFECTCELOFAN, *LPEFFECTCELOFAN;
 
-// 0x39 EFFECT_SPACK
-typedef struct tagEFFECTSPACK {
+typedef struct tagEFFECTSPACK
+{
     short field_14;
 } EFFECTSPACK, *PEFFECTSPACK, *LPEFFECTSPACK;
 
-// 0x3A EFFECT_STEAMEXPLOSION
-typedef struct tagEFFECTSTEAMEXPLOSION {
+typedef struct tagEFFECTSTEAMEXPLOSION
+{
     short field_14;
     short field_16;
     short field_18;
 } EFFECTSTEAMEXPLOSION, *PEFFECTSTEAMEXPLOSION, *LPEFFECTSTEAMEXPLOSION;
 
-// 0x3B EFFECT_INVERSLIGHT2
-typedef struct tagEFFECTINVERSLIGHT2 {
+typedef struct tagEFFECTINVERSLIGHT2
+{
     int   field_14;
     int   field_18;
     int   field_1C;
-    short field_20;
-    short field_22;
-    short field_24;
+    short nColorR;
+    short nColorG;
+    short nColorB;
     short field_26;
     short field_28;
 } EFFECTINVERSLIGHT2, *PEFFECTINVERSLIGHT2, *LPEFFECTINVERSLIGHT2;
 
-// 0x3C EFFECT_CELOFAN2
-typedef struct tagEFFECTCELOFAN2 {
+typedef struct tagEFFECTCELOFAN2
+{
     short field_14;
     short field_16;
     int   field_18;
@@ -616,51 +613,49 @@ typedef struct tagEFFECTCELOFAN2 {
     short field_34;
 } EFFECTCELOFAN2, *PEFFECTCELOFAN2, *LPEFFECTCELOFAN2;
 
-// 0x3D EFFECT_NINJALASER
-typedef struct tagEFFECTNINJALASER {
-    short field_14;
-    short field_16;
+typedef struct tagEFFECTNINJALASER
+{
+    short nSize;
+    short nTime;
     int   field_18;
 } EFFECTNINJALASER, *PEFFECTNINJALASER, *LPEFFECTNINJALASER;
 
-// 0x3E EFFECT_GUSEFFECT
-typedef struct tagEFFECTGUSEFFECT {
-    short field_14;
-    short field_16;
-    short field_18;
-    short field_1A;
-    short field_1C;
-    short field_1E;
-    short field_20;
-    short field_22;
+typedef struct tagEFFECTGUSEFFECT
+{
+    short     field_14;
+    SVECTOREX svect1;
+    short     field_1C;
+    short     field_1E;
+    short     field_20;
+    short     field_22;
 } EFFECTGUSEFFECT, *PEFFECTGUSEFFECT, *LPEFFECTGUSEFFECT;
 
-// 0x3F EFFECT_SUBMARINEWATER
-typedef struct tagEFFECTSUBMARINEWATER {
+typedef struct tagEFFECTSUBMARINEWATER
+{
     short field_14;
     short field_16;
     int   field_18;
 } EFFECTSUBMARINEWATER, *PEFFECTSUBMARINEWATER, *LPEFFECTSUBMARINEWATER;
 
-// 0x41 EFFECT_GHOST
-typedef struct tagEFFECTGHOST {
+typedef struct tagEFFECTGHOST
+{
     short field_14;
 } EFFECTGHOST, *PEFFECTGHOST, *LPEFFECTGHOST;
 
-// 0x42 EFFECT_LIGHT
-typedef struct tagEFFECTLIGHT {
+typedef struct tagEFFECTLIGHT
+{
     short nBrightness;
     short nRadius;
 } EFFECTLIGHT, *PEFFECTLIGHT, *LPEFFECTLIGHT;
 
-// 0x43 EFFECT_FAMASLIGHT
-typedef struct tagEFFECTFAMASLIGHT {
+typedef struct tagEFFECTFAMASLIGHT
+{
     int   field_14;
     short field_18;
 } EFFECTFAMASLIGHT, *PEFFECTFAMASLIGHT, *LPEFFECTFAMASLIGHT;
 
-// 0x44 EFFECT_HUMANSHADOW
-typedef struct tagEFFECTHUMANSHADOW {
+typedef struct tagEFFECTHUMANSHADOW
+{
     short field_14;
     short field_16;
     int   field_18;
@@ -670,32 +665,32 @@ typedef struct tagEFFECTHUMANSHADOW {
     short field_22;
 } EFFECTHUMANSHADOW, *PEFFECTHUMANSHADOW, *LPEFFECTHUMANSHADOW;
 
-// 0x45 EFFECT_BLOODHAZARD
-typedef struct tagEFFECTBLOODHAZARD {
-    short field_14;
-    short field_16;
-    short field_18;
-    short field_1A;
+typedef struct tagEFFECTBLOODHAZARD
+{
+    short nWidth;
+    short nHeight;
+    short nSize;
+    short nLength;
 } EFFECTBLOODHAZARD, *PEFFECTBLOODHAZARD, *LPEFFECTBLOODHAZARD;
 
-// 0x46 EFFECT_BLOODDRIP
-typedef struct tagEFFECTBLOODDRIP {
-    short field_14;
-    short field_16;
+typedef struct tagEFFECTBLOODDRIP
+{
+    short nSize;
+    short nSpeed;
 } EFFECTBLOODDRIP, *PEFFECTBLOODDRIP, *LPEFFECTBLOODDRIP;
 
-// 0x49 EFFECT_MGCROOMDISPLAY
-typedef struct tagEFFECTMGCROOMDISPLAY {
+typedef struct tagEFFECTMGCROOMDISPLAY
+{
     short field_14;
 } EFFECTMGCROOMDISPLAY, *PEFFECTMGCROOMDISPLAY, *LPEFFECTMGCROOMDISPLAY;
 
-// 0x4A EFFECT_TEXT2
-typedef struct tagEFFECTTEXT2 {
-    int   field_14;
-    short field_18;
-    short field_1A;
-    int   field_1C;
-    int   field_20;
+typedef struct tagEFFECTTEXT2
+{
+    int   nReload;
+    short nX;
+    short nY;
+    int   nTexture1;
+    int   nTexture2;
 } EFFECTTEXT2, *PEFFECTTEXT2, *LPEFFECTTEXT2;
 
 /******************************************************************************
@@ -706,6 +701,82 @@ typedef struct tagEFFECTTEXT2 {
 extern BOOL CreateDemo(LPMGSDEMOACT lpAct, LPMGSDEMO lpDemo);
 extern BOOL DestroyDemo(LPMGSDEMOACT lpAct);
 extern BOOL FrameRunDemo(LPMGSDEMOACT lpAct, LPMGSDEMOFRAME lpDFrame);
+
+typedef void* (*CHARAEXPLOSION)(MATRIX* lpmatWorld, void* lpBlastData);
+typedef void* (*CHARASMOKE)(SVECTOR* lpsvectPos);
+typedef void* (*CHARAFADEINOUT)(int nMode, int nShade);
+typedef void* (*CHARATEXT)(int nX, int nY, int nTimer, int nReload, int nTexture);
+typedef void* (*CHARASURPRISEDMARK)();
+typedef void* (*CHARAQUESTIONMARK)();
+typedef void* (*CHARASLEEPMARK)();
+typedef void* (*CHARABLOOD)(MATRIX* lpmatWorld, int nCount);
+typedef void* (*CHARABLOOD2)(MATRIX* lpmatWorld, int nShade);
+typedef void* (*CHARABULLET)(int flag, MATRIX* lpmatWorld, int nSide, int nColor, int nType, int nSize, int nDamage, int nLength, int nSpeed);
+typedef void* (*CHARAMISSILESMOKE)(MATRIX* lpmatWorld);
+typedef void* (*CHARABLOODCIRCLE)(SVECTOR* lpsvectMove, int nType, int nSize, int nSpeed);
+typedef void* (*CHARABREATH)(MATRIX* lpmatWorld);
+typedef void* (*CHARASHADOW)(OBJECT*, SVECTOR, int*, int*, char nColorR, char nColorG, char nColorB /*, int unused*/);
+typedef void* (*CHARAFOOTPRINTS)(MATRIX* lpmatWorld, int nWhich, int nHeight);
+typedef void (*CHARANINJAEYE)(MATRIX *lpmatWorld);
+typedef void* (*CHARABUBBLE)(SVECTOR* lpsvectMove, int nHeight, int nRipple, BOOL* bStop, int, int, int);
+typedef void* (*CHARABUBBLE2)(SVECTOR* lpsvectMove, SVECTOR* lpsvect3, int, BOOL* bStop, int, int, int);
+typedef void* (*CHARASCOPE)(CONTROL* lpControl, OBJECT* lpObject, int);
+typedef void* (*CHARADARKVISIBLEGOGGLE)(CONTROL* lpControl, OBJECT* lpObject, int);
+typedef void* (*CHARADARKVISIBLEGOGGLE2)(int nType);
+typedef void* (*CHARAIRRAYSGOGGLE)(CONTROL* lpControl, OBJECT* lpObject, int);
+typedef void* (*CHARAIRRAYSGOGGLE2)(int nType);
+typedef void* (*CHARAGUNSMOKE)();
+typedef void* (*CHARAOPTICSCAMOUFLAGE)(CONTROL* lpControl, OBJECT* lpObject, int);
+typedef void* (*CHARAOPTICSCAMOUFLAGE2)(CONTROL* lpControl, OBJECT* lpObject, int);
+typedef void* (*CHARAENVIRONMENTMAPPING)(OBJECT* lpObject, int nTexture);
+typedef void* (*CHARAPLASMA)(OBJECT* lpObject, int, int, int, int);
+typedef void* (*CHARAWINDCIRCLE)(MATRIX* lpmatWorld, int);
+typedef void* (*CHARASEPIA)(int nColorR, int nColorG, int nColorB);
+typedef void* (*CHARAMETALGEARLASER)(MATRIX* lpmatWorld);
+typedef void* (*CHARAUNSHAPEVIEW)(int nName, int nMap);
+typedef void* (*CHARAGUSMASK)();
+typedef void* (*CHARAURINATIONCIRCLE)(SVECTOR* lpsvectMove, int nType, int nSize, int nSpeed);
+typedef void* (*CHARAPLASMA2)();
+typedef void* (*CHARABLUR)(int, int, int);
+typedef void (*CHARASTEAMSMOKE)();
+typedef void (*CHARASTEAMSMOKE2)();
+typedef void* (*CHARAMONOTONE)(void);
+typedef void* (*CHARARIFLESIGHT)();
+typedef void* (*CHARABLACKSMOKE)();
+typedef void* (*CHARAURINATIONCIRCLE2)(SVECTOR* lpsvectMove, int nType, int nSize, int nSpeed);
+typedef void* (*CHARASIGHT)();
+typedef void* (*CHARANINJASWORD)(MATRIX* lpmatWorld);
+typedef void* (*CHARASUBMARINEROOM)(void);
+typedef void* (*CHARABLACKSMOKE2)(SVECTOR* lpsvectMove, SVECTOR* lpsvectSpeed, int nIndex, int nScript);
+typedef void* (*CHARABLASTLINE)(int, int, int, SVECTOR* lpsvectMove, SVECTOR*);
+typedef void* (*CHARASMOKELINE)(int, int, int, SVECTOR* lpsvectMove, SVECTOR*, SVECTOR*, char nColorR, char nColorG, char nColorB);
+typedef void* (*CHARASHELLSMOKE)(int nType, SVECTOR* lpsvectMove, SVECTOR* lpsvectRotate);
+typedef void* (*CHARACATERPILLERSMOKE)(SVECTOR* svectRotate, SVECTOR* svectMove);
+typedef void* (*CHARACROWEYE)();
+typedef void* (*CHARAOCEROTTEBULLETFIRE)(MATRIX* lpmatWorld);
+typedef void* (*CHARAOCEROTTEBULLETSMOKE)(SVECTOR* lpsvectMove);
+typedef void* (*CHARAENVIRONMENTLIGHT)(int nName, int nFadeTime, SVECTOR* lpsvectFrom, SVECTOR* lpsvectTo, int abr, int nTime);
+typedef void (*CHARAENVIRONMENTLIGHT2)(void);
+typedef void* (*CHARACRASHSMOKE)(SVECTOR* lpsvectMove, SVECTOR* lpsvectRotate, int nSpeed, int nNum, int nType, int nMode, u_char nColorR, u_char nColorG, u_char nColorB);
+typedef void* (*CHARACELOFAN)();
+typedef void (*CHARAINVERSLIGHT)(SVECTOR *lpsvectMove);
+typedef void (*CHARASPACK)(MATRIX* lpmatWorld);
+typedef void* (*CHARASPACK2)(MATRIX* lpmatWorld, int);
+typedef void* (*CHARASTEAMEXPLOSION)();
+typedef void* (*CHARAINVERSLIGHT2)(SVECTOR* svectMove, int, int, int, int nColorR, int nColorG, int nColorB, int, int);
+typedef void* (*CHARACELOFAN2)();
+typedef void* (*CHARANINJALASER)(void*, int nSize, int nTime);
+typedef void* (*CHARAGUSEFFECT)(SVECTOR*, int, int);
+typedef void* (*CHARASUBMARINEWATER)(OBJECT* lpObject, SVECTOR* lpsvectRotate);
+typedef void* (*CHARAGHOST)(void);
+typedef void* (*CHARAFAMASLIGHT)(MATRIX* lpmatWorld);
+typedef void* (*CHARAHUMANSHADOW)();
+typedef void* (*CHARABLOODHAZARD)(MATRIX* lpWorld, int nWidth, int nHeight, int nSize, int nLength);
+typedef void* (*CHARABLOODDRIP)(SVECTOR* lpsvectPos, int nSize, int nSpeed);
+typedef void* (*CHARANINJAGROUND)();
+typedef void (*CHARABOMBLIGHT)(SVECTOR* lpsvectPos);
+typedef void* (*CHARAMGCROOMDISPLAY)(void);
+typedef void* (*CHARATEXT2)(int nX, int nY, int nTimer, int nReload, int nTex1, int nTex2);
 
 #ifdef __cplusplus
 }

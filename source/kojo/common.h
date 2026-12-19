@@ -10,8 +10,25 @@ extern "C" {
  */
 
 #include <stddef.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+
 #include "mgstype.h"
+#include "libdg.h"      // for VECTOREX
+#include "libhzd.h"
+
 #include "define.h"
+
+/******************************************************************************
+ * definitions and typedefs and structures
+ */
+
+typedef struct tagRAY
+{
+    VECTOREX pos;
+    VECTOREX dir;
+} RAY, *PRAY, *LPRAY;
 
 /******************************************************************************
  * prototypes
@@ -21,6 +38,41 @@ extern "C" {
 extern void InitChain(void* lpAddress);
 extern void NextChain(void* lpManeger, void* lpChain);
 extern void DeleteChain(void* lpManeger, void* lpDelete);
+
+extern void GetHazard(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    SVECTOR* lpsvectBoundMin,
+    SVECTOR* lpsvectBoundMax);
+
+extern void GetMatrix(
+    SVECTOR* lpsvectPos,
+    SVECTOR* lpsvectRot,
+    MATRIX*  lpWorld);
+
+extern void CreateRay(
+    LPRAY   lpRay,
+    VECTOR* lpvectFrom,
+    VECTOR* lpvectTo);
+
+extern void CreateCullPlane(
+    VECTOR* lpvectPlane,
+    VECTOR* lpvect1,
+    VECTOR* lpvect2,
+    VECTOR* lpvect3);
+
+extern VECTOR* PlaneTest(
+    VECTOR* lpvectRes,
+    LPRAY   lpRay,
+    VECTOR* lpvectPlane);
+
+extern void GetHazard2(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    SVECTOR* lpsvectBoundMin,
+    SVECTOR* lpsvectBoundMax);
 
 #ifdef __cplusplus
 }

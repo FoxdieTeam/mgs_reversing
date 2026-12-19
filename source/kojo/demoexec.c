@@ -25,7 +25,7 @@ extern BLAST_DATA blast_data_8009F4B8[8];
 #include "demo.h"
 #include "demo_.h"
 #include "common.h"
-#include "kojo/m1e1.h"  // for M1E1GetCaterpillerVertex
+#include "m1e1.h"       // for M1E1GetCaterpillerVertex
 
 /* in anime/effect/m1e1.c */
 extern void AN_CaterpillerSmoke(SVECTOR *pos);
@@ -522,23 +522,18 @@ static BOOL ShowEffect(
     LPMGSDEMOEFFECT    lpEffect,
     LPMGSDEMOEFFECTACT lpEAct)
 {
-    // TODO: Some lpfnEffect calls are first cast to VOIDCHARA. This is a hack
-    // to prevent those cases from being merged (GCC "cross jump" optimization).
-    typedef void (*VOIDCHARA)();
-
     int     lFloor[2];
     GV_MSG  gvMessage;
     SVECTOR svectMove;
     SVECTOR svectRotate;
-    SVECTOR svec3, svec4;
+    SVECTOR svect3, svect4;
     MATRIX  mat1, mat2;
-
-    void *(*lpfnEffect)();
 
     int                i;
     LPMGSDEMOEFFECTACT lpEActL;
     LPMGSDEMOSCENE     lpScene;
     LPMGSDEMOMODEL     lpModel;
+    void*              lpfnEffect;
 
     svectMove.vx = lpEffect->svectMove.vx;
     svectMove.vy = lpEffect->svectMove.vy;
@@ -557,14 +552,14 @@ static BOOL ShowEffect(
     case EFFECT_EXPLOSION:
         if((lpfnEffect = GM_GetCharaID(DEMOID_EXPLOSION)) != NULL)
         {
-            lpfnEffect(&mat1, &blast_data_8009F4B8[3]);
+            ((CHARAEXPLOSION)lpfnEffect)(&mat1, &blast_data_8009F4B8[3]);
         }
         break;
 
     case EFFECT_SMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_SMOKE)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARASMOKE)lpfnEffect)(&svectMove);
         }
         break;
 
@@ -577,22 +572,24 @@ static BOOL ShowEffect(
         case EFFECT_FADEIN:
             if((lpfnEffect = GM_GetCharaID(DEMOID_FADEIN)) != NULL)
             {
-                if(((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_18 == 0)
-                    lpfnEffect(1, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_14);
+                if(((LPEFFECTFADEINOUT)lpEffect->byBuffer)->bWhiteFade == FALSE)
+                    ((CHARAFADEINOUT)lpfnEffect)(
+                        1, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->nShade);
                 else
-                    lpfnEffect(3, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_14);
+                    ((CHARAFADEINOUT)lpfnEffect)(
+                        3, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->nShade);
             }
             break;
 
         case EFFECT_FADEOUT:
             if((lpfnEffect = GM_GetCharaID(DEMOID_FADEOUT)) != NULL)
             {
-                if(((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_18 == 0)
-                    lpEAct->lpActor = lpfnEffect(0,
-                        ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_14);
+                if(((LPEFFECTFADEINOUT)lpEffect->byBuffer)->bWhiteFade == FALSE)
+                    lpEAct->lpActor = ((CHARAFADEINOUT)lpfnEffect)(
+                        0, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->nShade);
                 else
-                    lpEAct->lpActor = lpfnEffect(2,
-                        ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->field_14);
+                    lpEAct->lpActor = ((CHARAFADEINOUT)lpfnEffect)(
+                        2, ((LPEFFECTFADEINOUT)lpEffect->byBuffer)->nShade);
             }
             break;
         }
@@ -601,12 +598,12 @@ static BOOL ShowEffect(
     case EFFECT_TEXT:
         if((lpfnEffect = GM_GetCharaID(DEMOID_TEXT)) != NULL)
         {
-            lpfnEffect(
-                ((LPEFFECTTEXT)lpEffect->byBuffer)->field_18,
-                ((LPEFFECTTEXT)lpEffect->byBuffer)->field_1A,
+            ((CHARATEXT)lpfnEffect)(
+                ((LPEFFECTTEXT)lpEffect->byBuffer)->nX,
+                ((LPEFFECTTEXT)lpEffect->byBuffer)->nY,
                 0,
-                ((LPEFFECTTEXT)lpEffect->byBuffer)->field_14,
-                ((LPEFFECTTEXT)lpEffect->byBuffer)->field_1C);
+                ((LPEFFECTTEXT)lpEffect->byBuffer)->nReload,
+                ((LPEFFECTTEXT)lpEffect->byBuffer)->nTexture);
         }
         break;
 
@@ -614,9 +611,9 @@ static BOOL ShowEffect(
         if((lpfnEffect = GM_GetCharaID(DEMOID_SURPRISEDMARK)) != NULL)
         {
             if(((LPEFFECTSURPRISEDMARK)lpEffect->byBuffer)->field_14 == 0)
-                lpfnEffect(&mat1, 2);
+                ((CHARASURPRISEDMARK)lpfnEffect)(&mat1, 2);
             else
-                lpfnEffect(&mat1, 0);
+                ((CHARASURPRISEDMARK)lpfnEffect)(&mat1, 0);
         }
         break;
 
@@ -624,74 +621,79 @@ static BOOL ShowEffect(
         if((lpfnEffect = GM_GetCharaID(DEMOID_QUESTIONMARK)) != NULL)
         {
             if(((LPEFFECTQUESTIONMARK)lpEffect->byBuffer)->field_14 == 0)
-                lpfnEffect(&mat1, 3);
+                ((CHARAQUESTIONMARK)lpfnEffect)(&mat1, 3);
             else
-                lpfnEffect(&mat1, 1);
+                ((CHARAQUESTIONMARK)lpfnEffect)(&mat1, 1);
         }
         break;
 
     case EFFECT_SLEEPMARK:
         if((lpfnEffect = GM_GetCharaID(DEMOID_SLEEPMARK)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARASLEEPMARK)lpfnEffect)(&svectMove);
         }
         break;
 
     case EFFECT_BLOOD:
-        if(((LPEFFECTBLOOD)lpEffect->byBuffer)->field_14 != 4)
+        if(((LPEFFECTBLOOD)lpEffect->byBuffer)->nCount != 4)
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_BLOOD)) != NULL)
             {
-                lpfnEffect(&mat2, ((LPEFFECTBLOOD)lpEffect->byBuffer)->field_14);
+                ((CHARABLOOD)lpfnEffect)(
+                    &mat2, ((LPEFFECTBLOOD)lpEffect->byBuffer)->nCount);
             }
         }
         else
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_BLOOD2)) != NULL)
             {
-                lpfnEffect(&mat2, 0xFF);
+                ((CHARABLOOD2)lpfnEffect)(&mat2, 255);
             }
         }
         break;
+
     case EFFECT_BULLET:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BULLET)) != NULL)
         {
-            lpfnEffect(
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_14,
+            ((CHARABULLET)lpfnEffect)(
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->flag,
                 &mat2,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_18,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_1A,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_1C,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_1E,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_20,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_22,
-                ((LPEFFECTBULLET)lpEffect->byBuffer)->field_24);
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nSide,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nColor,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nType,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nSize,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nDamage,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nLength,
+                ((LPEFFECTBULLET)lpEffect->byBuffer)->nSpeed);
         }
         break;
+
     case EFFECT_MISSILESMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_MISSILESMOKE)) != NULL)
         {
-            lpfnEffect(&mat2);
+            ((CHARAMISSILESMOKE)lpfnEffect)(&mat2);
         }
         break;
 
     case EFFECT_BLOODCIRCLE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLOODCIRCLE)) != NULL)
         {
-            if((((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_14 >= 4)
-                && (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_14 <= 7))
+            if((((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType >= 4)
+                && (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType <= 7))
             {
-                lpfnEffect(&svectMove,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_14,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_1C);
+                ((CHARABLOODCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nSpeed);
             }
             else
             {
-                lpEAct->lpActor = lpfnEffect(&svectMove,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_14,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->field_1C);
+                lpEAct->lpActor = ((CHARABLOODCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nSpeed);
             }
         }
         break;
@@ -699,7 +701,7 @@ static BOOL ShowEffect(
     case EFFECT_BREATH:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BREATH)) != NULL)
         {
-            lpfnEffect(&mat2);
+            ((CHARABREATH)lpfnEffect)(&mat2);
         }
         break;
 
@@ -733,15 +735,14 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_SHADOW)) != NULL)
             {
-                lpEAct->lpActor =
-                    lpfnEffect(
-                        &lpModel->object,
-                        ((LPEFFECTSHADOW)lpEffect->byBuffer)->field_18,
-                        &lpEAct->nParam1,
-                        &lpEAct->nParam2,
-                        ((LPEFFECTSHADOW)lpEffect->byBuffer)->field_22 & 0xFF,
-                        ((LPEFFECTSHADOW)lpEffect->byBuffer)->field_24 & 0xFF,
-                        ((LPEFFECTSHADOW)lpEffect->byBuffer)->field_26 & 0xFF);
+                lpEAct->lpActor = ((CHARASHADOW)lpfnEffect)(
+                    &lpModel->object,
+                    ((LPEFFECTSHADOW)lpEffect->byBuffer)->svect1,
+                    &lpEAct->nParam1,
+                    &lpEAct->nParam2,
+                    ((LPEFFECTSHADOW)lpEffect->byBuffer)->nColorR,
+                    ((LPEFFECTSHADOW)lpEffect->byBuffer)->nColorG,
+                    ((LPEFFECTSHADOW)lpEffect->byBuffer)->nColorB);
             }
         }
         break;
@@ -758,8 +759,8 @@ static BOOL ShowEffect(
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_FOOTPRINTS)) != NULL)
         {
-            lpEAct->lpActor = lpfnEffect(&mat2,
-                ((LPEFFECTFOOTPRINTS)lpEffect->byBuffer)->field_14, svectMove.vy);
+            lpEAct->lpActor = ((CHARAFOOTPRINTS)lpfnEffect)(
+                &mat2, ((LPEFFECTFOOTPRINTS)lpEffect->byBuffer)->nWhich, svectMove.vy);
         }
         break;
 
@@ -780,7 +781,7 @@ static BOOL ShowEffect(
     case EFFECT_NINJAEYE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_NINJAEYE)) != NULL)
         {
-            ((VOIDCHARA)lpfnEffect)(&mat2);
+            ((CHARANINJAEYE)lpfnEffect)(&mat2);
         }
         break;
 
@@ -789,9 +790,9 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_BUBBLE)) != NULL)
             {
-                lpfnEffect(&svectMove,
-                    ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_20,
-                    ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_24,
+                ((CHARABUBBLE)lpfnEffect)(&svectMove,
+                    ((LPEFFECTBUBBLE)lpEffect->byBuffer)->nHeight,
+                    ((LPEFFECTBUBBLE)lpEffect->byBuffer)->nRipple,
                     &lpAct->bEffectBubbleStop,
                     ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_26,
                     ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_28,
@@ -800,13 +801,13 @@ static BOOL ShowEffect(
         }
         else if(((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_14 == 1)
         {
-            svec3.vx = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vx;
-            svec3.vy = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vy;
-            svec3.vz = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vz;
+            svect3.vx = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vx;
+            svect3.vy = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vy;
+            svect3.vz = ((LPEFFECTBUBBLE)lpEffect->byBuffer)->svect1.vz;
 
             if((lpfnEffect = GM_GetCharaID(DEMOID_BUBBLE2)) != NULL)
             {
-                lpfnEffect(&svectMove, &svec3,
+                ((CHARABUBBLE2)lpfnEffect)(&svectMove, &svect3,
                     ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_1C,
                     &lpAct->bEffectBubbleStop,
                     ((LPEFFECTBUBBLE)lpEffect->byBuffer)->field_26,
@@ -815,9 +816,7 @@ static BOOL ShowEffect(
             }
         }
         else
-        {
             lpAct->bEffectBubbleStop = TRUE;
-        }
         break;
 
     case EFFECT_SCOPE:
@@ -851,7 +850,7 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_SCOPE)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(
+                    lpEAct->lpActor = ((CHARASCOPE)lpfnEffect)(
                         &lpAct->modelEffect.control,
                         &lpAct->modelEffect.object, 0);
                 }
@@ -863,7 +862,7 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_DARKVISIBLEGOGGLE)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(
+                    lpEAct->lpActor = ((CHARADARKVISIBLEGOGGLE)lpfnEffect)(
                         &lpAct->modelEffect.control,
                         &lpAct->modelEffect.object, 0);
 
@@ -871,7 +870,7 @@ static BOOL ShowEffect(
                     {
                         if((lpfnEffect = GM_GetCharaID(DEMOID_DARKVISIBLEGOGGLE2)) != NULL)
                         {
-                            lpEAct->lpActor2 = lpfnEffect(5);
+                            lpEAct->lpActor2 = ((CHARADARKVISIBLEGOGGLE2)lpfnEffect)(5);
                         }
                     }
                 }
@@ -883,7 +882,7 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_IRRAYSGOGGLE)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(
+                    lpEAct->lpActor = ((CHARAIRRAYSGOGGLE)lpfnEffect)(
                         &lpAct->modelEffect.control,
                         &lpAct->modelEffect.object, 0);
 
@@ -891,7 +890,7 @@ static BOOL ShowEffect(
                     {
                         if((lpfnEffect = GM_GetCharaID(DEMOID_IRRAYSGOGGLE2)) != NULL)
                         {
-                            lpEAct->lpActor2 = lpfnEffect(6);
+                            lpEAct->lpActor2 = ((CHARAIRRAYSGOGGLE2)lpfnEffect)(6);
                         }
                     }
                 }
@@ -903,7 +902,7 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_GUSMASK)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect();
+                    lpEAct->lpActor = ((CHARAGUSMASK)lpfnEffect)();
                 }
             }
             break;
@@ -913,7 +912,7 @@ static BOOL ShowEffect(
     case EFFECT_GUNSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_GUNSMOKE)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARAGUNSMOKE)lpfnEffect)(&svectMove);
         }
         break;
 
@@ -950,14 +949,16 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_OPTICSCAMOUFLAGE)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(&lpAct->modelEffect.control, &lpModel->object, 0);
+                    lpEAct->lpActor = ((CHARAOPTICSCAMOUFLAGE)lpfnEffect)(
+                        &lpAct->modelEffect.control, &lpModel->object, 0);
                 }
             }
             else
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_OPTICSCAMOUFLAGE2)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(&lpAct->modelEffect.control, &lpModel->object, 0);
+                    lpEAct->lpActor = ((CHARAOPTICSCAMOUFLAGE2)lpfnEffect)(
+                        &lpAct->modelEffect.control, &lpModel->object, 0);
                 }
             }
         }
@@ -992,8 +993,9 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_ENVIRONMENTMAPPING)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(&lpModel->object,
-                    ((LPEFFECTENVIRONMENTMAPPING)lpEffect->byBuffer)->field_1C);
+                lpEAct->lpActor = ((CHARAENVIRONMENTMAPPING)lpfnEffect)(
+                    &lpModel->object,
+                    ((LPEFFECTENVIRONMENTMAPPING)lpEffect->byBuffer)->nTexture);
             }
         }
         break;
@@ -1011,7 +1013,7 @@ static BOOL ShowEffect(
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_PLASMA)) != NULL)
         {
-            lpfnEffect(&lpModel->object,
+            ((CHARAPLASMA)lpfnEffect)(&lpModel->object,
                 ((LPEFFECTPLASMA)lpEffect->byBuffer)->field_18,
                 ((LPEFFECTPLASMA)lpEffect->byBuffer)->field_1A,
                 ((LPEFFECTPLASMA)lpEffect->byBuffer)->field_1C,
@@ -1022,7 +1024,8 @@ static BOOL ShowEffect(
     case EFFECT_WINDCIRCLE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_WINDCIRCLE)) != NULL)
         {
-            lpfnEffect(&mat2, ((LPEFFECTWINDCIRCLE)lpEffect->byBuffer)->field_14);
+            ((CHARAWINDCIRCLE)lpfnEffect)(&mat2,
+                ((LPEFFECTWINDCIRCLE)lpEffect->byBuffer)->field_14);
         }
         break;
 
@@ -1032,10 +1035,10 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_SEPIA)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(
-                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->field_16,
-                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->field_1A);
+                lpEAct->lpActor = ((CHARASEPIA)lpfnEffect)(
+                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->nColorR,
+                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->nColorG,
+                    ((LPEFFECTSEPIA)lpEffect->byBuffer)->nColorB);
             }
         }
         break;
@@ -1065,7 +1068,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_METALGEARLASER)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(&lpEAct->matrix);
+                lpEAct->lpActor = ((CHARAMETALGEARLASER)lpfnEffect)(&lpEAct->matrix);
                 lpEActL = lpEAct;
             }
             else
@@ -1084,9 +1087,9 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_UNSHAPEVIEW)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(
-                    ((LPEFFECTUNSHAPEVIEW)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTUNSHAPEVIEW)lpEffect->byBuffer)->field_1C);
+                lpEAct->lpActor = ((CHARAUNSHAPEVIEW)lpfnEffect)(
+                    ((LPEFFECTUNSHAPEVIEW)lpEffect->byBuffer)->nName,
+                    ((LPEFFECTUNSHAPEVIEW)lpEffect->byBuffer)->nMap);
             }
         }
         break;
@@ -1132,33 +1135,36 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_URINATIONCIRCLE)) != NULL)
             {
-                if((((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_14 >= 2)
-                    && (((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_14 <= 5))
+                if((((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType >= 2)
+                    && (((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType <= 5))
                 {
-                    lpfnEffect(&svectMove,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_14 + 2,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_18,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_1C);
+                    ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                        &svectMove,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType + 2,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSize,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSpeed);
                 }
                 else
                 {
-                    lpEAct->lpActor = lpfnEffect(&svectMove,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_14 + 2,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_18,
-                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_1C);
+                    lpEAct->lpActor = ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                        &svectMove,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType + 2,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSize,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSpeed);
                 }
             }
         }
         break;
 
     case EFFECT_PLASMA2:
-        svec3.vx = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vz;
+        svect3.vx = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTPLASMA2)lpEffect->byBuffer)->svect1.vz;
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_PLASMA2)) != NULL)
         {
-            lpfnEffect(&svectMove, &svec3, ((LPEFFECTPLASMA2)lpEffect->byBuffer)->field_1C);
+            ((CHARAPLASMA2)lpfnEffect)(&svectMove, &svect3,
+                ((LPEFFECTPLASMA2)lpEffect->byBuffer)->field_1C);
         }
         break;
 
@@ -1169,7 +1175,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_BLUR)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(
+                lpEAct->lpActor = ((CHARABLUR)lpfnEffect)(
                     ((LPEFFECTBLUR)lpEffect->byBuffer)->field_16,
                     ((LPEFFECTBLUR)lpEffect->byBuffer)->field_18,
                     ((LPEFFECTBLUR)lpEffect->byBuffer)->field_1A);
@@ -1178,15 +1184,15 @@ static BOOL ShowEffect(
         break;
 
     case EFFECT_STEAMSMOKE:
-        svec3.vx = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vz;
+        svect3.vx = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->svect1.vz;
 
         if(((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->field_1A != 4)
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_STEAMSMOKE)) != NULL)
             {
-                ((VOIDCHARA)lpfnEffect)(&svectMove, &svec3,
+                ((CHARASTEAMSMOKE)lpfnEffect)(&svectMove, &svect3,
                     ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->field_1A);
             }
         }
@@ -1194,7 +1200,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_STEAMSMOKE2)) != NULL)
             {
-                ((VOIDCHARA)lpfnEffect)(&svectMove, &svec3,
+                ((CHARASTEAMSMOKE2)lpfnEffect)(&svectMove, &svect3,
                     ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->field_1C & 0xFF,
                     ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->field_1E & 0xFF,
                     ((LPEFFECTSTEAMSMOKE)lpEffect->byBuffer)->field_20 & 0xFF);
@@ -1209,7 +1215,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_MONOTONE)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect();
+                lpEAct->lpActor = ((CHARAMONOTONE)lpfnEffect)();
             }
         }
         break;
@@ -1221,7 +1227,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_RIFLESIGHT)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect();
+                lpEAct->lpActor = ((CHARARIFLESIGHT)lpfnEffect)();
             }
         }
         break;
@@ -1246,27 +1252,29 @@ static BOOL ShowEffect(
     case EFFECT_BLACKSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLACKSMOKE)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARABLACKSMOKE)lpfnEffect)(&svectMove);
         }
         break;
 
     case EFFECT_URINATIONCIRCLE2:
         if((lpfnEffect = GM_GetCharaID(DEMOID_URINATIONCIRCLE2)) != NULL)
         {
-            if((((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_14 >= 0)
-                && (((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_14 <= 3))
+            if((((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType >= 0)
+                && (((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType <= 3))
             {
-                lpfnEffect(&svectMove,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_14 + 4,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_1C);
+                ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType + 4,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSpeed);
             }
             else
             {
-                lpEAct->lpActor = lpfnEffect(&svectMove,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_14 + 4,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_18,
-                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->field_1C);
+                lpEAct->lpActor = ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType + 4,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSpeed);
             }
         }
         break;
@@ -1291,7 +1299,7 @@ static BOOL ShowEffect(
             {
                 if((lpfnEffect = GM_GetCharaID(DEMOID_SIGHT)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(
+                    lpEAct->lpActor = ((CHARASIGHT)lpfnEffect)(
                         ((LPEFFECTSIGHT)lpEffect->byBuffer)->field_1C,
                         &((LPEFFECTSIGHT)lpEffect->byBuffer)->field_16);
                 }
@@ -1306,7 +1314,7 @@ static BOOL ShowEffect(
                 lpEActL->lpActor = NULL;
                 if((lpfnEffect = GM_GetCharaID(DEMOID_SIGHT)) != NULL)
                 {
-                    lpEAct->lpActor = lpfnEffect(
+                    lpEAct->lpActor = ((CHARASIGHT)lpfnEffect)(
                         ((LPEFFECTSIGHT)lpEffect->byBuffer)->field_1C,
                         &((LPEFFECTSIGHT)lpEffect->byBuffer)->field_16);
                 }
@@ -1355,7 +1363,8 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_NINJASWORD)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(&lpModel->object.objs->objs[4]);
+                lpEAct->lpActor = ((CHARANINJASWORD)lpfnEffect)(
+                    &lpModel->object.objs->objs[4].world);
             }
         }
         break;
@@ -1380,65 +1389,66 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_SUBMARINEROOM)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect();
+                lpEAct->lpActor = ((CHARASUBMARINEROOM)lpfnEffect)();
             }
         }
         break;
 
     case EFFECT_BLACKSMOKE2:
-        svec3.vx = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vz;
+        svect3.vx = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->svect1.vz;
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLACKSMOKE2)) != NULL)
         {
-            lpfnEffect(&svectMove, &svec3,
-                ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->field_1A,
-                ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->field_1C);
+            ((CHARABLACKSMOKE2)lpfnEffect)(
+                &svectMove, &svect3,
+                ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->nIndex,
+                ((LPEFFECTBLACKSMOKE2)lpEffect->byBuffer)->nScript);
         }
         break;
 
     case EFFECT_BLASTLINE:
-        svec3.vx = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vz;
+        svect3.vx = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->svect1.vz;
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLASTLINE)) != NULL)
         {
-            lpfnEffect(
+            ((CHARABLASTLINE)lpfnEffect)(
                 ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->field_22,
                 ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->field_1C,
                 ((LPEFFECTBLASTLINE)lpEffect->byBuffer)->field_20,
-                &svectMove, &svec3);
+                &svectMove, &svect3);
         }
         break;
 
     case EFFECT_SMOKELINE:
-        svec3.vx = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vz;
-        svec4.vx = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vx;
-        svec4.vy = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vy;
-        svec4.vz = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vz;
+        svect3.vx = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect1.vz;
+        svect4.vx = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vx;
+        svect4.vy = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vy;
+        svect4.vz = ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->svect2.vz;
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_SMOKELINE)) != NULL)
         {
-            lpfnEffect(
+            ((CHARASMOKELINE)lpfnEffect)(
                 ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_26,
                 ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_20,
                 ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_24,
-                &svectMove, &svec3, &svec4,
-                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_28 & 0xFF,
-                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_2A & 0xFF,
-                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->field_2C & 0xFF);
+                &svectMove, &svect3, &svect4,
+                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->nColorR,
+                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->nColorG,
+                ((LPEFFECTSMOKELINE)lpEffect->byBuffer)->nColorB);
         }
         break;
 
     case EFFECT_SHELLSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_SHELLSMOKE)) != NULL)
         {
-            lpfnEffect(
-                ((LPEFFECTSHELLSMOKE)lpEffect->byBuffer)->field_14,
+            ((CHARASHELLSMOKE)lpfnEffect)(
+                ((LPEFFECTSHELLSMOKE)lpEffect->byBuffer)->nType,
                 &svectMove, &svectRotate);
         }
         break;
@@ -1446,55 +1456,55 @@ static BOOL ShowEffect(
     case EFFECT_CATERPILLERSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_CATERPILLERSMOKE)) != NULL)
         {
-            lpfnEffect(&svectRotate, &svectMove);
+            ((CHARACATERPILLERSMOKE)lpfnEffect)(&svectRotate, &svectMove);
         }
         break;
 
     case EFFECT_CROWEYE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_CROWEYE)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARACROWEYE)lpfnEffect)(&svectMove);
         }
         break;
 
     case EFFECT_OCEROTTEBULLETFIRE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_OCEROTTEBULLETFIRE)) != NULL)
         {
-            lpfnEffect(&mat2);
+            ((CHARAOCEROTTEBULLETFIRE)lpfnEffect)(&mat2);
         }
         break;
 
     case EFFECT_OCEROTTEBULLETSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_OCEROTTEBULLETSMOKE)) != NULL)
         {
-            lpfnEffect(&svectMove);
+            ((CHARAOCEROTTEBULLETSMOKE)lpfnEffect)(&svectMove);
         }
         break;
 
     case EFFECT_ENVIRONMENTLIGHT:
-        svec3.vx = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vx;
-        svec3.vy = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vy;
-        svec3.vz = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vz;
-        svec4.vx = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vx;
-        svec4.vy = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vy;
-        svec4.vz = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vz;
+        svect3.vx = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vx;
+        svect3.vy = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vy;
+        svect3.vz = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect1.vz;
+        svect4.vx = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vx;
+        svect4.vy = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vy;
+        svect4.vz = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->svect2.vz;
 
         if(((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_30 == 0)
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_ENVIRONMENTLIGHT)) != NULL)
             {
-                lpfnEffect(
-                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_14,
-                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_18,
-                    &svec3, &svec4,
-                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_1C,
-                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_20);
+                ((CHARAENVIRONMENTLIGHT)lpfnEffect)(
+                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->nName,
+                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->nFadeTime,
+                    &svect3, &svect4,
+                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->abr,
+                    ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->nTime);
             }
         }
         else
         {
             memset(&gvMessage, 0x00, sizeof(gvMessage));
-            gvMessage.address = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->field_14;
+            gvMessage.address = ((LPEFFECTENVIRONMENTLIGHT)lpEffect->byBuffer)->nName;
             gvMessage.message[0] = HASH_KILL;
             gvMessage.message_len = 1;
             GV_SendMessage(&gvMessage);
@@ -1504,21 +1514,22 @@ static BOOL ShowEffect(
     case EFFECT_CRASHSMOKE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_CRASHSMOKE)) != NULL)
         {
-            lpfnEffect(&svectMove, &svectRotate,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_18,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_1C,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_1E,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_20,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_22 & 0xFF,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_24 & 0xFF,
-                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->field_26 & 0xFF);
+            ((CHARACRASHSMOKE)lpfnEffect)(
+                &svectMove, &svectRotate,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nSpeed,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nNum,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nType,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nMode,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nColorR,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nColorG,
+                ((LPEFFECTCRASHSMOKE)lpEffect->byBuffer)->nColorB);
         }
         break;
 
     case EFFECT_CELOFAN:
         if((lpfnEffect = GM_GetCharaID(DEMOID_CELOFAN)) != NULL)
         {
-            lpfnEffect(
+            ((CHARACELOFAN)lpfnEffect)(
                 ((LPEFFECTCELOFAN)lpEffect->byBuffer)->field_14,
                 ((LPEFFECTCELOFAN)lpEffect->byBuffer)->field_18,
                 ((LPEFFECTCELOFAN)lpEffect->byBuffer)->field_1C,
@@ -1537,7 +1548,7 @@ static BOOL ShowEffect(
     case EFFECT_INVERSLIGHT:
         if((lpfnEffect = GM_GetCharaID(DEMOID_INVERSLIGHT)) != NULL)
         {
-            ((VOIDCHARA)lpfnEffect)(&svectMove);
+            ((CHARAINVERSLIGHT)lpfnEffect)(&svectMove);
         }
         break;
 
@@ -1547,47 +1558,48 @@ static BOOL ShowEffect(
         case 0:
             if((lpfnEffect = GM_GetCharaID(DEMOID_SPACK)) != NULL)
             {
-                ((VOIDCHARA)lpfnEffect)(&mat2);
+                ((CHARASPACK)lpfnEffect)(&mat2);
             }
             break;
 
         case 1:
             if((lpfnEffect = GM_GetCharaID(DEMOID_SPACK2)) != NULL)
             {
-                lpfnEffect(&mat2, 0);
+                ((CHARASPACK2)lpfnEffect)(&mat2, 0);
             }
             break;
 
         case 2:
             if((lpfnEffect = GM_GetCharaID(DEMOID_SPACK2)) != NULL)
             {
-                lpfnEffect(&mat2, 1);
+                ((CHARASPACK2)lpfnEffect)(&mat2, 1);
             }
             break;
         }
         break;
 
     case EFFECT_STEAMEXPLOSION:
-        svec3.vx = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_14;
-        svec3.vy = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_16;
-        svec3.vz = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_18;
+        svect3.vx = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_14;
+        svect3.vy = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_16;
+        svect3.vz = ((LPEFFECTSTEAMEXPLOSION)lpEffect->byBuffer)->field_18;
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_STEAMEXPLOSION)) != NULL)
         {
-            lpfnEffect(&svectMove, &svec3);
+            ((CHARASTEAMEXPLOSION)lpfnEffect)(&svectMove, &svect3);
         }
         break;
 
     case EFFECT_INVERSLIGHT2:
         if((lpfnEffect = GM_GetCharaID(DEMOID_INVERSLIGHT2)) != NULL)
         {
-            lpfnEffect(&svectMove,
+            ((CHARAINVERSLIGHT2)lpfnEffect)(
+                &svectMove,
                 ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_14,
                 ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_18,
                 ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_1C,
-                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_20,
-                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_22,
-                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_24,
+                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->nColorR,
+                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->nColorG,
+                ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->nColorB,
                 ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_26,
                 ((LPEFFECTINVERSLIGHT2)lpEffect->byBuffer)->field_28);
         }
@@ -1596,7 +1608,7 @@ static BOOL ShowEffect(
     case EFFECT_CELOFAN2:
         if((lpfnEffect = GM_GetCharaID(DEMOID_CELOFAN2)) != NULL)
         {
-            lpfnEffect(
+            ((CHARACELOFAN2)lpfnEffect)(
                 ((LPEFFECTCELOFAN2)lpEffect->byBuffer)->field_14,
                 ((LPEFFECTCELOFAN2)lpEffect->byBuffer)->field_18,
                 ((LPEFFECTCELOFAN2)lpEffect->byBuffer)->field_1C,
@@ -1626,9 +1638,10 @@ static BOOL ShowEffect(
 
         if((lpfnEffect = GM_GetCharaID(DEMOID_NINJALASER)) != NULL)
         {
-            lpfnEffect(&lpModel->object.objs[6].world.m[1][1],
-                ((LPEFFECTNINJALASER)lpEffect->byBuffer)->field_14,
-                ((LPEFFECTNINJALASER)lpEffect->byBuffer)->field_16);
+            ((CHARANINJALASER)lpfnEffect)(
+                &lpModel->object.objs[6].world.m[1][1],
+                ((LPEFFECTNINJALASER)lpEffect->byBuffer)->nSize,
+                ((LPEFFECTNINJALASER)lpEffect->byBuffer)->nTime);
         }
         break;
 
@@ -1656,10 +1669,11 @@ static BOOL ShowEffect(
 
             if((lpfnEffect = GM_GetCharaID(DEMOID_GUSEFFECT)) != NULL)
             {
-                svec3.vx = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->field_16;
-                svec3.vy = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->field_18;
-                svec3.vz = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->field_1A;
-                lpEAct->lpActor = lpfnEffect(&svec3,
+                svect3.vx = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->svect1.vx;
+                svect3.vy = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->svect1.vy;
+                svect3.vz = ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->svect1.vz;
+                lpEAct->lpActor = ((CHARAGUSEFFECT)lpfnEffect)(
+                    &svect3,
                     ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->field_1E,
                     ((LPEFFECTGUSEFFECT)lpEffect->byBuffer)->field_1C + 1);
             }
@@ -1721,7 +1735,8 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_SUBMARINEWATER)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(&lpModel->object, &lpModel->control.rot);
+                lpEAct->lpActor = ((CHARASUBMARINEWATER)lpfnEffect)(
+                    &lpModel->object, &lpModel->control.rot);
             }
         }
         break;
@@ -1744,7 +1759,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_GHOST)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect();
+                lpEAct->lpActor = ((CHARAGHOST)lpfnEffect)();
             }
         }
         break;
@@ -1786,7 +1801,8 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_FAMASLIGHT)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect(lpModel->object.objs + 1);
+                lpEAct->lpActor = ((CHARAFAMASLIGHT)lpfnEffect)(
+                    &lpModel->object.objs[1].world);
             }
         }
         break;
@@ -1830,7 +1846,7 @@ static BOOL ShowEffect(
                     else
                         lpEAct->svect1.pad = -1;
 
-                    lpEAct->lpActor = lpfnEffect(lpModel,
+                    lpEAct->lpActor = ((CHARAHUMANSHADOW)lpfnEffect)(lpModel,
                         &lpModel->object, &lpEAct->svect1.vx, lpScene->nCacheID);
                 }
             }
@@ -1851,34 +1867,36 @@ static BOOL ShowEffect(
     case EFFECT_BLOODHAZARD:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLOODHAZARD)) != NULL)
         {
-            lpEAct->lpActor = lpfnEffect(&mat2,
-                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->field_14,
-                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->field_16,
-                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->field_18,
-                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->field_1A);
+            lpEAct->lpActor = ((CHARABLOODHAZARD)lpfnEffect)(
+                &mat2,
+                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->nWidth,
+                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->nHeight,
+                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->nSize,
+                ((LPEFFECTBLOODHAZARD)lpEffect->byBuffer)->nLength);
         }
         break;
 
     case EFFECT_BLOODDRIP:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLOODDRIP)) != NULL)
         {
-            lpfnEffect(&svectMove,
-                ((LPEFFECTBLOODDRIP)lpEffect->byBuffer)->field_14,
-                ((LPEFFECTBLOODDRIP)lpEffect->byBuffer)->field_16);
+            ((CHARABLOODDRIP)lpfnEffect)(
+                &svectMove,
+                ((LPEFFECTBLOODDRIP)lpEffect->byBuffer)->nSize,
+                ((LPEFFECTBLOODDRIP)lpEffect->byBuffer)->nSpeed);
         }
         break;
 
     case EFFECT_NINJAGROUND:
         if((lpfnEffect = GM_GetCharaID(DEMOID_NINJAGROUND)) != NULL)
         {
-            lpfnEffect(&mat2, 400, 400, 400, 10);
+            ((CHARANINJAGROUND)lpfnEffect)(&mat2, 400, 400, 400, 10);
         }
         break;
 
     case EFFECT_BOMBLIGHT:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BOMBLIGHT)) != NULL)
         {
-            ((VOIDCHARA)lpfnEffect)(&svectMove);
+            ((CHARABOMBLIGHT)lpfnEffect)(&svectMove);
         }
         break;
 
@@ -1901,7 +1919,7 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_MGCROOMDISPLAY)) != NULL)
             {
-                lpEAct->lpActor = lpfnEffect();
+                lpEAct->lpActor = ((CHARAMGCROOMDISPLAY)lpfnEffect)();
             }
         }
         break;
@@ -1909,13 +1927,13 @@ static BOOL ShowEffect(
     case EFFECT_TEXT2:
         if((lpfnEffect = GM_GetCharaID(DEMOID_TEXT2)) != NULL)
         {
-            lpfnEffect(
-                ((LPEFFECTTEXT2)lpEffect->byBuffer)->field_18,
-                ((LPEFFECTTEXT2)lpEffect->byBuffer)->field_1A,
+            ((CHARATEXT2)lpfnEffect)(
+                ((LPEFFECTTEXT2)lpEffect->byBuffer)->nX,
+                ((LPEFFECTTEXT2)lpEffect->byBuffer)->nY,
                 0,
-                ((LPEFFECTTEXT2)lpEffect->byBuffer)->field_14,
-                ((LPEFFECTTEXT2)lpEffect->byBuffer)->field_1C,
-                ((LPEFFECTTEXT2)lpEffect->byBuffer)->field_20);
+                ((LPEFFECTTEXT2)lpEffect->byBuffer)->nReload,
+                ((LPEFFECTTEXT2)lpEffect->byBuffer)->nTexture1,
+                ((LPEFFECTTEXT2)lpEffect->byBuffer)->nTexture2);
         }
         break;
     }
