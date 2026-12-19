@@ -6,14 +6,21 @@
 #include <libgpu.h>
 #include <libpad.h>
 
+#include <libmcx.h>
+#undef ERROR
+
 #include "mts.h"
 #include "taskid.h"
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
-#include "overlays/rank/chara/pocket/pocket.h"
 
 /*---------------------------------------------------------------------------*/
+
+typedef struct _CheckWork {
+    GV_ACT actor;
+    int    proc_id;
+} CheckWork;
 
 typedef struct _Work {
     GV_ACT    actor;
@@ -25,74 +32,198 @@ typedef struct _Work {
     char      primbuf[2][0x2000];
 } Work;
 
-/* Memory card check actor (rank_800CCFC4) */
-typedef struct _CheckWork {
-    GV_ACT actor;
-    int    proc_id;
-} CheckWork;
+typedef struct _RankPocketOut {
+    int           count;
+    unsigned char name[ 12 ];
+    unsigned char f10;
+    unsigned char f11;
+    unsigned char f12;
+    unsigned char pad;
+    int           f14;
+    unsigned char pad2[ 8 ];
+    struct
+    {
+        unsigned char name[ 12 ];
+        unsigned char f0C;
+        unsigned char f0D;
+        unsigned char pad[ 6 ];
+    } entries[ 7 ];
+    unsigned char pad3[ 16 ];
+} RankPocketOut;
 
-#define POCKET_SAVE_TAIL ((int *)( pocket_image + rank_dword_800C3330 - 0x80 ))
-
-extern GV_PAD *GM_CurrentPadData;
-
-extern unsigned char pocket_image[];
-extern unsigned char rank_dword_800CB334[];
-
-extern char  rank_dword_800C3260[];
-extern char  rank_dword_800C326C[];
-extern const char rank_dword_800E06D0[];
-extern const char rank_dword_800E06E4[];
-
-extern int    rank_dword_800C3278;
-extern int    rank_dword_800C327C;
-extern int    rank_dword_800C3280;
-extern int    rank_dword_800C3284;
-extern int    rank_dword_800C3288;
-extern char  *rank_dword_800C328C[];
-extern char  *rank_dword_800C32C4[];
-extern char  *rank_dword_800C32F4[];
-extern char  *rank_dword_800C32FC[];
-extern char  *rank_dword_800C3328[];
-extern int    rank_dword_800C3330;
-
-extern int    rank_dword_800E0F60;
-extern int    rank_dword_800E0F64[ 67 ];
-
-extern int      rank_dword_800E1870;
-extern int      rank_dword_800E1874;
-extern int      rank_dword_800E1878;
-extern int      rank_dword_800E187C;
-extern int      rank_dword_800E1880[ 2 ];
-extern MEMCARD *rank_dword_800E1888[ 2 ];
-extern SELECT_INFO *rank_dword_800E1890;
-extern SELECT_INFO *rank_dword_800E1894;
-extern SELECT_INFO *rank_dword_800E1898;
-extern MENU_OBJBUF *pocket_objbuf;
-extern int    rank_dword_800E18A0;
-extern int    rank_dword_800E18A4;
-extern SELECT_INFO *rank_dword_800E18A8;
-extern int    rank_dword_800E196C;
-extern const char *rank_dword_800C330C[];
-extern const char *rank_dword_800C3320[];
-
-void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info );
-void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
-
-/* memory card routines in mcx/ */
-int  rank_800DD3C0( int mode, int *cmd, int *result );
-void rank_800DF4E8( int port );
-void rank_800DF358( int port, int *serial );
-void rank_800DEF68( int port, int arg1, int arg2 );
-void rank_800DF098( int port );
-void rank_800DCC24( void );
-void rank_800DCC94( void );
-
-void rank_800CC014( int port );
-extern RECT   rank_dword_800C3304;
-
-/*---------------------------------------------------------------------------*/
+extern char *MGS_MemoryCardName; /* in mgs.c */
+extern GV_PAD *GM_CurrentPadData; /* in gvd.c */
 
 void rank_800CC19C( char *dst );
+void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );
+
+/* FIXME: inline */
+const char rank_dword_800E0448[];
+const char rank_dword_800E0470[];
+const char rank_dword_800E049C[];
+const char rank_dword_800E04B8[];
+const char rank_dword_800E04DC[];
+const char rank_dword_800E04F4[];
+const char rank_dword_800E0518[];
+const char rank_dword_800E0538[];
+const char rank_dword_800E0550[];
+const char rank_dword_800E0578[];
+const char rank_dword_800E0594[];
+const char rank_dword_800E05AC[];
+const char rank_dword_800E05CC[];
+const char rank_dword_800E05EC[];
+const char rank_dword_800E05F0[];
+const char rank_dword_800E0604[];
+const char rank_dword_800E0618[];
+const char rank_dword_800E0634[];
+const char rank_dword_800E0650[];
+const char rank_dword_800E066C[];
+const char rank_dword_800E0684[];
+const char rank_dword_800E06A0[];
+const char rank_dword_800E06AC[];
+const char rank_dword_800E06BC[];
+const char rank_dword_800E06C4[];
+const char rank_dword_800E06F8[];
+const char rank_dword_800E0708[];
+const char rank_dword_800E076C[];
+const char rank_dword_800E0770[];
+const char rank_dword_800E06D0[];
+const char rank_dword_800E06E4[];
+
+char rank_dword_800C3260[] = "BISLPM-99999        ";
+
+int rank_dword_800C3278 = 0;
+int rank_dword_800C327C = -1;
+int rank_dword_800C3280 = 0;
+int rank_dword_800C3284 = 0;
+int rank_dword_800C3288 = 0;
+
+/* FIXME: inline */
+char *rank_dword_800C328C[] = {
+    (char *)rank_dword_800E05EC,
+    (char *)rank_dword_800E05CC,
+    (char *)rank_dword_800E05AC,
+    (char *)rank_dword_800E0594,
+    (char *)rank_dword_800E0578,
+    (char *)rank_dword_800E0550,
+    (char *)rank_dword_800E0538,
+    (char *)rank_dword_800E0518,
+    (char *)rank_dword_800E04F4,
+    (char *)rank_dword_800E04DC,
+    (char *)rank_dword_800E04B8,
+    (char *)rank_dword_800E049C,
+    (char *)rank_dword_800E0470,
+    (char *)rank_dword_800E0448
+};
+
+/* FIXME: inline */
+char *rank_dword_800C32C4[] = {
+    (char *)rank_dword_800E05EC,
+    (char *)rank_dword_800E0650,
+    (char *)rank_dword_800E0634,
+    (char *)rank_dword_800E0594,
+    (char *)rank_dword_800E0618,
+    (char *)rank_dword_800E0550,
+    (char *)rank_dword_800E0604,
+    (char *)rank_dword_800E0518,
+    (char *)rank_dword_800E04F4,
+    (char *)rank_dword_800E05F0,
+    (char *)rank_dword_800E04B8,
+    (char *)rank_dword_800E049C
+};
+
+/* FIXME: inline */
+char *rank_dword_800C32F4[] = {
+    (char *)rank_dword_800E0684,
+    (char *)rank_dword_800E066C
+};
+
+/* FIXME: inline */
+char *rank_dword_800C32FC[] = {
+    (char *)rank_dword_800E06AC,
+    (char *)rank_dword_800E06A0
+};
+
+RECT rank_dword_800C3304 = {960, 260, 63, 76};
+
+/* FIXME: inline */
+char *rank_dword_800C330C[] = {
+    NULL,
+    NULL,
+    (char *)rank_dword_800E06C4,
+    NULL,
+    (char *)rank_dword_800E06BC
+};
+
+/* FIXME: inline */
+char *rank_dword_800C3320[] = {
+    (char *)rank_dword_800E0708,
+    (char *)rank_dword_800E06F8
+};
+
+/* FIXME: inline */
+char *rank_dword_800C3328[] = {
+    (char *)rank_dword_800E0770,
+    (char *)rank_dword_800E076C
+};
+
+#include "pkt_img.h"
+
+u_char rank_dword_800CB334[] = {
+    0x40, 0x5C, 0x03, 0x03, 0x00, 0xDE, 0x1C, 0x02,
+    0xA0, 0xA5, 0x3A, 0x00, 0xE0, 0x80, 0x30, 0x06,
+    0x80, 0x01, 0xA0, 0x04, 0x80, 0x00, 0xA0, 0x07,
+    0x30, 0x00, 0xA0, 0x0E, 0xD0, 0x01, 0x90, 0x0D,
+    0xF0, 0x00, 0x90, 0x03, 0xF0, 0x00, 0x90, 0x0F,
+    0x70, 0x0F, 0x78, 0x0F, 0x50, 0x70, 0x2E, 0x0F,
+    0x70, 0x1F, 0xFA, 0x0E, 0x70, 0x3D, 0xFC, 0x0E,
+    0x50, 0x0C, 0x30, 0x0A, 0x40, 0x00, 0x00, 0x02,
+    0x60, 0x00, 0x00, 0x06, 0xE0, 0x00, 0x00, 0x07,
+    0xA0, 0x00, 0x01, 0x07, 0xA0, 0x80, 0x03, 0x07,
+    0xA0, 0x01, 0x83, 0x0F, 0x80, 0x01, 0x80, 0x0D,
+    0x80, 0xE3, 0xC7, 0x0D, 0x90, 0x47, 0xE3, 0x19,
+    0x10, 0x0F, 0xF0, 0x19, 0x08, 0x17, 0xD8, 0x32,
+    0x24, 0x66, 0xCE, 0x35, 0x34, 0xCE, 0xB7, 0x73,
+    0x32, 0xF6, 0xAF, 0xF3, 0x32, 0x2F, 0xA9, 0xF7,
+    0x12, 0x1F, 0x29, 0xF7, 0xD4, 0x17, 0x88, 0xF6,
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+    0x00, 0x00, 0x00, 0x00, 0x8C, 0xBD, 0xE7, 0x0C,
+    0xDC, 0x0D, 0xB3, 0x0D, 0xFC, 0x3D, 0xF3, 0x0D,
+    0xAC, 0x0D, 0xB3, 0x0D, 0x8C, 0x3D, 0xB3, 0x3D,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xE0, 0x3D, 0xE7, 0x01, 0x30, 0x8C, 0x6D, 0x03,
+    0xB0, 0xBD, 0xEF, 0x01, 0xB0, 0x8D, 0x6D, 0x03,
+    0xE0, 0xBD, 0x6D, 0x03, 0x00, 0x00, 0x00, 0x00,
+    0xFF, 0xFF, 0xFF, 0xFF, 0xCF, 0x7B, 0xDF, 0xF9,
+    0xF7, 0x75, 0xDF, 0xF5, 0xC7, 0x75, 0xDF, 0xF5,
+    0xDF, 0x75, 0xDF, 0xF5, 0xE7, 0x7B, 0xDC, 0xF9,
+    0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00,
+    0x54, 0x77, 0x36, 0x12, 0x74, 0x12, 0x51, 0x15,
+    0x74, 0x72, 0x37, 0x17, 0x74, 0x12, 0x35, 0x15,
+    0x54, 0x72, 0x56, 0x75, 0x00, 0x00, 0x00, 0x00,
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
+};
+
+int           SECTION(".bss") rank_dword_800E0F60;
+int           SECTION(".bss") rank_dword_800E0F64[579];
+int           SECTION(".bss") rank_dword_800E1870;
+int           SECTION(".bss") rank_dword_800E1874;
+int           SECTION(".bss") rank_dword_800E1878;
+int           SECTION(".bss") rank_dword_800E187C;
+int           SECTION(".bss") rank_dword_800E1880[2];
+MEMCARD      *SECTION(".bss") rank_dword_800E1888[2];
+SELECT_INFO  *SECTION(".bss") rank_dword_800E1890;
+SELECT_INFO  *SECTION(".bss") rank_dword_800E1894;
+SELECT_INFO  *SECTION(".bss") rank_dword_800E1898;
+MENU_OBJBUF  *SECTION(".bss") pocket_objbuf;
+int           SECTION(".bss") rank_dword_800E18A0;
+int           SECTION(".bss") rank_dword_800E18A4;
+SELECT_INFO  *SECTION(".bss") rank_dword_800E18A8;
+int           SECTION(".bss") rank_dword_800E18AC;
+RankPocketOut SECTION(".bss") rank_dword_800E18B0;
+int           SECTION(".bss") rank_dword_800E196C;
+
+/*---------------------------------------------------------------------------*/
 
 void rank_800CBD14( unsigned char arg0, unsigned char arg1, unsigned char *name )
 {
@@ -106,13 +237,13 @@ void rank_800CBD14( unsigned char arg0, unsigned char arg1, unsigned char *name 
     unsigned char  c;
 
     w = 0;
-    p = POCKET_SAVE_TAIL - 96;
+    p = (int *)( pocket_image + pocket_image_size - 128 ) - 96;
     for ( i = 0; i < 128; i++ )
     {
         *p++ = w;
     }
 
-    p = POCKET_SAVE_TAIL - 96;
+    p = (int *)( pocket_image + pocket_image_size - 128 ) - 96;
     for ( i = 0; i < 64; i++ )
     {
         w = 0;
@@ -191,7 +322,7 @@ void rank_800CBD14( unsigned char arg0, unsigned char arg1, unsigned char *name 
     lo <<= 6;
     lo |= name[ 5 ];
 
-    base = POCKET_SAVE_TAIL;
+    base = (int *)( pocket_image + pocket_image_size - 128 );
     *( base - 30 ) = 0x00093A80;
     *( base - 26 ) = 0x00093A80;
     *( base - 25 ) = 0;
@@ -217,19 +348,20 @@ void rank_800CBD14( unsigned char arg0, unsigned char arg1, unsigned char *name 
 
 void rank_800CC014( int port )
 {
-    int  serial;
-    int  cmd;
-    int  result;
-    int  flags;
+    u_long serial;
+    long cmd;
+    long result;
+    int flags;
     int *base;
 
-    rank_800DF358( port, &serial );
-    rank_800DD3C0( 0, &cmd, &result );
+    McxGetSerial( port, &serial );
+    McxSync( 0, &cmd, &result );
+
     printf( "------------\n" );
-    printf( "SERIAL:0x%08x=%d(10)\n", serial, serial );
+    printf( "SERIAL:0x%08x=%d(10)\n", (u_int)serial, (u_int)serial );
     printf( "------------\n" );
 
-    base = POCKET_SAVE_TAIL;
+    base = (int *)( pocket_image + pocket_image_size - 128 );
     *( base - 29 ) = serial;
 
     if ( rank_dword_800E196C == ( serial & 0xFFFFFF ) )
@@ -237,27 +369,27 @@ void rank_800CC014( int port )
         int *p;
 
         printf( "------------CHANGE BIGBOSS\n" );
-        p = POCKET_SAVE_TAIL;
+        p = (int *)( pocket_image + pocket_image_size - 128 );
         printf( "------------%08x\n", *( p - 27 ) );
         flags = *( p - 27 ) & 0xFF03FFFF;
         *( p - 27 ) = flags;
-        base = POCKET_SAVE_TAIL;
+        base = (int *)( pocket_image + pocket_image_size - 128 );
         *( base + 2 ) = flags;
     }
 }
 int rank_800CC104( int port )
 {
-    int cmd;
-    int result;
+    long cmd;
+    long result;
     int retries;
 
     retries = 4;
     do
     {
-        rank_800DF4E8( port << 4 );
+        McxCardType( port << 4 );
         for ( ;; )
         {
-            if ( rank_800DD3C0( 1, &cmd, &result ) != 0 )
+            if ( McxSync( 1, &cmd, &result ) != 0 )
             {
                 break;
             }
@@ -276,8 +408,6 @@ int rank_800CC104( int port )
     }
     return 0;
 }
-
-extern char *MGS_MemoryCardName;
 
 void rank_800CC19C( char *dst )
 {
@@ -311,24 +441,24 @@ int rank_800CC1E0( MEMCARD *card, char *name )
 
 int rank_800CC260( MEMCARD *card )
 {
-    int cmd;
-    int result;
+    long cmd;
+    long result;
     int port;
 
     port = card->port << 4;
     rank_800CC014( port );
-    rank_800DEF68( port, 1, 10 );
-    rank_800DD3C0( 0, &cmd, &result );
+    McxShowTrans( port, 1, 10 );
+    McxSync( 0, &cmd, &result );
     if ( result != 0 )
     {
         return 0;
     }
 
-    memcard_write( card->port, rank_dword_800C3260, 0, (char *)pocket_image, rank_dword_800C3330 );
+    memcard_write( card->port, rank_dword_800C3260, 0, (char *)pocket_image, pocket_image_size );
 
     while ( memcard_status() > 0 )
     {
-        rank_dword_800E0F60 = ( rank_dword_800C3330 - memcard_status() ) * 100 / rank_dword_800C3330;
+        rank_dword_800E0F60 = ( pocket_image_size - memcard_status() ) * 100 / pocket_image_size;
         mts_wait_vbl( 2 );
     }
 
@@ -340,14 +470,10 @@ int rank_800CC260( MEMCARD *card )
     rank_dword_800E0F60 = 100;
     mts_wait_vbl( 2 );
     mts_wait_vbl( 30 );
-    rank_800DF098( port );
-    rank_800DD3C0( 0, &cmd, &result );
+    McxHideTrans( port );
+    McxSync( 0, &cmd, &result );
     return !result;
 }
-
-const char rank_dword_800E041C[] = "-----------------------------\n";
-
-extern RankPocketOut rank_dword_800E18B0;
 
 int rank_800CC3D4( void )
 {
@@ -435,10 +561,11 @@ int rank_800CC3D4( void )
 
 int rank_800CC658( MEMCARD *card, char *name )
 {
-    printf( (char *)rank_dword_800E041C );
-    printf( (char *)rank_dword_800E041C );
-    printf( (char *)rank_dword_800E041C );
-    memcard_read( card->port, name, rank_dword_800C3330 - 0x100, (char *)&rank_dword_800E0F64[ 3 ], 0x100 );
+    printf( "-----------------------------\n" );
+    printf( "-----------------------------\n" );
+    printf( "-----------------------------\n" );
+
+    memcard_read( card->port, name, pocket_image_size - 256, (char *)&rank_dword_800E0F64[ 3 ], 256 );
 
     while ( memcard_status() > 0 )
     {
@@ -458,8 +585,6 @@ int pocket_cardman_send_result( int arg0 )
     mts_slp_tsk();
     return rank_dword_800E1878;
 }
-
-int rank_800CC104( int arg );
 
 void rank_800CC738( void )
 {
@@ -796,7 +921,7 @@ void rank_800CCDC4( void )
     mts_set_vsync_task();
     mts_wait_vbl( 1 );
     PadStopCom();
-    rank_800DCC24();
+    McxStartCom();
     mts_wait_vbl( 1 );
     PadStartCom();
 
@@ -819,12 +944,12 @@ void rank_800CCDC4( void )
 
     mts_wait_vbl( 1 );
     PadStopCom();
-    rank_800DCC94();
+    McxStopCom();
     mts_wait_vbl( 1 );
     PadStartCom();
 }
 
-int rank_800CCEC4( void )
+int NewPocketTaskSync( void )
 {
     rank_dword_800E187C = -1;
     mts_wup_tsk( 8 );
@@ -835,28 +960,29 @@ int rank_800CCEC4( void )
     return 1;
 }
 
-void rank_800CCDC4( void );
-
-int rank_800CCF10( void )
+int NewPocketTask( void )
 {
     rank_dword_800E187C = 0;
-    mts_set_stack_check( 8, (void *)&rank_dword_800E1870, 0x800 );
+    mts_set_stack_check( 8, (void *)&rank_dword_800E1870, 2048 );
     mts_sta_tsk( 8, rank_800CCDC4, (void *)&rank_dword_800E1870 );
     return 1;
 }
 
-void rank_800CCF64( CheckWork *work )
+/*---------------------------------------------------------------------------*/
+
+static void CheckAct( CheckWork *work )
 {
     GCL_ARGS args;
-    long     argv[ 1 ];
+    long data[ 1 ];
 
     if ( rank_dword_800E1878 >= 0 )
     {
         if ( work->proc_id >= 0 )
         {
+            data[ 0 ] = rank_dword_800E1878;
+
             args.argc = 1;
-            argv[ 0 ] = rank_dword_800E1878;
-            args.argv = argv;
+            args.argv = data;
             GCL_ExecProc( work->proc_id, &args );
         }
 
@@ -864,27 +990,41 @@ void rank_800CCF64( CheckWork *work )
     }
 }
 
-void *rank_800CCFC4( void )
+void *NewPocketCheck( void )
 {
     CheckWork *work;
 
-    work = GV_NewActor( 5, sizeof( CheckWork ) );
-    work->proc_id = GCL_GetOption( 'p' ) ? GCL_GetNextInt() : -1;
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( CheckWork ) );
+
+    if ( GCL_GetOption( 'p' ) != NULL )
+    {
+        work->proc_id = GCL_GetNextInt();
+    }
+    else
+    {
+        work->proc_id = -1;
+    }
+
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, rank_800CCF64, NULL, "pocket.c" );
+        GV_SetNamedActor( work, CheckAct, NULL, "pocket.c" );
     }
-    while ( mts_get_task_status( 8 ) == 0 )
+
+    while ( mts_get_task_status( MTSID_POCKET ) == 0 )
     {
         mts_wait_vbl( 2 );
     }
+
     rank_dword_800E187C = 1;
     rank_dword_800E1878 = -1;
-    mts_wup_tsk( 8 );
+
+    mts_wup_tsk( MTSID_POCKET );
     return work;
 }
 
-void rank_800CD074( Work *work )
+/*---------------------------------------------------------------------------*/
+
+static void init_kcb( Work *work )
 {
     KCB  *kcb;
     void *buffer;
@@ -903,7 +1043,7 @@ void rank_800CD074( Work *work )
     font_clut_update( kcb );
 }
 
-void move_coord( int *coord, int num )
+static void move_coord( int *coord, int num )
 {
     int i;
 
@@ -1240,6 +1380,7 @@ void pocket_alloc_select_info( SELECT_INFO **info, int num )
     }
 }
 
+/* FIXME: inline */
 const char rank_dword_800E0448[] = {0x91, 0xb, 0x90, '\''};
 const char rank_dword_800E044C[] = {0x81, 0xd, 0x81, 0x19};
 const char rank_dword_800E0450[] = {0x81, 'K', 0x81, '('};
@@ -1408,11 +1549,6 @@ const char rank_dword_800E0750[] = "NO FILE";
 const char rank_dword_800E0758[] = "SELECT MEMORY CARD";
 const char rank_dword_800E076C[] = "NO";
 const char rank_dword_800E0770[] = "YES";
-const char rank_dword_800E0774[] = "PRESS * TO EXIT";
-const char rank_dword_800E0784[] = "Res %d\n";
-const char rank_dword_800E078C[] = "%d/100";
-const char rank_dword_800E0794[] = "END SAVE MODE\n";
-const char rank_dword_800E07A4[] = "END STATE %d\n";
 
 void rank_800CDCF4( Work *work, const char *message, SELECT_INFO *info )
 {
@@ -1616,7 +1752,6 @@ void rank_800CE260( MenuPrim *prim, u_long *ot )
     }
 }
 
-
 int rank_800CE330( Work *work, GV_PAD *pad, int mode )
 {
     TextConfig    config;
@@ -1634,16 +1769,16 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
     if ( mode == 0 )
     {
         captions = rank_dword_800C328C;
-        rank_dword_800C330C[ 0 ] = rank_dword_800E0720;
-        rank_dword_800C330C[ 1 ] = rank_dword_800E072C;
-        rank_dword_800C330C[ 3 ] = rank_dword_800E0730;
+        rank_dword_800C330C[ 0 ] = (char *)rank_dword_800E0720;
+        rank_dword_800C330C[ 1 ] = (char *)rank_dword_800E072C;
+        rank_dword_800C330C[ 3 ] = (char *)rank_dword_800E0730;
     }
     else
     {
         captions = rank_dword_800C32C4;
-        rank_dword_800C330C[ 0 ] = rank_dword_800E073C;
-        rank_dword_800C330C[ 1 ] = rank_dword_800E0744;
-        rank_dword_800C330C[ 3 ] = rank_dword_800E0750;
+        rank_dword_800C330C[ 0 ] = (char *)rank_dword_800E073C;
+        rank_dword_800C330C[ 1 ] = (char *)rank_dword_800E0744;
+        rank_dword_800C330C[ 3 ] = (char *)rank_dword_800E0750;
     }
     switch ( rank_dword_800E18A0 )
     {
@@ -1789,10 +1924,10 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         config.ypos  = 0xC8;
         config.flags = 0x12;
         config.color = 0x66748956;
-        _menu_number_draw_string2( work->prim_ptr, &config, rank_dword_800E0774 );
+        _menu_number_draw_string2( work->prim_ptr, &config, "PRESS * TO EXIT" );
         if ( rank_800CE148( pad, &card, rank_dword_800E1894 ) != 0 )
         {
-            printf( (char *)rank_dword_800E0784, card );
+            printf( "Res %d\n", card );
             rank_dword_800E1874 = 0;
             rank_dword_800E18A0 = 1;
             rank_dword_800E18A4 = 0;
@@ -1803,7 +1938,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
     case 5:
         if ( rank_800CE148( pad, &answer, rank_dword_800E1898 ) != 0 )
         {
-            printf( (char *)rank_dword_800E0784, answer );
+            printf( "Res %d\n", answer );
             rank_dword_800E1898->enable = 0;
             if ( answer == -1 )
             {
@@ -1823,7 +1958,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
     case 6:
         if ( mode == 0 )
         {
-            sprintf( progress, (char *)rank_dword_800E078C, rank_dword_800E0F60 );
+            sprintf( progress, "%d/100", rank_dword_800E0F60 );
             pocket_objbuf->moji[ 2 ].message = progress;
         }
         if ( rank_dword_800E1874 == 0x10000FF )
@@ -1834,12 +1969,12 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
         }
         break;
     case 7:
-        printf( (char *)rank_dword_800E0794 );
+        printf( "END SAVE MODE\n" );
         pocket_close_select_info( rank_dword_800E1890 );
         pocket_close_select_info( rank_dword_800E1894 );
         pocket_close_select_info( rank_dword_800E1898 );
         pocket_close_objects();
-        printf( (char *)rank_dword_800E07A4, GM_Result );
+        printf( "END STATE %d\n", GM_Result );
         return 1;
     }
     if ( rank_dword_800E18A4 >= 2 )
@@ -1857,9 +1992,7 @@ int rank_800CE330( Work *work, GV_PAD *pad, int mode )
     return 0;
 }
 
-int rank_800CE330( Work *work, GV_PAD *pad, int mode );
-
-void rank_800CEBA8( Work *work ) // Act
+static void Act( Work *work )
 {
     u_long *ot;
 
@@ -1875,7 +2008,7 @@ void rank_800CEBA8( Work *work ) // Act
     }
 }
 
-void rank_800CEC40( Work *work ) // Die
+static void Die( Work *work )
 {
     GCL_ARGS arg;
     long data[2];
@@ -1889,19 +2022,19 @@ void rank_800CEC40( Work *work ) // Die
         arg.argc = 2;
         arg.argv = data;
         data[ 0 ] = rank_dword_800E1870;
-        data[ 1 ] = rank_dword_800C326C[ 1 ] - 48;
+        data[ 1 ] = rank_dword_800C3260[ 13 ] - 48;
         GCL_ForceExecProc( work->proc_id, &arg );
     }
 }
 
-void *rank_800CECC0( int arg0 )
+static void *NewPocket( int mode )
 {
     Work *work;
 
     work = GV_NewActor( GV_ACTOR_MANAGER, sizeof(Work) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, rank_800CEBA8, rank_800CEC40, "pocket.c" );
+        GV_SetNamedActor( work, Act, Die, "pocket.c" );
 
         if ( GCL_GetOption( 'p' ) )
         {
@@ -1922,12 +2055,12 @@ void *rank_800CECC0( int arg0 )
         DG_BackGroundBlack();
         GV_SetPacketTempMemory();
 
-        rank_800CD074( work );
+        init_kcb( work );
         pocket_init_objects();
 
-        work->mode = arg0;
+        work->mode = mode;
 
-        if ( arg0 == 0 )
+        if ( mode == 0 )
         {
             rank_dword_800E187C = 2;
         }
@@ -1945,12 +2078,14 @@ void *rank_800CECC0( int arg0 )
     return (void *)work;
 }
 
-void *rank_800CEDCC( void )
+/*---------------------------------------------------------------------------*/
+
+void *NewPocketDownload( void )
 {
-    return rank_800CECC0( 0 );
+    return NewPocket( 0 );
 }
 
-void *rank_800CEDEC( void )
+void *NewPocketFoxdie( void )
 {
-    return rank_800CECC0( 1 );
+    return NewPocket( 1 );
 }

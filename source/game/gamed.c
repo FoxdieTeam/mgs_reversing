@@ -94,7 +94,7 @@ int          SECTION(".sbss") GM_DisableItem;
 short        SECTION(".sbss") GM_MagazineMax;
 int          SECTION(".sbss") GM_NoiseLength;
 short        SECTION(".sbss") GM_O2;
-short        SECTION(".sbss") GM_PDA_ClearRank;
+u_char       SECTION(".sbss") GM_PDA_ClearRank;
 int          SECTION(".sbss") GM_LoadComplete;
 int          SECTION(".sbss") GM_PadVibration;
 int          SECTION(".sbss") GM_PlayerAction;
@@ -121,7 +121,9 @@ char            SECTION(".bss") gap_800B58A8[ 8 ]; // TODO
 static DG_TEX   SECTION(".bss") read_error_tex;
 char            SECTION(".bss") gap_800B58BC[ 4 ]; // TODO
 static u_short  SECTION(".bss") GM_SystemCallbackProc[ 6 ];
-char            SECTION(".bss") gap_800B58CC[ 20 ]; // TODO
+char            SECTION(".bss") gap_800B58CC[ 4 ]; // TODO
+
+char SECTION(".bss") GM_PDA_Name[ 16 ];
 
 /*---------------------------------------------------------------------------*/
 

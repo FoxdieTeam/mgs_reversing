@@ -1,8 +1,9 @@
 #ifndef _POCKET_H_
 #define _POCKET_H_
 
-#include "libgv.h"
-#include "libdg.h"
+#include "game.h"
+
+#define PKT_MAX_REQUESTS 8
 
 /*
  * A drawing job of the pocket screens. pkt_back.c and entry.c each keep a
@@ -13,8 +14,7 @@ typedef struct PKT_JOB PKT_JOB;
 
 typedef void ( *PKT_JOB_FUNC )( void *work, PKT_JOB *job );
 
-struct PKT_JOB
-{
+struct PKT_JOB {
     /* 0x00 */ PKT_JOB     *prev;
     /* 0x04 */ PKT_JOB     *next;
     /* 0x08 */ PKT_JOB_FUNC func;
@@ -34,34 +34,9 @@ struct PKT_JOB
 };
 
 /* A queued change of a job's state, applied once per frame */
-typedef struct PKT_REQUEST
-{
+typedef struct PKT_REQUEST {
     u_short id;
     u_short state;
 } PKT_REQUEST;
-
-#define PKT_MAX_REQUESTS 8
-
-typedef struct _RankPocketOut
-{
-    int           count;
-    unsigned char name[ 12 ];
-    unsigned char f10;
-    unsigned char f11;
-    unsigned char f12;
-    unsigned char pad;
-    int           f14;
-    unsigned char pad2[ 8 ];
-    struct
-    {
-        unsigned char name[ 12 ];
-        unsigned char f0C;
-        unsigned char f0D;
-        unsigned char pad[ 6 ];
-    } entries[ 7 ];
-    unsigned char pad3[ 16 ];
-} RankPocketOut;
-
-typedef char _chk_RankPocketOut[ sizeof( RankPocketOut ) == 0xBC ? 1 : -1 ];
 
 #endif /* _POCKET_H_ */
