@@ -5,12 +5,14 @@
 #include "menu/radio.h"
 #include "pocket.h"
 
-/* Same as in onoda/rank/rank.c, though size is different */
-typedef struct _TEXT
-{
-    /* 0x00 */ SPRT  sprt[ 2 ];          /* per GV_Clock */
-    /* 0x28 */ SPRT  outline[ 2 ][ 4 ];  /* sprt shifted by small offsets, per GV_Clock */
-    /* 0xC8 */ char *string;             /* pending string, rendered then cleared */
+/*---------------------------------------------------------------------------*/
+
+#define N_TEXT 24
+
+typedef struct _TEXT {
+    /* 0x00 */ SPRT  sprt[ 2 ];
+    /* 0x28 */ SPRT  outline[ 2 ][ 4 ];
+    /* 0xC8 */ char *string;
     /* 0xCC */ short visible;
     /* 0xCE */ short unused;
     /* 0xD0 */ short x;
@@ -23,30 +25,25 @@ typedef struct _TEXT
     /* 0xDE */ short clut_y;
 } TEXT;
 
-typedef struct _TEXT_LOC
-{
-    int   align; /* 0: x/y is the top left corner, 1: x/y is the center */
+typedef struct _TEXT_LOC {
+    int   align;
     short x;
     short y;
     int   color;
 } TEXT_LOC;
 
-#define PKT_MAX_TEXTS 24
-
-typedef struct PKT_FONT
-{
-    /* 0x0000 */ int      font_x;
-    /* 0x0004 */ int      font_y;
-    /* 0x0008 */ int      clut_x;
-    /* 0x000C */ int      clut_y;
-    /* 0x0010 */ KCB      kcb[ PKT_MAX_TEXTS ];
-    /* 0x0430 */ int      n_texts;
-    /* 0x0434 */ TEXT     text[ PKT_MAX_TEXTS ];
-    /* 0x1934 */ DR_TPAGE tpage[ 3 ];
+typedef struct PKT_FONT {
+    int      font_x;
+    int      font_y;
+    int      clut_x;
+    int      clut_y;
+    KCB      kcb[ N_TEXT ];
+    int      n_texts;
+    TEXT     text[ N_TEXT ];
+    DR_TPAGE tpage[ 3 ];
 } PKT_FONT;
 
-typedef struct _KEY_ENTRY
-{
+typedef struct _KEY_ENTRY {
     const char *label;
     short       x;
     short       y;
@@ -55,54 +52,162 @@ typedef struct _KEY_ENTRY
     int         next[ 4 ];
 } KEY_ENTRY;
 
-typedef struct _Work
-{
-    /* 0x0000 */ GV_ACT      actor;
-    /* 0x0020 */ int         time;
-    /* 0x0024 */ int         state;
-    /* 0x0028 */ int         field_28;
-    /* 0x002C */ int         field_2C;
-    /* 0x0030 */ PKT_FONT    font;
-    /* 0x197C */ char        pad197C[ 0x14 ];
-    /* 0x1990 */ DG_PRIM    *prim_ft4;
-    /* 0x1994 */ DG_PRIM    *prim_gt4;
-    /* 0x1998 */ int         n_requests;
-    /* 0x199C */ PKT_REQUEST requests[ PKT_MAX_REQUESTS ];
-    /* 0x19BC */ GV_PAD     *pad;
-    /* 0x19C0 */ u_int       flags;
-    /* 0x19C4 */ int         field_19C4;
-    /* 0x19C8 */ int         procs[ 4 ];
-    /* 0x19D8 */ int         exit_proc;  /* not set by this file */
-    /* 0x19DC */ char        name[ 12 ];
-    /* 0x19E8 */ int         name_len;
-    /* 0x19EC */ int         cursor;
-    /* 0x19F0 */ int         max_len;
-    /* 0x19F4 */ int         field_19F4;
-    /* 0x19F8 */ int         field_19F8; /* GCL option 'f' */
-    /* 0x19FC */ int         field_19FC;
+typedef struct _Work {
+    GV_ACT      actor;
+    int         time;
+    int         state;
+    int         field_28;
+    int         field_2C;
+    PKT_FONT    font;
+    char        unused[ 20 ];
+    DG_PRIM    *prim_ft4;
+    DG_PRIM    *prim_gt4;
+    int         n_requests;
+    PKT_REQUEST requests[ PKT_MAX_REQUESTS ];
+    GV_PAD     *pad;
+    u_int       flags;
+    int         field_19C4;
+    int         procs[ 4 ];
+    int         end_proc; /* unused */
+    char        name[ 12 ];
+    int         name_len;
+    int         cursor;
+    int         max_len;
+    int         field_19F4;
+    int         field_19F8;
+    int         field_19FC;
 } Work;
 
-extern MenuPrim      rank_dword_800E1978;
-extern MENU_TRI rank_dword_800CB454;
-extern TextConfig    rank_dword_800E1998;
-extern PKT_JOB      *rank_dword_800E59F4; /* job list */
-extern int           rank_dword_800E59F0; /* number of jobs */
-extern char          rank_dword_800CB438[];
-extern TEXT_LOC      rank_dword_800CB464[];
-extern u_char        rank_dword_800E19A8[ 2 ][ 0x2000 ]; /* rank_dword_800E1978 buffers */
-extern SPRT          rank_dword_800E59A8;
-extern POLY_FT4      rank_dword_800E59C8;
-extern signed char   rank_dword_800CB554[];
-extern signed char   rank_dword_800CB55C[];
-extern u_char        rank_dword_800CB524[];
-extern KEY_ENTRY     rank_dword_800CB564[];
-extern const char    rank_dword_800E07E8[];
-extern char          rank_dword_800E0894[];
-extern const char    rank_dword_800E08AC[];
-extern char          gap_800B58CC[];
+/*---------------------------------------------------------------------------*/
 
-int  rank_800CC104( int port );
-void rank_800CBD14( int arg0, int arg1, char *name );
+extern char GM_PDA_Name[]; /* in gamed.c */
+
+extern int rank_800CC104( int port );
+extern void rank_800CBD14( int arg0, int arg1, char *name );
+
+char rank_dword_800CB438[] = {
+    '.', 2,
+    '@', 2,
+    ':', 2,
+    '_', 4,
+    '!', 2,
+    '?', 6,
+    '+', 6,
+    '-', 6,
+    '/', 6,
+    '*', 6,
+    '{', 3,
+    '}', 3,
+    '\0'
+};
+
+MENU_TRI rank_dword_800CB454 = {
+    275, 212,
+    283, 212,
+    279, 216,
+    0x80808080
+};
+
+TEXT_LOC rank_dword_800CB464[] = {
+    {1, 160, 186, 0x6739},
+    {1, 160, 206, 0x6739},
+    {1, 160, 194, 0x6739},
+    {1, 160, 194, 0x6739},
+    {0, 40, 180, 0x6739},
+    {0, 200, 196, 0x6739},
+    {1, 160, 186, 0x6739},
+    {1, 160, 206, 0x6739},
+    {1, 160, 186, 0x6739},
+    {1, 164, 206, 0x6739},
+    {1, 160, 186, 0x6739},
+    {1, 160, 206, 0x6739},
+    {1, 160, 186, 0x6739},
+    {1, 160, 206, 0x6739},
+    {1, 160, 186, 0x6739},
+    {1, 160, 186, 0x6739},
+};
+
+u_char rank_dword_800CB524[] = {
+    0x03, 0x02, 0x01, 0x00, 0x07, 0x06, 0x05, 0x04,
+    0x1F, 0x1E, 0x1D, 0x1C, 0x23, 0x22, 0x21, 0x20,
+    0x27, 0x26, 0x25, 0x24, 0x2B, 0x2A, 0x29, 0x28,
+    0x2F, 0x2E, 0x2D, 0x2C, 0x0B, 0x0A, 0x09, 0x08,
+    0x0F, 0x0E, 0x0D, 0x0C, 0x13, 0x12, 0x11, 0x10,
+    0x17, 0x16, 0x15, 0x14, 0x1B, 0x1A, 0x19, 0x18
+};
+
+signed char rank_dword_800CB554[] = {
+    -1, 0, 1, 0, 0, 1, 0, -1
+};
+
+signed char rank_dword_800CB55C[] = {
+    -1, 0, 1, 0, 0, 1, 0, -1
+};
+
+KEY_ENTRY rank_dword_800CB564[] = {
+    {"A", 0, 0, -1, -1, {26, 13, 43, 1}},
+    {"B", 1, 0, -1, -1, {27, 14, 0, 2}},
+    {"C", 2, 0, -1, -1, {28, 15, 1, 3}},
+    {"D", 3, 0, -1, -1, {29, 16, 2, 4}},
+    {"E", 4, 0, -1, -1, {30, 17, 3, 5}},
+    {"F", 5, 0, -1, -1, {31, 18, 4, 6}},
+    {"G", 6, 0, -1, -1, {32, 19, 5, 7}},
+    {"H", 7, 0, -1, -1, {33, 20, 6, 8}},
+    {"I", 8, 0, -1, -1, {34, 21, 7, 9}},
+    {"J", 9, 0, -1, -1, {35, 22, 8, 10}},
+    {"K", 10, 0, -1, -1, {36, 23, 9, 11}},
+    {"L", 11, 0, -1, -1, {37, 24, 10, 12}},
+    {"M", 12, 0, -1, -1, {38, 25, 11, 39}},
+    {"N", 0, 1, -1, -1, {0, 26, 44, 14}},
+    {"O", 1, 1, -1, -1, {1, 27, 13, 15}},
+    {"P", 2, 1, -1, -1, {2, 28, 14, 16}},
+    {"Q", 3, 1, -1, -1, {3, 29, 15, 17}},
+    {"R", 4, 1, -1, -1, {4, 30, 16, 18}},
+    {"S", 5, 1, -1, -1, {5, 31, 17, 19}},
+    {"T", 6, 1, -1, -1, {6, 32, 18, 20}},
+    {"U", 7, 1, -1, -1, {7, 33, 19, 21}},
+    {"V", 8, 1, -1, -1, {8, 34, 20, 22}},
+    {"W", 9, 1, -1, -1, {9, 35, 21, 23}},
+    {"X", 10, 1, -1, -1, {10, 36, 22, 24}},
+    {"Y", 11, 1, -1, -1, {11, 37, 23, 25}},
+    {"Z", 12, 1, -1, -1, {12, 38, 24, 40}},
+    {"0", 0, 2, -1, -1, {13, 0, 45, 27}},
+    {"1", 1, 2, -1, -1, {14, 1, 26, 28}},
+    {"2", 2, 2, -1, -1, {15, 2, 27, 29}},
+    {"3", 3, 2, -1, -1, {16, 3, 28, 30}},
+    {"4", 4, 2, -1, -1, {17, 4, 29, 31}},
+    {"5", 5, 2, -1, -1, {18, 5, 30, 32}},
+    {"6", 6, 2, -1, -1, {19, 6, 31, 33}},
+    {"7", 7, 2, -1, -1, {20, 7, 32, 34}},
+    {"8", 8, 2, -1, -1, {21, 8, 33, 35}},
+    {"9", 9, 2, -1, -1, {22, 9, 34, 36}},
+    {":", 10, 2, -1, -1, {23, 10, 35, 37}},
+    {"[", 11, 2, -1, -1, {24, 11, 36, 38}},
+    {"]", 12, 2, -1, -1, {25, 12, 37, 45}},
+    {"!", 13, 0, -1, -1, {45, 40, 12, 41}},
+    {"?", 13, 1, -1, -1, {39, 45, 25, 44}},
+    {" ", 14, 0, -1, -1, {45, 44, 39, 42}},
+    {"", 225, 18, 9, 8, {45, 44, 41, 43}},
+    {"", 239, 18, 9, 8, {45, 44, 42, 0}},
+    {"", 202, 29, 46, 8, {42, 45, 40, 13}},
+    {"", 192, 40, 56, 8, {44, 42, 38, 26}},
+};
+
+MenuPrim   SECTION(".bss") rank_dword_800E1978;
+int        SECTION(".bss") rank_dword_800E198C;
+int        SECTION(".bss") rank_dword_800E1990;
+int        SECTION(".bss") rank_dword_800E1994;
+TextConfig SECTION(".bss") rank_dword_800E1998;
+u_char     SECTION(".bss") rank_dword_800E19A8[2][0x2000];
+SPRT       SECTION(".bss") rank_dword_800E59A8;
+int        SECTION(".bss") rank_dword_800E59BC;
+int        SECTION(".bss") rank_dword_800E59C0;
+int        SECTION(".bss") rank_dword_800E59C4;
+POLY_FT4   SECTION(".bss") rank_dword_800E59C8;
+int        SECTION(".bss") rank_dword_800E59F0;
+PKT_JOB *  SECTION(".bss") rank_dword_800E59F4;
+
+/*---------------------------------------------------------------------------*/
 
 void rank_800D0E4C( TextConfig *config )
 {
@@ -411,7 +516,7 @@ void rank_800D1670( PKT_FONT *font, u_long *ot )
 
     index = 0;
 
-    for ( i = 0; i < PKT_MAX_TEXTS / 12; i++ )
+    for ( i = 0; i < N_TEXT / 12; i++ )
     {
         found = 0;
 
@@ -457,7 +562,7 @@ void rank_800D1670( PKT_FONT *font, u_long *ot )
 
     found = 0;
 
-    for ( j = 0; j < PKT_MAX_TEXTS % 12; j++ )
+    for ( j = 0; j < N_TEXT % 12; j++ )
     {
         if ( font->text[ index ].visible != 1 )
         {
@@ -843,7 +948,7 @@ void rank_800D21DC( Work *work )
     long argv[ 1 ];
 
     argv[ 0 ] = 0;
-    rank_800D2078( work->exit_proc, argv, 1 );
+    rank_800D2078( work->end_proc, argv, 1 );
     GV_DestroyActor( work );
 }
 
@@ -854,7 +959,7 @@ void rank_800D2218( POLY_FT4 *poly, int tex_id, int abe, int rot )
     tex = DG_GetTexture( tex_id );
     if ( !tex )
     {
-        printf( rank_dword_800E0894, tex_id );
+        printf( "texture %d not found\n", tex_id );
         return;
     }
 
@@ -1142,7 +1247,7 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
     case 0:
         if ( time == 0 )
         {
-            rank_800D1C44( &prims[ 0 ], 0, GV_StrCode( rank_dword_800E08AC ), -128, 12, 1 );
+            rank_800D1C44( &prims[ 0 ], 0, GV_StrCode( "cam_name_entry_l" ), -128, 12, 1 );
             rank_800D1C44( &prims[ 1 ], 0, GV_StrCode( "cam_name_entry_r" ), 0, 12, 1 );
             rank_800D1C44( &prims[ 2 ], 0, GV_StrCode( "cam_name" ), -128, -81, 1 );
             rank_800D21BC( &prims[ 0 ], 0 );
@@ -1153,7 +1258,7 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
             if ( work->field_19F8 == 0 )
             {
                 rank_800D21BC( &prims[ 3 ], 0x748956 );
-                *(u_char *)&GM_PDA_ClearRank = rank_dword_800CB524[ *(u_char *)&GM_PDA_ClearRank ];
+                GM_PDA_ClearRank = rank_dword_800CB524[ GM_PDA_ClearRank ];
                 GM_SeSet2( 0, 63, 32 );
                 job->field_28 = 0;
             }
@@ -1190,7 +1295,7 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
 
         if ( work->field_19F8 == 0 )
         {
-            if ( *(u_char *)&GM_PDA_ClearRank == 0 )
+            if ( GM_PDA_ClearRank == 0 )
             {
                 rank_800D1A40( work, 14 );
             }
@@ -1359,7 +1464,7 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
             {
                 sel = 44;
             }
-            else if ( ( pad5 & 4 ) || ( ( pad5 & 2 ) && ( sel = 42 ) ) || ( ( pad5 & 1 ) && key->label == rank_dword_800E07E8 ) )
+            else if ( ( pad5 & 4 ) || ( ( pad5 & 2 ) && ( sel = 42 ) ) || ( ( pad5 & 1 ) && key->label == "" ) )
             {
                 switch ( sel )
                 {
@@ -1585,8 +1690,8 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
     case 8:
         if ( time == 0 )
         {
-            strcpy( &gap_800B58CC[ 4 ], work->name );
-            rank_800CBD14( GM_UnkFlag00, *(u_char *)&GM_PDA_ClearRank, &gap_800B58CC[ 4 ] );
+            strcpy( GM_PDA_Name, work->name );
+            rank_800CBD14( GM_UnkFlag00, GM_PDA_ClearRank, GM_PDA_Name );
             GCL_ExecProc( work->procs[ 2 ], NULL );
             job->field_14 = 9;
             job->time = 0;
@@ -1872,7 +1977,7 @@ int rank_800D3B7C( Work *work )
         rank_800D1988( font, i, 0 );
         i++;
         text++;
-    } while ( i != PKT_MAX_TEXTS );
+    } while ( i != N_TEXT );
 
     font->n_texts = i;
     return 0;
@@ -2013,21 +2118,21 @@ int rank_800D3F94( Work *work, int map )
     return 0;
 }
 
-
-void *rank_800D4084( int a0, int a1 )
+void *NewPocketEntry( int name, int where )
 {
     Work *work;
 
-    rank_dword_800E59F0 = 0;
     GM_GameStatus |= STATE_ALL_OFF;
+
+    rank_dword_800E59F0 = 0;
     rank_dword_800E59F4 = 0;
 
-    work = GV_NewActor( 6, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof( Work ) );
     if ( work )
     {
         GV_SetNamedActor( work, rank_800D38D8, rank_800D3A28, "entry.c" );
 
-        if ( rank_800D3F94( work, a1 ) < 0 )
+        if ( rank_800D3F94( work, where ) < 0 )
         {
             GV_DestroyActor( work );
             return 0;

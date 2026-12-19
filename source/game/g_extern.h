@@ -47,7 +47,7 @@ extern int      GM_DisableItem;
 extern short    GM_MagazineMax;
 extern int      GM_NoiseLength;
 extern short    GM_O2;
-extern short    GM_PDA_ClearRank;
+extern u_char   GM_PDA_ClearRank;
 extern int      GM_LoadComplete;
 extern int      GM_PadVibration;
 extern int      GM_PlayerAction;

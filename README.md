@@ -177,7 +177,7 @@ Individual overlay progress:
             <td><b>rank</b></td>
             <td>139 KB</td>
             <td>Ranking Screen</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>roll</b></td>

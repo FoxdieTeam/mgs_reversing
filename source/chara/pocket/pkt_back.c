@@ -1,32 +1,33 @@
 #include "game.h"
 #include "pocket.h"
 
-typedef struct _Work
-{
-    /* 0x00 */ GV_ACT      actor;
-    /* 0x20 */ int         time;
-    /* 0x24 */ int         state;
-    /* 0x28 */ int         field_28;
-    /* 0x2C */ DG_PRIM    *prim_ft4;
-    /* 0x30 */ DG_PRIM    *prim_gt4;
-    /* 0x34 */ int         n_requests;
-    /* 0x38 */ PKT_REQUEST requests[ PKT_MAX_REQUESTS ];
-    /* 0x58 */ GV_PAD     *pad;
-    /* 0x5C */ u_int       flags;
-    /* 0x60 */ int         field_60;
-    /* 0x64 */ int         procs[ 1 ];
-    /* 0x68 */ int         field_68;
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
+    GV_ACT   actor;
+    int      time;
+    int      state;
+    int      unused1;
+    DG_PRIM *prim1;
+    DG_PRIM *prim2;
+
+    int         n_requests;
+    PKT_REQUEST requests[ PKT_MAX_REQUESTS ];
+
+    GV_PAD  *pad;
+    u_int    flag;
+    int      unused2;
+    int      proc[ 2 ];
 } Work;
 
-extern int         rank_dword_800E1970; /* number of jobs */
-extern PKT_JOB    *rank_dword_800E1974; /* job list */
-extern char        rank_dword_800E07D4[];
-extern const char  rank_dword_800E07DC[];
-extern int         rank_dword_800CB334[];
+/*---------------------------------------------------------------------------*/
 
-void rank_800CF938( Work *work, PKT_JOB *job );
-void rank_800CFD00( Work *work, PKT_JOB *job );
-void rank_800D0258( Work *work, PKT_JOB *job );
+int rank_dword_800CB434 = 200;
+
+int      SECTION(".bss") rank_dword_800E1970;
+PKT_JOB *SECTION(".bss") rank_dword_800E1974;
+
+/*---------------------------------------------------------------------------*/
 
 PKT_JOB *rank_800CEE0C( void )
 {
@@ -264,7 +265,6 @@ int rank_800CF288( int max )
     return result;
 }
 
-/* Change the semi-transparency rate of a poly's tpage */
 void rank_800CF2F0( POLY_FT4 *poly, int abr )
 {
     int            tpage;
@@ -301,7 +301,7 @@ void rank_800CF3A0( int id )
 
 void rank_800CF3C8( Work *work )
 {
-    GCL_ExecProc( work->procs[ 0 ], NULL );
+    GCL_ExecProc( work->proc[ 0 ], NULL );
     GV_DestroyActor( work );
 }
 
@@ -384,7 +384,7 @@ void rank_800CF938( Work *work, PKT_JOB *job )
             rank_800CEF5C( &poly[ 1 ], 0, 0xFBF7,    0, -112, 0 );
             rank_800CEF5C( &poly[ 2 ], 0, 0xFBF1,  160, -112, 0 );
         }
-        if ( work->flags & 0x100000 )
+        if ( work->flag & 0x100000 )
         {
             color = 0x40;
         }
@@ -538,6 +538,7 @@ void rank_800CFD00( Work *work, PKT_JOB *job )
     poly->y2 -= 1;
     poly->y3 -= 1;
 }
+
 void rank_800CFF1C( PKT_JOB *job, PKT_JOB *from )
 {
     POLY_FT4 *d;
@@ -587,7 +588,7 @@ void rank_800D007C( POLY_FT4 *poly, int age, int x )
     int mid;
     int zoom;
 
-    scale = rank_dword_800CB334[ 64 ];
+    scale = rank_dword_800CB434;
     zoom = scale + age;
     right = zoom * 160;
     left = -right / scale;
@@ -644,7 +645,7 @@ void rank_800D0258( Work *work, PKT_JOB *job )
     src = rank_800CF328( 0 );
     if ( job == NULL )
     {
-        GV_Assert( rank_dword_800E07D4, 235 );
+        GV_Assert( "title.c", 235 );
     }
 
     switch ( job->field_14 )
@@ -706,7 +707,7 @@ void rank_800D03E8( Work *work, PKT_JOB *job )
         rank_800CF3A0( 1 );
         rank_800CF3A0( 2 );
         rank_800CF1D4( job );
-        GCL_ExecProc( work->procs[ 0 ], NULL );
+        GCL_ExecProc( work->proc[ 0 ], NULL );
         GV_DestroyActor( work );
     }
 }
@@ -760,7 +761,7 @@ void rank_800D04A8( Work *work )
     case 3:
         if ( time == 0 )
         {
-            work->field_28 = 0;
+            work->unused1 = 0;
             GM_SetSound( 0x1FFFF0C, 0 );
             rank_800CF11C( work, 0, 0 );
             rank_800CF11C( work, 1, 0 );
@@ -786,9 +787,9 @@ void rank_800D0648( Work *work )
     int         flag;
 
     job     = rank_dword_800E1974;
-    out_ft4 = work->prim_ft4->packs[ GV_Clock ];
-    out_gt4 = work->prim_gt4->packs[ GV_Clock ];
-    flag    = work->flags & 0x1000000;
+    out_ft4 = work->prim1->packs[ GV_Clock ];
+    out_gt4 = work->prim2->packs[ GV_Clock ];
+    flag    = work->flag & 0x1000000;
     no_sort = ( flag != 0 );
 
     if ( job == NULL )
@@ -838,11 +839,11 @@ void rank_800D0648( Work *work )
     } while ( job != NULL );
 }
 
-void rank_800D0820( Work *work )
+static void Act( Work *work )
 {
     PKT_JOB *job;
 
-    if ( work->flags & 0x10000 )
+    if ( work->flag & 0x10000 )
     {
         rank_800CF3C8( work );
         return;
@@ -873,34 +874,18 @@ void rank_800D0820( Work *work )
     rank_800D0648( work );
 }
 
-void rank_800D090C( Work *work )
+static void Die( Work *work )
 {
-    DG_PRIM *prim;
-
-    if ( rank_dword_800E1970 > 0 )
+    while ( rank_dword_800E1970 > 0 )
     {
-        do
-        {
-            rank_800CEE90( rank_dword_800E1974 );
-        } while ( rank_dword_800E1970 > 0 );
+        rank_800CEE90( rank_dword_800E1974 );
     }
 
-    prim = work->prim_ft4;
-    if ( prim )
-    {
-        DG_DequeuePrim( prim );
-        DG_FreePrim( prim );
-    }
-
-    prim = work->prim_gt4;
-    if ( prim )
-    {
-        DG_DequeuePrim( prim );
-        DG_FreePrim( prim );
-    }
+    GM_FreePrim( work->prim1 );
+    GM_FreePrim( work->prim2 );
 }
 
-void rank_800D09AC( Work *work )
+static void InitProc( Work *work )
 {
     int   i;
     char *str;
@@ -909,7 +894,7 @@ void rank_800D09AC( Work *work )
     if ( GCL_GetOption( 'p' ) )
     {
         i = 0;
-        dst = work->procs;
+        dst = work->proc;
 
         for ( ;; )
         {
@@ -1012,15 +997,15 @@ int rank_800D0B54( Work *work )
     return 0;
 }
 
-int rank_800D0BC0( Work *work )
+static int InitPrim( Work *work )
 {
     PKT_JOB *job;
-    int         n_ft4, n_gt4;
-    DG_PRIM    *prim;
-    DG_PRIM    *prim_ft4;
-    DG_PRIM    *prim_gt4;
+    int n_ft4, n_gt4;
+    DG_PRIM *prim1;
+    DG_PRIM *prim2;
 
     n_ft4 = n_gt4 = 0;
+
     for ( job = rank_dword_800E1974; job; job = job->next )
     {
         if ( job->id < 128 )
@@ -1036,80 +1021,77 @@ int rank_800D0BC0( Work *work )
         }
     }
 
-    prim_ft4 = prim_gt4 = NULL;
+    prim1 = prim2 = NULL;
+
     if ( n_ft4 != 0 )
     {
-        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_ft4, 0, NULL, NULL );
-        if ( prim != NULL )
-        {
-            DG_QueuePrim( prim );
-            DG_GroupPrim( prim, GM_CurrentMap );
-        }
-        work->prim_ft4 = prim_ft4 = prim;
-    }
-    if ( n_gt4 != 0 )
-    {
-        prim = DG_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_GT4, n_gt4, 0, NULL, NULL );
-        if ( prim != NULL )
-        {
-            DG_QueuePrim( prim );
-            DG_GroupPrim( prim, GM_CurrentMap );
-        }
-        work->prim_gt4 = prim_gt4 = prim;
+        prim1 = GM_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_ft4, NULL, NULL );
+        work->prim1 = prim1;
     }
 
-    if ( n_ft4 != 0 && prim_ft4 == NULL )
+    if ( n_gt4 != 0 )
+    {
+        prim2 = GM_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_GT4, n_gt4, NULL, NULL );
+        work->prim2 = prim2;
+    }
+
+    if ( n_ft4 != 0 && prim1 == NULL )
     {
         return -1;
     }
-    if ( n_gt4 == 0 || prim_gt4 != NULL )
+
+    if ( n_gt4 == 0 || prim2 != NULL )
     {
         return 0;
     }
+
     return -1;
 }
 
-int rank_800D0D24( Work *work, int map )
+static int GetResources( Work *work, int map )
 {
-    GM_CurrentMap = map;
-    rank_800D09AC( work );
+    GM_SetCurrentMap( map );
+    InitProc( work );
 
     if ( rank_800D0B54( work ) < 0 )
     {
         return -1;
     }
 
-    if ( rank_800D0BC0( work ) < 0 )
+    if ( InitPrim( work ) < 0 )
     {
         return -1;
     }
 
     work->pad = &GV_PadData[ 2 ];
     work->state = 0;
-    work->flags |= 0x100000;
-    rank_800D0820( work );
+    work->flag |= 0x100000;
+
+    Act( work );
     return 0;
 }
 
-void *rank_800D0DA0( int a0, int a1 )
+/*---------------------------------------------------------------------------*/
+
+void *NewPocketBackground( int name, int where )
 {
     Work *work;
 
-    rank_dword_800E1970 = 0;
     GM_GameStatus |= STATE_ALL_OFF;
+
+    rank_dword_800E1970 = 0;
     rank_dword_800E1974 = 0;
 
-    work = GV_NewActor( 5, sizeof( Work ) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
     if ( work )
     {
-        GV_SetNamedActor( work, rank_800D0820, rank_800D090C, rank_dword_800E07DC );
+        GV_SetNamedActor( work, Act, Die, "pkt_back.c" );
 
-        if ( rank_800D0D24( work, a1 ) < 0 )
+        if ( GetResources( work, where ) < 0 )
         {
             GV_DestroyActor( work );
             return 0;
         }
     }
-
-    return work;
+    return (void *)work;
 }

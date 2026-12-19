@@ -2774,7 +2774,7 @@ static char camera_dword_800C38F4[] = {
     '*', 6,
     '{', 3,
     '}', 3,
-    '\0', 0
+    '\0'
 };
 
 void camera_800C838C(MenuPrim *prim, CINFO *caption, char *str)
