@@ -30,31 +30,14 @@ typedef struct
     short  arg7;
 } BrfCountParam;
 
-/* run-length compressed TIM image (brf_800C56C0, brf_800C5A68) */
-typedef struct
-{
-    unsigned char  field_0;
-    unsigned char  field_1;
-    unsigned short field_2;
-    unsigned short field_4;
-    unsigned short field_6;
-    unsigned short field_8;
-    unsigned short field_A;
-    unsigned short field_C;
-    unsigned short field_E;
-    unsigned short field_10;
-    unsigned short field_12;
-    unsigned short field_14[1];
-} BrfTim;
-
 typedef struct _Work
 {
     GV_ACT     actor;           /* 0x000 */
     DG_PRIM   *prim;            /* 0x020: polys */
-    DG_PRIM   *prim2;           /* 0x024: polys2 */
+    DG_PRIM   *prim_cur;           /* 0x024: polys2 */
     GV_PAD    *pad;             /* 0x028 */
-    char       flags[44];       /* 0x02C: per-poly visibility of polys */
-    char       flags2[9];       /* 0x058: per-poly visibility of polys2 */
+    char       z[44];       /* 0x02C: per-poly visibility of polys */
+    char       z_cur[9];       /* 0x058: per-poly visibility of polys2 */
     char       pad_61[0x3];     /* 0x061 */
     int        field_64;        /* 0x064 */
     int        field_68;        /* 0x068 */
@@ -81,8 +64,8 @@ typedef struct _Work
     int        n_images;        /* 0x72C */
     int        vox[19];         /* 0x730: voice stream per briefing index */
     int        field_77C;       /* 0x77C: brf_800C33E4[index] */
-    POLY_FT4   polys[44];       /* 0x780 */
-    POLY_FT4   polys2[9];       /* 0xE60 */
+    POLY_FT4   pol[44];       /* 0x780 */
+    POLY_FT4   pol_cur[9];       /* 0xE60 */
     int        field_FC8;       /* 0xFC8 */
     int        field_FCC;       /* 0xFCC */
     int        field_FD0;       /* 0xFD0 */
@@ -98,7 +81,7 @@ void *NewBriefingGraph(int map, int n_textures, int *tex_ids, DG_TEX *textures, 
 void *NewBriefingCount(int map, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7);
 
 /* TIM image buffer of brf_800C56C0, wraps around below MEM_BOTTOM */
-#define BRF_TIM_BUFFER ((char *)MEM_BOTTOM - 0x13000)
+#define BRF_TIM_BUFFER ((char *)PACK_ADDR0 + (300 * 1024))
 
 char *brf_800C3218 = BRF_TIM_BUFFER;
 
@@ -345,43 +328,43 @@ void brf_800C5584(Work *work, int id, int tp, int abr, RECT *img, RECT *pal, int
     tex->w = w - 1;
     tex->h = h - 1;
 }
-int brf_800C56C0(Work *work, BrfTim *tim, int id)
+int brf_800C56C0(Work *work, PLL_HEADER *tim, int id)
 {
     int width;
-    unsigned int height;
-    unsigned int flags;
+    u_int height;
+    u_int flags;
     int size;
-    unsigned char *buffer;
+    u_char *buffer;
     RECT *palette;
     RECT *image;
-    unsigned short *src;
-    unsigned short *dst;
-    unsigned char *pixels;
-    unsigned short run_bits;
-    unsigned short color_bits;
-    unsigned short count;
-    unsigned short run_words;
-    unsigned int quotient;
-    unsigned int runs_per_word;
-    unsigned int colors_per_word;
-    unsigned int *runs;
-    unsigned int *colors;
-    unsigned int run_word;
-    unsigned int color_word;
-    unsigned int run_mask;
-    unsigned int color_mask;
-    unsigned int length;
-    unsigned int color;
+    u_short *src;
+    u_short *dst;
+    u_char *pixels;
+    u_short run_bits;
+    u_short color_bits;
+    u_short count;
+    u_short run_words;
+    u_int quotient;
+    u_int runs_per_word;
+    u_int colors_per_word;
+    u_int *runs;
+    u_int *colors;
+    u_int run_word;
+    u_int color_word;
+    u_int run_mask;
+    u_int color_mask;
+    u_int length;
+    u_int color;
     int run_index;
     int color_index;
     int half;
-    unsigned char packed;
+    u_char packed;
     int i;
-    unsigned int j;
+    u_int j;
 
-    flags = tim->field_8;
-    width = tim->field_4;
-    height = tim->field_6;
+    flags = tim->flag;
+    width = tim->width;
+    height = tim->height;
     if (!(flags & 1))
     {
         width /= 2;
@@ -392,33 +375,33 @@ int brf_800C56C0(Work *work, BrfTim *tim, int id)
     {
         brf_800C3218 = BRF_TIM_BUFFER;
     }
-    buffer = (unsigned char *)brf_800C3218;
+    buffer = (u_char *)brf_800C3218;
     brf_800C3218 += size;
-    src = tim->field_14;
+    src = (u_short *)(tim + 1);
     palette = (RECT *) buffer;
-    palette->x = tim->field_E;
-    palette->y = tim->field_10;
-    palette->w = tim->field_2;
+    palette->x = tim->cx;
+    palette->y = tim->cy;
+    palette->w = tim->color;
     palette->h = 1;
     image = (RECT *) (buffer + 0x208);
-    image->x = tim->field_A;
-    image->y = tim->field_C;
+    image->x = tim->px;
+    image->y = tim->py;
     image->w = width / 2;
     image->h = height;
-    dst = (unsigned short *) (palette + 1);
+    dst = (u_short *) (palette + 1);
     for (i = 0; i < palette->w; i++)
     {
         *(dst++) = *(src++);
     }
 
-    if (tim->field_2 & 1)
+    if (tim->color & 1)
     {
         src++;
     }
-    run_bits = tim->field_1 & 15;
-    color_bits = tim->field_1 >> 4;
-    runs_per_word = 32 / ((unsigned char) run_bits);
-    count = tim->field_12;
+    run_bits = tim->bit & 15;
+    color_bits = tim->bit >> 4;
+    runs_per_word = 32 / ((u_char) run_bits);
+    count = tim->n_data;
     quotient = count / runs_per_word;
     if ((count % runs_per_word) == 0)
     {
@@ -429,11 +412,11 @@ int brf_800C56C0(Work *work, BrfTim *tim, int id)
         run_words = quotient + 1;
     }
     colors_per_word = 32 / color_bits;
-    runs = (unsigned int *) src;
-    colors = runs + ((unsigned short) run_words);
+    runs = (u_int *) src;
+    colors = runs + ((u_short) run_words);
     run_index = runs_per_word;
     color_index = colors_per_word;
-    pixels = (unsigned char *) (image + 1);
+    pixels = (u_char *) (image + 1);
     half = 0;
     packed = 0;
     run_word = 0;
@@ -456,7 +439,7 @@ int brf_800C56C0(Work *work, BrfTim *tim, int id)
         }
         color = (color_word >> (color_bits * color_index)) & color_mask;
         color_index++;
-        if (tim->field_0)
+        if (tim->mode)
         {
             for (j = 0; j < (length + 1); j++)
             {
@@ -482,50 +465,50 @@ int brf_800C56C0(Work *work, BrfTim *tim, int id)
         }
     }
 
-    LoadImage(palette, (unsigned long *) (palette + 1));
-    LoadImage(image, (unsigned long *) (image + 1));
+    LoadImage(palette, (u_long *) (palette + 1));
+    LoadImage(image, (u_long *) (image + 1));
     if (id)
     {
-        brf_800C5478(work, (unsigned short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w);
+        brf_800C5478(work, (u_short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w);
     }
     return 1;
 }
-int brf_800C5A68(Work *work, BrfTim *tim, int id)
+int brf_800C5A68(Work *work, PLL_HEADER *tim, int id)
 {
-    unsigned int width;
-    unsigned int height;
-    unsigned int flags;
-    unsigned int size;
-    unsigned char *buffer;
+    u_int width;
+    u_int height;
+    u_int flags;
+    u_int size;
+    u_char *buffer;
     RECT *palette;
     RECT *image;
-    unsigned short *src;
-    unsigned short *dst;
-    unsigned char *pixels;
-    unsigned short run_bits;
-    unsigned short color_bits;
-    unsigned short count;
-    unsigned short run_words;
-    unsigned int quotient;
-    unsigned int runs_per_word;
-    unsigned int colors_per_word;
-    unsigned int *runs;
-    unsigned int *colors;
-    unsigned int color_word;
-    unsigned int run_mask;
-    unsigned int color_mask;
-    unsigned int length;
-    unsigned int color;
+    u_short *src;
+    u_short *dst;
+    u_char *pixels;
+    u_short run_bits;
+    u_short color_bits;
+    u_short count;
+    u_short run_words;
+    u_int quotient;
+    u_int runs_per_word;
+    u_int colors_per_word;
+    u_int *runs;
+    u_int *colors;
+    u_int color_word;
+    u_int run_mask;
+    u_int color_mask;
+    u_int length;
+    u_int color;
     int run_index;
     int color_index;
     int half;
-    unsigned char packed;
+    u_char packed;
     int i;
-    unsigned int j;
+    u_int j;
 
-    flags = tim->field_8;
-    width = tim->field_4;
-    height = tim->field_6;
+    flags = tim->flag;
+    width = tim->width;
+    height = tim->height;
     if (!(flags & 1))
     {
         width /= 2;
@@ -537,31 +520,31 @@ int brf_800C5A68(Work *work, BrfTim *tim, int id)
         printf("Cannot Alloc Expansion Memory! size = %d\n", size);
         return 0;
     }
-    src = tim->field_14;
+    src = (u_short *)(tim + 1);
     palette = (RECT *) buffer;
-    palette->x = tim->field_E;
-    palette->y = tim->field_10;
-    palette->w = tim->field_2;
+    palette->x = tim->cx;
+    palette->y = tim->cy;
+    palette->w = tim->color;
     palette->h = 1;
     image = (RECT *) (buffer + 0x208);
-    image->x = tim->field_A;
-    image->y = tim->field_C;
+    image->x = tim->px;
+    image->y = tim->py;
     image->w = width / 2;
     image->h = height;
-    dst = (unsigned short *) (palette + 1);
+    dst = (u_short *) (palette + 1);
     for (i = 0; i < palette->w; i++)
     {
         *(dst++) = *(src++);
     }
 
-    if (tim->field_2 & 1)
+    if (tim->color & 1)
     {
         src++;
     }
-    run_bits = tim->field_1 & 15;
-    color_bits = tim->field_1 >> 4;
-    runs_per_word = 32 / ((unsigned char) run_bits);
-    count = tim->field_12;
+    run_bits = tim->bit & 15;
+    color_bits = tim->bit >> 4;
+    runs_per_word = 32 / ((u_char) run_bits);
+    count = tim->n_data;
     quotient = count / runs_per_word;
     if (count % runs_per_word)
     {
@@ -572,11 +555,11 @@ int brf_800C5A68(Work *work, BrfTim *tim, int id)
         run_words = quotient;
     }
     colors_per_word = 32 / color_bits;
-    runs = (unsigned int *) src;
-    colors = runs + ((unsigned short) run_words);
+    runs = (u_int *) src;
+    colors = runs + ((u_short) run_words);
     run_index = runs_per_word;
     color_index = colors_per_word;
-    pixels = (unsigned char *) (image + 1);
+    pixels = (u_char *) (image + 1);
     half = 0;
     packed = 0;
     size = 0;
@@ -599,7 +582,7 @@ int brf_800C5A68(Work *work, BrfTim *tim, int id)
         }
         color = (color_word >> (color_bits * color_index)) & color_mask;
         color_index++;
-        if (tim->field_0)
+        if (tim->mode)
         {
             for (j = 0; j < (length + 1); j++)
             {
@@ -627,7 +610,7 @@ int brf_800C5A68(Work *work, BrfTim *tim, int id)
 
     if (id)
     {
-        brf_800C5584(work, (unsigned short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w, (DG_IMAGE *)buffer);
+        brf_800C5584(work, (u_short) id, flags & 1, (flags & 0x30) >> 4, image, palette, palette->w, (DG_IMAGE *)buffer);
     }
     return 1;
 }
@@ -657,7 +640,7 @@ void brf_800C5DE4(Work *work)
         p += (4 - ((int)p & 3)) & 3;
         n = *(int *)p;
         p += 4;
-        brf_800C56C0(work, (BrfTim *)p, GV_CacheID3(work->name));
+        brf_800C56C0(work, (PLL_HEADER *)p, GV_CacheID3(work->name));
         count--;
         n++;
         p += n;
@@ -690,7 +673,7 @@ void brf_800C5EAC(Work *work)
         p += (4 - ((int)p & 3)) & 3;
         n = *(int *)p;
         p += 4;
-        brf_800C5A68(work, (BrfTim *)p, GV_CacheID3(work->name));
+        brf_800C5A68(work, (PLL_HEADER *)p, GV_CacheID3(work->name));
         count--;
         n++;
         p += n;
@@ -808,7 +791,7 @@ void brf_800C60FC(Work *work)
 
 void brf_800C6228(Work *work, int a1, int a2)
 {
-    GM_SeSet2(0, 0x3F, 0xB7);
+    GM_SeSet2(0, 63, 183);
     brf_800C60FC(work);
     GM_VoxStream(work->vox[a1], 0x40000000);
     work->prev_state = work->state;
@@ -822,10 +805,10 @@ void brf_800C62B0(Work *work, int x, int y, int w, int h, int color, int mode)
     POLY_FT4 *polys;
     int       i;
 
-    polys = work->polys2;
+    polys = work->pol_cur;
     for (i = 0; i < 9; i++)
     {
-        work->flags2[i] = 2;
+        work->z_cur[i] = 2;
         setRGB0(&polys[i], color, color, color);
     }
 
@@ -870,22 +853,20 @@ void brf_800C62B0(Work *work, int x, int y, int w, int h, int color, int mode)
 }
 void brf_800C65C8(Work *work)
 {
-    int i = 8;
-    char *p = (char *)work + i; /* &work->flags2[i] - 0x58, the indexed loop doesn't match */
+    int i;
 
-    for (; i >= 0; i--, p--)
+    for (i = 0; i < 9; i++)
     {
-        p[0x58] = 0;
+        work->z_cur[i] = 0;
     }
 }
 void brf_800C65E8(Work *work)
 {
-    int i = 0x2B;
-    char *p = (char *)work + i; /* &work->flags[i] - 0x2C, the indexed loop doesn't match */
+    int i;
 
-    for (; i >= 0; i--, p--)
+    for (i = 0; i < 44; i++)
     {
-        p[0x2C] = 0;
+        work->z[i] = 0;
     }
     brf_800C65C8(work);
 }
@@ -898,7 +879,7 @@ void brf_800C6620(Work *work)
 }
 void brf_800C6634(Work *work)
 {
-    POLY_FT4 *poly = work->polys;
+    POLY_FT4 *poly = work->pol;
     int i;
 
     for (i = 0; i < 16; i++)
@@ -971,11 +952,11 @@ void brf_800C68EC(Work *work, int a1, int a2, int a3)
     work->state = a2;
     work->time = 0;
     work->field_FE0 = a3;
-    GM_SeSet2(0, 0x3F, 0x1F);
+    GM_SeSet2(0, 63, SE_CUR01);
 }
 void brf_800C6930(Work *work, int idx1, int idx2, int base_y)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int x0, x3;
 
     x0 = p[idx1].x0;
@@ -1002,7 +983,7 @@ void brf_800C6930(Work *work, int idx1, int idx2, int base_y)
 }
 int brf_800C69B4(Work *work, int idx, int y, int h)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int x0 = p[idx].x0;
     int x3 = p[idx].x3;
 
@@ -1018,16 +999,16 @@ int brf_800C69B4(Work *work, int idx, int y, int h)
 }
 void brf_800C69FC(Work *work, int lo, int hi)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int color;
 
     if (d < lo) return;
     if (hi < d) return;
 
-    work->flags[0] = 3;
-    work->flags[1] = 3;
-    work->flags[43] = 3;
+    work->z[0] = 3;
+    work->z[1] = 3;
+    work->z[43] = 3;
 
     color = (d - lo) * 8;
 
@@ -1051,7 +1032,7 @@ void brf_800C69FC(Work *work, int lo, int hi)
 }
 void brf_800C6AD0(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int xl;
 
@@ -1083,7 +1064,7 @@ void brf_800C6AD0(Work *work, int a1, int a2)
 }
 void brf_800C6B54(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
 
@@ -1115,7 +1096,7 @@ void brf_800C6B54(Work *work, int a1, int a2)
 }
 void brf_800C6C00(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int diff;
 
@@ -1127,7 +1108,7 @@ void brf_800C6C00(Work *work, int a1, int a2)
     {
         return;
     }
-    work->flags[4] = 1;
+    work->z[4] = 1;
     diff = d - a1;
     p[4].x0 = -142;
     p[4].y0 = diff * 13 - 95;
@@ -1140,7 +1121,7 @@ void brf_800C6C00(Work *work, int a1, int a2)
 }
 void brf_800C6C74(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
 
@@ -1152,7 +1133,7 @@ void brf_800C6C74(Work *work, int a1, int a2)
     {
         return;
     }
-    work->flags[5] = 1;
+    work->z[5] = 1;
     q = (d - a1) * 46 / 3;
     p[5].x0 = -142;
     p[5].y0 = q - 95;
@@ -1165,7 +1146,7 @@ void brf_800C6C74(Work *work, int a1, int a2)
 }
 void brf_800C6D04(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
 
@@ -1177,7 +1158,7 @@ void brf_800C6D04(Work *work, int a1, int a2)
     {
         return;
     }
-    work->flags[6] = 1;
+    work->z[6] = 1;
     q = (d - a1) * 66 / 4;
     p[6].x0 = -142;
     p[6].y0 = q - 95;
@@ -1190,7 +1171,7 @@ void brf_800C6D04(Work *work, int a1, int a2)
 }
 void brf_800C6D7C(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
 
@@ -1202,7 +1183,7 @@ void brf_800C6D7C(Work *work, int a1, int a2)
     {
         return;
     }
-    work->flags[7] = 1;
+    work->z[7] = 1;
     q = (d - a1) * 86 / 5;
     p[7].x0 = -142;
     p[7].y0 = q - 95;
@@ -1215,7 +1196,7 @@ void brf_800C6D7C(Work *work, int a1, int a2)
 }
 void brf_800C6E14(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
 
@@ -1227,7 +1208,7 @@ void brf_800C6E14(Work *work, int a1, int a2)
     {
         return;
     }
-    work->flags[8] = 1;
+    work->z[8] = 1;
     q = (d - a1) * 23;
     p[8].x0 = -142;
     p[8].y0 = q - 95;
@@ -1240,7 +1221,7 @@ void brf_800C6E14(Work *work, int a1, int a2)
 }
 void brf_800C6E88(Work *work, int tick)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int n;
     int y;
     int column_right;
@@ -1342,7 +1323,7 @@ void brf_800C6E88(Work *work, int tick)
 
 void brf_800C731C(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
     int y0, y3;
@@ -1360,7 +1341,7 @@ void brf_800C731C(Work *work, int a1, int a2)
     case 5:
     case 9:
     case 10:
-        work->flags[25] = 1;
+        work->z[25] = 1;
         y0 = p[25].y0;
         y3 = p[25].y3;
         q = (d - a1) * 11;
@@ -1378,7 +1359,7 @@ void brf_800C731C(Work *work, int a1, int a2)
     case 13:
     case 14:
     case 15:
-        work->flags[39] = 1;
+        work->z[39] = 1;
         y0 = p[39].y0;
         y3 = p[39].y3;
         q = (d - a1) * 44 / 6;
@@ -1392,7 +1373,7 @@ void brf_800C731C(Work *work, int a1, int a2)
         p[39].x3 = q - 24;
         break;
     default:
-        work->flags[41] = 1;
+        work->z[41] = 1;
         y0 = p[41].y0;
         y3 = p[41].y3;
         q = (d - a1) * 11;
@@ -1409,7 +1390,7 @@ void brf_800C731C(Work *work, int a1, int a2)
 }
 void brf_800C7488(Work *work, int a1, int a2)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int d = work->time;
     int q;
     int y0, y3;
@@ -1427,7 +1408,7 @@ void brf_800C7488(Work *work, int a1, int a2)
     case 5:
     case 9:
     case 10:
-        work->flags[26] = 1;
+        work->z[26] = 1;
         y0 = p[26].y0;
         y3 = p[26].y3;
         p[26].x0 = (d - a1) * 11 - 47;
@@ -1444,7 +1425,7 @@ void brf_800C7488(Work *work, int a1, int a2)
     case 13:
     case 14:
     case 15:
-        work->flags[40] = 1;
+        work->z[40] = 1;
         y0 = p[40].y0;
         y3 = p[40].y3;
         p[40].y0 = y0;
@@ -1458,7 +1439,7 @@ void brf_800C7488(Work *work, int a1, int a2)
         p[40].x3 = q - 21;
         break;
     default:
-        work->flags[42] = 1;
+        work->z[42] = 1;
         y0 = p[42].y0;
         y3 = p[42].y3;
         p[42].x0 = (d - a1) * 11 - 47;
@@ -1474,7 +1455,7 @@ void brf_800C7488(Work *work, int a1, int a2)
 }
 void brf_800C75F0(Work *work, int first, int last)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int tick = work->time;
     int w;
     int y0, y3;
@@ -1489,7 +1470,7 @@ void brf_800C75F0(Work *work, int first, int last)
     case 5:
     case 9:
     case 10:
-        work->flags[9] = 1;
+        work->z[9] = 1;
         w = (tick - first) * 52 / 6;
         y0 = p[9].y0;
         y3 = p[9].y3;
@@ -1497,9 +1478,9 @@ void brf_800C75F0(Work *work, int first, int last)
         if (work->viewed[0] == 1)
         {
             w = (tick - first) * 14;
-            work->flags[10] = 1;
-            work->flags[27] = 1;
-            work->flags[28] = 1;
+            work->z[10] = 1;
+            work->z[27] = 1;
+            work->z[28] = 1;
             y0 = p[10].y0;
             y3 = p[10].y3;
             setXY4(&p[10], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
@@ -1510,26 +1491,26 @@ void brf_800C75F0(Work *work, int first, int last)
     case 13:
     case 14:
     case 15:
-        work->flags[11] = 1;
+        work->z[11] = 1;
         w = (tick - first) * 10;
         y0 = p[11].y0;
         y3 = p[11].y3;
         setXY4(&p[11], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
         w = (tick - first) * 88 / 6;
-        work->flags[13] = 1;
+        work->z[13] = 1;
         y0 = p[13].y0;
         y3 = p[13].y3;
         setXY4(&p[13], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
-        work->flags[15] = 1;
+        work->z[15] = 1;
         w = (tick - first) * 10;
         y0 = p[15].y0;
         y3 = p[15].y3;
         setXY4(&p[15], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
         if (work->viewed[2] == 1)
         {
-            work->flags[12] = 1;
-            work->flags[29] = 1;
-            work->flags[30] = 1;
+            work->z[12] = 1;
+            work->z[29] = 1;
+            work->z[30] = 1;
             w = (tick - first) * 12;
             y0 = p[12].y0;
             y3 = p[12].y3;
@@ -1537,9 +1518,9 @@ void brf_800C75F0(Work *work, int first, int last)
         }
         if (work->viewed[4] == 1)
         {
-            work->flags[14] = 1;
-            work->flags[31] = 1;
-            work->flags[32] = 1;
+            work->z[14] = 1;
+            work->z[31] = 1;
+            work->z[32] = 1;
             w = (tick - first) * 6;
             y0 = p[14].y0;
             y3 = p[14].y3;
@@ -1547,61 +1528,61 @@ void brf_800C75F0(Work *work, int first, int last)
         }
         break;
     default:
-        work->flags[16] = 1;
+        work->z[16] = 1;
         w = (tick - first) * 28 / 6;
         y0 = p[16].y0;
         y3 = p[16].y3;
         setXY4(&p[16], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
-        work->flags[17] = 1;
+        work->z[17] = 1;
         w = (tick - first) * 6;
         y0 = p[17].y0;
         y3 = p[17].y3;
         setXY4(&p[17], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
-        work->flags[18] = 1;
+        work->z[18] = 1;
         w = (tick - first) * 16;
         y0 = p[18].y0;
         y3 = p[18].y3;
         setXY4(&p[18], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
         if (work->viewed[9] == 1)
         {
-            work->flags[19] = 1;
-            work->flags[33] = 1;
-            work->flags[34] = 1;
+            work->z[19] = 1;
+            work->z[33] = 1;
+            work->z[34] = 1;
             w = (tick - first) * 64 / 6;
             y0 = p[19].y0;
             y3 = p[19].y3;
             setXY4(&p[19], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
         }
-        work->flags[20] = 1;
+        work->z[20] = 1;
         w = (tick - first) * 16;
         y0 = p[20].y0;
         y3 = p[20].y3;
         setXY4(&p[20], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
-        work->flags[21] = 1;
+        work->z[21] = 1;
         w = (tick - first) * 88 / 6;
         y0 = p[21].y0;
         y3 = p[21].y3;
         setXY4(&p[21], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
         if (work->viewed[12] == 1)
         {
-            work->flags[22] = 1;
-            work->flags[35] = 1;
-            work->flags[36] = 1;
+            work->z[22] = 1;
+            work->z[35] = 1;
+            work->z[36] = 1;
             w = (tick - first) * 88 / 6;
             y0 = p[22].y0;
             y3 = p[22].y3;
             setXY4(&p[22], 46, y0, w + 46, y0, 46, y3, w + 46, y3);
         }
-        work->flags[23] = 1;
+        work->z[23] = 1;
         w = (tick - first) * 104 / 6;
         y0 = p[23].y0;
         y3 = p[23].y3;
         setXY4(&p[23], 26, y0, w + 26, y0, 26, y3, w + 26, y3);
         if (work->viewed[14] == 1)
         {
-            work->flags[24] = 1;
-            work->flags[37] = 1;
-            work->flags[38] = 1;
+            work->z[24] = 1;
+            work->z[37] = 1;
+            work->z[38] = 1;
             w = (tick - first) * 100 / 6;
             y0 = p[24].y0;
             y3 = p[24].y3;
@@ -1614,7 +1595,7 @@ void brf_800C62B0(Work *work, int x, int y, int w, int h, int a5, int a6);
 
 void brf_800C7B28(Work *work, int arg)
 {
-    POLY_FT4 *p = work->polys;
+    POLY_FT4 *p = work->pol;
     int idx = work->prev_state;
     int x0, x3, y0, y3;
 
@@ -1636,8 +1617,8 @@ void brf_800C7B94(Work *work)
     int dx, dy, dw, dh;
     int x, y, w, h;
 
-    from = &work->polys[work->field_FD8];
-    to = &work->polys[work->field_FDC];
+    from = &work->pol[work->field_FD8];
+    to = &work->pol[work->field_FDC];
     x0 = from->x0;
     x1 = to->x0;
     dx = (x1 - x0) * work->time / work->field_FE0;
@@ -1732,107 +1713,107 @@ void brf_800C7B94(Work *work)
 }
 void brf_800C7F20(Work *work)
 {
-    work->flags[9] = 0;
-    work->flags[10] = 0;
-    work->flags[25] = 0;
-    work->flags[26] = 0;
-    work->flags[27] = 0;
-    work->flags[28] = 0;
+    work->z[9] = 0;
+    work->z[10] = 0;
+    work->z[25] = 0;
+    work->z[26] = 0;
+    work->z[27] = 0;
+    work->z[28] = 0;
 }
 void brf_800C7F3C(Work *work)
 {
-    work->flags[9] = 1;
+    work->z[9] = 1;
     if (work->viewed[0] == 1)
     {
-        work->flags[10] = 1;
-        work->flags[27] = 1;
-        work->flags[28] = 1;
+        work->z[10] = 1;
+        work->z[27] = 1;
+        work->z[28] = 1;
     }
-    work->flags[25] = 1;
-    work->flags[26] = 1;
+    work->z[25] = 1;
+    work->z[26] = 1;
 }
 void brf_800C7F6C(Work *work)
 {
-    work->flags[11] = 0;
-    work->flags[12] = 0;
-    work->flags[13] = 0;
-    work->flags[14] = 0;
-    work->flags[15] = 0;
-    work->flags[29] = 0;
-    work->flags[30] = 0;
-    work->flags[31] = 0;
-    work->flags[32] = 0;
-    work->flags[39] = 0;
-    work->flags[40] = 0;
+    work->z[11] = 0;
+    work->z[12] = 0;
+    work->z[13] = 0;
+    work->z[14] = 0;
+    work->z[15] = 0;
+    work->z[29] = 0;
+    work->z[30] = 0;
+    work->z[31] = 0;
+    work->z[32] = 0;
+    work->z[39] = 0;
+    work->z[40] = 0;
 }
 void brf_800C7F9C(Work *work)
 {
-    work->flags[11] = 1;
-    work->flags[13] = 1;
-    work->flags[15] = 1;
+    work->z[11] = 1;
+    work->z[13] = 1;
+    work->z[15] = 1;
     if (work->viewed[2] == 1)
     {
-        work->flags[12] = 1;
-        work->flags[29] = 1;
-        work->flags[30] = 1;
+        work->z[12] = 1;
+        work->z[29] = 1;
+        work->z[30] = 1;
     }
     if (work->viewed[4] == 1)
     {
-        work->flags[14] = 1;
-        work->flags[31] = 1;
-        work->flags[32] = 1;
+        work->z[14] = 1;
+        work->z[31] = 1;
+        work->z[32] = 1;
     }
-    work->flags[39] = 1;
-    work->flags[40] = 1;
+    work->z[39] = 1;
+    work->z[40] = 1;
 }
 void brf_800C7FF0(Work *work)
 {
-    work->flags[16] = 0;
-    work->flags[17] = 0;
-    work->flags[18] = 0;
-    work->flags[19] = 0;
-    work->flags[20] = 0;
-    work->flags[21] = 0;
-    work->flags[22] = 0;
-    work->flags[23] = 0;
-    work->flags[24] = 0;
-    work->flags[33] = 0;
-    work->flags[34] = 0;
-    work->flags[35] = 0;
-    work->flags[36] = 0;
-    work->flags[37] = 0;
-    work->flags[38] = 0;
-    work->flags[41] = 0;
-    work->flags[42] = 0;
+    work->z[16] = 0;
+    work->z[17] = 0;
+    work->z[18] = 0;
+    work->z[19] = 0;
+    work->z[20] = 0;
+    work->z[21] = 0;
+    work->z[22] = 0;
+    work->z[23] = 0;
+    work->z[24] = 0;
+    work->z[33] = 0;
+    work->z[34] = 0;
+    work->z[35] = 0;
+    work->z[36] = 0;
+    work->z[37] = 0;
+    work->z[38] = 0;
+    work->z[41] = 0;
+    work->z[42] = 0;
 }
 void brf_800C8038(Work *work)
 {
-    work->flags[16] = 1;
-    work->flags[17] = 1;
-    work->flags[18] = 1;
+    work->z[16] = 1;
+    work->z[17] = 1;
+    work->z[18] = 1;
     if (work->viewed[9] == 1)
     {
-        work->flags[19] = 1;
-        work->flags[33] = 1;
-        work->flags[34] = 1;
+        work->z[19] = 1;
+        work->z[33] = 1;
+        work->z[34] = 1;
     }
-    work->flags[20] = 1;
-    work->flags[21] = 1;
+    work->z[20] = 1;
+    work->z[21] = 1;
     if (work->viewed[12] == 1)
     {
-        work->flags[22] = 1;
-        work->flags[35] = 1;
-        work->flags[36] = 1;
+        work->z[22] = 1;
+        work->z[35] = 1;
+        work->z[36] = 1;
     }
-    work->flags[23] = 1;
+    work->z[23] = 1;
     if (work->viewed[14] == 1)
     {
-        work->flags[24] = 1;
-        work->flags[37] = 1;
-        work->flags[38] = 1;
+        work->z[24] = 1;
+        work->z[37] = 1;
+        work->z[38] = 1;
     }
-    work->flags[41] = 1;
-    work->flags[42] = 1;
+    work->z[41] = 1;
+    work->z[42] = 1;
 }
 void brf_800C80A8(Work *work)
 {
@@ -1901,7 +1882,7 @@ void brf_800C81D8(Work *work)
     }
 
     work->state = 0x1D;
-    GM_SeSet2(0, 0x3F, 0x21);
+    GM_SeSet2(0, 63, SE_START01);
     brf_800C65C8(work);
     work->time = 0;
 }
@@ -1925,7 +1906,7 @@ void brf_800C829C(Work *work)
     args2.argc = 8;
     args2.argv = values2;
     press = work->pad->press;
-    poly = work->polys;
+    poly = work->pol;
     switch (work->state)
     {
     case 0:
@@ -1957,7 +1938,7 @@ void brf_800C829C(Work *work)
             work->state = 25;
             work->field_78 = 1;
             work->time = 0;
-            GM_SetSound(0x01000001, 0);
+            GM_SetSound(SNG_PLAY_01, 0);
             brf_800C6634(work);
             GM_StreamPlayStop();
             GV_DestroyActor(work->graph);
@@ -1991,8 +1972,8 @@ void brf_800C829C(Work *work)
             if (frame < 9)
             {
                 i = 170 - frame * 30;
-                work->flags[2] = 1;
-                work->flags[3] = 1;
+                work->z[2] = 1;
+                work->z[3] = 1;
                 setXY4(&poly[2], i, -12, i + 140, -12, i, 0, i + 140, 0);
                 setRGB0(&poly[2], 70, 80, 75);
                 i = frame * 30 - 310;
@@ -2000,7 +1981,7 @@ void brf_800C829C(Work *work)
                 setRGB0(&poly[3], 70, 80, 75);
                 if (frame == 1)
                 {
-                    GM_SeSet2(0, 63, 125);
+                    GM_SeSet2(0, 63, SE_MENUOPN1);
                 }
             }
             else if (frame < 13)
@@ -2048,16 +2029,16 @@ void brf_800C829C(Work *work)
         }
         else if (frame < 17)
         {
-            work->flags[0] = 3;
-            work->flags[1] = 3;
-            work->flags[2] = 1;
-            work->flags[3] = 1;
-            work->flags[4] = 1;
-            work->flags[5] = 1;
-            work->flags[6] = 1;
-            work->flags[7] = 1;
-            work->flags[8] = 1;
-            work->flags[43] = 3;
+            work->z[0] = 3;
+            work->z[1] = 3;
+            work->z[2] = 1;
+            work->z[3] = 1;
+            work->z[4] = 1;
+            work->z[5] = 1;
+            work->z[6] = 1;
+            work->z[7] = 1;
+            work->z[8] = 1;
+            work->z[43] = 3;
             brf_800C6E88(work, 1);
             brf_800C731C(work, 2, 8);
             brf_800C7488(work, 2, 8);
@@ -2752,7 +2733,7 @@ void brf_800C829C(Work *work)
     case 28:
         work->time = 0;
         work->state = 25;
-        GM_SetSound(0x01000001, 0);
+        GM_SetSound(SNG_PLAY_01, 0);
         brf_800C6634(work);
         break;
     case 30:
@@ -2878,31 +2859,28 @@ void brf_800C95B4(Work *work)
     POLY_FT4 *dst;
     int       i;
 
-    src = work->polys;
+    src = work->pol;
     dst = work->prim->packs[GV_Clock];
     for (i = 0; i < 44; i++)
     {
         *dst = *src;
-        SSTOREL(work->flags[i] << 8, dst);
+        SSTOREL(work->z[i] << 8, dst);
         src++;
         dst++;
     }
 
-    src = work->polys2;
-    dst = work->prim2->packs[GV_Clock];
+    src = work->pol_cur;
+    dst = work->prim_cur->packs[GV_Clock];
     for (i = 0; i < 9; i++)
     {
         *dst = *src;
-        SSTOREL(work->flags2[i] << 8, dst);
+        SSTOREL(work->z_cur[i] << 8, dst);
         src++;
         dst++;
     }
 }
 
-void brf_800C829C(Work *work);
-void brf_800C95B4(Work *work);
-
-void brf_800C96DC(Work *work) // Act
+static void Act(Work *work)
 {
     if (GV_PauseLevel != GV_PAUSE_READERROR)
     {
@@ -2912,10 +2890,10 @@ void brf_800C96DC(Work *work) // Act
     }
 }
 
-void brf_800C972C(Work *work) // Die
+static void Die(Work *work)
 {
     GM_FreePrim(work->prim);
-    GM_FreePrim(work->prim2);
+    GM_FreePrim(work->prim_cur);
     GV_InitResidentMemory();
     GV_InitCacheSystem();
     DG_ClearResidentTexture();
@@ -2923,56 +2901,18 @@ void brf_800C972C(Work *work) // Die
     GM_LoadRequest = 1;
 }
 
-/* texture names used by brf_800C99C0 */
-const char brf_dword_800E127C[12] = "br_back_l";
-const char brf_dword_800E1288[12] = "br_back_ru";
-const char brf_dword_800E1294[8] = "br_brf";
-const char brf_dword_800E129C[8] = "br_f00";
-const char brf_dword_800E12A4[8] = "br_f01";
-const char brf_dword_800E12AC[8] = "br_f02";
-const char brf_dword_800E12B4[8] = "br_f03";
-const char brf_dword_800E12BC[8] = "br_exit";
-const char brf_dword_800E12C4[8] = "br_s00";
-const char brf_dword_800E12CC[8] = "br_s01";
-const char brf_dword_800E12D4[8] = "br_s02";
-const char brf_dword_800E12DC[8] = "br_s03";
-const char brf_dword_800E12E4[8] = "br_s04";
-const char brf_dword_800E12EC[8] = "br_s05";
-const char brf_dword_800E12F4[8] = "br_s06";
-const char brf_dword_800E12FC[8] = "br_s07";
-const char brf_dword_800E1304[8] = "br_s08";
-const char brf_dword_800E130C[8] = "br_s09";
-const char brf_dword_800E1314[8] = "br_s10";
-const char brf_dword_800E131C[8] = "br_s11";
-const char brf_dword_800E1324[8] = "br_s12";
-const char brf_dword_800E132C[8] = "br_s13";
-const char brf_dword_800E1334[8] = "br_s14";
-const char brf_dword_800E133C[8] = "br_s15";
-const char brf_dword_800E1344[12] = "br_line1";
-const char brf_dword_800E1350[12] = "br_line2";
-const char brf_dword_800E135C[12] = "br_back_rd";
-const char brf_dword_800E1368[8] = "cur_lu";
-const char brf_dword_800E1370[8] = "cur_ru";
-const char brf_dword_800E1378[8] = "cur_ld";
-const char brf_dword_800E1380[8] = "cur_rd";
-const char brf_dword_800E1388[8] = "cur_u";
-const char brf_dword_800E1390[8] = "cur_d";
-const char brf_dword_800E1398[8] = "cur_l";
-const char brf_dword_800E13A0[8] = "cur_r";
-const char brf_dword_800E13A8[8] = "cur_c";
-
-void brf_800C97CC(Work *work, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe)
+static void Init_Res_NT(Work *work, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe)
 {
     setPolyFT4(poly);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setXY4(poly, xl, yt, xr, yt, xl, yb, xr, yb);
     SetSemiTrans(poly, abe);
 }
-void brf_800C983C(Work *work, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe, int orient)
+static void Init_Res(Work *work, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr, int yb, int abe, int orient)
 {
     DG_TEX *tex;
 
-    brf_800C97CC(work, poly, xl, yt, xr, yb, abe);
+    Init_Res_NT(work, poly, xl, yt, xr, yb, abe);
     tex = DG_GetTexture(tex_id);
 
     if (orient == 0)
@@ -3032,7 +2972,7 @@ void brf_800C983C(Work *work, int tex_id, POLY_FT4 *poly, int xl, int yt, int xr
     poly->clut = tex->clut;
 }
 
-int brf_800C99C0(Work *work, int where)
+static int GetResources(Work *work, int where)
 {
     int i;
     POLY_FT4 *poly;
@@ -3080,263 +3020,263 @@ int brf_800C99C0(Work *work, int where)
         work->field_FC8 = -1;
     }
     work->prim = GM_MakePrim(0x812, 44, 0, 0);
-    work->prim2 = GM_MakePrim(0x812, 9, 0, 0);
-    poly = work->polys;
+    work->prim_cur = GM_MakePrim(0x812, 9, 0, 0);
+    poly = work->pol;
     i = 0;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E127C), poly, 0, 0, 0, 0, 0, 0);
+    Init_Res(work, GV_StrCode("br_back_l"), poly, 0, 0, 0, 0, 0, 0);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1288), poly, 0, 0, 0, 0, 0, 0);
+    Init_Res(work, GV_StrCode("br_back_ru"), poly, 0, 0, 0, 0, 0, 0);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1294), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_brf"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 70, 80, 75);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1294), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_brf"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 70, 80, 75);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E129C), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_f00"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 70, 80, 75);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12A4), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_f01"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12AC), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_f02"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12B4), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_f03"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12BC), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_exit"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12C4), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s00"), poly, 0, 0, 0, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12CC), poly, 46, 0, 130, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s01"), poly, 46, 0, 130, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12D4), poly, 26, -47, 86, -34, 1, 0);
+    Init_Res(work, GV_StrCode("br_s02"), poly, 26, -47, 86, -34, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12DC), poly, 46, 0, 118, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s03"), poly, 46, 0, 118, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12E4), poly, 26, -27, 114, -14, 1, 0);
+    Init_Res(work, GV_StrCode("br_s04"), poly, 26, -27, 114, -14, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12EC), poly, 46, 0, 82, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s05"), poly, 46, 0, 82, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12F4), poly, 26, -7, 86, 6, 1, 0);
+    Init_Res(work, GV_StrCode("br_s06"), poly, 26, -7, 86, 6, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E12FC), poly, 26, -67, 54, -54, 1, 0);
+    Init_Res(work, GV_StrCode("br_s07"), poly, 26, -67, 54, -54, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1304), poly, 26, -47, 62, -34, 1, 0);
+    Init_Res(work, GV_StrCode("br_s08"), poly, 26, -47, 62, -34, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E130C), poly, 26, -7, 122, 6, 1, 0);
+    Init_Res(work, GV_StrCode("br_s09"), poly, 26, -7, 122, 6, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1314), poly, 46, 0, 110, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s10"), poly, 46, 0, 110, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E131C), poly, 26, -27, 122, -14, 1, 0);
+    Init_Res(work, GV_StrCode("br_s11"), poly, 26, -27, 122, -14, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1324), poly, 26, 13, 114, 26, 1, 0);
+    Init_Res(work, GV_StrCode("br_s12"), poly, 26, 13, 114, 26, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E132C), poly, 46, 0, 134, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s13"), poly, 46, 0, 134, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1334), poly, 26, 33, 130, 46, 1, 0);
+    Init_Res(work, GV_StrCode("br_s14"), poly, 26, 33, 130, 46, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E133C), poly, 46, 0, 146, 0, 1, 0);
+    Init_Res(work, GV_StrCode("br_s15"), poly, 46, 0, 146, 0, 1, 0);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 0, 0, 0, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 0, 0, 0, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 30, 0, 44, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 30, 0, 44, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 29, 0, 33, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 29, 0, 33, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 0, 0, 0, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 0, 0, 0, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1344), poly, 0, 0, 0, 0, 1, 2);
+    Init_Res(work, GV_StrCode("br_line1"), poly, 0, 0, 0, 0, 1, 2);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1350), poly, 0, 0, 0, 0, 1, 1);
+    Init_Res(work, GV_StrCode("br_line2"), poly, 0, 0, 0, 0, 1, 1);
     setRGB0(poly, 120, 190, 155);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E135C), poly, 0, 0, 0, 0, 0, 0);
+    Init_Res(work, GV_StrCode("br_back_rd"), poly, 0, 0, 0, 0, 0, 0);
     poly++;
-    work->flags[i] = 0;
+    work->z[i] = 0;
     i++;
-    poly = work->polys2;
+    poly = work->pol_cur;
     i = 0;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1368), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("cur_lu"), poly, 0, 0, 0, 0, 1, 0);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1370), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("cur_ru"), poly, 0, 0, 0, 0, 1, 0);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1378), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("cur_ld"), poly, 0, 0, 0, 0, 1, 0);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1380), poly, 0, 0, 0, 0, 1, 0);
+    Init_Res(work, GV_StrCode("cur_rd"), poly, 0, 0, 0, 0, 1, 0);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1388), poly, 0, 0, 0, 0, 1, 2);
+    Init_Res(work, GV_StrCode("cur_u"), poly, 0, 0, 0, 0, 1, 2);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1390), poly, 0, 0, 0, 0, 1, 2);
+    Init_Res(work, GV_StrCode("cur_d"), poly, 0, 0, 0, 0, 1, 2);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E1398), poly, 0, 0, 0, 0, 1, 1);
+    Init_Res(work, GV_StrCode("cur_l"), poly, 0, 0, 0, 0, 1, 1);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E13A0), poly, 0, 0, 0, 0, 1, 1);
+    Init_Res(work, GV_StrCode("cur_r"), poly, 0, 0, 0, 0, 1, 1);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
-    brf_800C983C(work, GV_StrCode(brf_dword_800E13A8), poly, 0, 0, 0, 0, 1, 3);
+    Init_Res(work, GV_StrCode("cur_c"), poly, 0, 0, 0, 0, 1, 3);
     poly++;
-    work->flags2[i] = 0;
+    work->z_cur[i] = 0;
     i++;
     work->field_64 = i;
     work->field_68 = 11;
@@ -3356,10 +3296,9 @@ int brf_800C99C0(Work *work, int where)
     work->field_FE4 = 0;
     brf_800C6620(work);
     brf_800C5F74(work);
-    GM_SetSound(0xFF000007, 0);
+    GM_SetSound(SE_REVERB_ON, 0);
     return 0;
 }
-int brf_800C99C0(Work *work, int where); // GetResources
 
 void *NewBriefingSelect(int name, int where)
 {
@@ -3370,8 +3309,8 @@ void *NewBriefingSelect(int name, int where)
     work = GV_NewActor(GV_ACTOR_MANAGER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(work, brf_800C96DC, brf_800C972C, "b_select.c");
-        if (brf_800C99C0(work, where) < 0)
+        GV_SetNamedActor(work, Act, Die, "b_select.c");
+        if (GetResources(work, where) < 0)
         {
             GV_DestroyActor(work);
             return NULL;
