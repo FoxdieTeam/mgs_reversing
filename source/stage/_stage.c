@@ -205,7 +205,7 @@ CHARA _StageCharacterEntries[] = {
     { 0xc755, NULL },   //  CHARA_MERYL3,
     { 0x5078, NULL },   //  CHARA_MERYL7,
     { 0xe271, NULL },   //  CHARA_MERYL72,
-    { 0x4754, NULL },   //  CHARA_MGREX,
+    { 0x4754, NULL },   //  CHARA_MGREX,        /* chara メタルギアREX */
     { 0x954b, NULL },   //  CHARA_MG_DEMO1,
     { 0x1787, NULL },   //  CHARA_MI24HIND,
     { 0xc218, NULL },   //  CHARA_MIRROR,
