@@ -1249,7 +1249,7 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         size.vx = 0x7d0;
         size.vy = 0x7d0;
         size.vz = 0x7d0;
-        memset(&target, 0, sizeof(target));
+        memset(&target, 0x00, sizeof(TARGET));
         GM_SetTarget(&target, 4, ENEMY_SIDE, &size);
         GM_SetPowerTarget(&target, POWER_CONST, ATK_BLAST, s05a_dword_800C362C->field_DA0, 0, &DG_ZeroVector);
         GM_MoveTarget(&target, &GM_PlayerPosition);

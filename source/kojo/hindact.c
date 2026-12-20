@@ -736,8 +736,8 @@ void HindAct(LPHINDACT lpAct)
             lpAct->last_item = IT_None;
         }
 
-        memset(&eye, 0, sizeof(eye));
-        memset(&center, 0, sizeof(center));
+        memset(&eye, 0x00, sizeof(eye));
+        memset(&center, 0x00, sizeof(center));
 
         eye.vx = lpAct->field_5D8 * 4000;
         eye.vy = -1000;

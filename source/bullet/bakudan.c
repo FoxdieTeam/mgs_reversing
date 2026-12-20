@@ -26,7 +26,7 @@ extern BLAST_DATA blast_data_8009F4B8[ 8 ];
 
 int bakudan_count_8009F42C = 0;
 int time_last_press_8009F430 = 0;
-int dword_8009F434 = 0; // unused variable
+int dword_8009F434 = 0;
 
 // default orientation for C4 object when placed on a moving target
 // (probably to keep it upright because the 3d model is not oriented correctly)

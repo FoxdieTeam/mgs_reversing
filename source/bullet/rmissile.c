@@ -88,10 +88,10 @@ typedef struct _Work
 int dword_8009F46C = 0; // FIXME: this is referenced as an array in several places
 int dword_8009F470 = 0;
 int dword_8009F474 = 0;
-SVECTOR svector_8009F478 = {0, 0, 0, 0};
+SVECTOR svector_8009F478 = {0, 0, 0};
 int dword_8009F480 = 0;
 short Nik_Blast = 0;
-SVECTOR svector_8009F488 = {100, 100, 100, 0};
+SVECTOR svector_8009F488 = {100, 100, 100};
 
 /*---------------------------------------------------------------------------*/
 
