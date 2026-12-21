@@ -519,13 +519,13 @@ Individual overlay progress:
             <td><b>s17a</b></td>
             <td>140 KB</td>
             <td>Supply Route (vs. REX)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s17ar</b></td>
             <td>140 KB</td>
             <td>Supply Route (vs. REX) (RED)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s18a</b></td>

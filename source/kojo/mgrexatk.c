@@ -1062,19 +1062,19 @@ int s17a_800DECE4(LPMGREXACT lpAct)
         {
             lpAct->control.rot.vy += lpAct->waistRots[0].vy;
             lpAct->control.turn.vy += lpAct->waistRots[0].vy;
-            if ((short)lpAct->control.rot.vy < -0x800)
+            if (lpAct->control.rot.vy < -0x800)
             {
                 lpAct->control.rot.vy += 0x1000;
             }
-            if ((short)lpAct->control.rot.vy >= 0x801)
+            if (lpAct->control.rot.vy >= 0x801)
             {
                 lpAct->control.rot.vy -= 0x1000;
             }
-            if ((short)lpAct->control.turn.vy < -0x800)
+            if (lpAct->control.turn.vy < -0x800)
             {
                 lpAct->control.turn.vy += 0x1000;
             }
-            if ((short)lpAct->control.turn.vy >= 0x801)
+            if (lpAct->control.turn.vy >= 0x801)
             {
                 lpAct->control.turn.vy -= 0x1000;
             }

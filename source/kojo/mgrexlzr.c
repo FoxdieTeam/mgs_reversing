@@ -16,6 +16,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "strcode.h"
 
 #include "common.h"
 
@@ -143,7 +144,7 @@ void *NewMGRexLaser( MATRIX *lpWorld )
     texids = (short *)lpAct->texids;
     for ( i = 56; i > 0; i-- )
     {
-        *texids++ = 0xBFE8; /* rex_chinko_01 */
+        *texids++ = PCX_REX_CHINKO_01;
     }
 
     uvs = lpAct->uvs;

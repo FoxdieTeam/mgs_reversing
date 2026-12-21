@@ -133,7 +133,7 @@
 #define CHARA_MERYL3            { 0xc755, NewMeryl3 }               // animal/meryl3/meryl3.c
 #define CHARA_MERYL7            { 0x5078, NewMeryl7 }               // enemy/meryl7.c
 #define CHARA_MERYL72           { 0xe271, NewMeryl72 }              // animal/meryl72/meryl72.c
-#define CHARA_MGREX             { 0x4754, NewMGRex }                // kojo/mgrex.c
+#define CHARA_MGREX             { 0x4754, NewMGRex }                // GV_StrCode("メタルギアREX") kojo/mgrex.c
 #define CHARA_MG_DEMO1          { 0x954b, NewMGDemo1 }              // takabe/mg_demo1.c
 #define CHARA_MI24HIND          { 0x1787, NewHindBoss }             // kojo/hind.c
 #define CHARA_MINENE            { 0xb30a, ? }                       // enemy/minene.c

@@ -1,24 +1,16 @@
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libgcl/libgcl.h"
-#include "game/game.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
+
+#include "chara/snake/sna_init.h"
 #include "takabe/thing.h"
 
-extern void GM_CheckShukanReverse(unsigned short *pInput);
-extern void GM_CheckShukanReverseAnalog(unsigned char *pInput);
+/*---------------------------------------------------------------------------*/
 
-extern int            tenage_ctrls_count_800BDD70;
-extern CONTROL       *tenage_ctrls_800BDD30[16];
-
-extern void           Voicesys_800CE2D0(void);
-extern void           Voicesys_800CE310(void);
-unsigned char  s17a_800C3598[4] = { 0x88, 0x89, 0x8A, 0x00 };
-unsigned char  s17a_800C359C[4] = { 0x84, 0x85, 0x87, 0x00 };
-
-static SVECTOR s17a_800C35A0 = { 500, 500, 500, 0 };
-
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT         actor;
     int            map;
     int            name;
@@ -44,6 +36,21 @@ typedef struct _Work
     TARGET        *target;
     int            proc;
 } Work;
+
+/*---------------------------------------------------------------------------*/
+
+extern void Voicesys_800CE2D0( void );
+extern void Voicesys_800CE310( void );
+
+extern int tenage_ctrls_count_800BDD70;
+extern CONTROL *tenage_ctrls_800BDD30[16];
+
+static u_char s17a_800C3598[4] = {136, 137, 138, 0};
+static u_char s17a_800C359C[4] = {132, 133, 135, 0};
+
+static SVECTOR TargetSize = {500, 500, 500};
+
+/*---------------------------------------------------------------------------*/
 
 static void ReadPad(Work *work)
 {
@@ -258,7 +265,7 @@ static void Act(Work *work)
             GV_PadData[0].press = 0;
             GV_PadData[0].release = 0;
             Voicesys_800CE310();
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor(work);
             return;
         }
     }
@@ -322,7 +329,7 @@ static int GetResources(Work *work, int name, int where)
 
     target = GM_AllocTarget();
     work->target = target;
-    GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &s17a_800C35A0);
+    GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &TargetSize);
     GM_MoveTarget(target, &control->mov);
 
     if (tenage_ctrls_count_800BDD70 != 0)
@@ -344,6 +351,8 @@ static int GetResources(Work *work, int name, int where)
     return 0;
 }
 
+/*---------------------------------------------------------------------------*/
+
 void *NewMGDemo1(int name, int where, int argc, char **argv)
 {
     Work *work;
@@ -351,10 +360,10 @@ void *NewMGDemo1(int name, int where, int argc, char **argv)
     work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, Act, Die, "mg_demo1.c");
+        GV_SetNamedActor(work, Act, Die, "mg_demo1.c");
         if (GetResources(work, name, where) < 0)
         {
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor(work);
             return NULL;
         }
         work->map = where;
