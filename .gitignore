@@ -18,7 +18,7 @@
 obj/
 obj_vr/
 obj_dev/
-obj_pal/
+obj_spanish/
 
 # Build
 build/dump.asm

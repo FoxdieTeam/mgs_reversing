@@ -34,8 +34,8 @@ def parse_arguments():
     # Optional
     parser.add_argument('--psyq_path', type=str, default=os.environ.get("PSYQ_SDK") or "../../psyq_sdk",
                         help='Path to the root of the cloned PSYQ repo')
-    parser.add_argument('--variant', type=str, default='main_exe', choices=['main_exe', 'vr_exe', 'pal_exe', 'dev_exe'],
-                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), pal_exe for MGS PAL Spanish Disc 1/2 (SLES-01734 MGS1.EXE/MGS2.EXE; main exe only, overlays not built yet), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
+    parser.add_argument('--variant', type=str, default='main_exe', choices=['main_exe', 'vr_exe', 'spanish', 'dev_exe'],
+                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), spanish for MGS PAL Spanish Disc 1/2 (SLES-01734 MGS1.EXE/MGS2.EXE; main exe only, overlays not built yet), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
 
     args = parser.parse_args()
 
@@ -44,13 +44,13 @@ def parse_arguments():
     args.obj_directory = 'obj'
     if args.variant == 'vr_exe':
         args.obj_directory = 'obj_vr'
-    elif args.variant == 'pal_exe':
-        args.obj_directory = 'obj_pal'
+    elif args.variant == 'spanish':
+        args.obj_directory = 'obj_spanish'
     elif args.variant == 'dev_exe':
         args.obj_directory = 'obj_dev'
 
     args.defines = ['PSX']
-    if args.variant == 'pal_exe':
+    if args.variant == 'spanish':
         args.defines += ['PAL', 'SPANISH']
     else:
         args.defines += ['NTSC']
@@ -303,7 +303,7 @@ ninja.rule("psyq_aspsx_assemble_2_56", "$psyq_aspsx_2_56_exe -q $in -o $out", "A
 ninja.newline()
 
 # VR-DISC links with Runtime Library Release 4.5
-psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.3/lib' if args.variant == 'pal_exe' else f'{args.psyq_path}/psyq_4.4/lib'
+psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.3/lib' if args.variant == 'spanish' else f'{args.psyq_path}/psyq_4.4/lib'
 
 ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in {psyq_lib} $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
 ninja.newline()
@@ -535,14 +535,14 @@ def gen_build_target(targetName):
 
         pal_bss_fix = False
         # The PAL main executable was built with the older 4.3 compiler throughout
-        if args.variant == 'pal_exe' and "mts/" in cFile:
+        if args.variant == 'spanish' and "mts/" in cFile:
             # The PAL (Nov 12 1998) mts library was rebuilt with the 4.4 compiler
             compiler = "psyq_cc_44_o3"
             aspsx = "psyq_aspsx_assemble_44"
         elif "mts/" in cFile or "sound/" in cFile:
             compiler = "psyq_cc_43"
             aspsx = "psyq_aspsx_assemble_2_56"
-        elif args.variant == 'pal_exe' and is_pal_cc43_file(cFile):
+        elif args.variant == 'spanish' and is_pal_cc43_file(cFile):
             # cc 4.3 with the assembler PsyQ 4.3 ships (2.77, the same binary as 4.4's)
             compiler = "psyq_cc_43"
             aspsx = "psyq_aspsx_assemble_44"
@@ -784,7 +784,7 @@ def gen_build_target(targetName):
             #"vrtitle",
         ]
 
-    if args.variant in ('dev_exe', 'pal_exe'):
+    if args.variant in ('dev_exe', 'spanish'):
         OVERLAYS = []
 
     for overlay in OVERLAYS:
@@ -855,11 +855,11 @@ took = time.time() - time_before
 print(f'build took {took:.2f} seconds')
 
 if exit_code == 0 and args.variant != 'dev_exe':
-    compare_variant = {'vr_exe': 'vr', 'pal_exe': 'pal'}.get(args.variant, 'main')
+    compare_variant = {'vr_exe': 'vr', 'spanish': 'spanish'}.get(args.variant, 'main')
     ret = subprocess.run([sys.executable, 'compare.py', '--variant', compare_variant])
     exit_code = ret.returncode
 
-if exit_code == 0 and args.variant not in ('dev_exe', 'pal_exe'):
+if exit_code == 0 and args.variant not in ('dev_exe', 'spanish'):
     ret = subprocess.run([sys.executable, 'post_build_checkup.py'])
     exit_code = ret.returncode
 

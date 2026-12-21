@@ -19,7 +19,7 @@ References
 ----------
 A binary is only diffed against a file whose hash equals the target hash, so
 a stale reference can never produce a misleading diff.  Candidates, in order:
-  1. --reference DIR: DIR/_mgsi.exe, DIR/<overlay>.bin (VR: DIR/vr/..., PAL: DIR/pal/...)
+  1. --reference DIR: DIR/_mgsi.exe, DIR/<overlay>.bin (VR: DIR/vr/..., Spanish PAL: DIR/spanish/...)
   2. the copy cached in this directory by the last successful check:
      _mgsi.matching.exe / <overlay>.matching.bin  (VR: *.vr.matching.*)
 
@@ -44,7 +44,7 @@ from uninitializer import extract
 
 TARGET_HASH = '4b8252b65953a02021486406cfcdca1c7670d1d1a8f3cf6e750ef6e360dc3a2f'
 TARGET_VR_HASH = 'c370f8e41ec8fb78238bfe2ddbfc25a6d37ec8f0972c86ebfde075ecd4ee8dca'
-TARGET_PAL_HASH = '28b530bd53de7e2b69af5f1bfef6098374530c322bf41c59b4d272d130927c6c'
+TARGET_SPANISH_HASH = '28b530bd53de7e2b69af5f1bfef6098374530c322bf41c59b4d272d130927c6c'
 TARGET_OVERLAYS_HASH = {
     'abst': 'aed6a6145201850156d251618561487456e1b02d7ce26a40cf1e492b6fa30ec0',
     'brf': '95f948d72f4b2dd523c3f60b3e036db2971c5f00b3f69d7dc9b4744c48996286',
@@ -270,7 +270,7 @@ class Variant:
 VARIANTS = {
     'main': Variant('main', '../obj', TARGET_HASH, TARGET_OVERLAYS_HASH, '', 'stage'),
     'vr': Variant('vr', '../obj_vr', TARGET_VR_HASH, TARGET_VR_OVERLAYS_HASH, '.vr', 'stage'),
-    'pal': Variant('pal', '../obj_pal', TARGET_PAL_HASH, {}, '.pal', 'stage'),
+    'spanish': Variant('spanish', '../obj_spanish', TARGET_SPANISH_HASH, {}, '.spanish', 'stage'),
 }
 
 
@@ -935,7 +935,7 @@ def collect(variant, only):
 
 def parse_args(argv):
     p = argparse.ArgumentParser(description='Check the build output (exe, overlays; main and VR) against the original.')
-    p.add_argument('--variant', choices=['main', 'vr', 'pal', 'all'], default='all',
+    p.add_argument('--variant', choices=['main', 'vr', 'spanish', 'all'], default='all',
                    help='which build to check (default: all that were built)')
     p.add_argument('--only', nargs='+', metavar='NAME', default=[],
                    help="only check these binaries: 'exe' and/or overlay names")
