@@ -2,7 +2,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-void GetEulerAnglesNegated( MATRIX *in, SVECTOR *out )
+void Takabe_MatrixToRotateXYZNegated( MATRIX *in, SVECTOR *out )
 {
     short x, z;
 
@@ -22,7 +22,7 @@ void GetEulerAnglesNegated( MATRIX *in, SVECTOR *out )
     out->vz = 0;
 }
 
-void GetEulerAngles( MATRIX *in, SVECTOR *out )
+void Takabe_MatrixToRotateXYZ( MATRIX *in, SVECTOR *out )
 {
     short x, z;
 
@@ -42,7 +42,7 @@ void GetEulerAngles( MATRIX *in, SVECTOR *out )
     out->vz = 0;
 }
 
-int ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
+int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
 {
     VECTOR vec, diff;
     int clamped, coord, clamp, mul;
@@ -144,7 +144,7 @@ int ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
     return len;
 }
 
-void ApplyInverseMatrix( MATRIX *mat, SVECTOR *in, VECTOR *out )
+void Takabe_TransRelativityVector( MATRIX *mat, SVECTOR *in, VECTOR *out )
 {
     MATRIX tr;
     VECTOR vec;

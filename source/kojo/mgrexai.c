@@ -20,6 +20,8 @@
 #include "common.h"
 #include "mgrex.h"
 
+#include "takabe/util.h"
+
 /******************************************************************************
  * definitions and typedefs and structures
  */
@@ -59,8 +61,6 @@ static SVECTOR s17a_800C56E4[] = {
 /******************************************************************************
  * functions
  */
-
-extern void ApplyInverseMatrix(MATRIX *, SVECTOR *, VECTOR *);
 
 static void SetSearchDirection( LPMGREXACT lpAct );
 static void s17a_800E4A58( LPMGREXACT lpAct, SVECTOR *pos );
@@ -166,7 +166,7 @@ void s17a_800E3C7C( LPMGREXACT lpAct )
         int pitch0;
         int dist0;
 
-        ApplyInverseMatrix( &mat, &GM_PlayerControl->mov, &vec );
+        Takabe_TransRelativityVector( &mat, &GM_PlayerControl->mov, &vec );
 
         vec.vx >>= 2;
         vec.vy >>= 2;
@@ -529,7 +529,7 @@ static void SetSearchDirection( LPMGREXACT lpAct )
     ymat.t[ 1 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 1 ];
     ymat.t[ 2 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 2 ];
 
-    ApplyInverseMatrix( &ymat, &lpAct->field_1A2C, &vec );
+    Takabe_TransRelativityVector( &ymat, &lpAct->field_1A2C, &vec );
 
     Square0( &vec, &sq );
 

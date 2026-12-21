@@ -8,6 +8,7 @@
 
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
+#include "takabe/util.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -48,9 +49,6 @@ typedef struct _Work
 } Work;
 
 /*---------------------------------------------------------------------------*/
-
-/* util.c */
-extern int ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len );
 
 /* mgrex.c */
 extern int s17a_800E5E30;
@@ -253,7 +251,7 @@ static void Act( Work *work )
         vec.vy = ( vec.vy << 1 ) + pos.vy;
         vec.vz = ( vec.vz << 1 ) + pos.vz;
 
-        len = ClampVector( &pos, &vec, &hit, 0x7530 );
+        len = Takabe_ClampVector( &pos, &vec, &hit, 0x7530 );
 
         n = len / 20000 + 1;
 

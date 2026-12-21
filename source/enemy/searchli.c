@@ -4,12 +4,12 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-
-#include "anime/animconv/anime.h"
 #include "strcode.h"
 
+#include "anime/animconv/anime.h"
 #include "enemy/enemy.h"
 #include "takabe/lit_mdl.h"     // for s01a_lit_mdl_800E2C88
+#include "takabe/util.h"
 
 // Strange
 typedef struct _SearchlightSub
@@ -19,10 +19,10 @@ typedef struct _SearchlightSub
     SVECTOR  f10C;
     SVECTOR  f114;
     SVECTOR  f11C;
-    SVECTOR  pad2[36]; // 124
+    SVECTOR  vertices[36];
     SVECTOR  f244;
-    char     pad3[0x8]; // 24C
-    DG_PRIM *prim;      // 254
+    char     pad3[0x8];
+    DG_PRIM *prim;
     DG_TEX  *tex;
 } SearchlightSub;
 
@@ -64,28 +64,46 @@ typedef struct _Work
     MATRIX         lit_mtx;
 } Work;
 
-extern int     COM_VibTime;
-
-extern ENEMY_COMMAND     EnemyCommand;
+extern int COM_VibTime;
+extern ENEMY_COMMAND EnemyCommand;
 extern TOPCOMMAND_STRUCT TOPCOMMAND;
-
-const SVECTOR s01a_svec_800E4660 = {0, 0, 65024};
-
-const char aSearchliUDRotXLRRotY[] = "UD:ROT.X  LR:ROT.Y\n";
-const char aSearchliUDPosXLRPosZ[] = "UD:POS.X  LR:POS.Z\n";
-const char aSearchliUDPosYLRAngle[] = "UD:POS.Y  LR:ANGLE\n";
-const char aSearchliRot7D7D7D[] = "ROT:%7d %7d %7d\n";
-const char aSearchliPos7D7D7D[] = "POS:%7d %7d %7d\n";
-const char aSearchliAngle4D[] = "ANGLE:%4d \n";
-
-const SVECTOR SearchliCenter_800E46D8 = {0, 0, 3000, 0};
 
 void COM_CallBikkuriSe(SVECTOR *, int);
 void s01a_object_800D9424(CONTROL *, int);
-void ApplyInverseMatrix(MATRIX *, SVECTOR *, VECTOR *);
 void s01a_lit_mdl_800E2D3C(GV_ACT *, int angle);
 
-void s01a_searchli_800D7320(DG_PRIM *prim, DG_TEX *tex, int r, int g, int b)
+// clang-format off
+// $13 replaced with $14 in gte_ld_intpol_sv0_xz
+#define gte_ld_intpol_sv0_xz( r0 ) __asm__ volatile (           \
+        "lh     $12, 0( %0 );"                                  \
+        "lh     $14, 4( %0 );"                                  \
+        "ctc2   $12, $21;"                                      \
+        "ctc2   $14, $23"                                       \
+        :                                                       \
+        : "r"( r0 )                                             \
+        : "$12", "$14" )
+
+#define gte_ld_intpol_sv1_xz( r0 ) __asm__ volatile (           \
+        "lhu    $12, 0( %0 );"                                  \
+        "lhu    $13, 4( %0 );"                                  \
+        "mtc2   $12, $9;"                                       \
+        "mtc2   $13, $11"                                       \
+        :                                                       \
+        : "r"( r0 )                                             \
+        : "$12", "$13" )
+
+#define gte_stsv_xz( r0 ) __asm__ volatile (                    \
+        "mfc2 $12, $9;"                                         \
+        "mfc2 $14, $11;"                                        \
+        "sh   $12, 0( %0 );"                                    \
+        "sh   $0,  2( %0 );"                                    \
+        "sh   $14, 4( %0 )"                                     \
+        :                                                       \
+        : "r"( r0 )                                             \
+        : "$12", "$13", "$14", "memory" )
+// clang-format on
+
+static void s01a_searchli_800D7320(DG_PRIM *prim, DG_TEX *tex, int r, int g, int b)
 {
     POLY_FT4 *poly;
 
@@ -96,7 +114,7 @@ void s01a_searchli_800D7320(DG_PRIM *prim, DG_TEX *tex, int r, int g, int b)
     setRGB0(poly, r, g, b);
 }
 
-void s01a_searchli_800D734C(SVECTOR *from, SVECTOR *to, SVECTOR *out)
+static void s01a_searchli_800D734C(SVECTOR *from, SVECTOR *to, SVECTOR *out)
 {
     SVECTOR diff;
     int     dy;
@@ -114,7 +132,7 @@ void s01a_searchli_800D734C(SVECTOR *from, SVECTOR *to, SVECTOR *out)
     }
 }
 
-int s01a_searchli_800D73D8(Work *work)
+static int s01a_searchli_800D73D8(Work *work)
 {
     if (!(work->control.map->index & GM_PlayerMap) || (work->f2A4 == 0))
     {
@@ -144,7 +162,7 @@ int s01a_searchli_800D73D8(Work *work)
     return 1;
 }
 
-void s01a_searchli_800D7500(SVECTOR *in, SVECTOR *out, Work *work)
+static void s01a_searchli_800D7500(SVECTOR *in, SVECTOR *out, Work *work)
 {
     int diff;
 
@@ -168,7 +186,7 @@ void s01a_searchli_800D7500(SVECTOR *in, SVECTOR *out, Work *work)
     }
 }
 
-void s01a_searchli_800D75C0(Work *work)
+static void s01a_searchli_800D75C0(Work *work)
 {
     SVECTOR player;
 
@@ -179,7 +197,7 @@ void s01a_searchli_800D75C0(Work *work)
     s01a_searchli_800D7500(&work->f260, &work->control.turn, work);
 }
 
-int s01a_searchli_800D763C(Work *work)
+static int s01a_searchli_800D763C(Work *work)
 {
     SVECTOR  player;
     SVECTOR *pos;
@@ -209,7 +227,7 @@ int s01a_searchli_800D763C(Work *work)
     return 0;
 }
 
-int s01a_searchli_800D770C(Work *work)
+static int s01a_searchli_800D770C(Work *work)
 {
     SVECTOR *rot;
 
@@ -228,7 +246,7 @@ int s01a_searchli_800D770C(Work *work)
     return 0;
 }
 
-int s01a_searchli_800D77A4(Work *work)
+static int s01a_searchli_800D77A4(Work *work)
 {
     SVECTOR *rot;
 
@@ -247,7 +265,7 @@ int s01a_searchli_800D77A4(Work *work)
     return 0;
 }
 
-void Searchli_800D783C(Work *work)
+static void Searchli_800D783C(Work *work)
 {
   SVECTOR *rot;
   int rnd, vx, vy;
@@ -271,7 +289,7 @@ void Searchli_800D783C(Work *work)
   work->f2A0++;
 }
 
-int Searchli_800D7908(Work *work)
+static int Searchli_800D7908(Work *work)
 {
     SVECTOR *from;
     SVECTOR *to;
@@ -319,7 +337,7 @@ int Searchli_800D7908(Work *work)
     return 0;
 }
 
-void Searchli_800D7A4C(Work *work)
+static void Searchli_800D7A4C(Work *work)
 {
     switch (work->f29C)
     {
@@ -390,7 +408,7 @@ void Searchli_800D7A4C(Work *work)
     }
 }
 
-void Searchli_800D7BB8(Work *work)
+static void Searchli_800D7BB8(Work *work)
 {
     switch (work->f29C)
     {
@@ -420,7 +438,7 @@ void Searchli_800D7BB8(Work *work)
     }
 }
 
-void Searchli_800D7C58(Work *work)
+static void Searchli_800D7C58(Work *work)
 {
     switch (work->f29C)
     {
@@ -462,7 +480,7 @@ void Searchli_800D7C58(Work *work)
     }
 }
 
-void Searchli_800D7D40(Work *work)
+static void Searchli_800D7D40(Work *work)
 {
     switch (work->f294)
     {
@@ -480,38 +498,7 @@ void Searchli_800D7D40(Work *work)
     }
 }
 
-// clang-format off
-// $13 replaced with $14 in gte_ld_intpol_sv0_xz
-#define gte_ld_intpol_sv0_xz( r0 ) __asm__ volatile (           \
-        "lh     $12, 0( %0 );"                                  \
-        "lh     $14, 4( %0 );"                                  \
-        "ctc2   $12, $21;"                                      \
-        "ctc2   $14, $23"                                       \
-        :                                                       \
-        : "r"( r0 )                                             \
-        : "$12", "$14" )
-
-#define gte_ld_intpol_sv1_xz( r0 ) __asm__ volatile (           \
-        "lhu    $12, 0( %0 );"                                  \
-        "lhu    $13, 4( %0 );"                                  \
-        "mtc2   $12, $9;"                                       \
-        "mtc2   $13, $11"                                       \
-        :                                                       \
-        : "r"( r0 )                                             \
-        : "$12", "$13" )
-
-#define gte_stsv_xz( r0 ) __asm__ volatile (                    \
-        "mfc2 $12, $9;"                                         \
-        "mfc2 $14, $11;"                                        \
-        "sh   $12, 0( %0 );"                                    \
-        "sh   $0,  2( %0 );"                                    \
-        "sh   $14, 4( %0 )"                                     \
-        :                                                       \
-        : "r"( r0 )                                             \
-        : "$12", "$13", "$14", "memory" )
-// clang-format on
-
-void Searchli_800D7DBC(SVECTOR *in, SVECTOR *out, int count)
+static void Searchli_800D7DBC(SVECTOR *in, SVECTOR *out, int count)
 {
     SVECTOR *scratch;
     SVECTOR *var_a0;
@@ -603,14 +590,14 @@ void Searchli_800D7DBC(SVECTOR *in, SVECTOR *out, int count)
     }
 }
 
-void Searchli_800D80AC(SVECTOR *vec, int x, int y, int z)
+static void Searchli_800D80AC(SVECTOR *vec, int x, int y, int z)
 {
     vec->vx = x;
     vec->vy = y;
     vec->vz = z;
 }
 
-void Searchli_800D80BC(Work *work)
+static void Searchli_800D80BC(Work *work)
 {
     SVECTOR sp18;
     VECTOR  sp20;
@@ -700,7 +687,7 @@ void Searchli_800D80BC(Work *work)
     sp18 = GM_PlayerPosition;
     sp18.vy = GM_PlayerBody->objs->objs[6].world.t[1];
 
-    ApplyInverseMatrix(&work->lit_mtx, &sp18, &sp20);
+    Takabe_TransRelativityVector(&work->lit_mtx, &sp18, &sp20);
 
     sp20.vx >>= 2;
     sp20.vy >>= 2;
@@ -736,12 +723,12 @@ void Searchli_800D80BC(Work *work)
     temp_t0->vy = (temp_t0->vy + 1536) & 0xFFF;
     temp_fp->vy = work->height + 10;
 
-    Searchli_800D7DBC(temp_s0_8, sp50->pad2, 3);
+    Searchli_800D7DBC(temp_s0_8, sp50->vertices, 3);
 
     DG_SetPos2(temp_fp, temp_t0);
     DG_PutPrim(sp50->prim);
 
-    pos = s01a_svec_800E4660;
+    pos = (SVECTOR){0, 0, 65024};
 
     dx2 = GM_PlayerPosition.vx - work->control.mov.vx;
     dy2 = GM_PlayerPosition.vy - work->control.mov.vy;
@@ -756,7 +743,7 @@ void Searchli_800D80BC(Work *work)
     DG_SetTmpLight(&pos, 1024, 2000);
 }
 
-void SearchlightAct_800D86F0(Work *work)
+static void Act(Work *work)
 {
     SVECTOR  pos;
     VECTOR   sp18;
@@ -782,7 +769,7 @@ void SearchlightAct_800D86F0(Work *work)
         pos.vz = GM_PlayerPosition.vz;
         pos.vy = work->height;
 
-        ApplyInverseMatrix(&work->lit_mtx, &pos, &sp18);
+        Takabe_TransRelativityVector(&work->lit_mtx, &pos, &sp18);
 
         sp18.vx >>= 2;
         sp18.vy >>= 2;
@@ -827,7 +814,7 @@ void SearchlightAct_800D86F0(Work *work)
         switch (work->debug - 1)
         {
         case 0:
-            MENU_Printf(aSearchliUDRotXLRRotY);
+            MENU_Printf("UD:ROT.X  LR:ROT.Y\n");
 
             if (status & PAD_UP)
             {
@@ -851,7 +838,7 @@ void SearchlightAct_800D86F0(Work *work)
             break;
 
         case 1:
-            MENU_Printf(aSearchliUDPosXLRPosZ);
+            MENU_Printf("UD:POS.X  LR:POS.Z\n");
 
             if (status & PAD_UP)
             {
@@ -875,7 +862,7 @@ void SearchlightAct_800D86F0(Work *work)
             break;
 
         case 2:
-            MENU_Printf(aSearchliUDPosYLRAngle);
+            MENU_Printf("UD:POS.Y  LR:ANGLE\n");
 
             if (status & PAD_UP)
             {
@@ -899,15 +886,15 @@ void SearchlightAct_800D86F0(Work *work)
             break;
         }
 
-        MENU_Printf(aSearchliRot7D7D7D, work->control.turn.vx, work->control.turn.vy, work->control.turn.vz);
-        MENU_Printf(aSearchliPos7D7D7D, work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
-        MENU_Printf(aSearchliAngle4D, work->angle);
+        MENU_Printf("ROT:%7d %7d %7d\n", work->control.turn.vx, work->control.turn.vy, work->control.turn.vz);
+        MENU_Printf("POS:%7d %7d %7d\n", work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
+        MENU_Printf("ANGLE:%4d \n", work->angle);
 
         s01a_lit_mdl_800E2D3C(work->lit_mdl, work->angle);
 
         if (status & PAD_L2)
         {
-            center = SearchliCenter_800E46D8;
+            center = (SVECTOR){0, 0, 3000};
             DG_SetPos2(&work->control.mov, &work->control.turn);
             DG_PutVector(&center, &center, 1);
             DG_MakeCameraMatrix(DG_Chanl(0), &work->control.mov, &center, 320);
@@ -930,7 +917,7 @@ void SearchlightAct_800D86F0(Work *work)
     }
 }
 
-int Searchlight_800D8B84(Work *work, int name, int map)
+static int InitOption(Work *work, int name, int map)
 {
     int opt;
 
@@ -1007,7 +994,7 @@ int Searchlight_800D8B84(Work *work, int name, int map)
     return 0;
 }
 
-void Searchli_800D8DDC(POLY_FT4 *packs, DG_TEX *tex, int abr, int r, int g, int b, int size)
+static void InitPacks(POLY_FT4 *packs, DG_TEX *tex, int abr, int r, int g, int b, int size)
 {
     int xs, ys;
     int x, y;
@@ -1052,7 +1039,7 @@ void Searchli_800D8DDC(POLY_FT4 *packs, DG_TEX *tex, int abr, int r, int g, int 
     }
 }
 
-int Searchli_800D9040(Work *work)
+static int Searchli_800D9040(Work *work)
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
@@ -1064,7 +1051,7 @@ int Searchli_800D9040(Work *work)
     Searchli_800D80AC(&work->fFC.f114, -200, 0, 200);
     Searchli_800D80AC(&work->fFC.f11C, 200, 0, 200);
 
-    prim = GM_MakePrim(DG_PRIM_POLY_FT4, 9, work->fFC.pad2, NULL);
+    prim = GM_MakePrim(DG_PRIM_POLY_FT4, 9, work->fFC.vertices, NULL);
     work->fFC.prim = prim;
     if (prim == NULL)
     {
@@ -1080,36 +1067,28 @@ int Searchli_800D9040(Work *work)
         return -1;
     }
 
-    Searchli_800D8DDC(prim->packs[0], tex, 2, 78, 78, 78, 3);
-    Searchli_800D8DDC(prim->packs[1], tex, 2, 78, 78, 78, 3);
+    InitPacks(prim->packs[0], tex, 2, 78, 78, 78, 3);
+    InitPacks(prim->packs[1], tex, 2, 78, 78, 78, 3);
     return 0;
 }
 
-int SearchlightGetResources_800D91B0(Work *work, int name, int map)
+static int GetResources(Work *work, int name, int map)
 {
-    CONTROL *control;
-    char    *pos, *dir;
+    CONTROL *ctrl;
 
-    control = &work->control;
+    ctrl = &work->control;
+    if (GM_InitControl(ctrl, name, map) < 0) return -1;
 
-    if (GM_InitControl(control, name, map) < 0)
-    {
-        return -1;
-    }
-
-    pos = GCL_GetOption('p');
-    dir = GCL_GetOption('d');
-
-    GM_ConfigControlString(control, pos, dir);
-    GM_ConfigControlAttribute(control, 0);
-    GM_ConfigControlHazard(control, -1, -2, -1);
+    GM_ConfigControlString(ctrl, GCL_GetOption('p'), GCL_GetOption('d'));
+    GM_ConfigControlAttribute(ctrl, RADAR_OFF);
+    GM_ConfigControlHazard(ctrl, -1, -2, -1);
     work->control.step = DG_ZeroVector;
 
     Searchli_800D9040(work);
     return 0;
 }
 
-void SearchlightDie_800D9274(Work *work)
+static void Die(Work *work)
 {
     GM_FreeControl(&work->control);
     GM_FreePrim(work->fFC.prim);
@@ -1122,19 +1101,15 @@ void *NewSearchlight(int name, int where, int argc, char **argv)
     work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, SearchlightAct_800D86F0, SearchlightDie_800D9274, "searchli.c");
-
-        if (SearchlightGetResources_800D91B0(work, name, where) < 0)
+        GV_SetNamedActor(work, Act, Die, "searchli.c");
+        if (GetResources(work, name, where) < 0)
         {
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor(work);
             return NULL;
         }
-
-        Searchlight_800D8B84(work, name, where);
-
+        InitOption(work, name, where);
         work->lit_mtx = DG_ZeroMatrix;
         work->lit_mdl = s01a_lit_mdl_800E2C88(&work->lit_mtx, work->height, work->f272, 500);
     }
-
     return (void *)work;
 }
