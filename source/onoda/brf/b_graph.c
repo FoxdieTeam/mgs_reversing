@@ -4,16 +4,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "jimctrl.h"
 
-typedef struct
-{
+typedef struct {
     int   index; /* poly index */
     short x0, y0;
     short x1, y1;
 } BrfPolyRect;
 
-typedef struct
-{
+typedef struct {
     short type;
     short flag;
     short x0, y0;
@@ -21,91 +20,86 @@ typedef struct
     int   tex_id;
 } BrfLayout;
 
-typedef struct
-{
+typedef struct {
     short time;
     short scene;
 } BrfKeyframe;
 
-typedef struct
-{
-    int         len;
-    const char *text;
+typedef struct {
+    int   len;
+    char *text;
 } BrfText;
 
 /* Pan/zoom state of one of the three zoomable views */
-typedef struct
-{
+typedef struct {
     int x;
     int y;
     int scale;
 } BrfView;
 
-typedef struct _Work
-{
-    GV_ACT     actor;                     /* 0x000 */
-    DG_PRIM   *f4_prim;                   /* 0x020: f4_polys */
-    DG_PRIM   *prim_24;                   /* 0x024: two POLY_FT4 written in place */
-    DG_PRIM   *main_prim;                 /* 0x028: polys */
-    DG_PRIM   *small_prim;                /* 0x02C: small_polys */
-    DG_PRIM   *sub_prim;                  /* 0x030: sub_polys */
-    POLY_FT4   small_polys[15];           /* 0x034 */
-    POLY_FT4   polys[840];                /* 0x28C */
-    POLY_FT4   sub_polys[200];            /* 0x85CC */
-    POLY_FT4  *poly_buf;                  /* 0xA50C */
-    POLY_F4    f4_polys[5];               /* 0xA510 */
-    int        index;                     /* 0xA588: briefing index (selected item) */
-    char       pad_A58C[0x4];             /* 0xA58C */
-    /* per-poly visibility flags (shifted into the poly tag before drawing) */
-    u_char     z_f4[5];               /* 0xA590 */
-    u_char     z_prim_24[2];          /* 0xA595 */
-    u_char     z_poly[840];           /* 0xA597 */
-    u_char     z_sub[200];            /* 0xA8DF */
-    u_char     z_small[15];           /* 0xA9A7 */
-    u_char     glyph_flags[840];          /* 0xA9B6: 1 if the text poly shows a glyph (not a space) */
-    char       pad_ACFE[0x2];             /* 0xACFE */
-    GV_PAD    *pad;                       /* 0xAD00 */
-    int        map;                       /* 0xAD04 */
-    DG_TEX    *textures;                  /* 0xAD08 */
-    int       *tex_ids;                   /* 0xAD0C */
-    int        n_textures;                /* 0xAD10 */
-    int        n_images;                  /* 0xAD14 */
-    int       *image_ids;                 /* 0xAD18 */
-    DG_IMAGE **images;                    /* 0xAD1C */
-    int        scene;                     /* 0xAD20 */
-    int        field_AD24;                /* 0xAD24 */
-    int        time;                      /* 0xAD28 */
-    int        field_AD2C;                /* 0xAD2C */
-    int        field_AD30;                /* 0xAD30: per-scene animation counter */
-    int        field_AD34;                /* 0xAD34: per-scene animation counter */
-    int        field_AD38;                /* 0xAD38 */
-    int        field_AD3C;                /* 0xAD3C */
-    int        field_AD40;                /* 0xAD40 */
-    int        mouth;                     /* 0xAD44: last lip-sync state */
-    int        mouth_changed;             /* 0xAD48 */
-    char       pad_AD4C[0x4];             /* 0xAD4C */
-    int        key_index;                 /* 0xAD50 */
-    int        key_time;                  /* 0xAD54 */
-    int        key_scene;                 /* 0xAD58 */
-    int        scene_changed;             /* 0xAD5C */
-    int        lipsync;                   /* 0xAD60: jimctrl_helper_80037F68() result */
-    char       pad_AD64[0x8];             /* 0xAD64 */
-    int        lipsync2;                  /* 0xAD6C */
-    int        mouth2;                    /* 0xAD70 */
-    int        field_AD74;                /* 0xAD74 */
-    BrfView    view[3];                   /* 0xAD78 */
-    int        move_dir;                  /* 0xAD9C: 0 right, 1 left, 2 up, 3 down */
-    int        move_state;                /* 0xADA0 */
-    int        view_mode;                 /* 0xADA4 */
-    int        zoom_dir;                  /* 0xADA8: 4 triangle (scale up), 5 square (scale down) */
-    int        zoom_state;                /* 0xADAC */
-    int        zoom_count;                /* 0xADB0 */
-    char       pad_ADB4[0x4];             /* 0xADB4 */
-    int        field_ADB8;                /* 0xADB8: polys are drawn from poly_buf while < 5 */
-    int        field_ADBC;                /* 0xADBC */
-    int        field_ADC0;                /* 0xADC0 */
-    char       no_skip;                   /* 0xADC4 */
-    char       pad_ADC5[0x3];             /* 0xADC5 */
+typedef struct _Work {
+    GV_ACT     actor;
+    DG_PRIM   *f4_prim;
+    DG_PRIM   *prim_24;
+    DG_PRIM   *main_prim;
+    DG_PRIM   *small_prim;
+    DG_PRIM   *sub_prim;
+    POLY_FT4   small_polys[15];
+    POLY_FT4   polys[840];
+    POLY_FT4   sub_polys[200];
+    POLY_FT4  *poly_buf;
+    POLY_F4    f4_polys[5];
+    int        index;
+    char       pad_A58C[0x4];
+    u_char     z_f4[5];
+    u_char     z_prim_24[2];
+    u_char     z_poly[840];
+    u_char     z_sub[200];
+    u_char     z_small[15];
+    u_char     glyph_flags[840];
+    char       pad_ACFE[0x2];
+    GV_PAD    *pad;
+    int        map;
+    DG_TEX    *textures;
+    int       *tex_ids;
+    int        n_textures;
+    int        n_images;
+    int       *image_ids;
+    DG_IMAGE **images;
+    int        scene;
+    int        field_AD24;
+    int        time;
+    int        field_AD2C;
+    int        field_AD30;
+    int        field_AD34;
+    int        field_AD38;
+    int        field_AD3C;
+    int        field_AD40;
+    int        mouth;
+    int        mouth_changed;
+    char       pad_AD4C[0x4];
+    int        key_index;
+    int        key_time;
+    int        key_scene;
+    int        scene_changed;
+    int        lipsync;
+    char       pad_AD64[0x8];
+    int        lipsync2;
+    int        mouth2;
+    int        field_AD74;
+    BrfView    view[3];
+    int        move_dir;
+    int        move_state;
+    int        view_mode;
+    int        zoom_dir;
+    int        zoom_state;
+    int        zoom_count;
+    char       pad_ADB4[0x4];
+    int        field_ADB8;
+    int        field_ADBC;
+    int        field_ADC0;
+    char       no_skip;
+    char       pad_ADC5[0x3];
 } Work;
 
 #define InitTex(poly, tex)                                                          \
@@ -123,25 +117,25 @@ typedef struct _Work
     }
 
 
-void brf_800CF984();
-void brf_800D00C4();
-void brf_800D02F4();
-void brf_800D26E4();
-void brf_800D3220();
-void brf_800D41A4();
-void brf_800D4664();
-void brf_800D4A34();
-void brf_800D52F0();
-void brf_800D5780();
-void brf_800D5ED0();
-void brf_800D674C();
-void brf_800D69A8();
-void brf_800D70A4();
-void brf_800D8060();
-void brf_800D93F4();
-void brf_800DBA7C();
-void brf_800DCFB4();
-void brf_800DD648();
+static void brf_800CF984(Work *work);
+static void brf_800D00C4(Work *work);
+static void brf_800D02F4(Work *work);
+static void brf_800D26E4(Work *work);
+static void brf_800D3220(Work *work);
+static void brf_800D41A4(Work *work);
+static void brf_800D4664(Work *work);
+static void brf_800D4A34(Work *work);
+static void brf_800D52F0(Work *work);
+static void brf_800D5780(Work *work);
+static void brf_800D5ED0(Work *work);
+static void brf_800D674C(Work *work);
+static void brf_800D69A8(Work *work);
+static void brf_800D70A4(Work *work);
+static void brf_800D8060(Work *work);
+static void brf_800D93F4(Work *work);
+static void brf_800DBA7C(Work *work);
+static void brf_800DCFB4(Work *work);
+static void brf_800DD648(Work *work);
 
 /* number of b_graph polys in use per briefing index */
 short brf_poly_counts[20] = {
@@ -920,9 +914,7 @@ DVECTOR brf_800C51F0[16] = {
     {-22, -38}, {-20, -40}, {-20, -40}, {-19, -40},
 };
 
-DG_TEX *brf_800CABF4(work, id)
-Work *work;
-int id;
+static DG_TEX *brf_800CABF4(Work *work, int id)
 {
     int i;
     int found = 0;
@@ -939,7 +931,8 @@ int id;
     }
     return 0;
 }
-void brf_800CAC7C(Work *work, int id)
+
+static void brf_800CAC7C(Work *work, int id)
 {
     int i;
     int found = 0;
@@ -962,9 +955,8 @@ void brf_800CAC7C(Work *work, int id)
         printf("ERROR! Cannot Find Texture id = %d\n", id);
     }
 }
-int jimctrl_helper_80037F68();
 
-void brf_800CAD24(Work *work, POLY_FT4 *dest, int a2, int a3, int a4)
+static void brf_800CAD24(Work *work, POLY_FT4 *dest, int a2, int a3, int a4)
 {
     DG_TEX *g;
     int u, uw, v, vh;
@@ -988,7 +980,7 @@ void brf_800CAD24(Work *work, POLY_FT4 *dest, int a2, int a3, int a4)
     dest->clut = g->clut;
 }
 
-void brf_800CADD4(Work *work, void *a1, int a2)
+static void brf_800CADD4(Work *work, void *a1, int a2)
 {
     int v0 = jimctrl_helper_80037F68(GV_StrCode("スネーク"));
     int s0 = v0 & 0xFF;
@@ -1004,7 +996,8 @@ void brf_800CADD4(Work *work, void *a1, int a2)
     }
     work->mouth = s0;
 }
-void brf_800CAE84(Work *work, int a, int b)
+
+static void brf_800CAE84(Work *work, int a, int b)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -1162,7 +1155,8 @@ void brf_800CAE84(Work *work, int a, int b)
         base[b].b0 = 0;
     }
 }
-void brf_800CB23C(Work *work, int a, int b)
+
+static void brf_800CB23C(Work *work, int a, int b)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -1320,7 +1314,8 @@ void brf_800CB23C(Work *work, int a, int b)
         base[b].b0 = 0;
     }
 }
-void brf_800CB5F4(Work *work, int a, int b)
+
+static void brf_800CB5F4(Work *work, int a, int b)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -1528,7 +1523,7 @@ void brf_800CB5F4(Work *work, int a, int b)
     }
 }
 
-void brf_800CBA84(Work *work, POLY_FT4 *dest, int idx)
+static void brf_800CBA84(Work *work, POLY_FT4 *dest, int idx)
 {
     DG_TEX *g = brf_800CABF4(work, brf_blink_textures[idx][(work->field_AD40 - 1) / 2]);
     int u = g->off_x;
@@ -1554,7 +1549,7 @@ void brf_800CBA84(Work *work, POLY_FT4 *dest, int idx)
     }
 }
 
-void brf_800CBB68(Work *work, void *a1, int a2)
+static void brf_800CBB68(Work *work, void *a1, int a2)
 {
     if (work->lipsync >> 8)
     {
@@ -1573,7 +1568,7 @@ void brf_800CBB68(Work *work, void *a1, int a2)
     }
 }
 
-void brf_800CBC04(Work *work, POLY_FT4 *dest, int idx)
+static void brf_800CBC04(Work *work, POLY_FT4 *dest, int idx)
 {
     u_short *tbl = brf_800C50E8;
     DG_TEX *g = brf_800CABF4(work, tbl[idx / 3]);
@@ -1593,7 +1588,8 @@ void brf_800CBC04(Work *work, POLY_FT4 *dest, int idx)
     dest->tpage = g->tpage;
     dest->clut = g->clut;
 }
-void brf_800CBCB0(Work *work, POLY_FT4 *dest, int idx)
+
+static void brf_800CBCB0(Work *work, POLY_FT4 *dest, int idx)
 {
     u_short *tbl = brf_800C50F4;
     DG_TEX *g = brf_800CABF4(work, tbl[idx / 3]);
@@ -1614,7 +1610,7 @@ void brf_800CBCB0(Work *work, POLY_FT4 *dest, int idx)
     dest->clut = g->clut;
 }
 
-void brf_800CBD5C(Work *work, void *a1)
+static void brf_800CBD5C(Work *work, void *a1)
 {
     if (work->field_AD34 % 3 == 2)
     {
@@ -1622,7 +1618,8 @@ void brf_800CBD5C(Work *work, void *a1)
     }
     work->field_AD34++;
 }
-void brf_800CBDC8(Work *work, void *a1)
+
+static void brf_800CBDC8(Work *work, void *a1)
 {
     if (work->field_AD34 % 3 == 2)
     {
@@ -1631,7 +1628,7 @@ void brf_800CBDC8(Work *work, void *a1)
     work->field_AD34++;
 }
 
-void brf_800CBE34(Work *work, POLY_FT4 *dest)
+static void brf_800CBE34(Work *work, POLY_FT4 *dest)
 {
     DG_TEX *g;
 
@@ -1657,7 +1654,7 @@ void brf_800CBE34(Work *work, POLY_FT4 *dest)
     work->field_AD30++;
 }
 
-void brf_800CBF48(Work *work, POLY_FT4 *dest)
+static void brf_800CBF48(Work *work, POLY_FT4 *dest)
 {
     DG_TEX *g;
 
@@ -1684,7 +1681,7 @@ void brf_800CBF48(Work *work, POLY_FT4 *dest)
     work->field_AD30++;
 }
 
-void brf_800CC070(Work *work, int idx)
+static void brf_800CC070(Work *work, int idx)
 {
     POLY_FT4 *p = &work->small_polys[2];
     DG_TEX *tex = DG_GetTexture(GV_StrCode("abc"));
@@ -1706,7 +1703,8 @@ void brf_800CC070(Work *work, int idx)
     p->tpage = tex->tpage;
     p->clut = tex->clut;
 }
-void brf_800CC150(Work *work)
+
+static void brf_800CC150(Work *work)
 {
     int i;
 
@@ -1719,7 +1717,7 @@ void brf_800CC150(Work *work)
     }
 }
 
-void brf_800CC190(Work *work)
+static void brf_800CC190(Work *work)
 {
     int i;
 
@@ -1749,7 +1747,7 @@ void brf_800CC190(Work *work)
     work->field_ADC0 = GV_RandU(8) + 8;
 }
 
-void brf_800CC28C(Work *work)
+static void brf_800CC28C(Work *work)
 {
     int i;
 
@@ -1779,7 +1777,7 @@ void brf_800CC28C(Work *work)
     work->field_ADC0 = GV_RandU(8) + 8;
 }
 
-void brf_800CC388(Work *work)
+static void brf_800CC388(Work *work)
 {
     int i;
 
@@ -1808,7 +1806,7 @@ void brf_800CC388(Work *work)
     work->field_ADC0 = GV_RandU(8) + 8;
 }
 
-void brf_800CC480(Work *work)
+static void brf_800CC480(Work *work)
 {
     int i;
 
@@ -1834,7 +1832,7 @@ void brf_800CC480(Work *work)
     work->field_ADC0 = GV_RandU(8) + 8;
 }
 
-void brf_800CC560(Work *work)
+static void brf_800CC560(Work *work)
 {
     int i;
 
@@ -1845,7 +1843,8 @@ void brf_800CC560(Work *work)
         work->z_poly[i] = 0;
     }
 }
-int brf_800CC5CC(int a)
+
+static int brf_800CC5CC(int a)
 {
     if (a < 0 || a > 9)
     {
@@ -1855,7 +1854,7 @@ int brf_800CC5CC(int a)
     return a;
 }
 
-void brf_800CC5E4(Work *work, POLY_FT4 *poly, POLY_FT4 *other)
+static void brf_800CC5E4(Work *work, POLY_FT4 *poly, POLY_FT4 *other)
 {
     POLY_FT4 *base = work->small_polys;
     DG_TEX *tex;
@@ -2021,7 +2020,8 @@ void brf_800CC5E4(Work *work, POLY_FT4 *poly, POLY_FT4 *other)
         base[14].clut = tex->clut;
     }
 }
-void brf_800CCBD4(Work *work, POLY_FT4 *poly)
+
+static void brf_800CCBD4(Work *work, POLY_FT4 *poly)
 {
     POLY_FT4 *base = work->small_polys;
     DG_TEX *tex;
@@ -2166,7 +2166,8 @@ void brf_800CCBD4(Work *work, POLY_FT4 *poly)
         base[14].clut = tex->clut;
     }
 }
-void brf_800CD164(Work *work)
+
+static void brf_800CD164(Work *work)
 {
     int x0, x1, y0, y1;
     int r, g, b;
@@ -2269,7 +2270,8 @@ void brf_800CD164(Work *work)
     }
     work->field_ADB8++;
 }
-int brf_800CD734(u_char c)
+
+static int brf_800CD734(u_char c)
 {
     int idx;
 
@@ -2318,8 +2320,7 @@ int brf_800CD734(u_char c)
     return idx;
 }
 
-
-DG_TEX *brf_800CD7DC(Work *work, u_char c)
+static DG_TEX *brf_800CD7DC(Work *work, u_char c)
 {
     if ((u_char)(c - '0') < 11 || c == '.' || c == ',' || c == '(' || c == ')' || c == '\'' || c == '-')
     {
@@ -2327,7 +2328,8 @@ DG_TEX *brf_800CD7DC(Work *work, u_char c)
     }
     return brf_800CABF4(work, GV_StrCode("abc"));
 }
-void brf_800CD870(Work *work, int idx)
+
+static void brf_800CD870(Work *work, int idx)
 {
     POLY_FT4 *base = work->polys;
 
@@ -2336,7 +2338,8 @@ void brf_800CD870(Work *work, int idx)
     base[idx].y2 -= 12;
     base[idx].y3 -= 12;
 }
-void brf_800CD8B8(Work *work, int a1, int a2, int a3)
+
+static void brf_800CD8B8(Work *work, int a1, int a2, int a3)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -2352,7 +2355,8 @@ void brf_800CD8B8(Work *work, int a1, int a2, int a3)
 
     work->field_AD30++;
 }
-void brf_800CD958(Work *work, int a1, int a2, int a3)
+
+static void brf_800CD958(Work *work, int a1, int a2, int a3)
 {
     int n = work->field_AD30;
     if (n < 0x11)
@@ -2366,7 +2370,8 @@ void brf_800CD958(Work *work, int a1, int a2, int a3)
         setRGB0(&base[a3], c3, c3, c3);
     }
 }
-void brf_800CDA10(Work *work, int a1, int a2)
+
+static void brf_800CDA10(Work *work, int a1, int a2)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -2380,7 +2385,8 @@ void brf_800CDA10(Work *work, int a1, int a2)
         setRGB0(&base[a2], c2, c2, c2);
     }
 }
-void brf_800CDAA8(Work *work, int idx)
+
+static void brf_800CDAA8(Work *work, int idx)
 {
     int v = work->field_AD30;
     POLY_FT4 *base = work->polys;
@@ -2391,7 +2397,8 @@ void brf_800CDAA8(Work *work, int idx)
         setRGB0(&base[idx], v, v, v);
     }
 }
-void brf_800CDAEC(POLY_FT4 *base, int n, BrfPolyRect *tbl, int x, int y, int m, int d)
+
+static void brf_800CDAEC(POLY_FT4 *base, int n, BrfPolyRect *tbl, int x, int y, int m, int d)
 {
     int i;
 
@@ -2424,7 +2431,8 @@ void brf_800CDAEC(POLY_FT4 *base, int n, BrfPolyRect *tbl, int x, int y, int m, 
         base[idx].y3 = yb;
     }
 }
-void brf_800CDC8C(Work *work, POLY_FT4 *poly)
+
+static void brf_800CDC8C(Work *work, POLY_FT4 *poly)
 {
     int n = work->field_AD2C;
     int mul = n * 2 + 5;
@@ -2446,7 +2454,7 @@ void brf_800CDC8C(Work *work, POLY_FT4 *poly)
     poly->y3 = ry2;
 }
 
-void brf_800CDDD4(Work *work, int code, int idx)
+static void brf_800CDDD4(Work *work, int code, int idx)
 {
     POLY_FT4 *base = work->polys;
     int       v;
@@ -2499,7 +2507,8 @@ void brf_800CDDD4(Work *work, int code, int idx)
     }
     work->mouth2 = s;
 }
-void brf_800CDF34(Work *work)
+
+static void brf_800CDF34(Work *work)
 {
     switch (work->view_mode)
     {
@@ -2524,7 +2533,7 @@ void brf_800CDF34(Work *work)
     }
 }
 
-void brf_800CDFE4(Work *work)
+static void brf_800CDFE4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int x, scale, y, denom;
@@ -2572,7 +2581,7 @@ void brf_800CDFE4(Work *work)
     }
 }
 
-void brf_800CE1C4(Work *work)
+static void brf_800CE1C4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int x = work->view[0].x;
@@ -2588,7 +2597,7 @@ void brf_800CE1C4(Work *work)
     }
 }
 
-void brf_800CE2F8(Work *work)
+static void brf_800CE2F8(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int x = work->view[0].x;
@@ -2603,8 +2612,8 @@ void brf_800CE2F8(Work *work)
         GM_SeSet2(0, 48, SE_ZOOM01);
     }
 }
-void brf_800CE430(work)
-Work *work;
+
+static void brf_800CE430(Work *work, int arg2)
 {
     u_short status = work->pad->status;
 
@@ -2678,11 +2687,8 @@ Work *work;
         }
     }
 }
-void brf_800CE648(work, idx, mode, delta)
-Work *work;
-int idx;
-int mode;
-int delta;
+
+static void brf_800CE648(Work *work, int idx, int mode, int delta)
 {
     if (work->polys[idx].x0 < -127)
     {
@@ -2701,11 +2707,7 @@ int delta;
     }
 }
 
-void brf_800CE6F0(work, idx, mode, delta)
-Work *work;
-int idx;
-int mode;
-int delta;
+static void brf_800CE6F0(Work *work, int idx, int mode, int delta)
 {
     if (work->polys[idx].x1 >= 0x80)
     {
@@ -2724,11 +2726,7 @@ int delta;
     }
 }
 
-void brf_800CE798(work, a1, a2, a3)
-Work *work;
-int a1;
-int a2;
-int a3;
+static void brf_800CE798(Work *work, int a1, int a2, int a3)
 {
     POLY_FT4 *base = work->polys;
     if (base[a1 + 1].y2 < 0x59)
@@ -2749,11 +2747,7 @@ int a3;
     }
 }
 
-void brf_800CE840(work, idx, mode, delta)
-Work *work;
-int idx;
-int mode;
-int delta;
+static void brf_800CE840(Work *work, int idx, int mode, int delta)
 {
     if (work->polys[idx].y0 < -104)
     {
@@ -2771,10 +2765,8 @@ int delta;
         }
     }
 }
-void brf_800CE8E8(work, which, amount)
-Work *work;
-int which;
-int amount;
+
+static void brf_800CE8E8(Work *work, int which, int amount)
 {
     switch (which)
     {
@@ -2811,10 +2803,7 @@ int amount;
     }
 }
 
-void brf_800CE9A0(work, which, amount)
-Work *work;
-int which;
-int amount;
+static void brf_800CE9A0(Work *work, int which, int amount)
 {
     switch (which)
     {
@@ -2851,41 +2840,39 @@ int amount;
     }
 }
 
-
-void brf_800CEA58(Work *work, int a1, int a2, int a3)
+static void brf_800CEA58(Work *work, int a1, int a2, int a3)
 {
     switch (work->move_dir)
     {
     case 1:
-        brf_800CE648(work);
+        brf_800CE648(work, a1, a2, a3);
         break;
     case 0:
-        brf_800CE6F0(work);
+        brf_800CE6F0(work, a1, a2, a3);
         break;
     case 2:
-        brf_800CE840(work);
+        brf_800CE840(work, a1, a2, a3);
         break;
     case 3:
-        brf_800CE798(work);
+        brf_800CE798(work, a1, a2, a3);
         break;
     }
 }
 
-void brf_800CEAF4(work)
-Work *work;
+static void brf_800CEAF4(Work *work, int arg2, int arg3)
 {
     switch (work->zoom_dir)
     {
     case 4:
-        brf_800CE8E8(work);
+        brf_800CE8E8(work, arg2, arg3);
         break;
     case 5:
-        brf_800CE9A0(work);
+        brf_800CE9A0(work, arg2, arg3);
         break;
     }
 }
 
-void brf_800CEB4C(Work *work, int a1, int a2)
+static void brf_800CEB4C(Work *work, int a1, int a2)
 {
     brf_800CE430(work, a2);
 
@@ -2920,7 +2907,7 @@ void brf_800CEB4C(Work *work, int a1, int a2)
     }
 }
 
-void brf_800CEC68(Work *work)
+static void brf_800CEC68(Work *work)
 {
     switch (work->view_mode)
     {
@@ -2939,8 +2926,7 @@ void brf_800CEC68(Work *work)
     }
 }
 
-
-void brf_800CECE4(Work *work)
+static void brf_800CECE4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     u_short press = work->pad->press;
@@ -3161,7 +3147,7 @@ void brf_800CECE4(Work *work)
     }
 }
 
-void brf_800CF22C(Work *work, int a1)
+static void brf_800CF22C(Work *work, int a1)
 {
     u_short press = work->pad->press;
 
@@ -3212,7 +3198,7 @@ void brf_800CF22C(Work *work, int a1)
     }
 }
 
-void brf_800CF354(Work *work, int a1)
+static void brf_800CF354(Work *work, int a1)
 {
     if (work->pad->press != 0)
     {
@@ -3221,7 +3207,7 @@ void brf_800CF354(Work *work, int a1)
     }
 }
 
-void brf_800CF394(Work *work, int a1)
+static void brf_800CF394(Work *work, int a1)
 {
     u_short press = work->pad->press;
 
@@ -3255,7 +3241,7 @@ void brf_800CF394(Work *work, int a1)
     }
 }
 
-void brf_800CF430(Work *work)
+static void brf_800CF430(Work *work)
 {
     u_short press = work->pad->press;
 
@@ -3272,11 +3258,12 @@ void brf_800CF430(Work *work)
     }
 }
 
-void brf_800CF4A0(Work *work, int a, int b, int c, int d, int e, void *f)
+static void brf_800CF4A0(Work *work, int a, int b, int c, int d, int e, void *f)
 {
     brf_800CDAEC(work->polys, e, f, a, b, d, c);
 }
-void brf_800CF4E0(Work *work, int flag, int lim, int x, int y, int spd, int n, BrfPolyRect *rects)
+
+static void brf_800CF4E0(Work *work, int flag, int lim, int x, int y, int spd, int n, BrfPolyRect *rects)
 {
     POLY_FT4 *base;
     int       m;
@@ -3303,7 +3290,7 @@ void brf_800CF4E0(Work *work, int flag, int lim, int x, int y, int spd, int n, B
     work->field_AD38++;
 }
 
-void brf_800CF5A8(Work *work)
+static void brf_800CF5A8(Work *work)
 {
     POLY_FT4 *poly;
     DG_TEX   *tex;
@@ -3427,7 +3414,7 @@ void brf_800CF5A8(Work *work)
     }
 }
 
-void brf_800CF984(Work *work)
+static void brf_800CF984(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -3571,7 +3558,7 @@ void brf_800CF984(Work *work)
     }
 }
 
-void brf_800D00C4(Work *work)
+static void brf_800D00C4(Work *work)
 {
     POLY_FT4 *base = work->polys;
 
@@ -3604,7 +3591,8 @@ void brf_800D00C4(Work *work)
         break;
     }
 }
-void brf_800D0234(Work *work)
+
+static void brf_800D0234(Work *work)
 {
     if (work->field_AD34 < 0xF0)
     {
@@ -3630,7 +3618,8 @@ void brf_800D0234(Work *work)
     brf_800CE1C4(work);
     work->field_AD34++;
 }
-void brf_800D02F4(Work *work)
+
+static void brf_800D02F4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -4276,7 +4265,8 @@ void brf_800D02F4(Work *work)
         break;
     }
 }
-void brf_800D1764(Work *work)
+
+static void brf_800D1764(Work *work)
 {
     if (work->field_AD34 < 0xBE)
     {
@@ -4290,7 +4280,8 @@ void brf_800D1764(Work *work)
     brf_800CE2F8(work);
     work->field_AD34++;
 }
-void brf_800D17E8(Work *work, int idx1, int idx2)
+
+static void brf_800D17E8(Work *work, int idx1, int idx2)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD3C << 2;
@@ -4298,7 +4289,8 @@ void brf_800D17E8(Work *work, int idx1, int idx2)
     setRGB0(&base[idx1], v, v, v);
     setRGB0(&base[idx2], v, v, v);
 }
-void brf_800D1838(Work *work)
+
+static void brf_800D1838(Work *work)
 {
     int n = work->field_AD3C - 0x20;
     int i;
@@ -4312,7 +4304,8 @@ void brf_800D1838(Work *work)
         }
     }
 }
-void brf_800D18D8(Work *work, int a1, int a2, int a3)
+
+static void brf_800D18D8(Work *work, int a1, int a2, int a3)
 {
     int diff = work->field_AD3C - a1;
     int i;
@@ -4341,7 +4334,8 @@ void brf_800D18D8(Work *work, int a1, int a2, int a3)
         }
     }
 }
-void brf_800D1A04(Work *work, int a1, int a2)
+
+static void brf_800D1A04(Work *work, int a1, int a2)
 {
     int i;
 
@@ -4361,7 +4355,8 @@ void brf_800D1A04(Work *work, int a1, int a2)
         brf_800CD870(work, i);
     }
 }
-void brf_800D1AD8(Work *work)
+
+static void brf_800D1AD8(Work *work)
 {
     int v = work->field_AD3C;
     int i;
@@ -4401,7 +4396,8 @@ void brf_800D1AD8(Work *work)
         }
     }
 }
-void brf_800D1BDC(Work *work)
+
+static void brf_800D1BDC(Work *work)
 {
     int frame = work->field_AD3C;
     int i;
@@ -4740,7 +4736,7 @@ void brf_800D1BDC(Work *work)
     work->field_AD3C++;
 }
 
-void brf_800D26E4(Work *work)
+static void brf_800D26E4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -5028,7 +5024,8 @@ void brf_800D26E4(Work *work)
         break;
     }
 }
-void brf_800D2E70(Work *work)
+
+static void brf_800D2E70(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int x = 0x7F - work->field_AD34 * 3;
@@ -5044,7 +5041,7 @@ void brf_800D2E70(Work *work)
     work->field_AD34++;
 }
 
-void brf_800D2ED0(Work *work)
+static void brf_800D2ED0(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int       t = work->field_AD38;
@@ -5124,7 +5121,8 @@ void brf_800D2ED0(Work *work)
 
     work->field_AD38++;
 }
-void brf_800D30A0(Work *work)
+
+static void brf_800D30A0(Work *work)
 {
     switch (work->time)
     {
@@ -5166,7 +5164,8 @@ void brf_800D30A0(Work *work)
         break;
     }
 }
-void brf_800D3220(Work *work)
+
+static void brf_800D3220(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -5345,7 +5344,8 @@ void brf_800D3220(Work *work)
         break;
     }
 }
-void brf_800D39F0(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
+
+static void brf_800D39F0(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
 {
     int v = work->field_AD30 << 2;
 
@@ -5353,7 +5353,8 @@ void brf_800D39F0(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
     setRGB0(a2, v, v, v);
     work->field_AD30++;
 }
-void brf_800D3A30(Work *work)
+
+static void brf_800D3A30(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int c = 0x80 - (work->field_AD30 << 2);
@@ -5373,7 +5374,8 @@ void brf_800D3A30(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D3AF0(Work *work)
+
+static void brf_800D3AF0(Work *work)
 {
     int n = work->field_AD3C;
     int i;
@@ -5387,7 +5389,8 @@ void brf_800D3AF0(Work *work)
         }
     }
 }
-void brf_800D3B8C(Work *work, int a1, int a2, int a3)
+
+static void brf_800D3B8C(Work *work, int a1, int a2, int a3)
 {
     int diff = work->field_AD3C - a1;
     int i;
@@ -5416,7 +5419,8 @@ void brf_800D3B8C(Work *work, int a1, int a2, int a3)
         }
     }
 }
-void brf_800D3CB8(Work *work, int a1, int a2)
+
+static void brf_800D3CB8(Work *work, int a1, int a2)
 {
     int i;
 
@@ -5436,7 +5440,8 @@ void brf_800D3CB8(Work *work, int a1, int a2)
         brf_800CD870(work, i);
     }
 }
-void brf_800D3D8C(Work *work)
+
+static void brf_800D3D8C(Work *work)
 {
     int i;
     int n = work->field_AD3C;
@@ -5575,7 +5580,7 @@ void brf_800D3D8C(Work *work)
     work->field_AD3C++;
 }
 
-void brf_800D41A4(Work *work)
+static void brf_800D41A4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int i;
@@ -5684,7 +5689,7 @@ void brf_800D41A4(Work *work)
     }
 }
 
-void brf_800D45C4(Work *work)
+static void brf_800D45C4(Work *work)
 {
     if (work->field_AD38 < 0x1f4)
     {
@@ -5698,9 +5703,8 @@ void brf_800D45C4(Work *work)
     }
     work->field_AD38++;
 }
-const char brf_dword_800E2048[4] = "";
 
-void brf_800D4664(Work *work)
+static void brf_800D4664(Work *work)
 {
     POLY_FT4 *base = work->polys;
 
@@ -5763,7 +5767,8 @@ void brf_800D4664(Work *work)
         break;
     }
 }
-void brf_800D486C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
+
+static void brf_800D486C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
 {
     int v = work->field_AD30 << 2;
 
@@ -5771,7 +5776,8 @@ void brf_800D486C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
     setRGB0(a2, v, v, v);
     work->field_AD30++;
 }
-void brf_800D48AC(Work *work)
+
+static void brf_800D48AC(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int c = 0x80 - (work->field_AD30 << 2);
@@ -5787,7 +5793,8 @@ void brf_800D48AC(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D493C(Work *work)
+
+static void brf_800D493C(Work *work)
 {
     work->z_poly[work->field_AD34 + 9] = 2;
     if (work->glyph_flags[work->field_AD34 + 9] != 0)
@@ -5796,7 +5803,8 @@ void brf_800D493C(Work *work)
     }
     work->field_AD34++;
 }
-void brf_800D49B8(Work *work)
+
+static void brf_800D49B8(Work *work)
 {
     work->z_poly[work->field_AD34 + 0x1A] = 2;
     if (work->glyph_flags[work->field_AD34 + 0x1A] != 0)
@@ -5806,9 +5814,7 @@ void brf_800D49B8(Work *work)
     work->field_AD34++;
 }
 
-const char brf_dword_800E2068[4] = "";
-
-void brf_800D4A34(Work *work)
+static void brf_800D4A34(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int i;
@@ -6043,7 +6049,7 @@ void brf_800D4A34(Work *work)
     }
 }
 
-void brf_800D52F0(Work *work)
+static void brf_800D52F0(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -6130,10 +6136,7 @@ void brf_800D52F0(Work *work)
     }
 }
 
-
-const char brf_dword_800E20B8[4] = "";
-
-void brf_800D5780(Work *work)
+static void brf_800D5780(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -6290,7 +6293,8 @@ void brf_800D5780(Work *work)
         break;
     }
 }
-void brf_800D5CC4(Work *work)
+
+static void brf_800D5CC4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -6307,7 +6311,8 @@ void brf_800D5CC4(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D5D30(Work *work)
+
+static void brf_800D5D30(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -6324,7 +6329,8 @@ void brf_800D5D30(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D5D9C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
+
+static void brf_800D5D9C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
 {
     int v = work->field_AD30 << 2;
 
@@ -6332,7 +6338,8 @@ void brf_800D5D9C(Work *work, POLY_FT4 *a1, POLY_FT4 *a2)
     setRGB0(a2, v, v, v);
     work->field_AD30++;
 }
-void brf_800D5DDC(Work *work)
+
+static void brf_800D5DDC(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int c = 0x80 - (work->field_AD30 << 2);
@@ -6346,7 +6353,8 @@ void brf_800D5DDC(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D5E54(Work *work)
+
+static void brf_800D5E54(Work *work)
 {
     work->z_poly[work->field_AD34 + 0xC] = 2;
     if (work->glyph_flags[work->field_AD34 + 0xC] != 0)
@@ -6356,7 +6364,7 @@ void brf_800D5E54(Work *work)
     work->field_AD34++;
 }
 
-void brf_800D5ED0(Work *work)
+static void brf_800D5ED0(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -6607,7 +6615,7 @@ void brf_800D5ED0(Work *work)
     }
 }
 
-void brf_800D674C(Work *work)
+static void brf_800D674C(Work *work)
 {
     POLY_FT4 *base = work->polys;
 
@@ -6658,7 +6666,8 @@ void brf_800D674C(Work *work)
         break;
     }
 }
-void brf_800D68D0(Work *work)
+
+static void brf_800D68D0(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -6675,7 +6684,8 @@ void brf_800D68D0(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D693C(Work *work)
+
+static void brf_800D693C(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v, w;
@@ -6691,9 +6701,8 @@ void brf_800D693C(Work *work)
     }
     work->field_AD30++;
 }
-const char brf_dword_800E2170[4] = "";
 
-void brf_800D69A8(Work *work)
+static void brf_800D69A8(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -6891,7 +6900,8 @@ void brf_800D69A8(Work *work)
         break;
     }
 }
-void brf_800D6F98(Work *work)
+
+static void brf_800D6F98(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int xl, xr;
@@ -6931,7 +6941,7 @@ void brf_800D6F98(Work *work)
     work->field_AD34++;
 }
 
-void brf_800D70A4(Work *work)
+static void brf_800D70A4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *g;
@@ -7059,7 +7069,8 @@ void brf_800D70A4(Work *work)
         break;
     }
 }
-void brf_800D75F0(Work *work)
+
+static void brf_800D75F0(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int       first_tick, tick, delta, top, right, bottom, i, left, color;
@@ -7351,9 +7362,7 @@ void brf_800D75F0(Work *work)
     work->field_AD30++;
 }
 
-const char brf_dword_800E2210[4] = "";
-
-void brf_800D8060(Work *work)
+static void brf_800D8060(Work *work)
 {
     POLY_FT4 *base = work->polys;
 
@@ -7412,7 +7421,8 @@ void brf_800D8060(Work *work)
         break;
     }
 }
-void brf_800D8274(Work *work)
+
+static void brf_800D8274(Work *work)
 {
     int v = work->field_AD3C;
     POLY_FT4 *base = work->polys;
@@ -7471,7 +7481,8 @@ void brf_800D8274(Work *work)
 
     work->field_AD3C++;
 }
-void brf_800D8420(Work *work)
+
+static void brf_800D8420(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD38;
@@ -7488,7 +7499,8 @@ void brf_800D8420(Work *work)
     }
     work->field_AD38++;
 }
-void brf_800D849C(Work *work)
+
+static void brf_800D849C(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD38;
@@ -7509,7 +7521,8 @@ void brf_800D849C(Work *work)
     }
     work->field_AD38++;
 }
-void brf_800D853C(Work *work)
+
+static void brf_800D853C(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -7526,7 +7539,8 @@ void brf_800D853C(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D85A8(Work *work)
+
+static void brf_800D85A8(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -7542,7 +7556,8 @@ void brf_800D85A8(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D8614(Work *work)
+
+static void brf_800D8614(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int v = work->field_AD30;
@@ -7557,7 +7572,8 @@ void brf_800D8614(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800D8690(Work *work)
+
+static void brf_800D8690(Work *work)
 {
     int n = work->field_AD38;
     int i;
@@ -7571,7 +7587,8 @@ void brf_800D8690(Work *work)
         }
     }
 }
-void brf_800D872C(Work *work, int a1, int a2, int a3)
+
+static void brf_800D872C(Work *work, int a1, int a2, int a3)
 {
     int diff = work->field_AD38 - a1;
     int i;
@@ -7600,7 +7617,8 @@ void brf_800D872C(Work *work, int a1, int a2, int a3)
         }
     }
 }
-void brf_800D8858(Work *work, int a1, int a2)
+
+static void brf_800D8858(Work *work, int a1, int a2)
 {
     int i;
 
@@ -7620,7 +7638,8 @@ void brf_800D8858(Work *work, int a1, int a2)
         brf_800CD870(work, i);
     }
 }
-void brf_800D892C(Work *work)
+
+static void brf_800D892C(Work *work)
 {
     POLY_FT4 *base = work->polys;
     int i;
@@ -7653,7 +7672,8 @@ void brf_800D892C(Work *work)
         }
     }
 }
-void brf_800D8A24(Work *work)
+
+static void brf_800D8A24(Work *work)
 {
     int frame = work->field_AD38;
     int i;
@@ -7955,7 +7975,8 @@ void brf_800D8A24(Work *work)
     }
     work->field_AD38++;
 }
-void brf_800D93F4(Work *work)
+
+static void brf_800D93F4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -8240,7 +8261,8 @@ void brf_800D93F4(Work *work)
         break;
     }
 }
-int brf_800DA04C(Work *work, int a1, int a2, int a3, int a4)
+
+static int brf_800DA04C(Work *work, int a1, int a2, int a3, int a4)
 {
     POLY_FT4    *base;
     int          bright;
@@ -8320,7 +8342,8 @@ int brf_800DA04C(Work *work, int a1, int a2, int a3, int a4)
 
     return ++work->field_AD2C;
 }
-void brf_800DA3A8(Work *work, POLY_FT4 *poly)
+
+static void brf_800DA3A8(Work *work, POLY_FT4 *poly)
 {
     int xl, xr, yt, yb;
     if (work->field_AD34 < 0x21)
@@ -8373,7 +8396,8 @@ void brf_800DA3A8(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DA4E8(Work *work, POLY_FT4 *poly)
+
+static void brf_800DA4E8(Work *work, POLY_FT4 *poly)
 {
     int xl, xr, yt, yb;
     int i, f;
@@ -8429,7 +8453,8 @@ void brf_800DA4E8(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DA638(Work *work, POLY_FT4 *poly)
+
+static void brf_800DA638(Work *work, POLY_FT4 *poly)
 {
     if (work->field_AD34 % 4 == 0)
     {
@@ -8453,12 +8478,14 @@ void brf_800DA638(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DA6E4(Work *work, POLY_FT4 *poly)
+
+static void brf_800DA6E4(Work *work, POLY_FT4 *poly)
 {
     poly->y0 += 12;
     poly->y1 += 12;
 }
-void brf_800DA700(Work *work)
+
+static void brf_800DA700(Work *work)
 {
     POLY_FT4 *base;
     DG_TEX   *tex;
@@ -8933,7 +8960,8 @@ void brf_800DA700(Work *work)
     }
     work->field_AD30++;
 }
-void brf_800DBA7C(Work *work)
+
+static void brf_800DBA7C(Work *work)
 {
     POLY_FT4 *base;
     POLY_FT4 *poly;
@@ -9496,7 +9524,8 @@ void brf_800DBA7C(Work *work)
         break;
     }
 }
-void brf_800DCAA8(Work *work)
+
+static void brf_800DCAA8(Work *work)
 {
     if (work->field_AD34 % 3 == 0)
     {
@@ -9512,7 +9541,8 @@ void brf_800DCAA8(Work *work)
     }
     work->field_AD34++;
 }
-void brf_800DCB44(Work *work, POLY_FT4 *poly)
+
+static void brf_800DCB44(Work *work, POLY_FT4 *poly)
 {
     int xl, xr;
     int t;
@@ -9620,7 +9650,8 @@ void brf_800DCB44(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DCD70(Work *work, POLY_FT4 *poly)
+
+static void brf_800DCD70(Work *work, POLY_FT4 *poly)
 {
     int c;
     int k;
@@ -9668,7 +9699,8 @@ void brf_800DCD70(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DCED4(Work *work, POLY_FT4 *poly)
+
+static void brf_800DCED4(Work *work, POLY_FT4 *poly)
 {
     int xl, xr;
     int t;
@@ -9694,7 +9726,8 @@ void brf_800DCED4(Work *work, POLY_FT4 *poly)
     }
     work->field_AD34++;
 }
-void brf_800DCFB4(Work *work)
+
+static void brf_800DCFB4(Work *work)
 {
     POLY_FT4 *base = work->polys;
     DG_TEX *tex;
@@ -9906,7 +9939,8 @@ void brf_800DCFB4(Work *work)
         break;
     }
 }
-void brf_800DD648(Work *work)
+
+static void brf_800DD648(Work *work)
 {
     switch (work->scene)
     {
@@ -9927,7 +9961,7 @@ void brf_800DD648(Work *work)
     }
 }
 
-void brf_800DD6DC(Work *work)
+static void brf_800DD6DC(Work *work)
 {
     work->time++;
     if (work->time != work->key_time)
@@ -9945,7 +9979,8 @@ void brf_800DD6DC(Work *work)
     work->key_scene = brf_timelines[work->index][work->key_index].scene;
     work->key_index++;
 }
-void brf_800DD77C(Work *work)
+
+static void brf_800DD77C(Work *work)
 {
     int press = work->pad->press;
 
@@ -9955,13 +9990,15 @@ void brf_800DD77C(Work *work)
         work->scene_changed = 1;
     }
 }
-void brf_800DD7C8(POLY_FT4 *p, int scale)
+
+static void brf_800DD7C8(POLY_FT4 *p, int scale)
 {
     p->r0 = p->r0 * scale / 128;
     p->g0 = p->g0 * scale / 128;
     p->b0 = p->b0 * scale / 128;
 }
-void brf_800DD830(Work *work)
+
+static void brf_800DD830(Work *work)
 {
     int       i;
     POLY_FT4 *src;
@@ -10036,7 +10073,7 @@ void brf_800DD830(Work *work)
 }
 
 
-void brf_800DDBC8(Work *work)
+static void brf_800DDBC8(Work *work)
 {
     int i;
 
@@ -10083,7 +10120,8 @@ static void Init_Res_NT(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int 
     poly->y3 = y2;
     SetSemiTrans(poly, abe);
 }
-void brf_800DDDE8(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe)
+
+static void brf_800DDDE8(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe)
 {
     setPolyFT4(poly);
     setRGB0(poly, 0xFF, 0xD0, 0xD0);
@@ -10097,6 +10135,7 @@ void brf_800DDDE8(Work *work, POLY_FT4 *poly, int x0, int y0, int x1, int y2, in
     poly->y3 = y2;
     SetSemiTrans(poly, abe);
 }
+
 static void Init_Res(Work *work, int tex_id, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe, int orient, int use_dg)
 {
     DG_TEX *tex;
@@ -10159,7 +10198,8 @@ static void Init_Res(Work *work, int tex_id, POLY_FT4 *poly, int x0, int y0, int
     poly->tpage = tex->tpage;
     poly->clut = tex->clut;
 }
-void brf_800DE004(Work *work, int tex_id, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe, int div)
+
+static void brf_800DE004(Work *work, int tex_id, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe, int div)
 {
     DG_TEX *tex;
     int     u, v, w, h;
@@ -10183,7 +10223,8 @@ void brf_800DE004(Work *work, int tex_id, POLY_FT4 *poly, int x0, int y0, int x1
     poly->tpage = tex->tpage;
     poly->clut = tex->clut;
 }
-void brf_800DE0F4(Work *work, u_char c, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe, int slot)
+
+static void brf_800DE0F4(Work *work, u_char c, POLY_FT4 *poly, int x0, int y0, int x1, int y2, int abe, int slot)
 {
     DG_TEX *tex;
     int     idx;
@@ -10218,7 +10259,8 @@ void brf_800DE0F4(Work *work, u_char c, POLY_FT4 *poly, int x0, int y0, int x1, 
     poly->tpage = tex->tpage;
     poly->clut = tex->clut;
 }
-void brf_800DE270(Work *work, POLY_F4 *poly, int x0, int y0, int x1, int y2, int abe, int gray)
+
+static void brf_800DE270(Work *work, POLY_F4 *poly, int x0, int y0, int x1, int y2, int abe, int gray)
 {
     setPolyF4(poly);
     poly->x0 = x0;
@@ -10232,7 +10274,8 @@ void brf_800DE270(Work *work, POLY_F4 *poly, int x0, int y0, int x1, int y2, int
     poly->y3 = y2;
     SetSemiTrans(poly, abe);
 }
-void brf_800DE2E0(Work *work)
+
+static void brf_800DE2E0(Work *work)
 {
     int i;
     int j;
@@ -10346,7 +10389,8 @@ void brf_800DE2E0(Work *work)
         work->z_sub[i] = 0;
     }
 }
-void brf_800DECF8(Work *work, int page)
+
+static void brf_800DECF8(Work *work, int page)
 {
     POLY_FT4 *poly;
     BrfLayout *desc;

@@ -81,7 +81,7 @@ Individual overlay progress:
             <td><b>brf</b></td>
             <td>125 KB</td>
             <td>Briefing</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>camera</b></td>
