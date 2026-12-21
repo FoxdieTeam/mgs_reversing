@@ -2920,16 +2920,16 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\breakobj.obj", overlay
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\drum2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\drum2.obj", overlay
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
     include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
     include "{{OBJ_DIR}}\takabe\windcrcl.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_demo1.obj", overlay
+    include "{{OBJ_DIR}}\takabe\mg_demo1.obj", overlay
     include "{{OBJ_DIR}}\takabe\puthzd.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\drumsmke.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\drumfire.obj", overlay
+    include "{{OBJ_DIR}}\takabe\drumsmke.obj", overlay
+    include "{{OBJ_DIR}}\takabe\drumfire.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt.obj", overlay
     include "{{OBJ_DIR}}\kojo\inverlt2.obj", overlay
     include "{{OBJ_DIR}}\kojo\ninjalzr.obj", overlay
@@ -2939,14 +2939,14 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\kojo\blooddrp.obj", overlay
     include "{{OBJ_DIR}}\kojo\mgrex.obj", overlay
     include "{{OBJ_DIR}}\kojo\mgrexact.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\spark2l.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_smke1.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_smke2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\spark2l.obj", overlay
+    include "{{OBJ_DIR}}\takabe\mg_smke1.obj", overlay
+    include "{{OBJ_DIR}}\takabe\mg_smke2.obj", overlay
     include "{{OBJ_DIR}}\kojo\mgrexatk.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\hmissile.obj", overlay
+    include "{{OBJ_DIR}}\takabe\hmissile.obj", overlay
     include "{{OBJ_DIR}}\takabe\util.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_laser.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s17a\takabe\mg_hatch.obj", overlay
+    include "{{OBJ_DIR}}\takabe\mg_laser.obj", overlay
+    include "{{OBJ_DIR}}\takabe\mg_hatch.obj", overlay
     include "{{OBJ_DIR}}\kojo\mgrexhzd.obj", overlay
     include "{{OBJ_DIR}}\kojo\mgrexai.obj", overlay
 

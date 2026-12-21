@@ -82,8 +82,6 @@ def ninja_run():
         r'sd_main\.c:\d+: warning: unused variable `buffer\'',
         # in chara
         r'torture\.c:\d+: warning: unused variable `pad\'',
-        # in enemy (& friends)
-        r'action.c:\d+: warning: assignment of read-only location',
         # in font
         r'font\.c:\d+: warning: `m2\' might be used uninitialized in this function',
         # in game

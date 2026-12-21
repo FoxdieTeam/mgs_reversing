@@ -1,62 +1,70 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "libhzd/libhzd.h"
-#include "game/game.h"
+#include "game.h"
 #include "strcode.h"
+
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
 
 /*---------------------------------------------------------------------------*/
-/* mg_laser.c -- Metal Gear REX laser sight actor.                           */
 
-#define MG_LASER_PRIM_TYPE ( DG_PRIM_POLY_FT4 | DG_PRIM_RECTANGLE )
+#define DEF_FLAG    (0x1|DG_MODEL_TRANS|DG_MODEL_BOTHFACE)
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_BOUND\
+                    |DG_FLAG_ONEPIECE|DG_FLAG_AMBIENT)
 
-#define BODY_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                  | DG_FLAG_BOUND | DG_FLAG_ONEPIECE | DG_FLAG_AMBIENT )
+#define PRIM_TYPE   (DG_PRIM_POLY_FT4| DG_PRIM_RECTANGLE)
 
 typedef struct _Work
 {
-    GV_ACT         actor;             /* 0x000 */
-    int            map;               /* 0x020 */
-    u_char         pad_24[ 0x24 ];    /* 0x024 */
-    TARGET         target;            /* 0x048 */
-    u_char         pad_90[ 0x40 ];    /* 0x090 */
-    MATRIX        *root;              /* 0x0D0 */
-    SVECTOR        pos2;              /* 0x0D4 */
-    SVECTOR        pos1;              /* 0x0DC */
-    int            timer;             /* 0x0E4 */
-    TARGET         push;              /* 0x0E8 */
-    int            count;             /* 0x130 */
-    DG_PRIM       *prim1;             /* 0x134 */
-    DG_PRIM       *prim2;             /* 0x138 */
-    int            color;             /* 0x13C */
-    int            index;             /* 0x140 */
-    int            fade[ 8 ];         /* 0x144 */
-    SVECTOR        points[ 8 ];       /* 0x164 */
-    OBJECT_NO_ROTS obj;               /* 0x1A4 */
-    MATRIX         light[ 2 ];        /* 0x1C8 */
-    int            index2;            /* 0x208 */
-    SVECTOR        verts[ 144 ];      /* 0x20C */
-    u_char         vindices[ 0xE0 ];  /* 0x68C */
-    SVECTOR        normals[ 8 ];      /* 0x76C */
-    u_char         nindices[ 0xE0 ];  /* 0x7AC */
-    u_char         texcoords[ 0x1C0 ];/* 0x88C */
-    u_short        materials[ 0x3A ]; /* 0xA4C */
+    GV_ACT         actor;
+    int            map;
+    u_char         pad_24[ 0x24 ];
+    TARGET         target;
+    u_char         pad_90[ 0x40 ];
+    MATRIX        *root;
+    SVECTOR        pos2;
+    SVECTOR        pos1;
+    int            time;
+    TARGET         push;
+    int            count;
+    DG_PRIM       *prim1;
+    DG_PRIM       *prim2;
+    int            color;
+    int            index;
+    int            fade[ 8 ];
+    SVECTOR        points[ 8 ];
+    OBJECT_NO_ROTS obj;
+    MATRIX         light[ 2 ];
+    int            index2;
+    SVECTOR        verts[ 144 ];
+    u_char         vindices[ 0xE0 ];
+    SVECTOR        normals[ 8 ];
+    u_char         nindices[ 0xE0 ];
+    u_char         texcoords[ 0x1C0 ];
+    u_short        materials[ 0x3A ];
 } Work;
 
-static u_short mes_list[ 2 ] = { HASH_STOP, HASH_KILL };
-DG_DEF s17a_800C5380 = {
+/*---------------------------------------------------------------------------*/
+
+/* util.c */
+extern int ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len );
+
+/* mgrex.c */
+extern int s17a_800E5E30;
+
+static u_short mes_list[2] = {HASH_STOP, HASH_KILL};
+
+static DG_DEF Def = {
     1,                                  /* n_models */
     1,                                  /* n_x_models */
     -32000, -32000, -32000,             /* lx, ly, lz */
      32000,  32000,  32000,             /* ux, uy, uz */
     {
         {
-            0x403,                      /* flag */
+            DEF_FLAG,                   /* flag */
             56,                         /* n_faces */
             -32000, -32000, -32000,     /* lx, ly, lz */
              32000,  32000,  32000,     /* ux, uy, uz */
@@ -75,25 +83,23 @@ DG_DEF s17a_800C5380 = {
         }
     }
 };
-SVECTOR        s17a_800C53F8 = { 0, -20000, 0 };
-SVECTOR        s17a_800C5400 = { 100, 500, 100 };
-SVECTOR        s17a_800C5408 = { 300, 1500, 300 };
-RECT           s17a_800C5410 = { 300, 300, 600, 600 };
-RECT           s17a_800C5418 = { 500, 500, 1000, 1000 };
-SVECTOR s17a_800C5420 = { -854, 0, 0 };
-SVECTOR s17a_800C5428 = { 0, -500, 1800 };
 
+static SVECTOR s17a_800C53F8 = {0, -20000, 0};
+static SVECTOR s17a_800C5400 = {100, 500, 100};
+static SVECTOR s17a_800C5408 = {300, 1500, 300};
+static RECT    s17a_800C5410 = {300, 300, 600, 600};
+static RECT    s17a_800C5418 = {500, 500, 1000, 1000};
+static SVECTOR s17a_800C5420 = {-854, 0, 0};
+static SVECTOR s17a_800C5428 = {0, -500, 1800};
 
-extern int            s17a_800E5E30;
-
-extern int            ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len );
-
-void s17a_800E28A4( Work *work, SVECTOR *sv );
-void s17a_800E2AF8( MATRIX *root, MATRIX *out );
 /*---------------------------------------------------------------------------*/
 
+static void s17a_800E28A4( Work *work, SVECTOR *sv );
+static void s17a_800E2AF8( MATRIX *root, MATRIX *out );
 
-void s17a_800E1C48( DG_PRIM *prim, DG_TEX *tex )
+/*---------------------------------------------------------------------------*/
+
+static void s17a_800E1C48( DG_PRIM *prim, DG_TEX *tex )
 {
     POLY_FT4 *p0;
     POLY_FT4 *p1;
@@ -114,7 +120,7 @@ void s17a_800E1C48( DG_PRIM *prim, DG_TEX *tex )
     prim->raise = 1000;
 }
 
-void s17a_800E1D2C( DG_PRIM *prim, int color )
+static void s17a_800E1D2C( DG_PRIM *prim, int color )
 {
     POLY_FT4 *p0;
     POLY_FT4 *p1;
@@ -126,7 +132,7 @@ void s17a_800E1D2C( DG_PRIM *prim, int color )
     setRGB0( p1, color, color, color );
 }
 
-void s17a_800E1D50( POLY_FT4 *packs, DG_TEX *tex, int n )
+static void s17a_800E1D50( POLY_FT4 *packs, DG_TEX *tex, int n )
 {
     int i;
 
@@ -140,7 +146,7 @@ void s17a_800E1D50( POLY_FT4 *packs, DG_TEX *tex, int n )
     }
 }
 
-void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex )
+static void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex )
 {
     s17a_800E1D50( prim->packs[ 0 ], tex, 8 );
     s17a_800E1D50( prim->packs[ 1 ], tex, 8 );
@@ -149,7 +155,7 @@ void s17a_800E1DE4( DG_PRIM *prim, DG_TEX *tex )
     prim->raise = 1000;
 }
 
-void s17a_800E1E7C( Work *work, int mode )
+static void s17a_800E1E7C( Work *work, int mode )
 {
     POLY_FT4 *poly;
     int      *fade;
@@ -214,18 +220,18 @@ static void Act( Work *work )
     switch ( THING_Msg_CheckMessage( 0x3B49, 2, mes_list ) )
     {
     case 0:
-        work->timer = -1;
+        work->time = -1;
         break;
 
     case 1:
-        GV_DestroyActor( &work->actor );
+        GV_DestroyActor( work );
         return;
     }
 
     GM_SetCurrentMap( work->map );
     map = GM_GetMap( work->map );
 
-    if ( work->timer >= 0 )
+    if ( work->time >= 0 )
     {
         s17a_800E2AF8( work->root, &mat );
 
@@ -344,7 +350,7 @@ static void Act( Work *work )
         }
     }
 
-    if ( work->timer > 0 )
+    if ( work->time > 0 )
     {
         work->color = GV_NearSpeed( work->color, 0x80, 0x14 );
         s17a_800E1E7C( work, 1 );
@@ -369,9 +375,9 @@ static void Act( Work *work )
 
     GM_PushTarget( &work->push );
 
-    if ( --work->timer < -8 )
+    if ( --work->time < -8 )
     {
-        GV_DestroyActor( &work->actor );
+        GV_DestroyActor( work );
     }
 }
 
@@ -387,7 +393,6 @@ static int InitTarget( Work *work, int vital, int side )
     GM_SetTarget( &work->target, TARGET_POWER, side, &s17a_800C5400 );
     GM_SetPowerTarget( &work->target, POWER_ONCE, -1, vital, 0, &DG_ZeroVector );
     GM_SetTarget( &work->push, TARGET_PUSH, PLAYER_SIDE, &s17a_800C5408 );
-
     return 0;
 }
 
@@ -419,7 +424,7 @@ static int GetResources( Work *work, MATRIX *root, int side, int vital )
     obj->light = light;
     obj->map_name = GM_CurrentMap;
 
-    objs = DG_MakeObjs( &s17a_800C5380, obj->flag, 0 );
+    objs = DG_MakeObjs( &Def, obj->flag, 0 );
 
     obj->objs = objs;
 
@@ -433,24 +438,24 @@ static int GetResources( Work *work, MATRIX *root, int side, int vital )
 
     pos = &work->pos2;
 
-    prim = (DG_PRIM *)GM_MakePrim( MG_LASER_PRIM_TYPE, 1, pos, &s17a_800C5410 );
+    prim = (DG_PRIM *)GM_MakePrim( PRIM_TYPE, 1, pos, &s17a_800C5410 );
     work->prim1 = prim;
     if ( prim == NULL )
     {
         return -1;
     }
 
-    tex = DG_GetTexture( 0xBFE9 );
+    tex = DG_GetTexture( PCX_REX_CHINKO_02 );
     s17a_800E1C48( prim, tex );
 
-    prim = (DG_PRIM *)GM_MakePrim( MG_LASER_PRIM_TYPE, 8, work->points, &s17a_800C5418 );
+    prim = (DG_PRIM *)GM_MakePrim( PRIM_TYPE, 8, work->points, &s17a_800C5418 );
     work->prim2 = prim;
     if ( prim == NULL )
     {
         return -1;
     }
 
-    tex = DG_GetTexture( 0xBFE9 );
+    tex = DG_GetTexture( PCX_REX_CHINKO_02 );
     s17a_800E1DE4( prim, tex );
 
     InitTarget( work, vital, side );
@@ -465,29 +470,29 @@ static int GetResources( Work *work, MATRIX *root, int side, int vital )
     return 0;
 }
 
-void *NewMGLaser( MATRIX *root, int side, int vital, int life )
+/*---------------------------------------------------------------------------*/
+
+void *NewMGLaser( MATRIX *root, int side, int vital, int time )
 {
     Work *work;
 
     work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
-
     if ( work != NULL )
     {
-        GV_SetNamedActor( &work->actor, Act, Die, "mg_laser.c" );
-
+        GV_SetNamedActor( work, Act, Die, "mg_laser.c" );
         if ( GetResources( work, root, side, vital ) < 0 )
         {
-            GV_DestroyActor( &work->actor );
+            GV_DestroyActor( work );
             return NULL;
         }
-
-        work->timer = life;
+        work->time = time;
     }
-
-    return work;
+    return (void *)work;
 }
 
-void s17a_800E28A4( Work *work, SVECTOR *sv )
+/*---------------------------------------------------------------------------*/
+
+static void s17a_800E28A4( Work *work, SVECTOR *sv )
 {
     DG_MDL  *mdl;
     SVECTOR *vert;
@@ -503,7 +508,7 @@ void s17a_800E28A4( Work *work, SVECTOR *sv )
     short    mat_id;
     int      step;
 
-    mdl = &s17a_800C5380.models[ 0 ];
+    mdl = &Def.models[ 0 ];
 
     mdl->verts = work->verts;
     mdl->norms = work->normals;
@@ -544,8 +549,8 @@ void s17a_800E28A4( Work *work, SVECTOR *sv )
         }
     }
 
-    mat_id = -0x4018;
-    DG_GetTexture( -0x4018 );
+    mat_id = PCX_REX_CHINKO_01;
+    DG_GetTexture( mat_id );
 
     mats = work->materials;
 
@@ -614,7 +619,7 @@ void s17a_800E28A4( Work *work, SVECTOR *sv )
     work->light[ 1 ].m[ 2 ][ 0 ] = 0x800;
 }
 
-void s17a_800E2AF8( MATRIX *root, MATRIX *out )
+static void s17a_800E2AF8( MATRIX *root, MATRIX *out )
 {
     MATRIX rot;
 

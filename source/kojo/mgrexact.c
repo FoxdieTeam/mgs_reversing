@@ -424,8 +424,7 @@ static void s17a_800DA9DC(LPMGREXACT lpAct)
     {
         lpAct->sub_target0 = GM_AllocTarget();
         GM_SetTarget(lpAct->sub_target0, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C5204);
-        GM_SetPowerTarget(lpAct->sub_target0, POWER_DECREASE, -1, lpAct->field_05BC, 0,
-                          &DG_ZeroVector);
+        GM_SetPowerTarget(lpAct->sub_target0, POWER_DECREASE, -1, lpAct->field_05BC, 0, &DG_ZeroVector);
         GM_InitControl(&lpAct->sub_ctrl0, lpAct->nName, lpAct->nMap);
         GM_ConfigControlAttribute(&lpAct->sub_ctrl0, 1);
     }
