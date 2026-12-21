@@ -49,7 +49,7 @@ void s08b_ninja_800C81C8(Work *work)
     }
 }
 
-void s08b_ninja_800C8264(Work *work) // Act
+static void Act(Work *work)
 {
     CONTROL *c = &work->control;
 
@@ -230,7 +230,7 @@ int s08b_ninja_800C8624(Work *work)
     return 0;
 }
 
-void s08b_ninja_800C8798(Work *work) // Die
+static void Die(Work *work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
@@ -398,7 +398,7 @@ int s08b_ninja_800C8A40(Work *work)
     return 0;
 }
 
-int s08b_ninja_800C8BE8(Work *work, int name, int where) // GetResources
+static int GetResources(Work *work, int name, int where)
 {
     SVECTOR svec1;
     SVECTOR svec2;
@@ -487,7 +487,6 @@ int s08b_ninja_800C8BE8(Work *work, int name, int where) // GetResources
     work->field_1A14 = 0;
     return 0;
 }
-int s08b_ninja_800C8BE8(Work *work, int name, int where); // GetResources
 
 void *NewNinjaBoss(int name, int where)
 {
@@ -496,7 +495,7 @@ void *NewNinjaBoss(int name, int where)
     work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(work, s08b_ninja_800C8264, s08b_ninja_800C8798, "ninja.c");
+        GV_SetNamedActor(work, Act, Die, "ninja.c");
 
         if (GCL_GetOption('e'))
         {
@@ -525,7 +524,7 @@ void *NewNinjaBoss(int name, int where)
 
         work->field_7D8 = 0;
 
-        if (s08b_ninja_800C8BE8(work, name, where) < 0)
+        if (GetResources(work, name, where) < 0)
         {
             GV_DestroyActor(work);
             return NULL;
