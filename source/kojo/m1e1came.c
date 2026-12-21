@@ -92,7 +92,7 @@ static LPM1E1CAMERAACT lpCameraAct = NULL;
 void *NewM1E1Camera(void)
 {
     LPM1E1CAMERAACT lpAct;
-    char*           str;
+    char*           lpOption;
 
     if ((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(M1E1CAMERAACT))) == NULL)
         return NULL;
@@ -101,62 +101,62 @@ void *NewM1E1Camera(void)
 
     if(GCL_GetOption('b'))
     {
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin1.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin1.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin1.vz = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax1.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax1.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax1.vz = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin2.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin2.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMin2.vz = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax2.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax2.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectBoundMax2.vz = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin1.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin1.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin1.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax1.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax1.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax1.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin2.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin2.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMin2.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax2.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax2.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectBoundMax2.vz = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('r'))
     {
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot1.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot1.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot1.vz = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot2.vx = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot2.vy = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->svectRot2.vz = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot1.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot1.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot1.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot2.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot2.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectRot2.vz = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('t'))
     {
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->nTrack1 = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->nTrack2 = GCL_StrToInt(str);
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->nZoom = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nTrack1 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nTrack2 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nZoom = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('o'))
     {
-        if((str = GCL_NextStr()) != NULL)
-            lpAct->nZoomLimit = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nZoomLimit = GCL_StrToInt(lpOption);
     }
 
     lpAct->nState = 1;

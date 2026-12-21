@@ -54,7 +54,7 @@ int s05a_dword_800C3638 = 0;
 void *NewM1E1(int nName, int nMap)
 {
     LPM1E1ACT lpAct;
-    char*     param;
+    char*     lpOption;
     SVECTOR   svec;
     int       strcode;
     int       flag;
@@ -80,16 +80,16 @@ void *NewM1E1(int nName, int nMap)
 
     if(GCL_GetOption('e'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D5C = GCL_StrToInt(param) * 1000 / 60 * 100 / 180;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D60 = GCL_StrToInt(param) / 30;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D64 = GCL_StrToInt(param) * 1000 / 60 * 100 / 180;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D68 = GCL_StrToInt(param) / 30;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D6C = GCL_StrToInt(param) / 30;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D5C = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 180;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D60 = GCL_StrToInt(lpOption) / 30;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D64 = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 180;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D68 = GCL_StrToInt(lpOption) / 30;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D6C = GCL_StrToInt(lpOption) / 30;
 
         if(lpAct->field_D64 > lpAct->field_D5C)
             lpAct->field_D64 = lpAct->field_D5C;
@@ -102,40 +102,40 @@ void *NewM1E1(int nName, int nMap)
     {
         lpAct->field_D84 = 1;
 
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D70 = GCL_StrToInt(param);
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D74 = GCL_StrToInt(param);
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D78 = GCL_StrToInt(param);
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D7C = GCL_StrToInt(param) * 1000 / 60 * 100 / 180;
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D80 = GCL_StrToInt(param) / 30;
-        if ((param = GCL_NextStr()) != NULL)
-            lpAct->field_D84 = GCL_StrToInt(param);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D70 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D74 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D78 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D7C = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 180;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D80 = GCL_StrToInt(lpOption) / 30;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D84 = GCL_StrToInt(lpOption);
 
         if(lpAct->field_D84 <= 0)
             lpAct->field_D84 = 1;
 
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D88 = GCL_StrToInt(param) * 1000 / 60 * 100 / 180;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D8C = GCL_StrToInt(param) / 30;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D88 = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 180;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D8C = GCL_StrToInt(lpOption) / 30;
     }
 
     if(GCL_GetOption('s'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D94 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D90 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D98 = GCL_StrToInt(param) * 1000 / 60 * 100 / 23040;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_D9C = GCL_StrToInt(param) * 1000 / 60 * 100 / 23040;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DA0 = GCL_StrToInt(param);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D94 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D90 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D98 = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 23040;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_D9C = GCL_StrToInt(lpOption) * 1000 / 60 * 100 / 23040;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DA0 = GCL_StrToInt(lpOption);
 
         lpAct->field_E24 = lpAct->field_D94 - lpAct->field_D90;
         lpAct->field_E28 = lpAct->field_D98 - lpAct->field_D9C;
@@ -146,122 +146,122 @@ void *NewM1E1(int nName, int nMap)
 
     if(GCL_GetOption('g'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DA4 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DA8 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DAC = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DB0 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DB4 = GCL_StrToInt(param) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DA4 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DA8 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DAC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DB0 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DB4 = GCL_StrToInt(lpOption) * 1000000 / 108000;
     }
 
     if(GCL_GetOption('c'))
     {
-        param = GCL_NextStr();
-        if (param) lpAct->field_DB8 = GCL_StrToInt(param);
-        param = GCL_NextStr();
-        if (param) lpAct->field_DBC = GCL_StrToInt(param);
-        param = GCL_NextStr();
-        if (param) lpAct->field_DC0 = GCL_StrToInt(param);
-        param = GCL_NextStr();
-        if (param) lpAct->field_DC4 = GCL_StrToInt(param);
-        param = GCL_NextStr();
-        if (param) lpAct->field_DC8 = GCL_StrToInt(param) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DB8 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DBC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DC0 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DC4 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DC8 = GCL_StrToInt(lpOption) * 1000000 / 108000;
     }
 
     if(GCL_GetOption('p'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.mov.vx = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.mov.vy = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.mov.vz = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.turn.vx = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.turn.vy = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->control.turn.vz = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vx = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vy = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vz = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
         {
             svec.vx = 0;
             svec.vy = 0;
             svec.vz = 0;
             DG_SetPos2(&svec, &lpAct->control.turn);
-            svec.vz = GCL_StrToInt(param) * 1000000 / 108000 * 16;
+            svec.vz = GCL_StrToInt(lpOption) * 1000000 / 108000 * 16;
             DG_PutVector(&svec, &svec, 1);
             lpAct->field_E34.vx = svec.vx;
             lpAct->field_E34.vy = svec.vy;
             lpAct->field_E34.vz = svec.vz;
         }
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DCC.pad = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DCC.vx = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DCC.vy = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DCC.vz = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DD4.pad = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DD4.vx = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DD4.vy = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DD4.vz = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DE2 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DDC = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DDE = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DE0 = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DEA = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DE4 = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DE6 = GCL_StrToInt(param) * 4096 / 360;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DE8 = GCL_StrToInt(param) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DCC.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DCC.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DCC.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DCC.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DD4.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DD4.vx = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DD4.vy = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DD4.vz = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DE2 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DDC = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DDE = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DE0 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DEA = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DE4 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DE6 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DE8 = GCL_StrToInt(lpOption) * 4096 / 360;
     }
 
     if(GCL_GetOption('w'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E04 = GCL_StrToInt(param) * 1000000 / 108000;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E08 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E0C = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E10 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E14 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E18 = GCL_StrToInt(param);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E04 = GCL_StrToInt(lpOption) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E08 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E0C = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E10 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E14 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E18 = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('o'))
     {
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DEC = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DF0 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DF4 = GCL_StrToInt(param) * 4096 / 720;
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DF8 = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_DFC = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E00 = GCL_StrToInt(param);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DEC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DF0 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DF4 = GCL_StrToInt(lpOption) * 4096 / 720;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DF8 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_DFC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E00 = GCL_StrToInt(lpOption);
     }
     else
     {
@@ -278,10 +278,10 @@ void *NewM1E1(int nName, int nMap)
         lpAct->field_E1C = -1;
         lpAct->field_E20 = -1;
 
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E1C = GCL_StrToInt(param);
-        if((param = GCL_NextStr()) != NULL)
-            lpAct->field_E20 = GCL_StrToInt(param);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E1C = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_E20 = GCL_StrToInt(lpOption);
     }
 
     lpAct->control.r_sphere = -2;
