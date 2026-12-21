@@ -1,9 +1,14 @@
-#include "libgv/libgv.h"
-#include "libdg/libdg.h"
-#include "game/game.h"
-
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <libgte.h>
+#include <libgpu.h>
+#include "game.h"
 #include "strcode.h"
+
 #include "takabe/prim.h"
+
+/*---------------------------------------------------------------------------*/
 
 typedef struct _Work {
     GV_ACT   actor;
@@ -23,8 +28,12 @@ typedef struct _Work {
     SVECTOR  flags[ 16 ];
 } Work;
 
-void s17a_800DCC18( Work *work );
-void s17a_800DCCDC( Work *work, int mode );
+/*---------------------------------------------------------------------------*/
+
+static void InitPrim( Work *work );
+static void UpdatePrim( Work *work, int mode );
+
+/*---------------------------------------------------------------------------*/
 
 static void Act( Work *work )
 {
@@ -37,11 +46,11 @@ static void Act( Work *work )
 
     if ( work->time > 0 )
     {
-        s17a_800DCCDC( work, 1 );
+        UpdatePrim( work, 1 );
     }
     else
     {
-        s17a_800DCCDC( work, 1 );
+        UpdatePrim( work, 1 );
         if ( work->fade == 0 )
         {
             GV_DestroyActor( &work->actor );
@@ -65,10 +74,12 @@ static int GetResources( Work *work, MATRIX *mat, int flag, int time )
     work->world = *mat;
     work->flag = flag;
     work->time = time;
-    s17a_800DCC18( work );
+    InitPrim( work );
     work->fade = 80;
     return 0;
 }
+
+/*---------------------------------------------------------------------------*/
 
 void *NewMGSmoke1( MATRIX *mat, int flag, int time )
 {
@@ -105,6 +116,8 @@ void *NewMGSmoke1Offset( MATRIX *mat, SVECTOR *offset, int flag, int time )
     return (void *)work;
 }
 
+/*---------------------------------------------------------------------------*/
+
 static void InitPacks( POLY_FT4 *packs, DG_TEX *tex, int n_packs )
 {
     int x, y, w, h;
@@ -134,7 +147,7 @@ static void InitPacks( POLY_FT4 *packs, DG_TEX *tex, int n_packs )
     }
 }
 
-void s17a_800DCC18( Work *work )
+static void InitPrim( Work *work )
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -149,7 +162,7 @@ void s17a_800DCC18( Work *work )
     prim->raise = 1000;
 }
 
-void s17a_800DCCDC( Work *work, int mode )
+static void UpdatePrim( Work *work, int mode )
 {
     SVECTOR  *flag;
     SVECTOR  *vert;
