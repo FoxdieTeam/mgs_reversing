@@ -3,7 +3,7 @@
  * Computer : PlayStation
  * OS       : PlayStation
  * Compiler : psyq
- * Module   : 
+ * Module   : メタルギアREX
  */
 
 /******************************************************************************
@@ -447,6 +447,7 @@ void s17a_800E44C0( LPMGREXACT lpAct )
     d = s17a_800DE900( &pos, &vec, &rot, 14000 );
     ang = ratan2( SquareRoot0( 13155 * 13155 - d * d ), d );
 
+// clang-format off
     lpAct->svectRailGunJointAngle.vx = NearSpeedP( lpAct->svectRailGunJointAngle.vx, -ang, 40 );
     lpAct->svectRailGunJointAngle.vy = NearSpeedP( lpAct->svectRailGunJointAngle.vy, -228, 5 );
     lpAct->svectRailGunJointAngle.vz = 0;
@@ -456,6 +457,10 @@ void s17a_800E44C0( LPMGREXACT lpAct )
  * statics
  */
 
+/******************************************************************************
+ * 索敵関連
+ */
+/* 索敵オブジェクトが索敵方向を向くように回転ベクトルをセットする */
 static void SetSearchDirection( LPMGREXACT lpAct )
 {
     MATRIX  root_mat, search_mat;
@@ -463,108 +468,112 @@ static void SetSearchDirection( LPMGREXACT lpAct )
     VECTOR  sq;
     MATRIX  ymat;
 
-    int x, y, z, rx, ry;
-
+    /* 検索方向のマトリクスを生成 */
     RotMatrixZYX_gte( &lpAct->svectSearchAngle, &search_mat );
 
-    if ( lpAct->nBehaveMode <= 2 )
-    {
-        root_mat = lpAct->objWaist.objs->objs[5].world;
-    }
-    else
-    {
-        root_mat = lpAct->objCockpit2.objs->objs[0].world;
-    }
-
-    DG_TransposeMatrix( &root_mat, &root_mat );
-    MulMatrix2( &root_mat, &search_mat );
-
-    x = search_mat.m[ 0 ][ 2 ];
-    y = search_mat.m[ 1 ][ 2 ];
-    z = search_mat.m[ 2 ][ 2 ];
-
-    ry = ratan2( x, z ) & 4095;
-    rx = ratan2( -y, SquareRoot0( x * x + z * z ) ) & 4095;
-
-    if ( rx >= 0x801 )
-    {
-        rx -= 0x1000;
-    }
-    if ( ry >= 0x801 )
-    {
-        ry -= 0x1000;
+    /* 操作データの選択 */
+    if ( lpAct->nBehaveMode <= 2 ){
+        /* レドームの付け根のモデルのマトリクスを取得 */
+        root_mat = lpAct->objWaist.objs->objs[5].world ;
+    } else {
+        /* コックピットのマトリクスを取得（リキッドの頭部を動かすため） */
+        //root_mat = lpAct->objWaist.objs->objs[1].world ;
+        root_mat = lpAct->objCockpit2.objs->objs[0].world ;
     }
 
-    if ( ry < -0x12C )
-    {
-        ry = -0x12C;
+    {/* 検索オブジェクトの相対マトリクスと関節回転角度を求める */
+        int     x, y, z, rx, ry;
+// clang-format on
+        DG_TransposeMatrix( &root_mat, &root_mat );
+        MulMatrix2( &root_mat, &search_mat );
+
+        x = search_mat.m[ 0 ][ 2 ];
+        y = search_mat.m[ 1 ][ 2 ];
+        z = search_mat.m[ 2 ][ 2 ];
+
+        ry = ratan2( x, z ) & 4095;
+        rx = ratan2( -y, SquareRoot0( x * x + z * z ) ) & 4095;
+
+        if ( rx >= 0x801 )
+        {
+            rx -= 0x1000;
+        }
+        if ( ry >= 0x801 )
+        {
+            ry -= 0x1000;
+        }
+
+        if ( ry < -0x12C )
+        {
+            ry = -0x12C;
+        }
+        else if ( ry > 0x12C )
+        {
+            ry = 0x12C;
+        }
+
+        if ( rx < -0x12C )
+        {
+            rx = -0x12C;
+        }
+        else if ( rx > 0x12C )
+        {
+            rx = 0x12C;
+        }
+
+        if ( lpAct->field_198C.vy != ry )
+        {
+            lpAct->field_1ACC |= 4;
+        }
+
+        lpAct->field_198C.vx = NearSpeedP( lpAct->field_198C.vx, rx, 30 );
+        lpAct->field_198C.vy = NearSpeedP( lpAct->field_198C.vy, ry, 30 );
+        lpAct->field_198C.vz = NearSpeedP( lpAct->field_198C.vz, 0, 30 );
+
+        ymat = DG_ZeroMatrix;
+        RotMatrixY( lpAct->field_1A3C, &ymat );
+
+        ymat.t[ 0 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 0 ];
+        ymat.t[ 1 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 1 ];
+        ymat.t[ 2 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 2 ];
+
+        ApplyInverseMatrix( &ymat, &lpAct->field_1A2C, &vec );
+
+        Square0( &vec, &sq );
+
+        ry = ratan2( vec.vx, vec.vz ) & 4095;
+        rx = ratan2( -vec.vy, SquareRoot0( sq.vx + sq.vz ) ) & 4095;
+
+        if ( rx >= 0x801 )
+        {
+            rx -= 0x1000;
+        }
+        if ( ry >= 0x801 )
+        {
+            ry -= 0x1000;
+        }
+
+        if ( ry < -0x12C )
+        {
+            ry = -0x12C;
+        }
+        else if ( ry > 0x12C )
+        {
+            ry = 0x12C;
+        }
+
+        if ( rx < 0 )
+        {
+            rx = 0;
+        }
+        else if ( rx > 0x96 )
+        {
+            rx = 0x96;
+        }
+
+        lpAct->field_199C.vx = NearSpeedP( lpAct->field_199C.vx, rx, 30 );
+        lpAct->field_199C.vy = NearSpeedP( lpAct->field_199C.vy, ry, 30 );
     }
-    else if ( ry > 0x12C )
-    {
-        ry = 0x12C;
-    }
-
-    if ( rx < -0x12C )
-    {
-        rx = -0x12C;
-    }
-    else if ( rx > 0x12C )
-    {
-        rx = 0x12C;
-    }
-
-    if ( lpAct->field_198C.vy != ry )
-    {
-        lpAct->field_1ACC |= 4;
-    }
-
-    lpAct->field_198C.vx = NearSpeedP( lpAct->field_198C.vx, rx, 30 );
-    lpAct->field_198C.vy = NearSpeedP( lpAct->field_198C.vy, ry, 30 );
-    lpAct->field_198C.vz = NearSpeedP( lpAct->field_198C.vz, 0, 30 );
-
-    ymat = DG_ZeroMatrix;
-    RotMatrixY( lpAct->field_1A3C, &ymat );
-
-    ymat.t[ 0 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 0 ];
-    ymat.t[ 1 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 1 ];
-    ymat.t[ 2 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 2 ];
-
-    Takabe_TransRelativityVector( &ymat, &lpAct->field_1A2C, &vec );
-
-    Square0( &vec, &sq );
-
-    ry = ratan2( vec.vx, vec.vz ) & 4095;
-    rx = ratan2( -vec.vy, SquareRoot0( sq.vx + sq.vz ) ) & 4095;
-
-    if ( rx >= 0x801 )
-    {
-        rx -= 0x1000;
-    }
-    if ( ry >= 0x801 )
-    {
-        ry -= 0x1000;
-    }
-
-    if ( ry < -0x12C )
-    {
-        ry = -0x12C;
-    }
-    else if ( ry > 0x12C )
-    {
-        ry = 0x12C;
-    }
-
-    if ( rx < 0 )
-    {
-        rx = 0;
-    }
-    else if ( rx > 0x96 )
-    {
-        rx = 0x96;
-    }
-
-    lpAct->field_199C.vx = NearSpeedP( lpAct->field_199C.vx, rx, 30 );
-    lpAct->field_199C.vy = NearSpeedP( lpAct->field_199C.vy, ry, 30 );
 }
 
 static void s17a_800E4A58( LPMGREXACT lpAct, SVECTOR *pos )
