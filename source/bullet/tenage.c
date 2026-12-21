@@ -52,7 +52,7 @@ static void Act(Work *work)
     MATRIX rotation;
     SVECTOR vec;
     CONTROL *control;
-#ifdef VR_EXE
+#ifdef VRDISC
     int vy, level;
 #endif
 
@@ -73,14 +73,14 @@ static void Act(Work *work)
 
     work->step = work->control.step;
 
-#ifdef VR_EXE
+#ifdef VRDISC
     vy = control->step.vy;
     control->step.vy = 0;
 #endif
 
     GM_ActControl(control);
 
-#ifdef VR_EXE
+#ifdef VRDISC
     vy = vy + control->mov.vy;
     level = control->levels[0] + 100;
     if (level >= vy)
@@ -108,7 +108,7 @@ static void Act(Work *work)
     {
         work->fuse_time--;
     }
-#ifdef VR_EXE
+#ifdef VRDISC
     else if ((GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO)) == STATE_PADDEMO && !(GM_PlayerStatus & PLAYER_PAD_OFF))
     {
         work->fuse_time--;

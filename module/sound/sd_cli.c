@@ -266,7 +266,7 @@ void sd_set(int sound_code)
 /*----------------------------------------------------------------------*/
     if ((sound_code & 0xFF000000) == 0x00000000) {
         if ((sound_code & 0xFF) == 0) goto SdSetEnd;
-    #ifdef VR_EXE
+    #ifdef VRDISC
         if (se_stop_fg) goto SdSetEnd;
     #endif
         SePlay(sound_code);
@@ -320,7 +320,7 @@ void sd_set(int sound_code)
     }
 /*----------------------------------------------------------------------*/
     switch (sound_code) {
-#ifdef VR_EXE
+#ifdef VRDISC
 /*----------------------------------------------------------------------*/
     case 0xFF000003:
         se_stop_fg = 1;
