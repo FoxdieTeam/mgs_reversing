@@ -49,7 +49,9 @@ typedef struct tagLOCUSACT
     DG_PRIM* lpPrim;
     SVECTOR  verts[8];
     int      nTime;
-    int      nColorR, nColorG, nColorB;
+    int      nColorR;
+    int      nColorG;
+    int      nColorB;
 } LOCUSACT, *PLOCUSACT, *LPLOCUSACT;
 
 typedef struct tagSMOKEACT
@@ -283,8 +285,8 @@ static void* NewShellLocus(
     lpAct->lpPrim = GM_MakePrim(DG_PRIM_POLY_FT4, 2, lpAct->verts, NULL);
     lpTex = DG_GetTexture(GV_StrCode("none"));
 
-    InitPacks((POLY_FT4 *)lpAct->lpPrim->packs[0], lpTex);
-    InitPacks((POLY_FT4 *)lpAct->lpPrim->packs[1], lpTex);
+    InitPacks((POLY_FT4*)lpAct->lpPrim->packs[0], lpTex);
+    InitPacks((POLY_FT4*)lpAct->lpPrim->packs[1], lpTex);
     DG_RaisePrim(lpAct->lpPrim, 1000);
 
     svect1.vx = lpParent->body.objs->def->lx - lpParent->body.objs->def->ux;
@@ -325,11 +327,11 @@ static void* NewShellLocus(
     lpAct->verts[7].vy = lpParent->control.mov.vy;
     lpAct->verts[7].vz = lpParent->control.mov.vz;
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
     return (void*)lpAct;
 }
@@ -347,10 +349,10 @@ static void LocusAct(
     if((lpAct->nColorB -= 19) < 0)
         lpAct->nColorB = 0;
 
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
-    setRGB0((POLY_FT4 *)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[0], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[0] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[1], lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+    setRGB0((POLY_FT4*)lpAct->lpPrim->packs[1] + 1, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
 
     if(lpAct->nTime >= 11)
         GV_DestroyActor(lpAct);
@@ -390,7 +392,7 @@ static void* NewShellSmoke(
 
     memset(&svect1, 0x00, sizeof(SVECTOR));
 
-    if ((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SMOKEACT))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SMOKEACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(lpAct, SmokeAct, SmokeDie, "m1e1shel.c");
@@ -426,9 +428,9 @@ static void SmokeAct(
 
     if(lpAct->nTime == 1)
         NewM1E1Smoke(1, &lpAct->svectPos, &lpAct->svectRot);
-    else if (lpAct->nTime == 2)
+    else if(lpAct->nTime == 2)
         sub_8007913C();
-    else if (lpAct->nTime >= 30)
+    else if(lpAct->nTime >= 30)
         GV_DestroyActor(lpAct);
 }
 

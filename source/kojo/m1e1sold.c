@@ -29,17 +29,17 @@ extern void *NewDemoKage(OBJECT *parent, SVECTOR vec, int *arg2, int *arg3, char
 /******************************************************************************
  */
 
-extern LPM1E1ACT s05a_dword_800C362C;
+extern LPM1E1ACT lpM1E1Act;
 
 static CONTROL s05a_dword_800E3800;
 
 static void Act(LPM1E1GUNNERACT lpAct);
 static void Die(LPM1E1GUNNERACT lpAct);
 int s05a_800DEC18(LPM1E1GUNNERACT lpAct, SVECTOR *s2, int a2);
-void s05a_800E0D38(CONTROL *control, HZD_HDL *lpHazard);
-void s05a_800E0E28(CONTROL *control, HZD_HDL *lpHazard);
-void s05a_800E0F64(CONTROL *control, HZD_HDL *lpHazard);
-void CheckLevelHazard(CONTROL *control, HZD_HDL *lpHazard);
+void s05a_800E0D38(CONTROL *lpControl, HZD_HDL *lpHazard);
+void s05a_800E0E28(CONTROL *lpControl, HZD_HDL *lpHazard);
+void s05a_800E0F64(CONTROL *lpControl, HZD_HDL *lpHazard);
+void CheckLevelHazard(CONTROL *lpControl, HZD_HDL *lpHazard);
 
 /* Unused actions for Snake */
 
@@ -543,16 +543,16 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
     int     q;
     short   h;
 
-    mov_d.vx = s05a_dword_800C362C->control.mov.vx - s05a_dword_800C362C->oldControl.mov.vx;
-    mov_d.vy = s05a_dword_800C362C->control.mov.vy - s05a_dword_800C362C->oldControl.mov.vy;
-    mov_d.vz = s05a_dword_800C362C->control.mov.vz - s05a_dword_800C362C->oldControl.mov.vz;
-    rot_d.vx = s05a_dword_800C362C->control.rot.vx - s05a_dword_800C362C->oldControl.rot.vx;
-    rot_d.vy = s05a_dword_800C362C->control.rot.vy - s05a_dword_800C362C->oldControl.rot.vy;
-    rot_d.vz = s05a_dword_800C362C->control.rot.vz - s05a_dword_800C362C->oldControl.rot.vz;
+    mov_d.vx = lpM1E1Act->control.mov.vx - lpM1E1Act->oldControl.mov.vx;
+    mov_d.vy = lpM1E1Act->control.mov.vy - lpM1E1Act->oldControl.mov.vy;
+    mov_d.vz = lpM1E1Act->control.mov.vz - lpM1E1Act->oldControl.mov.vz;
+    rot_d.vx = lpM1E1Act->control.rot.vx - lpM1E1Act->oldControl.rot.vx;
+    rot_d.vy = lpM1E1Act->control.rot.vy - lpM1E1Act->oldControl.rot.vy;
+    rot_d.vz = lpM1E1Act->control.rot.vz - lpM1E1Act->oldControl.rot.vz;
 
     pos = control->mov;
     pos.vy += 0x4B;
-    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->copy2, &pos) == 1)
+    if (HZD_LevelHazardCheckOne(&lpM1E1Act->copy2, &pos) == 1)
     {
         HZD_GetLevelHeight(lvl);
         hit = control->mov.vy - lvl[0];
@@ -560,17 +560,17 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         {
             DG_SetPos2(&mov_d, &rot_d);
             memset(&pos, 0x00, sizeof(SVECTOR));
-            pos.vy = s05a_dword_800C362C->objBody.rots[3].vy - s05a_dword_800C362C->oldBody.rots[3].vy;
+            pos.vy = lpM1E1Act->objBody.rots[3].vy - lpM1E1Act->oldBody.rots[3].vy;
             DG_RotatePos(&pos);
             pos = control->mov;
-            pos.vx -= s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy -= s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz -= s05a_dword_800C362C->oldControl.mov.vz;
+            pos.vx -= lpM1E1Act->oldControl.mov.vx;
+            pos.vy -= lpM1E1Act->oldControl.mov.vy;
+            pos.vz -= lpM1E1Act->oldControl.mov.vz;
             DG_PutVector(&pos, &pos, 1);
-            pos.vx += s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy += s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz += s05a_dword_800C362C->oldControl.mov.vz;
-            hit = HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[4].flr[1], &pos);
+            pos.vx += lpM1E1Act->oldControl.mov.vx;
+            pos.vy += lpM1E1Act->oldControl.mov.vy;
+            pos.vz += lpM1E1Act->oldControl.mov.vz;
+            hit = HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[4].flr[1], &pos);
             HZD_GetLevelHeight(lvl);
             if (hit & 1)
             {
@@ -591,7 +591,7 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
 
     pos = control->mov;
     pos.vy += 0x4B;
-    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->copy0, &pos) == 1)
+    if (HZD_LevelHazardCheckOne(&lpM1E1Act->copy0, &pos) == 1)
     {
         HZD_GetLevelHeight(lvl);
         hit = control->mov.vy - lvl[0];
@@ -599,14 +599,14 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         {
             DG_SetPos2(&mov_d, &rot_d);
             pos = control->mov;
-            pos.vx -= s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy -= s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz -= s05a_dword_800C362C->oldControl.mov.vz;
+            pos.vx -= lpM1E1Act->oldControl.mov.vx;
+            pos.vy -= lpM1E1Act->oldControl.mov.vy;
+            pos.vz -= lpM1E1Act->oldControl.mov.vz;
             DG_PutVector(&pos, &pos, 1);
-            pos.vx += s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy += s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz += s05a_dword_800C362C->oldControl.mov.vz;
-            hit = HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[0].flr[1], &pos);
+            pos.vx += lpM1E1Act->oldControl.mov.vx;
+            pos.vy += lpM1E1Act->oldControl.mov.vy;
+            pos.vz += lpM1E1Act->oldControl.mov.vz;
+            hit = HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[0].flr[1], &pos);
             HZD_GetLevelHeight(lvl);
             if (hit & 1)
             {
@@ -627,7 +627,7 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
 
     pos = control->mov;
     pos.vy += 0x4B;
-    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->copy1, &pos) == 1)
+    if (HZD_LevelHazardCheckOne(&lpM1E1Act->copy1, &pos) == 1)
     {
         HZD_GetLevelHeight(lvl);
         hit = control->mov.vy - lvl[0];
@@ -635,14 +635,14 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         {
             DG_SetPos2(&mov_d, &rot_d);
             pos = control->mov;
-            pos.vx -= s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy -= s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz -= s05a_dword_800C362C->oldControl.mov.vz;
+            pos.vx -= lpM1E1Act->oldControl.mov.vx;
+            pos.vy -= lpM1E1Act->oldControl.mov.vy;
+            pos.vz -= lpM1E1Act->oldControl.mov.vz;
             DG_PutVector(&pos, &pos, 1);
-            pos.vx += s05a_dword_800C362C->oldControl.mov.vx;
-            pos.vy += s05a_dword_800C362C->oldControl.mov.vy;
-            pos.vz += s05a_dword_800C362C->oldControl.mov.vz;
-            hit = HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[1].flr[1], &pos);
+            pos.vx += lpM1E1Act->oldControl.mov.vx;
+            pos.vy += lpM1E1Act->oldControl.mov.vy;
+            pos.vz += lpM1E1Act->oldControl.mov.vz;
+            hit = HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[1].flr[1], &pos);
             HZD_GetLevelHeight(lvl);
             if (hit & 1)
             {
@@ -666,9 +666,9 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         return;
     }
 
-    tgt.vx = s05a_dword_800C362C->objBody.objs->objs[12].world.t[0];
-    tgt.vy = s05a_dword_800C362C->objBody.objs->objs[12].world.t[1];
-    tgt.vz = s05a_dword_800C362C->objBody.objs->objs[12].world.t[2];
+    tgt.vx = lpM1E1Act->objBody.objs->objs[12].world.t[0];
+    tgt.vy = lpM1E1Act->objBody.objs->objs[12].world.t[1];
+    tgt.vz = lpM1E1Act->objBody.objs->objs[12].world.t[2];
     pos.vx = (tgt.vx - GM_PlayerControl->mov.vx) >> 2;
     pos.vy = (tgt.vy - GM_PlayerControl->mov.vy) >> 2;
     pos.vz = (tgt.vz - GM_PlayerControl->mov.vz) >> 2;
@@ -685,19 +685,19 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         {
             return;
         }
-        if (s05a_dword_800C362C->field_DF8 < hit)
+        if (lpM1E1Act->field_DF8 < hit)
         {
             return;
         }
         pos.vy = rot_d.vy - GM_PlayerControl->rot.vy;
         while (pos.vy < -0x800) pos.vy += 0x1000;
         while (pos.vy >= 0x801) pos.vy -= 0x1000;
-        if (pos.vy < -s05a_dword_800C362C->field_DF4 || pos.vy > s05a_dword_800C362C->field_DF4)
+        if (pos.vy < -lpM1E1Act->field_DF4 || pos.vy > lpM1E1Act->field_DF4)
         {
             return;
         }
         memset(&control->step, 0x00, sizeof(SVECTOR));
-        if (hit <= s05a_dword_800C362C->field_DF8 * 2 / 3)
+        if (hit <= lpM1E1Act->field_DF8 * 2 / 3)
         {
             control->step.vz = 0x78;
         }
@@ -739,7 +739,7 @@ void M1E1SoldierBombHoming(CONTROL *control, int fuse_time, u_short *arg3)
         {
             return;
         }
-        if (control->mov.vy < s05a_dword_800C362C->objBody.objs->objs[12].world.t[1])
+        if (control->mov.vy < lpM1E1Act->objBody.objs->objs[12].world.t[1])
         {
             return;
         }
@@ -764,33 +764,30 @@ int M1E1SoldierBombBound(int arg0, SVECTOR *vec, u_short *arg3)
     SVECTOR e;
     int     dist;
 
-    if (arg0 != 0)
-    {
+    if(arg0 != 0)
         return 0;
-    }
-    if (s05a_dword_800C362C->lpGunner == NULL)
-    {
-        return 0;
-    }
 
-    d.vx = s05a_dword_800C362C->objBody.objs->objs[12].world.t[0];
-    d.vy = s05a_dword_800C362C->objBody.objs->objs[12].world.t[1];
-    d.vz = s05a_dword_800C362C->objBody.objs->objs[12].world.t[2];
+    if(lpM1E1Act->lpGunner == NULL)
+        return 0;
+
+    d.vx = lpM1E1Act->objBody.objs->objs[12].world.t[0];
+    d.vy = lpM1E1Act->objBody.objs->objs[12].world.t[1];
+    d.vz = lpM1E1Act->objBody.objs->objs[12].world.t[2];
     d.vx -= vec->vx;
     d.vy -= vec->vy;
     d.vz -= vec->vz;
 
-    e.vx = s05a_dword_800C362C->objBody.objs->objs[10].model->ux -
-           s05a_dword_800C362C->objBody.objs->objs[10].model->lx;
-    e.vz = s05a_dword_800C362C->objBody.objs->objs[10].model->uz -
-           s05a_dword_800C362C->objBody.objs->objs[10].model->lz;
+    e.vx = lpM1E1Act->objBody.objs->objs[10].model->ux -
+           lpM1E1Act->objBody.objs->objs[10].model->lx;
+    e.vz = lpM1E1Act->objBody.objs->objs[10].model->uz -
+           lpM1E1Act->objBody.objs->objs[10].model->lz;
     e.vx = (e.vx + e.vz) >> 2;
 
     dist = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz);
-    if (dist < e.vx * s05a_dword_800C362C->field_DFC)
+    if(dist < e.vx * lpM1E1Act->field_DFC)
     {
-        GM_SeSetPan(&s05a_dword_800C362C->lpGunner->target->center, 0xB2,
-                    s05a_dword_800C362C->nSoundVolume);
+        GM_SeSetPan(&lpM1E1Act->lpGunner->target->center, 0xB2,
+                    lpM1E1Act->nSoundVolume);
         *arg3 |= 4;
         return 1;
     }
@@ -805,26 +802,26 @@ int M1E1SoldierBombExplosion(TARGET *t, int flags)
     short   dx, dy, dz;
     int     dist;
 
-    if (s05a_dword_800C362C->field_ED0 != 0)
+    if(lpM1E1Act->field_ED0 != 0)
     {
-        if (s05a_dword_800C362C->lpGunner != NULL)
+        if(lpM1E1Act->lpGunner != NULL)
         {
-            s05a_dword_800C362C->lpGunner->target->vital = 10000;
-            s05a_dword_800C362C->lpGunner->target->damage = 0;
-            s05a_dword_800C362C->lpGunner->target->damaged = 0;
+            lpM1E1Act->lpGunner->target->vital = 10000;
+            lpM1E1Act->lpGunner->target->damage = 0;
+            lpM1E1Act->lpGunner->target->damaged = 0;
         }
-        for (i = 0; i < 10; i++)
+        for(i = 0; i < 10; i++)
         {
-            s05a_dword_800C362C->lpTarget[i]->vital = 10000;
-            s05a_dword_800C362C->lpTarget[i]->damage = 0;
-            s05a_dword_800C362C->lpTarget[i]->damaged = 0;
+            lpM1E1Act->lpTarget[i]->vital = 10000;
+            lpM1E1Act->lpTarget[i]->damage = 0;
+            lpM1E1Act->lpTarget[i]->damaged = 0;
         }
         return 1;
     }
 
-    if (s05a_dword_800C362C->lpGunner != NULL)
+    if(lpM1E1Act->lpGunner != NULL)
     {
-        delta = s05a_dword_800C362C->lpGunner->target->center;
+        delta = lpM1E1Act->lpGunner->target->center;
         dx = delta.vx - t->center.vx;
         delta.vx = dx;
         dy = delta.vy - t->center.vy;
@@ -832,105 +829,98 @@ int M1E1SoldierBombExplosion(TARGET *t, int flags)
         dz = delta.vz - t->center.vz;
         delta.vz = dz;
 
-        e.vx = s05a_dword_800C362C->objBody.objs->objs[10].model->ux -
-               s05a_dword_800C362C->objBody.objs->objs[10].model->lx;
-        e.vz = s05a_dword_800C362C->objBody.objs->objs[10].model->uz -
-               s05a_dword_800C362C->objBody.objs->objs[10].model->lz;
+        e.vx = lpM1E1Act->objBody.objs->objs[10].model->ux -
+               lpM1E1Act->objBody.objs->objs[10].model->lx;
+        e.vz = lpM1E1Act->objBody.objs->objs[10].model->uz -
+               lpM1E1Act->objBody.objs->objs[10].model->lz;
         e.vx = (e.vx + e.vz) >> 2;
 
-        if (flags & 4)
+        if(flags & 4)
         {
-            for (i = 0; i < 10; i++)
+            for(i = 0; i < 10; i++)
             {
-                s05a_dword_800C362C->lpTarget[i]->vital = 10000;
-                s05a_dword_800C362C->lpTarget[i]->damage = 0;
-                s05a_dword_800C362C->lpTarget[i]->damaged = 0;
+                lpM1E1Act->lpTarget[i]->vital = 10000;
+                lpM1E1Act->lpTarget[i]->damage = 0;
+                lpM1E1Act->lpTarget[i]->damaged = 0;
             }
-            if (s05a_dword_800C362C->field_F5C > 0)
-            {
+            if(lpM1E1Act->field_F5C > 0)
                 return 0;
-            }
-            s05a_dword_800C362C->lpGunner->target->damaged =
-                (u_short)s05a_dword_800C362C->field_D74;
+
+            lpM1E1Act->lpGunner->target->damaged =
+                (u_short)lpM1E1Act->field_D74;
             return 1;
         }
 
-        if (s05a_dword_800C362C->lpGunner->target->damaged != 0)
+        if(lpM1E1Act->lpGunner->target->damaged != 0)
         {
             dist = SquareRoot0(dx * dx + dy * dy + dz * dz);
-            if (dist < e.vx * s05a_dword_800C362C->field_DFC * 3 &&
+            if(dist < e.vx * lpM1E1Act->field_DFC * 3 &&
                 t->center.vy >=
-                    s05a_dword_800C362C->lpGunner->target->center.vy - 0x3E8)
+                    lpM1E1Act->lpGunner->target->center.vy - 0x3E8)
             {
-                for (i = 0; i < 10; i++)
+                for(i = 0; i < 10; i++)
                 {
-                    s05a_dword_800C362C->lpTarget[i]->vital = 10000;
-                    s05a_dword_800C362C->lpTarget[i]->damage = 0;
-                    s05a_dword_800C362C->lpTarget[i]->damaged = 0;
+                    lpM1E1Act->lpTarget[i]->vital = 10000;
+                    lpM1E1Act->lpTarget[i]->damage = 0;
+                    lpM1E1Act->lpTarget[i]->damaged = 0;
                 }
-                if (s05a_dword_800C362C->field_F5C > 0)
-                {
+                if(lpM1E1Act->field_F5C > 0)
                     return 0;
-                }
-                s05a_dword_800C362C->lpGunner->target->damaged =
-                    s05a_dword_800C362C->field_D74 / s05a_dword_800C362C->field_DEC;
-                return (s05a_dword_800C362C->field_E0C -
-                        s05a_dword_800C362C->lpGunner->target->damaged) < 1;
+
+                lpM1E1Act->lpGunner->target->damaged =
+                    lpM1E1Act->field_D74 / lpM1E1Act->field_DEC;
+                return (lpM1E1Act->field_E0C -
+                        lpM1E1Act->lpGunner->target->damaged) < 1;
             }
         }
 
-        s05a_dword_800C362C->lpGunner->target->vital = 10000;
-        s05a_dword_800C362C->lpGunner->target->damage = 0;
-        s05a_dword_800C362C->lpGunner->target->damaged = 0;
+        lpM1E1Act->lpGunner->target->vital = 10000;
+        lpM1E1Act->lpGunner->target->damage = 0;
+        lpM1E1Act->lpGunner->target->damaged = 0;
     }
 
-    if (s05a_dword_800C362C->field_F4C > 0 ||
-        s05a_dword_800C362C->field_F50 > 0 ||
-        HZD_LevelHazardCheckOne((HZD_FLR *)((char *)s05a_dword_800C362C + 0x12AC), &t->center) == 1 ||
-        HZD_LevelHazardCheckOne((HZD_FLR *)((char *)s05a_dword_800C362C + 0x102C), &t->center) == 1 ||
-        HZD_LevelHazardCheckOne((HZD_FLR *)((char *)s05a_dword_800C362C + 0x10CC), &t->center) == 1)
+    if ((lpM1E1Act->field_F4C > 0)
+        || (lpM1E1Act->field_F50 > 0)
+        || (HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[4].flr[0], &t->center) == 1)
+        || (HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[0].flr[0], &t->center) == 1)
+        || (HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[1].flr[0], &t->center) == 1))
     {
         for (i = 0; i < 10; i++)
         {
-            s05a_dword_800C362C->lpTarget[i]->vital = 10000;
-            s05a_dword_800C362C->lpTarget[i]->damage = 0;
-            s05a_dword_800C362C->lpTarget[i]->damaged = 0;
+            lpM1E1Act->lpTarget[i]->vital = 10000;
+            lpM1E1Act->lpTarget[i]->damage = 0;
+            lpM1E1Act->lpTarget[i]->damaged = 0;
         }
         return 0;
     }
 
-    for (i = 0; i < 10; i++)
+    for(i = 0; i < 10; i++)
     {
-        dx = s05a_dword_800C362C->lpTarget[i]->center.vx -
-             t->center.vx;
+        dx = lpM1E1Act->lpTarget[i]->center.vx - t->center.vx;
         delta.vx = dx;
-        dy = s05a_dword_800C362C->lpTarget[i]->center.vy -
-             t->center.vy;
+        dy = lpM1E1Act->lpTarget[i]->center.vy - t->center.vy;
         delta.vy = dy;
-        dz = s05a_dword_800C362C->lpTarget[i]->center.vz -
-             t->center.vz;
+        dz = lpM1E1Act->lpTarget[i]->center.vz - t->center.vz;
         delta.vz = dz;
-        if (s05a_dword_800C362C->lpTarget[i]->damaged != 0)
+        if(lpM1E1Act->lpTarget[i]->damaged != 0)
         {
             dist = SquareRoot0(dx * dx + dy * dy + dz * dz);
-            if (dist >= 0x9C5)
+            if(dist > 2500)
             {
-                s05a_dword_800C362C->lpTarget[i]->vital = 10000;
-                s05a_dword_800C362C->lpTarget[i]->damage = 0;
-                s05a_dword_800C362C->lpTarget[i]->damaged = 0;
+                lpM1E1Act->lpTarget[i]->vital = 10000;
+                lpM1E1Act->lpTarget[i]->damage = 0;
+                lpM1E1Act->lpTarget[i]->damaged = 0;
             }
         }
     }
 
-    if (s05a_dword_800C362C->field_D64 > s05a_dword_800C362C->field_D88 ||
-        s05a_dword_800C362C->field_D68 > s05a_dword_800C362C->field_D8C)
+    if((lpM1E1Act->field_D64 > lpM1E1Act->field_D88)
+        || (lpM1E1Act->field_D68 > lpM1E1Act->field_D8C))
     {
-        for (i = 0; i < 10; i++)
+        for(i = 0; i < 10; i++)
         {
-            if (s05a_dword_800C362C->lpTarget[i]->damaged != 0)
-            {
+            if(lpM1E1Act->lpTarget[i]->damaged != 0)
                 return 1;
-            }
         }
     }
 
@@ -945,10 +935,8 @@ void s05a_800DFFC0(SnaInitWork *work, void *pFn)
     work->field_A3A = 0;
     work->field_A38_local_data = 0;
 
-    if ((GM_PlayerStatus & PLAYER_GROUND) != 0)
-    {
+    if((GM_PlayerStatus & PLAYER_GROUND) != 0)
         vec_x = work->field_A2A;
-    }
 
     work->control.turn.vx = vec_x;
     work->control.turn.vz = 0;
@@ -956,18 +944,14 @@ void s05a_800DFFC0(SnaInitWork *work, void *pFn)
 
 void s05a_800DFFF8(SnaInitWork *work, int action_flag, int interp)
 {
-    if (work->body.action != action_flag)
-    {
+    if(work->body.action != action_flag)
         GM_ConfigObjectAction(&work->body, action_flag, 0, interp);
-    }
 }
 
 void s05a_800E002C(SnaInitWork *work, int a2, int interp, int a4)
 {
-    if (work->body.action2 != a2)
-    {
+    if(work->body.action2 != a2)
         GM_ConfigObjectOverride(&work->body, a2, 0, interp, a4);
-    }
 }
 
 int s05a_800E0068(int flag)
@@ -977,11 +961,7 @@ int s05a_800E0068(int flag)
 
 int s05a_800E0080(int flag)
 {
-    int temp_v0;
-
-    temp_v0 = GM_PlayerStatus | flag;
-    GM_PlayerStatus = temp_v0;
-    return temp_v0;
+    return GM_PlayerStatus |= flag;
 }
 
 void s05a_800E0098(int flag)
@@ -1015,62 +995,47 @@ int M1E1SoldierActControl(GV_ACT *actor)
     int      dist;
 
     GM_uTenageMotion = -1;
-    if (HZD_LevelHazardCheckOne(&s05a_dword_800C362C->hzdBlock[0].flr[0], &lpAct->control.mov) == 0 && !(GM_PlayerStatus & 0x1340))
+    if(HZD_LevelHazardCheckOne(&lpM1E1Act->hzdBlock[0].flr[0], &lpAct->control.mov) == 0 && !(GM_PlayerStatus & 0x1340))
     {
-        if (s05a_dword_800C362C->lpGunner != NULL)
-        {
-            pos = s05a_dword_800C362C->lpGunner->target->center;
-        }
+        if(lpM1E1Act->lpGunner != NULL)
+            pos = lpM1E1Act->lpGunner->target->center;
         else
-        {
-            pos = s05a_dword_800C362C->control.mov;
-        }
+            pos = lpM1E1Act->control.mov;
+
         pos.vx = (pos.vx - lpAct->control.mov.vx) >> 2;
         pos.vy = (pos.vy - lpAct->control.mov.vy) >> 2;
         pos.vz = (pos.vz - lpAct->control.mov.vz) >> 2;
         memset(&rot, 0x00, sizeof(SVECTOR));
         rot.vy = ratan2(pos.vx, pos.vz);
-        while (rot.vy < -0x800) rot.vy += 0x1000;
-        while (rot.vy >= 0x801) rot.vy -= 0x1000;
+        while(rot.vy < -2048) rot.vy += 4096;
+        while(rot.vy >  2048) rot.vy -= 4096;
         dist = SquareRoot0(pos.vx * pos.vx + pos.vz * pos.vz) * 4;
-        if (s05a_dword_800C362C->field_DF8 >= dist)
+        if(lpM1E1Act->field_DF8 >= dist)
         {
             pos.vy = rot.vy - GM_PlayerControl->rot.vy;
-            while (pos.vy < -0x800) pos.vy += 0x1000;
-            while (pos.vy >= 0x801) pos.vy -= 0x1000;
+            while(pos.vy < -2048) pos.vy += 4096;
+            while(pos.vy >  2048) pos.vy -= 4096;
 
-            if (pos.vy >= -s05a_dword_800C362C->field_DF4 && pos.vy <= -s05a_dword_800C362C->field_DF4 / 2)
+            if((pos.vy >= -lpM1E1Act->field_DF4) && (pos.vy <= -lpM1E1Act->field_DF4 / 2))
             {
-                if (dist <= s05a_dword_800C362C->field_DF8 * 2 / 3)
-                {
+                if(dist <= lpM1E1Act->field_DF8 * 2 / 3)
                     GM_uTenageMotion = 2;
-                }
                 else
-                {
                     GM_uTenageMotion = 5;
-                }
             }
-            else if (pos.vy > -s05a_dword_800C362C->field_DF4 / 2 && pos.vy < s05a_dword_800C362C->field_DF4 / 2)
+            else if((pos.vy > -lpM1E1Act->field_DF4 / 2) && (pos.vy < lpM1E1Act->field_DF4 / 2))
             {
-                if (dist <= s05a_dword_800C362C->field_DF8 * 2 / 3)
-                {
+                if(dist <= lpM1E1Act->field_DF8 * 2 / 3)
                     GM_uTenageMotion = 0;
-                }
                 else
-                {
                     GM_uTenageMotion = 3;
-                }
             }
-            else if (pos.vy >= s05a_dword_800C362C->field_DF4 / 2 && pos.vy <= s05a_dword_800C362C->field_DF4)
+            else if((pos.vy >= lpM1E1Act->field_DF4 / 2) && (pos.vy <= lpM1E1Act->field_DF4))
             {
-                if (dist <= s05a_dword_800C362C->field_DF8 * 2 / 3)
-                {
+                if(dist <= lpM1E1Act->field_DF8 * 2 / 3)
                     GM_uTenageMotion = 1;
-                }
                 else
-                {
                     GM_uTenageMotion = 4;
-                }
             }
         }
         return 0;
@@ -1080,10 +1045,10 @@ int M1E1SoldierActControl(GV_ACT *actor)
     s05a_800E0D38(&lpAct->control, hzd);
     GM_CurrentMap = lpAct->control.map->index;
 
-    if (lpAct->control.r_sphere > 0)
+    if(lpAct->control.r_sphere > 0)
     {
         lpAct->control.n_touches = 0;
-        if (lpAct->control.hzd_height != -0x7fff)
+        if(lpAct->control.hzd_height != -0x7fff)
         {
             vy = lpAct->control.mov.vy;
             lpAct->control.mov.vy = lpAct->control.hzd_height;
@@ -1092,12 +1057,12 @@ int M1E1SoldierActControl(GV_ACT *actor)
         lpAct->control.mov.vx += lpAct->control.step.vx;
         lpAct->control.mov.vz += lpAct->control.step.vz;
         s05a_800E0F64(&lpAct->control, hzd);
-        if (lpAct->control.hzd_height != -0x7fff)
+        if(lpAct->control.hzd_height != -0x7fff)
         {
             lpAct->control.mov.vy = vy;
         }
         time = lpAct->control.interp;
-        if (lpAct->control.interp == 0)
+        if(lpAct->control.interp == 0)
         {
             GV_NearExp4PV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, 3);
         }
@@ -1108,13 +1073,13 @@ int M1E1SoldierActControl(GV_ACT *actor)
         }
         CheckLevelHazard(&lpAct->control, hzd);
     }
-    else if (lpAct->control.r_sphere < 0)
+    else if(lpAct->control.r_sphere < 0)
     {
         lpAct->control.n_touches = 0;
         time = lpAct->control.interp;
         lpAct->control.mov.vx += lpAct->control.step.vx;
         lpAct->control.mov.vz += lpAct->control.step.vz;
-        if (time == 0)
+        if(time == 0)
         {
             GV_NearExp4PV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, 3);
         }
@@ -1123,7 +1088,7 @@ int M1E1SoldierActControl(GV_ACT *actor)
             GV_NearTimePV(&lpAct->control.rot.vx, &lpAct->control.turn.vx, time, 3);
             lpAct->control.interp = time - 1;
         }
-        if (lpAct->control.r_sphere >= -1)
+        if(lpAct->control.r_sphere >= -1)
         {
 // clang-format off
             CheckLevelHazard( &lpAct->control, hzd ) ;
@@ -1154,14 +1119,14 @@ int M1E1SoldierActControl(GV_ACT *actor)
 int M1E1SoldierActObject(SnaInitWork *work_)
 {
     SnaInitWork *work = work_;
-    int     heights[2];
+    int     lFloor[2];
     SVECTOR size;
     TARGET  target;
     int     hit;
     int     dx, dz, dist;
     int     status;
 
-    if (s05a_dword_800C362C->field_ED0 == 1)
+    if(lpM1E1Act->field_ED0 == 1)
     {
         s05a_dword_800E3800.step.vx = 0;
         s05a_dword_800E3800.step.vy = 0;
@@ -1174,36 +1139,36 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         GM_PlayerStatus &= ~PLAYER_PAD_OFF;
         return 0;
     }
-    if (s05a_dword_800C362C->field_ED0 != 0)
+    if(lpM1E1Act->field_ED0 != 0)
     {
-        GM_PlayerControl->mov.vx = 0x7530;
+        GM_PlayerControl->mov.vx = 30000;
         GM_PlayerControl->mov.vy = 0;
-        GM_PlayerControl->mov.vz = 0x7530;
+        GM_PlayerControl->mov.vz = 30000;
         GM_PlayerStatus |= PLAYER_PAD_OFF;
         return 0;
     }
 
-    if (s05a_dword_800C362C->nState == 1 || s05a_dword_800C362C->nState == 6)
+    if((lpM1E1Act->nState == 1) || (lpM1E1Act->nState == 6))
     {
         s05a_dword_800E3800 = *GM_PlayerControl;
         return 0;
     }
 
-    if (HZD_LevelHazardCheckOne((HZD_FLR *)&s05a_dword_800C362C->hzdBlock[0].flr[0], &GM_PlayerPosition) != 0)
+    if(HZD_LevelHazardCheckOne((HZD_FLR *)&lpM1E1Act->hzdBlock[0].flr[0], &GM_PlayerPosition) != 0)
     {
-        if (s05a_dword_800C362C->field_F78 > 0)
+        if(lpM1E1Act->field_F78 > 0)
         {
-            s05a_dword_800C362C->field_F78 = 0x5a;
+            lpM1E1Act->field_F78 = 90;
         }
-        hit = HZD_LevelHazardCheck(s05a_dword_800C362C->control.map->hzd, &s05a_dword_800E3800.mov, HZD_CHK_F_FLOOR);
-        HZD_GetLevelHeight(heights);
-        if (hit & 1)
+        hit = HZD_LevelHazardCheck(lpM1E1Act->control.map->hzd, &s05a_dword_800E3800.mov, HZD_CHK_F_FLOOR);
+        HZD_GetLevelHeight(lFloor);
+        if(hit & 1)
         {
-            s05a_dword_800E3800.mov.vy = heights[0];
+            s05a_dword_800E3800.mov.vy = lFloor[0];
         }
-        else if (hit & 2)
+        else if(hit & 2)
         {
-            s05a_dword_800E3800.mov.vy = heights[1];
+            s05a_dword_800E3800.mov.vy = lFloor[1];
         }
         else
         {
@@ -1212,7 +1177,7 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         s05a_dword_800E3800.step.vx = 0;
         s05a_dword_800E3800.step.vy = 0;
         s05a_dword_800E3800.step.vz = 0;
-        s05a_dword_800E3800.mov.vy += 0x64;
+        s05a_dword_800E3800.mov.vy += 100;
         GM_PlayerControl->mov  = s05a_dword_800E3800.mov;
         GM_PlayerControl->step = s05a_dword_800E3800.step;
         GM_PlayerControl->rot  = s05a_dword_800E3800.rot;
@@ -1220,23 +1185,23 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         GM_PlayerStatus |= PLAYER_PAD_OFF;
         DG_SetPos2(&GM_PlayerControl->mov, &GM_PlayerControl->rot);
 
-        if ((u_int)(GM_PlayerAction - 0x43) < 2)
+        if((u_int)(GM_PlayerAction - 67) < 2)
         {
             GM_ActObject(&work->body);
             return 1;
         }
         status = GM_PlayerStatus;
-        if (status & PLAYER_DOWNED)
+        if(status & PLAYER_DOWNED)
         {
             GM_ActObject(&work->body);
             return 1;
         }
-        if (GM_Vitality == 0)
+        if(GM_Vitality == 0)
         {
             GM_ActObject(&work->body);
             return 1;
         }
-        if (GM_GameOverTimer != 0)
+        if(GM_GameOverTimer != 0)
         {
             GM_ActObject(&work->body);
             return 1;
@@ -1251,14 +1216,14 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         size.vz = 0x7d0;
         memset(&target, 0x00, sizeof(TARGET));
         GM_SetTarget(&target, 4, ENEMY_SIDE, &size);
-        GM_SetPowerTarget(&target, POWER_CONST, ATK_BLAST, s05a_dword_800C362C->field_DA0, 0, &DG_ZeroVector);
+        GM_SetPowerTarget(&target, POWER_CONST, ATK_BLAST, lpM1E1Act->field_DA0, 0, &DG_ZeroVector);
         GM_MoveTarget(&target, &GM_PlayerPosition);
         GM_PowerTarget(&target);
         GM_PushTarget(&target);
-        if (work->field_89C_pTarget->damaged != 0)
+        if(work->field_89C_pTarget->damaged != 0)
         {
             GM_PlayerStatus |= PLAYER_DOWNED;
-            s05a_dword_800C362C->field_F78 = 0x5a;
+            lpM1E1Act->field_F78 = 0x5a;
             GM_SeSetPan(&GM_PlayerPosition, 0xbd, 0x3f);
         }
         return 0;
@@ -1270,7 +1235,7 @@ int M1E1SoldierActObject(SnaInitWork *work_)
     dz = (s05a_dword_800E3800.mov.vz - GM_PlayerControl->mov.vz) >> 2;
     size.vz = dz;
     dist = SquareRoot0(dx * dx + dz * dz);
-    if ((dist << 2) < 0x1f4)
+    if((dist << 2) < 500)
     {
         GM_GameStatus   &= ~STATE_PADRELEASE;
         GM_PlayerStatus &= ~PLAYER_PAD_OFF;
@@ -1278,15 +1243,15 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         return 0;
     }
 
-    hit = HZD_LevelHazardCheck(s05a_dword_800C362C->control.map->hzd, &s05a_dword_800E3800.mov, HZD_CHK_F_FLOOR);
-    HZD_GetLevelHeight(heights);
-    if (hit & 1)
+    hit = HZD_LevelHazardCheck(lpM1E1Act->control.map->hzd, &s05a_dword_800E3800.mov, HZD_CHK_F_FLOOR);
+    HZD_GetLevelHeight(lFloor);
+    if(hit & 1)
     {
-        s05a_dword_800E3800.mov.vy = heights[0];
+        s05a_dword_800E3800.mov.vy = lFloor[0];
     }
-    else if (hit & 2)
+    else if(hit & 2)
     {
-        s05a_dword_800E3800.mov.vy = heights[1];
+        s05a_dword_800E3800.mov.vy = lFloor[1];
     }
     else
     {
@@ -1306,7 +1271,9 @@ int M1E1SoldierActObject(SnaInitWork *work_)
     return 1;
 }
 
-void s05a_800E0D38(CONTROL *control, HZD_HDL *lpHazard)
+void s05a_800E0D38(
+    CONTROL* lpControl,
+    HZD_HDL* lpHazard)
 {
     GV_MSG *msg;
     int     name;
@@ -1314,40 +1281,40 @@ void s05a_800E0D38(CONTROL *control, HZD_HDL *lpHazard)
     int     map_msg, move_msg;
     MAP    *map;
 
-    name = control->name;
+    name = lpControl->name;
 
-    if ((name != 0) && !(control->skip_flag & CTRL_SKIP_MESSAGE))
+    if((name != 0) && !(lpControl->skip_flag & CTRL_SKIP_MESSAGE))
     {
-        n_msg = GV_ReceiveMessage(name, &control->msg);
-        control->n_msg = n_msg;
+        n_msg = GV_ReceiveMessage(name, &lpControl->msg);
+        lpControl->n_msg = n_msg;
 
-        msg = control->msg;
+        msg = lpControl->msg;
 
         map_msg = HASH_MAP;
         move_msg = HASH_MOVE2;
 
-        for (n_msg--; n_msg >= 0; n_msg--, msg++)
+        for(n_msg--; n_msg >= 0; n_msg--, msg++)
         {
-            if (msg->message[0] == map_msg)
+            if(msg->message[0] == map_msg)
             {
                 map = GM_FindMap(msg->message[1]);
 
-                if (map)
-                {
-                    control->map = map;
-                }
+                if(map != NULL)
+                    lpControl->map = map;
             }
-            else if (msg->message[0] == move_msg)
+            else if(msg->message[0] == move_msg)
             {
-                control->mov.vx = msg->message[1];
-                control->mov.vy = msg->message[2];
-                control->mov.vz = msg->message[3];
+                lpControl->mov.vx = msg->message[1];
+                lpControl->mov.vy = msg->message[2];
+                lpControl->mov.vz = msg->message[3];
             }
         }
     }
 }
 
-void s05a_800E0E28(CONTROL *control, HZD_HDL *lpHazard)
+void s05a_800E0E28(
+    CONTROL* lpControl,
+    HZD_HDL* lpHazard)
 {
     SVECTOR local;
     int     half;
@@ -1355,65 +1322,64 @@ void s05a_800E0E28(CONTROL *control, HZD_HDL *lpHazard)
     int     len;
     int     diff;
 
-    half = control->r_sphere / 2;
-    dist = control->step.vx;
-    if (dist < 0)
-    {
+    half = lpControl->r_sphere / 2;
+    dist = lpControl->step.vx;
+    if(dist < 0)
         dist = -dist;
-    }
-    if (control->step.vz > 0)
-    {
-        dist += control->step.vz;
-    }
-    else
-    {
-        dist -= control->step.vz;
-    }
 
-    if (half < dist)
+    if(lpControl->step.vz > 0)
+        dist += lpControl->step.vz;
+    else
+        dist -= lpControl->step.vz;
+
+    if(half < dist)
     {
-        GV_AddVec3(&control->mov, &control->step, &local);
-        if (HZD_OnlineHazardCheck(lpHazard, &control->mov, &local, 5, control->seg_flag) != 0)
+        GV_AddVec3(&lpControl->mov, &lpControl->step, &local);
+        if(HZD_OnlineHazardCheck(lpHazard, &lpControl->mov, &local, 5, lpControl->seg_flag) != 0)
         {
-            control->n_touches = 1;
-            control->segs[0] = HZD_GetOnlineHazard();
-            control->atrs[0] = HZD_GetOnlineHazardAtr();
-            HZD_GetOnlineVector(&control->vecs[0]);
-            len = GV_VecLen3(&control->vecs[0]);
+            lpControl->n_touches = 1;
+            lpControl->segs[0] = HZD_GetOnlineHazard();
+            lpControl->atrs[0] = HZD_GetOnlineHazardAtr();
+            HZD_GetOnlineVector(&lpControl->vecs[0]);
+            len = GV_VecLen3(&lpControl->vecs[0]);
             diff = len - half;
-            if (diff < 0)
+            if(diff < 0)
             {
-                GV_LenVec3(&control->vecs[0], &local, len, -diff);
+                GV_LenVec3(&lpControl->vecs[0], &local, len, -diff);
                 GV_SubVec3(&DG_ZeroVector, &local, &local);
             }
             else
             {
-                GV_LenVec3(&control->vecs[0], &local, len, diff);
+                GV_LenVec3(&lpControl->vecs[0], &local, len, diff);
             }
-            control->step = local;
+            lpControl->step = local;
         }
     }
 }
 
-void s05a_800E0F64(CONTROL *control, HZD_HDL *lpHazard)
+void s05a_800E0F64(
+    CONTROL* lpControl,
+    HZD_HDL* lpHazard)
 {
     SVECTOR react;
     int     hazard;
 
-    hazard = HZD_NearHazardCheck(lpHazard, &control->mov, 0x1F4, 4, control->seg_flag);
-    if (hazard > 0)
+    hazard = HZD_NearHazardCheck(lpHazard, &lpControl->mov, 0x1F4, 4, lpControl->seg_flag);
+    if(hazard > 0)
     {
-        control->n_touches = hazard;
-        HZD_GetNearHazard(&control->segs[0]);
-        HZD_GetNearHazardAtr(&control->atrs[0]);
-        HZD_GetNearVector(&control->vecs[0]);
-        HZD_HazardReaction(&control->vecs[0], hazard, control->r_sphere, &react);
-        control->mov.vx += react.vx;
-        control->mov.vz += react.vz;
+        lpControl->n_touches = hazard;
+        HZD_GetNearHazard(&lpControl->segs[0]);
+        HZD_GetNearHazardAtr(&lpControl->atrs[0]);
+        HZD_GetNearVector(&lpControl->vecs[0]);
+        HZD_HazardReaction(&lpControl->vecs[0], hazard, lpControl->r_sphere, &react);
+        lpControl->mov.vx += react.vx;
+        lpControl->mov.vz += react.vz;
     }
 }
 
-void CheckLevelHazard(CONTROL *control, HZD_HDL *lpHazard)
+void CheckLevelHazard(
+    CONTROL* lpControl,
+    HZD_HDL* lpHazard)
 {
     int height[2];
     int flags;
@@ -1421,47 +1387,44 @@ void CheckLevelHazard(CONTROL *control, HZD_HDL *lpHazard)
     int base;
     int lo;
 
-    y = control->mov.vy + control->step.vy;
-    base = control->height;
-    control->grounded = 0;
-    flags = HZD_LevelHazardCheck(lpHazard, &control->mov, HZD_CHK_F_FLOOR);
+    y = lpControl->mov.vy + lpControl->step.vy;
+    base = lpControl->height;
+    lpControl->grounded = 0;
+    flags = HZD_LevelHazardCheck(lpHazard, &lpControl->mov, HZD_CHK_F_FLOOR);
     HZD_GetLevelHeight(height);
 
-    if (flags & HZD_CHK_D_FLOOR)
+    if(flags & HZD_CHK_D_FLOOR)
     {
-        if ((unsigned int)(height[1] - control->levels[0] + 0xC7) < 0x18F)
+        if((unsigned int)(height[1] - lpControl->levels[0] + 199) < 399)
         {
             height[0] = height[1];
             flags &= ~HZD_CHK_D_FLOOR;
         }
     }
-    if (!(flags & HZD_CHK_F_FLOOR))
-    {
+    if((flags & HZD_CHK_F_FLOOR) == 0)
         height[0] = 0;
-    }
-    if (!(flags & HZD_CHK_D_FLOOR))
-    {
-        height[1] = 0x7D00;
-    }
+
+    if((flags & HZD_CHK_D_FLOOR) == 0)
+        height[1] = 32000;
 
     lo = base;
-    if (flags & HZD_CHK_F_FLOOR)
+    if(flags & HZD_CHK_F_FLOOR)
     {
         lo += height[0];
     }
 
-    if (y < lo)
+    if(y < lo)
     {
         y = lo;
-        control->grounded = 1;
+        lpControl->grounded = 1;
     }
-    else if ((flags & HZD_CHK_D_FLOOR) && height[1] - base < y)
+    else if((flags & HZD_CHK_D_FLOOR) && height[1] - base < y)
     {
         y = height[1] - base;
-        control->grounded = 2;
+        lpControl->grounded = 2;
     }
 
-    control->levels[0] = height[0];
-    lo = (control->levels[1] = height[1]);
-    control->mov.vy = y;
+    lpControl->levels[0] = height[0];
+    lo = (lpControl->levels[1] = height[1]);
+    lpControl->mov.vy = y;
 }

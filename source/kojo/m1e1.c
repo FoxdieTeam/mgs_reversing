@@ -42,10 +42,10 @@ extern int M1E1SoldierBombExplosion();
  * locals
  */
 
-LPM1E1ACT s05a_dword_800C362C = NULL;
-int s05a_dword_800C3630 = 0;
-int s05a_dword_800C3634 = 0;
-int s05a_dword_800C3638 = 0;
+LPM1E1ACT lpM1E1Act = NULL;
+int nComboPhase = 0;
+int nComboResetTimer = 0;
+BOOL bM1E1ShukanMode = FALSE;
 
 /******************************************************************************
  * publics
@@ -56,7 +56,6 @@ void *NewM1E1(int nName, int nMap)
     LPM1E1ACT lpAct;
     char*     lpOption;
     SVECTOR   svec;
-    int       strcode;
     int       flag;
     int       s1;
 
@@ -287,47 +286,42 @@ void *NewM1E1(int nName, int nMap)
     lpAct->control.r_sphere = -2;
     lpAct->control.interp = 0;
     GM_ConfigControlAttribute(&lpAct->control, 5);
-    strcode = GV_StrCode("m1e1");
-    GM_InitObject(&lpAct->objBody, strcode, 0x2D, 0);
+
+    GM_InitObject(&lpAct->objBody, GV_StrCode("m1e1"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objBody);
     GM_ConfigObjectLight(&lpAct->objBody, &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objBody.objs);
 
-    strcode = GV_StrCode("m1e1cl1");
-    GM_InitObject(&lpAct->objLeftCater[0], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objLeftCater[0], GV_StrCode("m1e1cl1"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objLeftCater[0]);
     GM_ConfigObjectLight(&lpAct->objLeftCater[0], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objLeftCater[0].objs);
 
-    strcode = GV_StrCode("m1e1cl2");
-    GM_InitObject(&lpAct->objLeftCater[1], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objLeftCater[1], GV_StrCode("m1e1cl2"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objLeftCater[1]);
     GM_ConfigObjectLight(&lpAct->objLeftCater[1], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objLeftCater[1].objs);
 
-    strcode = GV_StrCode("m1e1cl3");
-    GM_InitObject(&lpAct->objLeftCater[2], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objLeftCater[2], GV_StrCode("m1e1cl3"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objLeftCater[2]);
     GM_ConfigObjectLight(&lpAct->objLeftCater[2], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objLeftCater[2].objs);
 
-    strcode = GV_StrCode("m1e1cr1");
-    GM_InitObject(&lpAct->objRightCater[0], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objRightCater[0], GV_StrCode("m1e1cr1"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objRightCater[0]);
     GM_ConfigObjectLight(&lpAct->objRightCater[0], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objRightCater[0].objs);
 
-    strcode = GV_StrCode("m1e1cr2");
-    GM_InitObject(&lpAct->objRightCater[1], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objRightCater[1], GV_StrCode("m1e1cr2"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objRightCater[1]);
     GM_ConfigObjectLight(&lpAct->objRightCater[1], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objRightCater[1].objs);
 
-    strcode = GV_StrCode("m1e1cr3");
-    GM_InitObject(&lpAct->objRightCater[2], strcode, 0x2D, 0);
+    GM_InitObject(&lpAct->objRightCater[2], GV_StrCode("m1e1cr3"), 0x2D, 0);
     GM_ConfigObjectJoint(&lpAct->objRightCater[2]);
     GM_ConfigObjectLight(&lpAct->objRightCater[2], &lpAct->light[0]);
     DG_InvisibleObjs(lpAct->objRightCater[2].objs);
+
     lpAct->nCaterLength = 0x53;
     lpAct->field_F44 = lpAct->field_DA8 >> 1;
     lpAct->field_F48 = lpAct->field_DB8 >> 1;
@@ -343,19 +337,19 @@ void *NewM1E1(int nName, int nMap)
     DG_SetPos2(&lpAct->control.mov, &lpAct->control.rot);
     DG_PutVector(&lpAct->svectLeftCater, &lpAct->svectLeftCater, 1);
     DG_PutVector(&lpAct->svectRightCater, &lpAct->svectRightCater, 1);
-
     DG_VisibleObjs(lpAct->objLeftCater[lpAct->field_E74].objs);
     DG_VisibleObjs(lpAct->objRightCater[lpAct->field_E78].objs);
+
     if(lpAct->field_E08 > 0)
     {
         lpAct->lpM1Throw = NewM1Throw(GV_StrCode("throw"));
         flag = 0x150;
         lpAct->nState = 1;
-        GM_lpfnPlayerActControl = (int (*)(GV_ACT *))M1E1SoldierActControl;
-        GM_lpfnPlayerActObject2 = (int (*)(GV_ACT *))M1E1SoldierActObject;
-        GM_lpfnBombHoming       = (int (*)(CONTROL *, int, int *))M1E1SoldierBombHoming;
-        GM_lpfnBombBound        = (int (*)(int, CONTROL *, int *))M1E1SoldierBombBound;
-        GM_lpfnBombExplosion    = (int (*)(TARGET *, int))M1E1SoldierBombExplosion;
+        GM_lpfnPlayerActControl = (int (*)(GV_ACT*))M1E1SoldierActControl;
+        GM_lpfnPlayerActObject2 = (int (*)(GV_ACT*))M1E1SoldierActObject;
+        GM_lpfnBombHoming       = (int (*)(CONTROL*, int, int*))M1E1SoldierBombHoming;
+        GM_lpfnBombBound        = (int (*)(int, CONTROL*, int*))M1E1SoldierBombBound;
+        GM_lpfnBombExplosion    = (int (*)(TARGET*, int))M1E1SoldierBombExplosion;
     }
     else
     {
@@ -374,16 +368,16 @@ void *NewM1E1(int nName, int nMap)
         {
             short t;
             t = (svec.vy = lpAct->field_DE6);
-            if (t < -0xE3) { svec.vy = t; t = -0xE3; }
+            if (t < -227) { svec.vy = t; t = -227; }
             svec.vy = t;
-            if (t >= 0xE4) t = 0xE3;
+            if (t >= 228) t = 227;
             svec.vy = t;
             lpAct->objBody.rots[13].vy = t;
             t = lpAct->field_DE6 - svec.vy;
             svec.vy = t;
-            if (t < -0x155) t = -0x155;
+            if (t < -341) t = -341;
             svec.vy = t;
-            if (t >= 0x71D) t = 0x71C;
+            if (t >= 1821) t = 1820;
             svec.vy = t;
             lpAct->objBody.rots[12].vy = t;
             lpAct->objBody.rots[13].vx = lpAct->field_DE4;
@@ -497,7 +491,7 @@ void *NewM1E1(int nName, int nMap)
         lpAct->objBody.objs->objs[s1].world = DG_ZeroMatrix;
     }
 
-    s05a_dword_800C362C = lpAct;
+    lpM1E1Act = lpAct;
     lpAct->control.rot.vx = lpAct->control.turn.vx;
     lpAct->control.rot.vy = lpAct->control.turn.vy;
     lpAct->control.rot.vz = lpAct->control.turn.vz;
@@ -534,9 +528,9 @@ void *NewM1E1(int nName, int nMap)
             off2 = 0xA84;
             for (; s1 < 10; s1++)
             {
-                q = (char *)lpAct + off2;
-                GM_SetTarget((TARGET *)q, 4, 2, &svec);
-                GM_SetPowerTarget((TARGET *)q, 1, 2, lpAct->field_DA0, 0, zv);
+                q = (char*)lpAct + off2;
+                GM_SetTarget((TARGET*)q, 4, 2, &svec);
+                GM_SetPowerTarget((TARGET*)q, 1, 2, lpAct->field_DA0, 0, zv);
                 off2 += 0x48;
             }
         }

@@ -81,7 +81,8 @@ static VECTOR* s05a_800E2328(
  * locals
  */
 
-extern LPM1E1ACT s05a_dword_800C362C;
+/* m1e1.c */
+extern LPM1E1ACT lpM1E1Act;
 
 static LPM1E1CAMERAACT lpCameraAct = NULL;
 
@@ -174,7 +175,7 @@ static void Act(LPM1E1CAMERAACT lpAct)
     SVECTOR   svect1;
     LPM1E1ACT lpParent;
 
-    if(((lpParent = s05a_dword_800C362C) == NULL) || (lpParent->nState == 6))
+    if(((lpParent = lpM1E1Act) == NULL) || (lpParent->nState == 6))
     {
         GV_DestroyActor(lpAct);
         return;
@@ -280,8 +281,8 @@ static void Act(LPM1E1CAMERAACT lpAct)
         }
 
         if((i <= 0)
-            && (s05a_dword_800C362C->field_E5C < s05a_dword_800C362C->field_DBC)
-            && (GM_PlayerPosition.vz > s05a_dword_800C362C->control.mov.vz))
+            && (lpM1E1Act->field_E5C < lpM1E1Act->field_DBC)
+            && (GM_PlayerPosition.vz > lpM1E1Act->control.mov.vz))
         {
             if(lpAct->nState != 2)
             {
@@ -387,9 +388,9 @@ static void M1E1CameraCallback1(void)
     svect1.vz = lpCameraAct->nStep;
     DG_PutVector(&svect1, &svect1, 1);
 
-    lpCameraAct->svectPos.vx = s05a_dword_800C362C->objBody.objs->objs[6].world.t[0];
-    lpCameraAct->svectPos.vy = s05a_dword_800C362C->objBody.objs->objs[6].world.t[1];
-    lpCameraAct->svectPos.vz = s05a_dword_800C362C->objBody.objs->objs[6].world.t[2];
+    lpCameraAct->svectPos.vx = lpM1E1Act->objBody.objs->objs[6].world.t[0];
+    lpCameraAct->svectPos.vy = lpM1E1Act->objBody.objs->objs[6].world.t[1];
+    lpCameraAct->svectPos.vz = lpM1E1Act->objBody.objs->objs[6].world.t[2];
     lpCameraAct->svectPos.vy += 500;
 
     vectPos.vx = lpCameraAct->svectPos.vx + svect1.vx;
@@ -420,9 +421,9 @@ static void M1E1CameraCallback2(void)
     svect1.vz = lpCameraAct->nStep;
     DG_PutVector(&svect1, &svect1, 1);
 
-    lpCameraAct->svectPos.vx = s05a_dword_800C362C->objBody.objs->objs[10].world.t[0];
-    lpCameraAct->svectPos.vy = s05a_dword_800C362C->objBody.objs->objs[10].world.t[1];
-    lpCameraAct->svectPos.vz = s05a_dword_800C362C->objBody.objs->objs[10].world.t[2];
+    lpCameraAct->svectPos.vx = lpM1E1Act->objBody.objs->objs[10].world.t[0];
+    lpCameraAct->svectPos.vy = lpM1E1Act->objBody.objs->objs[10].world.t[1];
+    lpCameraAct->svectPos.vz = lpM1E1Act->objBody.objs->objs[10].world.t[2];
 
     vectPos.vx = lpCameraAct->svectPos.vx + svect1.vx;
     vectPos.vy = lpCameraAct->svectPos.vy + svect1.vy;
@@ -450,7 +451,7 @@ static void M1E1CameraCallback3(void)
     memset(&svect1, 0x00, sizeof(SVECTOR));
     svect1.vz = lpCameraAct->nTrack2;
 
-    if(s05a_dword_800C362C->field_E5C <= lpCameraAct->nZoomLimit)
+    if(lpM1E1Act->field_E5C <= lpCameraAct->nZoomLimit)
         svect1.vz += lpCameraAct->nZoom;
 
     DG_PutVector(&svect1, &svect1, 1);
@@ -485,7 +486,7 @@ static void M1E1CameraCallback4(void)
     memset(&svect1, 0x00, sizeof(SVECTOR));
     svect1.vz = lpCameraAct->nTrack1;
 
-    if(s05a_dword_800C362C->field_E5C <= lpCameraAct->nZoomLimit)
+    if(lpM1E1Act->field_E5C <= lpCameraAct->nZoomLimit)
         svect1.vz += lpCameraAct->nZoom;
 
     DG_PutVector(&svect1, &svect1, 1);
