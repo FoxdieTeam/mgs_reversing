@@ -3,7 +3,7 @@
 
 CHARA _StageCharacterEntries[] = {
     CHARA_ASIOTOKUN,    /* chara 足音君 */
-    CHARA_MGREX,
+    CHARA_MGREX,        /* chara メタルギアREX */
     CHARA_MG_DEMO1,
     CHARA_VOICESYS,     /* chara 音声制御 */
     CHARA_WALL,         /* chara 障害物 */

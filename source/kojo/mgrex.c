@@ -3,7 +3,7 @@
  * Computer : PlayStation
  * OS       : PlayStation
  * Compiler : psyq
- * Module   : 
+ * Module   : メタルギアREX
  */
 
 /******************************************************************************
@@ -20,6 +20,12 @@
 
 #include "common.h"
 #include "mgrex.h"
+
+/******************************************************************************
+ * definitions and typedefs and structures
+ */
+
+#define MGREX_NAME      0x4754  // GV_StrCode("メタルギアREX")
 
 /******************************************************************************
  * locals
@@ -45,7 +51,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     SVECTOR        size;
     MENU_BAR_CONF *bar;
 
-    if (name != 0x4754)
+    if (name != MGREX_NAME)
     {
         GV_ZeroMemory(&lpMGRexAct, sizeof(MGREXACT));
         printf("mem clear ok!\n");
