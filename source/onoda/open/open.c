@@ -844,7 +844,7 @@ static void title_open_800C5D30(Work *work)
     int      check1, check2;
     int      max1, max2;
     int      error1, error2;
-    char    *name;
+    const char *name;
     int      found;
     int      i, j;
     int      mismatch;
@@ -7452,7 +7452,7 @@ void title_open_800CF794(Work *work)
 void title_open_800D1B74(char *name)
 {
     int   i;
-    char *str;
+    const char *str;
 
     if (has_clear_data == 1)
     {
@@ -7501,7 +7501,7 @@ void title_open_800D1CB4(Work *work)
 {
     MEMCARD card1, card2;
     int      check1, check2;
-    char    *name;
+    const char *name;
     int      found;
     int      photo, vr;
     int      i, j;
