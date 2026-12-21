@@ -28,7 +28,7 @@ extern int spu_irq_counter;
 extern int irq_addr;
 extern int str_off_idx;
 
-extern char *MGS_DiskName[3]; /* in mgs.c */
+#include "main/mgs.h"   // for MGS_DiskName
 
 /* in libfs.lib */
 extern int FS_DiskNum;

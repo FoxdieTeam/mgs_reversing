@@ -7,8 +7,7 @@
 
 #include "mgstype.h"
 #include "mts.h"        // for mts_wait_vbl
-
-extern const char *MGS_DiskName[3]; /* in mgs.c */
+#include "main/mgs.h"   // for MGS_DiskName
 
 /*---------------------------------------------------------------------------*/
 
