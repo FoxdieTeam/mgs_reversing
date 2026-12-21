@@ -6,8 +6,10 @@
 #include "game.h"
 #include "strcode.h"
 
+#include "prim.h"
+#include "util.h"
+
 #include "bullet/blast.h"
-#include "takabe/prim.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -47,7 +49,6 @@ typedef struct {
 
 /*---------------------------------------------------------------------------*/
 
-extern void ApplyInverseMatrix(MATRIX *mat, SVECTOR *in, VECTOR *out);
 extern void *NewWindCircle(MATRIX *world, int arg1);
 
 extern BLAST_DATA blast_data_8009F4B8[8];
@@ -160,7 +161,7 @@ static void Act(Work *work)
         scr->mat.t[1] >>= 2;
         scr->mat.t[2] >>= 2;
 
-        ApplyInverseMatrix(&scr->mat, &work->trg, &scr->vec);
+        Takabe_TransRelativityVector(&scr->mat, &work->trg, &scr->vec);
         Square0(&scr->vec, &scr->sqr);
         dist = SquareRoot0(scr->sqr.vx + scr->sqr.vz);
 
