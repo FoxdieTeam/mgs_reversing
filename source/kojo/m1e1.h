@@ -198,7 +198,7 @@ struct tagM1E1ACT
     int             field_F80;              /* 0xF80 */
     int             field_F84;              /* 0xF84 */
     int             field_F88;              /* 0xF88 */
-    SVECTOR         bbox[12];               /* 0xF8C */
+    SVECTOR         svectBBox[12];          /* 0xF8C */
     struct {
         HZD_SEG seg[4];
         HZD_FLR flr[2];

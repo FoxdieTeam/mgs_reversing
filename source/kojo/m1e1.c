@@ -391,71 +391,71 @@ void *NewM1E1(int nName, int nMap)
         flag = 0x100;
     }
 
-    lpAct->bbox[0].vx = lpAct->objBody.objs->objs[0].model->lx;
-    lpAct->bbox[0].vy = lpAct->objBody.objs->objs[0].model->ly;
-    lpAct->bbox[0].vz = lpAct->objBody.objs->objs[0].model->lz;
-    lpAct->bbox[1].vx = lpAct->objBody.objs->objs[0].model->ux;
-    lpAct->bbox[1].vy = lpAct->objBody.objs->objs[0].model->uy;
-    lpAct->bbox[1].vz = lpAct->objBody.objs->objs[0].model->uz;
-    if(lpAct->bbox[0].vy < 600)
-        lpAct->bbox[0].vy = 600;
-    if(lpAct->bbox[1].vy < lpAct->bbox[0].vy)
-        lpAct->bbox[1].vy = lpAct->bbox[0].vy;
+    lpAct->svectBBox[0].vx = lpAct->objBody.objs->objs[0].model->lx;
+    lpAct->svectBBox[0].vy = lpAct->objBody.objs->objs[0].model->ly;
+    lpAct->svectBBox[0].vz = lpAct->objBody.objs->objs[0].model->lz;
+    lpAct->svectBBox[1].vx = lpAct->objBody.objs->objs[0].model->ux;
+    lpAct->svectBBox[1].vy = lpAct->objBody.objs->objs[0].model->uy;
+    lpAct->svectBBox[1].vz = lpAct->objBody.objs->objs[0].model->uz;
+    if(lpAct->svectBBox[0].vy < 600)
+        lpAct->svectBBox[0].vy = 600;
+    if(lpAct->svectBBox[1].vy < lpAct->svectBBox[0].vy)
+        lpAct->svectBBox[1].vy = lpAct->svectBBox[0].vy;
 
-    lpAct->bbox[2].vx = lpAct->objBody.objs->objs[2].model->lx;
-    lpAct->bbox[2].vy = lpAct->objBody.objs->objs[2].model->ly;
-    lpAct->bbox[2].vz = lpAct->objBody.objs->objs[2].model->lz;
-    lpAct->bbox[3].vx = lpAct->objBody.objs->objs[2].model->ux;
-    lpAct->bbox[3].vy = lpAct->objBody.objs->objs[2].model->uy;
-    lpAct->bbox[3].vz = lpAct->objBody.objs->objs[2].model->uz;
-    if(lpAct->bbox[2].vy < 600)
-        lpAct->bbox[2].vy = 600;
-    if(lpAct->bbox[3].vy < lpAct->bbox[2].vy)
-        lpAct->bbox[3].vy = lpAct->bbox[2].vy;
+    lpAct->svectBBox[2].vx = lpAct->objBody.objs->objs[2].model->lx;
+    lpAct->svectBBox[2].vy = lpAct->objBody.objs->objs[2].model->ly;
+    lpAct->svectBBox[2].vz = lpAct->objBody.objs->objs[2].model->lz;
+    lpAct->svectBBox[3].vx = lpAct->objBody.objs->objs[2].model->ux;
+    lpAct->svectBBox[3].vy = lpAct->objBody.objs->objs[2].model->uy;
+    lpAct->svectBBox[3].vz = lpAct->objBody.objs->objs[2].model->uz;
+    if(lpAct->svectBBox[2].vy < 600)
+        lpAct->svectBBox[2].vy = 600;
+    if(lpAct->svectBBox[3].vy < lpAct->svectBBox[2].vy)
+        lpAct->svectBBox[3].vy = lpAct->svectBBox[2].vy;
 
-    lpAct->bbox[4].vx = lpAct->objLeftCater[0].objs->objs[0].model->lx;
-    lpAct->bbox[4].vy = lpAct->objLeftCater[0].objs->objs[0].model->ly;
-    lpAct->bbox[4].vz = lpAct->objLeftCater[0].objs->objs[0].model->lz;
-    lpAct->bbox[5].vx = lpAct->objLeftCater[0].objs->objs[0].model->ux;
-    lpAct->bbox[5].vy = lpAct->objLeftCater[0].objs->objs[0].model->uy;
-    lpAct->bbox[5].vz = lpAct->objLeftCater[0].objs->objs[0].model->uz;
-    if(lpAct->bbox[4].vy < 600)
-        lpAct->bbox[4].vy = 600;
-    if(lpAct->bbox[5].vy < lpAct->bbox[4].vy)
-        lpAct->bbox[5].vy = lpAct->bbox[4].vy;
+    lpAct->svectBBox[4].vx = lpAct->objLeftCater[0].objs->objs[0].model->lx;
+    lpAct->svectBBox[4].vy = lpAct->objLeftCater[0].objs->objs[0].model->ly;
+    lpAct->svectBBox[4].vz = lpAct->objLeftCater[0].objs->objs[0].model->lz;
+    lpAct->svectBBox[5].vx = lpAct->objLeftCater[0].objs->objs[0].model->ux;
+    lpAct->svectBBox[5].vy = lpAct->objLeftCater[0].objs->objs[0].model->uy;
+    lpAct->svectBBox[5].vz = lpAct->objLeftCater[0].objs->objs[0].model->uz;
+    if(lpAct->svectBBox[4].vy < 600)
+        lpAct->svectBBox[4].vy = 600;
+    if(lpAct->svectBBox[5].vy < lpAct->svectBBox[4].vy)
+        lpAct->svectBBox[5].vy = lpAct->svectBBox[4].vy;
 
-    lpAct->bbox[6].vx = lpAct->objRightCater[0].objs->objs[0].model->lx;
-    lpAct->bbox[6].vy = lpAct->objRightCater[0].objs->objs[0].model->ly;
-    lpAct->bbox[6].vz = lpAct->objRightCater[0].objs->objs[0].model->lz;
-    lpAct->bbox[7].vx = lpAct->objRightCater[0].objs->objs[0].model->ux;
-    lpAct->bbox[7].vy = lpAct->objRightCater[0].objs->objs[0].model->uy;
-    lpAct->bbox[7].vz = lpAct->objRightCater[0].objs->objs[0].model->uz;
-    if(lpAct->bbox[6].vy < 600)
-        lpAct->bbox[6].vy = 600;
-    if(lpAct->bbox[7].vy < lpAct->bbox[6].vy)
-        lpAct->bbox[7].vy = lpAct->bbox[6].vy;
+    lpAct->svectBBox[6].vx = lpAct->objRightCater[0].objs->objs[0].model->lx;
+    lpAct->svectBBox[6].vy = lpAct->objRightCater[0].objs->objs[0].model->ly;
+    lpAct->svectBBox[6].vz = lpAct->objRightCater[0].objs->objs[0].model->lz;
+    lpAct->svectBBox[7].vx = lpAct->objRightCater[0].objs->objs[0].model->ux;
+    lpAct->svectBBox[7].vy = lpAct->objRightCater[0].objs->objs[0].model->uy;
+    lpAct->svectBBox[7].vz = lpAct->objRightCater[0].objs->objs[0].model->uz;
+    if(lpAct->svectBBox[6].vy < 600)
+        lpAct->svectBBox[6].vy = 600;
+    if(lpAct->svectBBox[7].vy < lpAct->svectBBox[6].vy)
+        lpAct->svectBBox[7].vy = lpAct->svectBBox[6].vy;
 
-    lpAct->bbox[8].vx = lpAct->objBody.objs->objs[4].model->lx + 0xC8;
-    lpAct->bbox[8].vy = lpAct->objBody.objs->objs[4].model->ly;
-    lpAct->bbox[8].vz = lpAct->objBody.objs->objs[4].model->lz;
-    lpAct->bbox[9].vx = lpAct->objBody.objs->objs[4].model->ux - 0xC8;
-    lpAct->bbox[9].vy = lpAct->objBody.objs->objs[4].model->uy;
-    lpAct->bbox[9].vz = lpAct->objBody.objs->objs[4].model->uz - 0x2BC;
+    lpAct->svectBBox[8].vx = lpAct->objBody.objs->objs[4].model->lx + 0xC8;
+    lpAct->svectBBox[8].vy = lpAct->objBody.objs->objs[4].model->ly;
+    lpAct->svectBBox[8].vz = lpAct->objBody.objs->objs[4].model->lz;
+    lpAct->svectBBox[9].vx = lpAct->objBody.objs->objs[4].model->ux - 0xC8;
+    lpAct->svectBBox[9].vy = lpAct->objBody.objs->objs[4].model->uy;
+    lpAct->svectBBox[9].vz = lpAct->objBody.objs->objs[4].model->uz - 0x2BC;
 
-    lpAct->bbox[10].vy = lpAct->objBody.objs->objs[5].model->ly - 0x1F4;
-    lpAct->bbox[10].vz = lpAct->objBody.objs->objs[5].model->lz;
-    lpAct->bbox[11].vx = lpAct->objBody.objs->objs[5].model->ux;
-    lpAct->bbox[11].vy = lpAct->objBody.objs->objs[5].model->uy + 0x12C;
-    lpAct->bbox[11].vz = lpAct->objBody.objs->objs[5].model->uz - 0x12C;
-    lpAct->bbox[10].vx = -lpAct->bbox[11].vx;
+    lpAct->svectBBox[10].vy = lpAct->objBody.objs->objs[5].model->ly - 0x1F4;
+    lpAct->svectBBox[10].vz = lpAct->objBody.objs->objs[5].model->lz;
+    lpAct->svectBBox[11].vx = lpAct->objBody.objs->objs[5].model->ux;
+    lpAct->svectBBox[11].vy = lpAct->objBody.objs->objs[5].model->uy + 0x12C;
+    lpAct->svectBBox[11].vz = lpAct->objBody.objs->objs[5].model->uz - 0x12C;
+    lpAct->svectBBox[10].vx = -lpAct->svectBBox[11].vx;
 
     if(lpAct->nState == 6)
     {
-        lpAct->bbox[0].vy = 0;
-        lpAct->bbox[2].vy = 0;
-        lpAct->bbox[4].vy = 0;
-        lpAct->bbox[6].vy = 0;
-        lpAct->bbox[10].vy = 0;
+        lpAct->svectBBox[0].vy = 0;
+        lpAct->svectBBox[2].vy = 0;
+        lpAct->svectBBox[4].vy = 0;
+        lpAct->svectBBox[6].vy = 0;
+        lpAct->svectBBox[10].vy = 0;
     }
     HZD_QueueDynamicSegment2(lpAct->control.map->hzd, &lpAct->hzdBlock[0].seg[0], flag);
     HZD_QueueDynamicSegment2(lpAct->control.map->hzd, &lpAct->hzdBlock[0].seg[1], flag);

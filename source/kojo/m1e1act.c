@@ -33,7 +33,6 @@ extern int   s05a_dword_800C3630;
 extern int   s05a_dword_800C3634;
 extern int   s05a_dword_800C3638;
 
-extern void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
 extern void AN_Smoke(SVECTOR *pos);
 extern void *NewM1E1Shell(int nName, MATRIX *lpWorld, int nSide, SVECTOR *lpsvectTarget, int nVital, int nLength, int nSpeed, int *lpnResult);
 extern void *NewM1E1Soldier(LPM1E1ACT lpParent);
@@ -1844,20 +1843,20 @@ void s05a_800D9754(LPM1E1ACT lpAct)
     {
         DG_SetPos2(&lpAct->control.mov, &lpAct->control.turn);
         memset(&vec, 0x00, sizeof(SVECTOR));
-        vec.vy = *(u_short *)&lpAct->bbox[1].vy;
-        vec.vz = (short)*(u_short *)&lpAct->bbox[0].vz >> 1;
+        vec.vy = *(u_short *)&lpAct->svectBBox[1].vy;
+        vec.vz = (short)*(u_short *)&lpAct->svectBBox[0].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
-        vec.vy = *(u_short *)&lpAct->bbox[1].vy;
-        vec.vz = (short)*(u_short *)&lpAct->bbox[1].vz >> 1;
+        vec.vy = *(u_short *)&lpAct->svectBBox[1].vy;
+        vec.vz = (short)*(u_short *)&lpAct->svectBBox[1].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
         vec.vx = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x20);
-        vec.vy = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x24) + (*(u_short *)&lpAct->bbox[9].vy - *(u_short *)&lpAct->bbox[8].vy);
+        vec.vy = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x24) + (*(u_short *)&lpAct->svectBBox[9].vy - *(u_short *)&lpAct->svectBBox[8].vy);
         vec.vz = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x28);
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
@@ -2289,7 +2288,7 @@ void s05a_800DA62C(LPM1E1ACT lpAct)
     DG_SetPos2(&DG_ZeroVector, &rot);
 
     memset(&vec, 0x00, sizeof(SVECTOR));
-    vec.vz = *(u_short *)&lpAct->bbox[1].vz;
+    vec.vz = *(u_short *)&lpAct->svectBBox[1].vz;
     DG_PutVector(&vec, &vec, 1);
     r = vec.vy;
     v = *(int *)&lpAct->field_EA4;
@@ -2379,13 +2378,13 @@ void s05a_800DACF0(LPM1E1ACT lpAct)
     lpAct->copy2 = lpAct->hzdBlock[4].flr[1];
 
     GetHazard(lpAct->hzdBlock[0].seg, lpAct->hzdBlock[0].flr,
-        &lpAct->objBody.objs->objs[1].world, &lpAct->bbox[0], &lpAct->bbox[1]);
+        &lpAct->objBody.objs->objs[1].world, &lpAct->svectBBox[0], &lpAct->svectBBox[1]);
     GetHazard(lpAct->hzdBlock[1].seg, lpAct->hzdBlock[1].flr,
-        &lpAct->objBody.objs->objs[2].world, &lpAct->bbox[2], &lpAct->bbox[3]);
+        &lpAct->objBody.objs->objs[2].world, &lpAct->svectBBox[2], &lpAct->svectBBox[3]);
     GetHazard(lpAct->hzdBlock[2].seg, lpAct->hzdBlock[2].flr,
-        &lpAct->objLeftCater[0].objs->objs[0].world, &lpAct->bbox[4], &lpAct->bbox[5]);
+        &lpAct->objLeftCater[0].objs->objs[0].world, &lpAct->svectBBox[4], &lpAct->svectBBox[5]);
     GetHazard(lpAct->hzdBlock[3].seg, lpAct->hzdBlock[3].flr,
-        &lpAct->objRightCater[0].objs->objs[0].world, &lpAct->bbox[6], &lpAct->bbox[7]);
+        &lpAct->objRightCater[0].objs->objs[0].world, &lpAct->svectBBox[6], &lpAct->svectBBox[7]);
     GetHazard(lpAct->hzdBlock[4].seg, lpAct->hzdBlock[4].flr,
-        &lpAct->objBody.objs->objs[3].world, &lpAct->bbox[8], &lpAct->bbox[9]);
+        &lpAct->objBody.objs->objs[3].world, &lpAct->svectBBox[8], &lpAct->svectBBox[9]);
 }
