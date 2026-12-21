@@ -299,6 +299,17 @@
 {% endif %}
 
     ; PSX Runtime Libraries
+    ;inclib "libcd.lib"
+    ;inclib "libc2.lib"
+    ;inclib "libgpu.lib"
+    ;inclib "libgte.lib"
+    ;inclib "libspu.lib"
+    ;inclib "libetc.lib"
+    ;inclib "libsn.lib"
+    ;inclib "libcard.lib"
+    ;inclib "libapi.lib"
+    ;inclib "libpad.lib"
+
     include "{{PSYQ_LIB}}\libcd\EVENT.OBJ"
     include "{{PSYQ_LIB}}\libcd\SYS.OBJ"
     include "{{PSYQ_LIB}}\libcd\BIOS.OBJ"
@@ -589,6 +600,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\stage\camera.obj", overlay
     include "{{OBJ_DIR}}\onoda\camera\camera.obj", overlay
 
+    ;inclib "libpress.lib", overlay
     include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "select" %}
