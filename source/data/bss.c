@@ -46,11 +46,15 @@ int BSS             str_mono_offset;    // in sd_str.c (MGS2)
 int BSS             mute_l_r_fg;        // in sd_str.c (MGS2) "str_l_r_fg"
 int BSS             str_mute_fg;        // in sd_str.c (MGS2)
 unsigned int BSS    str_int_ctr;        // in sd_str.c (5thMIX)
-int BSS             song_end_last;
+#ifndef PAL
+int BSS             song_end_last;      // PAL does not have it
+#endif
 #ifdef VR_EXE
 gap                                     vrgap1[0x4]; // 4 bytes
 #endif
-int BSS             se_stop_fg;         // in sd_cli.c (MGS2) VR-ONLY
+#ifndef PAL
+int BSS             se_stop_fg;         // in sd_cli.c (MGS2) VR-ONLY (absent in PAL)
+#endif
 int BSS             sd_print_fg;        // in sd_cli.c (MGS2)
 int BSS             se_tracks;          // in sd_cli.c (5thMIX)
 #ifdef VR_EXE

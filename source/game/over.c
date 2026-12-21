@@ -554,7 +554,11 @@ static void Die( Work *work )
         return;
     }
 
+#ifdef PAL
+    if ( GM_Configuration & GM_CONFIG_TUXEDO )
+#else
     if ( ( GM_Configuration & GM_CONFIG_TUXEDO ) || ( GM_GameLevel == GM_LEVEL_VERYEASY ) )
+#endif
     {
         GV_InitResidentMemory();
         GV_InitCacheSystem();

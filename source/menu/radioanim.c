@@ -29,8 +29,13 @@ int sub_80046C90(FACE_ANIM *pSub, int idx, face_full_anim *pFullAnim, int pFrame
             switch (tmp)
             {
             case 0:
+#ifdef PAL
+                GM_SeSet2(0, 0x3f, fullAnimFrame->field_10);
+                do { pFrameNum++; } while (0);
+#else
                 GM_SeSet2(0, 0x3f, fullAnimFrame->field_10);
                 pFrameNum++;
+#endif
                 break;
 
             case 1:
@@ -45,7 +50,11 @@ int sub_80046C90(FACE_ANIM *pSub, int idx, face_full_anim *pFullAnim, int pFrame
                     {
                         return 0;
                     }
+#ifdef PAL
+                    do { pSub->field_4C_mouthAnimFrame--; } while (0);
+#else
                     pSub->field_4C_mouthAnimFrame--;
+#endif
                 }
                 pFrameNum = 0;
                 break;
@@ -115,8 +124,12 @@ void menu_radio_draw_face_helper_helper_80046DF4(int idx, RADIO_T *pChara, int c
                     menu_radio_load_palette_80046B74(simpleAnim->field_0_palette, idx);
                     LoadFaceAnimImage_80046B10(simpleAnim->field_4_face, idx);
                     pSub->field_0_animState = 1;
+#ifdef PAL
+                    pSub->field_C = pSub->field_A = a5;
+#else
                     pSub->field_A = a5;
                     pSub->field_C = a5;
+#endif
                     pSub->field_14_face_anim.simple_anim = simpleAnim;
                     pSub->field_4C_mouthAnimFrame = 0;
                     pSub->field_E_eyesAnimFrame = 0;

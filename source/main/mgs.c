@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <sys/types.h>
 #include <libcd.h>
+#include <libetc.h>
 #include <libgte.h>
 #include <libgpu.h>
 
@@ -62,6 +63,9 @@ const char *MGS_MemoryCardName = {
 
 static char SECTION(".bss") GameStack[ GAME_STACK_SIZE ];
 static char SECTION(".bss") SdStack[ SD_STACK_SIZE ];
+#ifdef PAL
+static char SECTION(".bss") SdStackEnd[ 0 ]; // == STACK_BOTTOM( SdStack ), a separate symbol so it is not CSE'd
+#endif
 
 static void Main( void )
 {
@@ -106,7 +110,13 @@ static void Main( void )
     printf( "sound:" );
     {
         extern void SdMain(void); /* in sd_main.c */
+#ifdef PAL
+        // PAL does not CSE the stack bottom between both calls (and does not keep it in s0)
+        mts_set_stack_check( MTSID_SOUND_MAIN, STACK_BOTTOM( SdStack ), SD_STACK_SIZE );
+        mts_sta_tsk( MTSID_SOUND_MAIN, SdMain, SdStackEnd );
+#else
         mts_start_task( MTSID_SOUND_MAIN, SdMain, STACK_BOTTOM( SdStack ), SD_STACK_SIZE );
+#endif
         while ( !sd_task_active() ) mts_wait_vbl( 1 );
     }
 
@@ -130,5 +140,8 @@ static inline void START_GAME( void (*proc)(void) )
 
 int main()
 {
+#ifdef PAL
+    SetVideoMode( MODE_PAL );
+#endif
     START_GAME( Main );
 }

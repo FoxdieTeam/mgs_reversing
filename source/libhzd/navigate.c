@@ -510,7 +510,11 @@ int HZD_OverDistanceZone( HZD_HDL *hzd, int zone_from, int zone_to, int dis_th )
 int HZD_BoundOutZone( HZD_HDL *hzd, int zone_from, int zone_to, int dis_th )
 {
     HZD_DEF *def;
+#ifdef PAL
+    int      dist, n_zones;
+#else
     int      n_zones, dist;
+#endif
 
     def = hzd->def;
     n_zones = def->n_zones;

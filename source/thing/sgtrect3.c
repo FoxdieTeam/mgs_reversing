@@ -65,7 +65,13 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
+#ifdef PAL
+STATIC char byte_8009F5F8_flag = 0;
+#define BYTE_8009F5F8 byte_8009F5F8_flag
+#else
 STATIC char byte_8009F5F8[] = {0, 0, 0, 0};
+#define BYTE_8009F5F8 byte_8009F5F8[0]
+#endif
 
 static void addPrimEX(u_long *ot, void *prim)
 {
@@ -104,7 +110,11 @@ static unsigned int sgtrect3_act_helper_helper_800700E0(TARGET *target, DVECTOR 
     {
         vyDiff = 0;
     }
+#ifdef PAL
+    if (vyDiff >= 0x101)
+#else
     if (vyDiff >= 0xe1)
+#endif
     {
         vyDiff = 0;
     }
@@ -168,11 +178,20 @@ static void sgtrect3_act_helper_8007020C(Work *work, DVECTOR *outScreenCoordsArr
                     vx = screenCoordinates.vx;
                     vy = screenCoordinates.vy;
                     result = sgtrect3_act_helper_helper_800700E0(currentTarget, &screenCoordinates) & 0xffff;
+#ifdef PAL
+                    if (result != 0 && vx + result >= -160 && vx - result < 161 &&
+                        vy + (result << 8) / 224 >= -128 && vy - (result << 8) / 224 < 129)
+                    {
+                        if (vx < result && -result < vx && vy < (result << 8) / 224 &&
+                            -((result << 8) / 224) < vy)
+                        {
+#else
                     if (result != 0 && vx + result >= -160 && vx - result < 161 && vy + result >= -112 &&
                         vy - result < 113)
                     {
                         if (vx < result && -result < vx && vy < result && -result < vy)
                         {
+#endif
                             vector2.vx = vx;
                             vector2.vy = vy;
                             vector2.vz = 0;
@@ -289,10 +308,17 @@ static void sgtrect3_act_helper_80070568(Work *work, u_long *ot, LINE_F3 *lineF3
     secondLineF4 = firstLineF4 + 1;
     for (index = 0; index < count; index++)
     {
+#ifdef PAL
+        firstLineX_1_2 = (lineF3Arr->x0 * index) / 12;
+        yCoord_0_1 = (((lineF3Arr->y0 - 33) * index) / 12) + 33;
+        secondLineX_1_2 = ((lineF3Arr->x1 - 319) * index) / 12 + 319;
+        yCoord_2_3 = (((lineF3Arr->y2 - 240) * index) / 12) + 240;
+#else
         firstLineX_1_2 = (lineF3Arr->x0 * index) / 12;
         secondLineX_1_2 = ((lineF3Arr->x1 - 319) * index) / 12 + 319;
         yCoord_0_1 = (((lineF3Arr->y0 - 29) * index) / 12) + 29;
         yCoord_2_3 = (((lineF3Arr->y2 - 210) * index) / 12) + 210;
+#endif
 
         xOffset = ((secondLineX_1_2 - firstLineX_1_2) / 6);
         firstLineX_0_3 = firstLineX_1_2 + xOffset;
@@ -330,6 +356,74 @@ static void sgtrect3_act_helper_80070568(Work *work, u_long *ot, LINE_F3 *lineF3
     addPrimEX(ot, &work->field_23B8_prim[GV_Clock]);
 }
 
+#ifdef PAL
+static void sgtrect3_act_helper_80070820(u_long *ot, LINE_F3 *lineF3Arr, LINE_F2 *lineF2Arr, DVECTOR *screenCoords,
+                                  u_short currentOffset, unsigned int rgb)
+{
+    int      yOffset;
+    int      sVar1;
+    int      ySVar1;
+
+    LINE_F3 *secondLineF3;
+    LINE_F2 *secondLineF2;
+
+    secondLineF3 = lineF3Arr + 1;
+    *(unsigned int *)&lineF3Arr[0].r0 = rgb;
+    *(unsigned int *)&lineF3Arr[1].r0 = rgb;
+    setLineF3(lineF3Arr);
+    setLineF3(secondLineF3);
+    setSemiTrans(lineF3Arr, 1);
+    setSemiTrans(secondLineF3, 1);
+
+    // PAL: Y offsets are scaled by 256/224 for the 256-line frame
+    yOffset = (currentOffset << 8) / 224;
+
+    lineF3Arr->x0 = secondLineF3->x0 = secondLineF3->x1 = screenCoords->vx - currentOffset;
+    lineF3Arr->y0 = secondLineF3->y0 = lineF3Arr->y1 = screenCoords->vy - yOffset;
+    lineF3Arr->x2 = secondLineF3->x2 = lineF3Arr->x1 = screenCoords->vx + currentOffset;
+    lineF3Arr->y2 = secondLineF3->y2 = secondLineF3->y1 = screenCoords->vy + yOffset;
+    addPrimEX(ot, lineF3Arr);
+    addPrimEX(ot, secondLineF3);
+
+    // The first and second line pointers are advanced in place for the horizontal pair
+    secondLineF2 = lineF2Arr + 1;
+    *(unsigned int *)&lineF2Arr[0].r0 = rgb;
+    *(unsigned int *)&lineF2Arr[1].r0 = rgb;
+    setLineF2(lineF2Arr);
+    setLineF2(secondLineF2);
+    setSemiTrans(lineF2Arr, 1);
+    setSemiTrans(secondLineF2, 1);
+
+    lineF2Arr->x0 = lineF2Arr->x1 = secondLineF2->x0 = secondLineF2->x1 = screenCoords->vx;
+
+    sVar1 = ((currentOffset >> 2) << 2) + (currentOffset >> 2);
+    ySVar1 = (sVar1 << 8) / 224;
+    lineF2Arr->y0 = screenCoords->vy - ySVar1;
+    lineF2Arr->y1 = screenCoords->vy - yOffset;
+    secondLineF2->y0 = screenCoords->vy + ySVar1;
+    secondLineF2->y1 = screenCoords->vy + yOffset;
+    addPrimEX(ot, lineF2Arr);
+    addPrimEX(ot, secondLineF2);
+
+    lineF2Arr += 2;
+    secondLineF2 += 2;
+    *(unsigned int *)&lineF2Arr->r0 = rgb;
+    *(unsigned int *)&secondLineF2->r0 = rgb;
+
+    setLineF2(lineF2Arr);
+    setLineF2(secondLineF2);
+    setSemiTrans(lineF2Arr, 1);
+    setSemiTrans(secondLineF2, 1);
+
+    lineF2Arr->y0 = lineF2Arr->y1 = secondLineF2->y0 = secondLineF2->y1 = screenCoords->vy;
+    lineF2Arr->x0 = screenCoords->vx - sVar1;
+    lineF2Arr->x1 = screenCoords->vx - currentOffset;
+    secondLineF2->x0 = screenCoords->vx + sVar1;
+    secondLineF2->x1 = screenCoords->vx + currentOffset;
+    addPrimEX(ot, lineF2Arr);
+    addPrimEX(ot, secondLineF2);
+}
+#else
 static void sgtrect3_act_helper_80070820(u_long *ot, LINE_F3 *lineF3Arr, LINE_F2 *lineF2Arr, DVECTOR *screenCoords,
                                   u_short currentOffset, unsigned int rgb)
 {
@@ -398,17 +492,27 @@ static void sgtrect3_act_helper_80070820(u_long *ot, LINE_F3 *lineF3Arr, LINE_F2
     addPrimEX(ot, firstLineF2);
     addPrimEX(ot, secondLineF2);
 }
+#endif
 
 static void sgtrect3_act_helper_80070AB0(Work *work, DVECTOR *screenCoordsArray, TARGET **inTargets,
                                   unsigned short *offsets)
 {
     unsigned int  rgb;
+#ifdef PAL
+    TARGET *field_30_target;
+    unsigned int *rgbFields;
+
+    int            field_21B4;
+    DVECTOR        screenCoords;
+    int            targetCount;
+#else
     unsigned int *rgbFields;
 
     int            field_21B4;
     DVECTOR        screenCoords;
     int            targetCount;
     TARGET *field_30_target;
+#endif
     TARGET *currentTarget;
     unsigned short currentOffset;
 
@@ -435,8 +539,13 @@ static void sgtrect3_act_helper_80070AB0(Work *work, DVECTOR *screenCoordsArray,
         {
             rgb = rgbFields[0];
         }
+#ifdef PAL
+        else if ((((unsigned short)(screenCoordsArray->vx + 160) < 321) && (-129 < screenCoordsArray->vy)) &&
+                 (screenCoordsArray->vy < 129))
+#else
         else if ((((unsigned short)(screenCoordsArray->vx + 160) < 321) && (-113 < screenCoordsArray->vy)) &&
                  (screenCoordsArray->vy < 113))
+#endif
         {
             rgb = rgbFields[1];
         }
@@ -447,7 +556,11 @@ static void sgtrect3_act_helper_80070AB0(Work *work, DVECTOR *screenCoordsArray,
 
         screenCoords = *screenCoordsArray;
         screenCoords.vx += 160;
+#ifdef PAL
+        screenCoords.vy += 128;
+#else
         screenCoords.vy += 112;
+#endif
         sgtrect3_act_helper_80070820(ot, lineF3Arr, lineF2Arr, &screenCoords, currentOffset, rgb);
         addPrimEX(ot, tPageArr);
 
@@ -525,7 +638,7 @@ static void Act(Work *work)
 
 static void Die(Work *work)
 {
-    byte_8009F5F8[0] = 0;
+    BYTE_8009F5F8 = 0;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -585,7 +698,7 @@ void *NewSgtRect3(short *param_1, short param_2, unsigned int *rgb2, int param_4
 {
     Work *work;
 
-    if (byte_8009F5F8[0])
+    if (BYTE_8009F5F8)
     {
         return NULL;
     }
@@ -604,7 +717,7 @@ void *NewSgtRect3(short *param_1, short param_2, unsigned int *rgb2, int param_4
         return NULL;
     }
 
-    byte_8009F5F8[0] = 1;
+    BYTE_8009F5F8 = 1;
     work->field_28_rgb.rgbWord = rgb2[0];
     work->field_2C_rgb.rgbWord = rgb2[1];
     work->field_20 = param_1;

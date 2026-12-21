@@ -238,7 +238,11 @@ static void Act(Work *work)
     int         dx, dy, dz;
     u_long     *ot;
     LINE_F4    *line;
+#ifdef PAL
+    int         y, x;
+#else
     int         x, y;
+#endif
 
     GM_CurrentMap = work->map;
 
@@ -460,6 +464,14 @@ static void Act(Work *work)
         return;
     }
 
+#ifdef PAL
+    dx = GM_PlayerControl->mov.vx - control->mov.vx;
+    dx = (dx < 0) ? -dx : dx;
+    dy = GM_PlayerControl->mov.vy - control->mov.vy;
+    dy = (dy < 0) ? -dy : dy;
+    dz = GM_PlayerControl->mov.vz - control->mov.vz;
+    dz = (dz < 0) ? -dz : dz;
+#else
     dx = GM_PlayerControl->mov.vx - control->mov.vx;
     if (dx < 0)
     {
@@ -477,6 +489,7 @@ static void Act(Work *work)
     {
         dz = -dz;
     }
+#endif
 
     if ( (dx >= 2000) || (dy >= 2000) || (dz >= 2000) )
     {
@@ -496,8 +509,13 @@ static void Act(Work *work)
         return;
     }
 
+#ifdef PAL
+    y = position.vy + 104;
+    x = position.vx + 160;
+#else
     x = position.vx + 160;
     y = position.vy + 104;
+#endif
 
     if ((y < -32) || (y > 300))
     {
@@ -514,6 +532,14 @@ static void Act(Work *work)
         y = FRAME_HEIGHT;
     }
 
+#ifdef PAL
+    line->x0 = x;
+    line->x2 = line->x1 = x + 16;
+
+    line->y0 = y;
+    line->y2 = line->y1 = y - 16;
+    line->y3 = y - 23;
+#else
     line->x0 = x;
     line->x1 = x + 16;
     line->x2 = x + 16;
@@ -522,6 +548,7 @@ static void Act(Work *work)
     line->y1 = y - 16;
     line->y2 = y - 16;
     line->y3 = y - 23;
+#endif
 
     addPrim(ot, line);
 
@@ -572,10 +599,12 @@ static int check_type( Work *work, int type )
     {
     case 2:
     case 3:
+#ifndef PAL
         if ( (GM_GameLevel == GM_LEVEL_VERYEASY) && (id == WP_Famas) )
         {
             return 0;
         }
+#endif
 
         if ( id >= WP_Max )
         {
@@ -735,7 +764,9 @@ static int GetResources(Work *work, int name, int where)
 
     if (height >= 0)
     {
+#ifndef PAL
         raise = 500;
+#endif
 
         verts = work->shadow_verts;
         verts[0].vy = verts[1].vy = verts[2].vy = verts[3].vy = control->mov.vy;
@@ -753,7 +784,11 @@ static int GetResources(Work *work, int name, int where)
             return -1;
         }
 
+#ifdef PAL
+        shadow->raise = 500;
+#else
         shadow->raise = raise;
+#endif
 
         tex = DG_GetTexture(GV_StrCode("shadow"));
         if (!tex)

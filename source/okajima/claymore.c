@@ -333,6 +333,23 @@ STATIC int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new
     prim = GM_MakePrim(DG_PRIM_POLY_FT4, 2, &work->field_88, NULL);
     work->field_84_pPrim = prim;
 
+#ifdef PAL
+    if (prim)
+    {
+        prim->raise = 1000;
+
+        tex = DG_GetTexture(GV_StrCode("bullet"));
+        if (tex)
+        {
+            claymore_loader_helper_80073490(prim->packs[0], tex);
+            claymore_loader_helper_80073490(prim->packs[1], tex);
+            claymore_loader_helper2_800731F8(work);
+            return 0;
+        }
+    }
+    return -1;
+}
+#else
     retval = -1;
 
     if (prim)
@@ -354,6 +371,7 @@ STATIC int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new
     }
     return retval;
 }
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -368,6 +386,18 @@ void *NewClaymore(SVECTOR *noise_position, SVECTOR *new_field_2C, int pCnt, int 
     SVECTOR         vec2;
     int             current_map;
 
+#ifdef PAL
+    new_field_24 = stru_80012EEC;
+    work = NULL;
+
+    vec2 = *noise_position;
+    vec2.vx += GV_RandS(0x100);
+    vec2.vy += GV_RandS(0x80);
+
+    DG_SetPos2(&vec2, new_field_2C);
+    DG_PutVector(&new_field_24, &new_field_24, 1);
+    dummy = NULL;
+#else
     work = NULL;
     dummy = NULL;
 
@@ -379,6 +409,7 @@ void *NewClaymore(SVECTOR *noise_position, SVECTOR *new_field_2C, int pCnt, int 
 
     DG_SetPos2(&vec2, new_field_2C);
     DG_PutVector(&new_field_24, &new_field_24, 1);
+#endif
 
     if (param_4 == 8)
     {

@@ -10,6 +10,16 @@ void SetExMask()
     __asm__("break 1030");
 }
 
+#ifdef PAL
+// The PAL object has an unfilled delay slot (lui/addiu/jr/nop = 16 bytes)
+void *mts_get_bss_tail(void)
+{
+    // linker-defined symbol
+    extern unsigned char _bss_orgend[];
+
+    __asm__("lui $2, %%hi(_bss_orgend)\n\taddiu $2, $2, %%lo(_bss_orgend)" ::: "$2");
+}
+#else
 void *mts_get_bss_tail(void)
 {
     // linker-defined symbol
@@ -17,3 +27,4 @@ void *mts_get_bss_tail(void)
 
     return (void *)_bss_orgend;
 }
+#endif

@@ -62,6 +62,17 @@ static MATRIX *jirai_loader_helper_8006A798(MATRIX *arg0, MATRIX *arg1, HZD_FLR 
             var_v1 = -var_v1;
         }
 
+#ifdef PAL
+        mtx1.m[0][0] = var_a0;
+        mtx1.m[2][0] = 0;
+        mtx1.m[0][1] = var_a2;
+        mtx1.m[1][0] = -var_a2;
+        mtx1.m[1][1] = var_a0;
+        mtx1.m[2][1] = var_v1;
+        mtx1.m[0][2] = 0;
+        mtx1.m[1][2] = -var_v1;
+        mtx1.m[2][2] = var_a0;
+#else
         mtx1.m[2][0] = 0;
         mtx1.m[0][1] = var_a2;
         mtx1.m[1][0] = -var_a2;
@@ -71,6 +82,7 @@ static MATRIX *jirai_loader_helper_8006A798(MATRIX *arg0, MATRIX *arg1, HZD_FLR 
         mtx1.m[0][2] = 0;
         mtx1.m[2][2] = var_a0;
         mtx1.m[1][2] = -var_v1;
+#endif
 
         mtx2 = *arg1;
         MulMatrix2(&mtx1, &mtx2);

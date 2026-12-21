@@ -32,6 +32,9 @@ STATIC int menu_draw_mem_debug(MenuWork *work, u_long *ot)
     int     allocated;
     int     size;
     int     x1;
+#ifdef PAL
+    int     pad[2];
+#endif
 
     sys = MemorySystems;
 
@@ -130,7 +133,11 @@ STATIC int   dword_800AB670 = 0;
 
 STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
 {
+#ifdef PAL
+    int             prims_used, right, bottom, idx, i;
+#else
     int             prims_used, left, right, bottom, idx, i;
+#endif
     unsigned short *pCount;
     unsigned        first_count;
     LINE_G4        *pLine;
@@ -142,6 +149,38 @@ STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
     pCount = DG_ChanlTime;
     first_count = *pCount++;
 
+#ifdef PAL
+    i = 0;
+    bottom = 136;
+
+    for (idx = N_ChanlPerfMax - 1; idx > 0; idx--)
+    {
+        right = (*pCount++ - first_count) & 0xFFFF;
+
+        if (right > 511)
+        {
+            right = 511;
+        }
+        right = right * 240 / 512;
+
+        // Draw top blue bar
+        NEW_PRIM(pLine, work);
+
+        setXY4(pLine, i + 32, bottom, right + 32, 136, right + 32, 150, i + 32, bottom + 14);
+
+        LSTORE(0, &pLine->r0);
+        LSTORE(0xFF0000, &pLine->r1);
+        LSTORE(0xFF0000, &pLine->r2);
+        LSTORE(0, &pLine->r3);
+
+        setLineG4(pLine);
+        addPrim(ot, pLine);
+        prims_used++;
+
+        bottom = 136; // to get a match
+        i = right;
+    }
+#else
     left = 0;
     bottom = 136;
 
@@ -172,6 +211,7 @@ STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
         bottom = 136; // to get a match
         left = right;
     }
+#endif
 
     if (GV_PadData[1].press & PAD_L1)
     {
@@ -186,7 +226,12 @@ STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
     }
     else
     {
+#ifdef PAL
+        right = DG_ChanlTime[dword_800AB668];
+        delta = right - DG_ChanlTime[dword_800AB668 - 1];
+#else
         delta = DG_ChanlTime[dword_800AB668] - DG_ChanlTime[dword_800AB668 - 1];
+#endif
         menu_number_draw(work, ot, 270, 168, dword_800AB668, 1);
     }
 
@@ -226,7 +271,11 @@ STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
     // Draw bottom red bar
     NEW_PRIM(pLine, work);
 
+#ifdef PAL
+    setXY4(pLine, i, bottom, right, bottom, right, 166, i, 166);
+#else
     setXY4(pLine, 32, 152, right, 152, right, 166, 32, 166);
+#endif
 
     LSTORE(0, &pLine->r0);
     LSTORE(0xFF, &pLine->r1);
@@ -372,6 +421,9 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
     int          lhs;
     int          rhs;
     int          returnVal;
+#ifdef PAL
+    int          new_var;
+#endif
     int          last_color;
 
     int bottom, top;
@@ -407,6 +459,17 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
         {
             rhs++;
 
+#ifdef PAL
+            if (pObj->bound_mode)
+            {
+                color = 0xFF00;
+            }
+            else
+            {
+                color = 0xFF;
+                clip++;
+            }
+#else
             color = 0xFF00;
 
             if (pObj->bound_mode == 0)
@@ -414,6 +477,7 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
                 color = 0xFF;
                 clip++;
             }
+#endif
 
             if (last_color == 0)
             {
@@ -427,7 +491,11 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
                 NEW_PRIM(pLine2, work);
 
                 setXY4(pLine2, lhs + 32, top, rhs + 32, bottom, rhs + 32, 165, lhs + 32, top + 13);
+#ifdef PAL
+                top = 152;
+#else
                 top = bottom;
+#endif
 
                 LSTORE(0, &pLine2->r0);
                 LSTORE(last_color, &pLine2->r1);
@@ -452,10 +520,17 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
     if (lhs != rhs)
     {
         NEW_PRIM(pLine2, work);
+#ifdef PAL
+        new_var = lhs + 32;
+        returnVal++;
+
+        setXY4(pLine2, new_var, top, rhs + 32, bottom, rhs + 32, 165, (bottom = new_var), top + 13);
+#else
         returnVal++;
 
         setXY4(pLine2, lhs + 32, top, rhs + 32, bottom, rhs + 32, 165, (bottom = lhs + 32) /* to get a match */,
                top + 13);
+#endif
 
         LSTORE(0, &pLine2->r0);
         LSTORE(last_color, &pLine2->r1);
@@ -476,7 +551,11 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
 STATIC int menu_draw_tex_debug(MenuWork *work, u_long *ot)
 {
     const int textureRecsCount = DG_MAX_TEXTURES;
+#ifdef PAL
+    int       x0, y0;
+#else
     short     x0, y0;
+#endif
     int       i;
     DG_TEX   *iterTex;
     POLY_FT4 *pPoly;
@@ -567,8 +646,13 @@ STATIC int menu_draw_tex_debug(MenuWork *work, u_long *ot)
     pPoly->x1 = x0 + width;
     pPoly->x2 = x0;
     pPoly->y2 = y0 + height;
+#ifdef PAL
+    pPoly->x3 = x0 + width;
+    pPoly->y3 = y0 + height;
+#else
     pPoly->y3 = y0 + height;
     pPoly->x3 = x0 + width;
+#endif
     setUVWH(pPoly, offx, offy, width, height);
 
     addPrim(ot, pPoly);

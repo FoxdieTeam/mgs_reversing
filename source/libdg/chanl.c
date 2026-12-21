@@ -47,7 +47,11 @@ static void EndFrame( void )
     DG_EndTime = GetRCnt( RCntCNT1 );
 }
 
+#ifdef PAL
+static void SetParam( DG_CHANL *cp, u_long *ot, int ot_size, void **queue, short queue_size, int link, int dblbuf )
+#else
 static void SetParam( DG_CHANL *cp, u_long *ot, int ot_size, void **queue, short queue_size, short link, short dblbuf )
+#endif
 {
     int size;
 
@@ -124,7 +128,7 @@ void DG_InitChanlSystem( int shift )
     SetParam( cp, ot_primitive, 8, obj_queue_primitive, 256, 16, 1 );
     DG_SetDefDrawEnv( &env, 0, 0, FRAME_WIDTH, FRAME_HEIGHT );
     env.ofs[ 0 ] = 160;
-    env.ofs[ 1 ] = 112;
+    env.ofs[ 1 ] = FRAME_HEIGHT / 2;
     CopyDrawEnv( cp, &env, 0 );
     FlushDrawEnv( cp, 0 );
     FlushDrawEnv( cp, 1 );
@@ -157,18 +161,36 @@ void DG_ClearChanlSystem( int which )
     DG_CHANL *cp;
     u_long *ot, *ot_end, *chain;
     DR_ENV *env1, *env2;
+#ifdef PAL
+    DG_CHANL *first;
 
+    first = DG_Chanls;
+    cp = first;
+#else
     cp = DG_Chanls;
+#endif
 
     for ( i = 3 ; i > 0; i-- )
     {
+#ifdef PAL
+        size = 1 << cp->ot_size;
+#else
         size = ( 1 << cp->ot_size ) + 1;
+#endif
 
         ot = cp->ot[ which ];
+#ifdef PAL
+        ot_end = &ot[ size ];
+#else
         ot_end = &ot[ size - 1 ];
+#endif
 
         /* the ot is in reverse order */
+#ifdef PAL
+        ClearOTagR( ot, size + 1 );
+#else
         ClearOTagR( ot, size );
+#endif
 
         if ( cp->dirty > 0 )
         {
@@ -186,7 +208,11 @@ void DG_ClearChanlSystem( int which )
         if ( cp->link >= 0 )
         {
             /* link this channel into the background channel */
+#ifdef PAL
+            chain = first->ot[ which ];
+#else
             chain = DG_Chanls[ 0 ].ot[ which ];
+#endif
             chain += cp->link;
             addPrims( chain, env1, env2 );
         }
@@ -201,7 +227,11 @@ void DG_ClearChanlSystem( int which )
 
 void DG_SortChanlSystem( int which )
 {
+#ifdef PAL
+    int i;
+#else
     int i, num;
+#endif
     u_short *time;
     DG_CHANLFUNC *func;
 
@@ -215,6 +245,10 @@ void DG_SortChanlSystem( int which )
     }
     else
     {
+#ifdef PAL
+        int num;
+#endif
+
         GV_ZeroMemory( DG_DivideBuffer, sizeof(DG_DivideBuffer) );
         func = DG_ChanlUnits;
 
@@ -236,8 +270,12 @@ void DG_SortChanlSystem( int which )
             func++;
         }
 
+#ifdef PAL
+        do { *time++ = GetRCnt( RCntCNT1 ); N_ChanlPerfMax = time - DG_ChanlTime; } while ( 0 );
+#else
         *time++ = GetRCnt( RCntCNT1 );
         N_ChanlPerfMax = time - DG_ChanlTime;
+#endif
     }
 }
 

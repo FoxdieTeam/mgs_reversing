@@ -148,6 +148,16 @@ static void InitPacks(POLY_FT4 *packs, int n_packs, DG_TEX *tex, int count)
         // Some silly code to force the compiler
         // to emit "li t2, 2" and not clobber
         // a3 register (storing "count" variable).
+#ifdef PAL
+        if (count == 2)
+        {
+            packs->tpage |= (3 << 5);
+        }
+        else
+        {
+            packs->tpage |= (3 << 5);
+        }
+#else
         if (count == 2)
         {
             packs->tpage |= (1 << 5);
@@ -156,6 +166,7 @@ static void InitPacks(POLY_FT4 *packs, int n_packs, DG_TEX *tex, int count)
         {
             packs->tpage |= (1 << 5);
         }
+#endif
 
         packs++;
     }
@@ -187,8 +198,13 @@ static void Act(Work *work)
     UpdateVerts(work->speed, work->verts, work->n_packs);
 
     prim = work->prim;
+#ifdef PAL
+    ShadePacks(prim->packs[0], work->n_packs, time * 16);
+    ShadePacks(prim->packs[1], work->n_packs, time * 16);
+#else
     ShadePacks(prim->packs[0], work->n_packs, time * 8);
     ShadePacks(prim->packs[1], work->n_packs, time * 8);
+#endif
 }
 
 static void Die(Work *work)

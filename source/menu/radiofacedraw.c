@@ -236,6 +236,26 @@ void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, FACE_ANIM *a2, int id
 
     LSTORE(0x1a1f13, &line_f4->r0);
 
+#ifdef PAL
+    if (idx == 0)
+    {
+        line_f4->x3 = line_f4->x0 = 83 - coord;
+        line_f4->y0 = 30;
+        line_f4->y1 = 30;
+        line_f4->x2 = line_f4->x1 = 78 - coord;
+        line_f4->y2 = 118;
+        line_f4->y3 = 118;
+    }
+    else
+    {
+        line_f4->x3 = line_f4->x0 = coord + 236;
+        line_f4->y0 = 30;
+        line_f4->y1 = 30;
+        line_f4->x2 = line_f4->x1 = coord + 241;
+        line_f4->y2 = 118;
+        line_f4->y3 = 118;
+    }
+#else
     if (idx == 0)
     {
         line_f4->x0 = 83 - coord;
@@ -260,6 +280,7 @@ void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, FACE_ANIM *a2, int id
         line_f4->y2 = 118;
         line_f4->y3 = 118;
     }
+#endif
 
     setLineF4(line_f4);
     addPrim(prim->ot, line_f4);
@@ -324,7 +345,11 @@ void menu_radio_draw_face_helper5_8004896C( MenuPrim *pPrim, FACE_ANIM *pChara, 
     {
         _NEW_PRIM( pLine, pPrim );
 
+#ifdef PAL
+        setXY2(pLine, x, y + dword_800AB6E0, x + w, y + dword_800AB6E0);
+#else
         setXY2(pLine, x, dword_800AB6E0 + y, x + w, dword_800AB6E0 + y);
+#endif
         LSTORE( ( GV_Clock != 0 ) ? 0x80808 : 0x202020, &pLine->r0 );
 
         setLineF2( pLine );

@@ -167,9 +167,13 @@ void *NewBlast(MATRIX *world, BLAST_DATA *blast_data)
         }
 
         GM_SetNoise(255, 32, &work->pos);
-
+#ifndef PAL
         sub_800790E8();
+#endif
     }
+#ifdef PAL
+    sub_800790E8();
+#endif
 
     return (void *)work;
 }
@@ -194,8 +198,13 @@ void *NewBlast2(MATRIX *world, BLAST_DATA *blast_data, int doSound, int side)
             GM_SetNoise(255, 32, &work->pos);
         }
 
+#ifndef PAL
         sub_800790E8();
+#endif
     }
+#ifdef PAL
+    sub_800790E8();
+#endif
     return (void *)work;
 }
 
@@ -397,6 +406,38 @@ void AN_Blast_Rand(SVECTOR *pos)
 
     pre.s_anim = 0;
 
+#ifdef PAL
+    /* The tests on randu with identical arms are removed by the compiler after register
+       allocation, but keep randu alive past &pre: pre_ptr (local to one block) gets v0 and
+       randu is copied to v1. The do/while keeps map = 0 from being propagated to the call
+       (it would end up in its delay slot). */
+    randu = GV_RandU(4);
+    if (randu == 0)
+    {
+        anm = &anm_blast_single_form;
+        m = NULL;
+    }
+    else
+    {
+        anm = &anm_blast_random_form;
+        m = NULL;
+    }
+
+    pre_ptr = &pre;
+    do { map = 0; } while (0);
+    anm->pre_script = pre_ptr;
+
+    if (randu == 0)
+    {
+        pre.scr_num = 0;
+    }
+    else
+    {
+        pre.scr_num = 0;
+    }
+
+    NewAnime(m, map, anm);
+#else
     randu = GV_RandU(4);
     if (randu == 0)
     {
@@ -424,6 +465,7 @@ void AN_Blast_Rand(SVECTOR *pos)
 
     pre.scr_num = 0;
     NewAnime(m, map, anm);
+#endif
 }
 
 void AN_Blast_high(SVECTOR *pos)

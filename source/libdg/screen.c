@@ -24,12 +24,19 @@ typedef struct
 STATIC void DG_ScreenModelsSingle( DG_OBJS *objs, int n_models )
 {
     DG_OBJ *obj;
+#ifdef PAL
+    int i;
+#endif
 
     // view x world -> screen
     gte_CompMatrix(EYE, WORLD, TEMP);
 
     obj = objs->objs;
+#ifdef PAL
+    for (i = n_models; i > 0; i--)
+#else
     for (; n_models > 0; n_models--)
+#endif
     {
         obj->world = *WORLD;
         obj->screen = *TEMP;
@@ -86,6 +93,9 @@ STATIC void DG_ApplyMovs( DG_OBJS *objs, int n_models )
     MATRIX  *out;
     DG_OBJ  *obj;
     MATRIX  *parent;
+#ifdef PAL
+    int      i;
+#endif
 
     movs = objs->movs;
 
@@ -95,7 +105,11 @@ STATIC void DG_ApplyMovs( DG_OBJS *objs, int n_models )
     out = TEMP;
 
     obj = objs->objs;
+#ifdef PAL
+    for (i = n_models; i > 0; i--)
+#else
     for (; n_models > 0; n_models--)
+#endif
     {
         parent = TEMP + obj->model->parent;
 
@@ -117,12 +131,17 @@ STATIC void DG_ApplyRots( DG_OBJS *objs, int n_models )
 {
     MATRIX  *out;
     DG_OBJ  *obj;
+#ifdef PAL
+    MATRIX  *root;
+#endif
     MATRIX  *world;
     SVECTOR *rots;
     SVECTOR *adjust;
     SVECTOR *waist_rot;
     DG_MDL  *model;
+#ifndef PAL
     MATRIX  *root;
+#endif
     int      i;
     MATRIX  *parent;
     MATRIX  *modelm;

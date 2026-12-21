@@ -126,7 +126,7 @@ static int GetResources(Work *work)
 
     setTile(&prims->tile[0]);
     setSemiTrans(&prims->tile[0], 1);
-    setXY0(&prims->tile[0], -160, -112);
+    setXY0(&prims->tile[0], -160, -(FRAME_HEIGHT/2));
     setWH(&prims->tile[0], FRAME_WIDTH, FRAME_HEIGHT);
 
     prims->tile[1] = prims->tile[0];

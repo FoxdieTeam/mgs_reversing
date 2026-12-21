@@ -59,11 +59,18 @@ static void amissile_loader_helper_8006D1F4(POLY_FT4 *poly, DG_TEX *tex)
 
     for (i = 0; i < 4; poly++, i++)
     {
+#ifdef PAL
+        setPolyFT4(poly);
+        setSemiTrans(poly, 1);
+        x = -128;
+        rgb = x - 32 * i;
+        setRGB0(poly, rgb, rgb, rgb);
+#else
         rgb = 128 - 32 * i;
-
         setPolyFT4(poly);
         setSemiTrans(poly, 1);
         setRGB0(poly, rgb, rgb, rgb);
+#endif
 
         x = tex->off_x;
         w = tex->w + 1;
@@ -82,12 +89,20 @@ static void amissile_loader_helper_8006D1F4(POLY_FT4 *poly, DG_TEX *tex)
 
 static void amissile_act_helper_8006D2A0(Work *work, SVECTOR input)
 {
+#ifdef PAL
+    SVECTOR *out = &work->vertices[3];
+    SVECTOR position = work->control.mov;
+    SVECTOR result;
+    SVECTOR rotation;
+    int i;
+#else
     SVECTOR position = work->control.mov;
     SVECTOR result;
     SVECTOR rotation;
 
     SVECTOR *out = &work->vertices[3];
     int i;
+#endif
 
     GV_SubVec3(&input, &position, &result);
 
@@ -222,8 +237,13 @@ static void Act(Work *work)
     int result;
     BLAST_DATA *blast;
 
+#ifdef PAL
+    position = work->control.mov;
+    control = &work->control;
+#else
     control = &work->control;
     position = control->mov;
+#endif
 
     GM_ActControl(control);
     amissile_act_helper_8006D37C(work);

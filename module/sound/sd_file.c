@@ -8,7 +8,11 @@
 #include "../mts/mts.h"
 #include "../mts/taskid.h"
 
+#ifdef PAL
+#define WAVSNUM 0x4E
+#else
 #define WAVSNUM 0x4F
+#endif
 
 /*----- External Declarations -----*/
 

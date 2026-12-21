@@ -77,7 +77,11 @@ void menu_jimaku_act( MenuWork *work, u_long *ot )
             config.color = 0x64C8C8C8;
             config.flags = 0x12;
             config.xpos = 160;
+#ifdef PAL
+            config.ypos = 91;
+#else
             config.ypos = 80;
+#endif
 
             _menu_number_draw_string2( work->prim, &config, "PAUSE" );
             pTile = menu_render_rect_8003DB2C( work->prim, 0, 0, FRAME_WIDTH, FRAME_HEIGHT, 0 );
@@ -119,7 +123,11 @@ void menu_jimaku_act( MenuWork *work, u_long *ot )
 
     if ( JimState.field_38_str != NULL )
     {
+#ifdef PAL
+        y = (JimState.field_1_type == 1 ) ? 128 : 233;
+#else
         y = (JimState.field_1_type == 1 ) ? 112 : 204;
+#endif
         pFont = &JimState.field_C_font;
 
         font_print_string( pFont, JimState.field_38_str );
@@ -141,7 +149,11 @@ STATIC void menu_jimaku_init_helper(KCB *kcb)
     setRECT(&rect, 960, 256, 64, 38);
 
     font_init_kcb(kcb, &rect, 960, 510);
+#ifdef PAL
+    font_set_kcb(kcb, -1, -1, 0, 4, 2, 0);
+#else
     font_set_kcb(kcb, -1, -1, 0, 6, 2, 0);
+#endif
     printf("jimaku_font_buffer_size %d\n", font_get_buffer_size(kcb));
     MENU_JimakuTextBody = GV_AllocResidentMemory(font_get_buffer_size(kcb));
     font_set_buffer(kcb, MENU_JimakuTextBody);

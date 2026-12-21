@@ -82,7 +82,7 @@ static int GetResources(Work *work, int mode)
     setSemiTrans(&prims->filter_tile[0], 1);
 
     prims->filter_tile[0].x0 = -(FRAME_WIDTH/2);    // -160
-    prims->filter_tile[0].y0 = -(FRAME_HEIGHT/2);   // -112
+    prims->filter_tile[0].y0 = -(FRAME_HEIGHT/2);   // -112 (PAL: -128)
     prims->filter_tile[0].w = FRAME_WIDTH;
     prims->filter_tile[0].h = FRAME_HEIGHT;
 
@@ -113,7 +113,7 @@ static int GetResources(Work *work, int mode)
         setTile(tile0);
         setSemiTrans(tile0, 1);
         setRGB0(tile0, 64, 64, 64);
-        setXY0(tile0, -160, -112 + (counter * 2));
+        setXY0(tile0, -160, -(FRAME_HEIGHT/2) + (counter * 2));
         setWH(tile0, FRAME_WIDTH, 1);
 
         *tile1++ = *tile0++;

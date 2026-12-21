@@ -118,7 +118,11 @@ static void stnsight_act_helper_8006837C( Work *work )
     }
 
     MENU_Color(COLOR_DARK_CYAN_R, COLOR_DARK_CYAN_G, COLOR_DARK_CYAN_B);
+#ifdef PAL
+    MENU_Locate(180, 18, 0);
+#else
     MENU_Locate(180, 16, 0);
+#endif
     MENU_Printf("LOCK_ON\n");
     MENU_ResetText();
 }
@@ -147,9 +151,17 @@ static void stnsight_act_helper_80068420( Work *work, u_long *ot )
 
     v3 = -work->root_ctrl->turn.vx;
     v4 = 5 * (v3 / 32 / 5);
+#ifdef PAL
+    v5 = 16 * (v3 / 32 % 5) / 5 + 128;
+#else
     v5 = 16 * (v3 / 32 % 5) / 5 + 112;
+#endif
 
+#ifdef PAL
+    while (v5 >= 35)
+#else
     while (v5 >= 31)
+#endif
     {
         v5 -= 16;
         v4 += 5;
@@ -193,7 +205,11 @@ static void stnsight_act_helper_80068420( Work *work, u_long *ot )
 
     MENU_Color(104, 111, 116);
 
+#ifdef PAL
+    for (; v6 < 240; v6 += 16, v7 -= 5)
+#else
     for (; v6 < 210; v6 += 16, v7 -= 5)
+#endif
     {
         MENU_Locate(40, v6 - 2, 1);
 
@@ -233,10 +249,15 @@ static void stnsight_act_helper_80068420( Work *work, u_long *ot )
         addPrimEX( ot, tiles );
         tiles++;
 
+#ifdef PAL
+        lines2->y0 = (lines2->y1 = v6 + deltay - 4);
+        lines2->y2 = (lines2->y3 = v6 + deltay + 4);
+#else
         lines2->y1 = v6 + deltay - 4;
         lines2->y0 = v6 + deltay - 4;
         lines2->y3 = v6 + deltay + 4;
         lines2->y2 = v6 + deltay + 4;
+#endif
         addPrimEX( ot, lines2 );
         lines2++;
 
@@ -254,7 +275,11 @@ static void stnsight_act_helper_80068798( Work *work, u_long *ot )
     int      dy = work->delay;
     int      dx = work->deltax;
     short    dy2 = dx;
+#ifdef PAL
+    unsigned int buf;
+#else
     short    buf;
+#endif
 
     setXY4( lines, pos[0].vx, pos[0].vy, pos[1].vx, pos[1].vy,
            pos[2].vx, pos[2].vy, pos[3].vx, pos[3].vy );
@@ -283,6 +308,16 @@ static void stnsight_act_helper_80068798( Work *work, u_long *ot )
 }
 
 /* ミサイル照準セット */
+#ifdef PAL
+#define RECT_Y_TOP  114
+#define RECT_Y_BOTTOM 142
+#define RECT_TEXT_Y 143
+#else
+#define RECT_Y_TOP  98
+#define RECT_Y_BOTTOM 126
+#define RECT_TEXT_Y 127
+#endif
+
 static void SetMissileRect( Work *work, u_long *ot )
 {
     LINE_F4        *lines;
@@ -309,35 +344,57 @@ static void SetMissileRect( Work *work, u_long *ot )
         sy = sxy.vy;
 
         x = sx + 160;
+#ifdef PAL
+        y = sy + 128;
+#else
         y = sy + 112;
+#endif
 
+#ifdef PAL
+        if (x >= (unsigned)FRAME_WIDTH || y < 0 || y >= 224)
+#else
         if (x >= (unsigned)FRAME_WIDTH || y < 0 || y >= FRAME_HEIGHT)
+#endif
         {
             return;
         }
 
+#ifdef PAL
+        lines->x0 = lines->x3 = sx + 159;
+        lines->x1 = lines->x2 = sx + 141;
+        lines->y0 = lines->y1 = sy + RECT_Y_TOP;
+        lines->y2 = lines->y3 = sy + RECT_Y_BOTTOM;
+#else
         lines->x3 = sx + 159;
         lines->x0 = sx + 159;
         lines->x2 = sx + 141;
         lines->x1 = sx + 141;
-        lines->y1 = sy + 98;
-        lines->y0 = sy + 98;
-        lines->y3 = sy + 126;
-        lines->y2 = sy + 126;
+        lines->y1 = sy + RECT_Y_TOP;
+        lines->y0 = sy + RECT_Y_TOP;
+        lines->y3 = sy + RECT_Y_BOTTOM;
+        lines->y2 = sy + RECT_Y_BOTTOM;
+#endif
         addPrimEX( ot, lines );
         lines++;
 
+#ifdef PAL
+        lines->x0 = lines->x3 = sx + 161;
+        lines->x1 = lines->x2 = sx + 179;
+        lines->y0 = lines->y1 = sy + RECT_Y_TOP;
+        lines->y2 = lines->y3 = sy + RECT_Y_BOTTOM;
+#else
         lines->x3 = sx + 161;
         lines->x0 = sx + 161;
         lines->x2 = sx + 179;
         lines->x1 = sx + 179;
-        lines->y1 = sy + 98;
-        lines->y0 = sy + 98;
-        lines->y3 = sy + 126;
-        lines->y2 = sy + 126;
+        lines->y1 = sy + RECT_Y_TOP;
+        lines->y0 = sy + RECT_Y_TOP;
+        lines->y3 = sy + RECT_Y_BOTTOM;
+        lines->y2 = sy + RECT_Y_BOTTOM;
+#endif
         addPrimEX( ot, lines );
 
-        MENU_Locate(sx + 141, sy + 127, 0);
+        MENU_Locate(sx + 141, sy + RECT_TEXT_Y, 0);
         MENU_Color(29, 41, 41);
 
         if ((GM_PlayerStatus & PLAYER_NOT_SIGHT) == 0)
@@ -645,10 +702,17 @@ static int stnsight_init_helper_helper_80069234( Work *work )
         *(int *)&polys->r3 = COLOR_DARK_CYAN;
         setPolyG4(polys);
         setSemiTrans(polys, 1);
+#ifdef PAL
+        polys->y1 = 22;
+        polys->y0 = 22;
+        polys->y3 = 28;
+        polys->y2 = 28;
+#else
         polys->y1 = 20;
         polys->y0 = 20;
         polys->y3 = 25;
         polys->y2 = 25;
+#endif
         polys++;
     }
 
@@ -677,6 +741,26 @@ static int GetResources( Work *work, CONTROL *root_ctrl )
         return -1;
     }
 
+#ifdef PAL
+    work->pos[0].vx = 147;
+    work->pos[0].vy = 133;
+    work->pos[1].vx = 147;
+    work->pos[1].vy = 118;
+    work->pos[2].vx = 159;
+    work->pos[2].vy = 130;
+    work->pos[3].vx = 171;
+    work->pos[3].vy = 118;
+    work->pos[4].vx = 171;
+    work->pos[4].vy = 133;
+    work->pos[5].vx = 144;
+    work->pos[5].vy = 137;
+    work->pos[6].vx = 144;
+    work->pos[6].vy = 140;
+    work->pos[7].vx = 174;
+    work->pos[7].vy = 140;
+    work->pos[8].vx = 174;
+    work->pos[8].vy = 137;
+#else
     work->pos[0].vx = 147;
     work->pos[0].vy = 117;
     work->pos[1].vx = 147;
@@ -695,6 +779,7 @@ static int GetResources( Work *work, CONTROL *root_ctrl )
     work->pos[7].vy = 123;
     work->pos[8].vx = 174;
     work->pos[8].vy = 120;
+#endif
     work->pad = GV_PadData;
     work->deltax = 0;
     work->delay = 0;

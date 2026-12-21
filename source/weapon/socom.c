@@ -44,7 +44,11 @@ typedef struct _Work
     SVECTOR        light_verts[2];
 } Work;
 
+#ifndef PAL
 STATIC short word_800AB824 = -215;
+#else
+#define word_800AB824 (-215)
+#endif
 STATIC RECT  stru_800AB828 = {0, 0, 2, 2};
 
 STATIC SVECTOR stru_8009F3BC[] = {{20, -370, 60, 0}};
@@ -71,17 +75,29 @@ static void SocomSetPolyTexture( POLY_FT4 *poly, DG_TEX *laser_tex )
 
 static void SocomSetPolyUVs( POLY_FT4 *poly, DG_TEX *laser_tex, int a3 )
 {
+#ifdef PAL
+    int  i;
+    char offy = laser_tex->off_y + ( a3 & 0x3f );
+    char offx = laser_tex->off_x;
+#else
     char offy = laser_tex->off_y + ( a3 & 0x3f );
     char offx = laser_tex->off_x;
     int  i;
+#endif
 
     for ( i = 10; i > 0; i-- )
     {
+#ifdef PAL
+        offy++;
+        offy--;
+#endif
         setUVWH( poly, offx, offy, 8 - 1, 0 );
 
+#ifndef PAL
         // TODO: Fake match/hack no reason to assign these again but no match if we don't
         poly->u3 = offx + 7;
         poly->v3 = offy;
+#endif
 
         offx += 8;
 
@@ -116,10 +132,12 @@ static void socom_act_helper_8006528C(Work *work)
         primsOrig = 10240;
     }
 
+#ifndef PAL
     if (GM_FirstPerson && GM_Camera.first_person)
     {
         primsOrig += 515;
     }
+#endif
 
     prims = (primsOrig + 1023) / 1024;
 
@@ -130,8 +148,13 @@ static void socom_act_helper_8006528C(Work *work)
 
     work->laser_prim->prim_count = prims;
 
+#ifdef PAL
+    iVar3 = word_800AB824;
+    pVec = work->laser_verts;
+#else
     pVec = work->laser_verts;
     iVar3 = word_800AB824;
+#endif
 
     for(--prims; prims >= 0; --prims)
     {
@@ -174,13 +197,17 @@ static void socom_act_helper_800653B8( Work *socom )
     if ( local_var == 0 )
     {
         socom->light_prim->prim_count = 1;
+#ifndef PAL
         ( socom->light_verts[0] ).vy = word_800AB824;
+#endif
     }
     else
     {
         socom->light_prim->prim_count = 2;
         ( socom->light_verts[1] ).vy = -215 - (short)local_var;
+#ifndef PAL
         ( socom->light_verts[0] ).vy = word_800AB824;
+#endif
     }
 }
 
@@ -241,6 +268,29 @@ static void Act( Work *work )
 
     flags = *work->flags;
 
+#ifdef PAL
+    if ( work->root_obj->objs->flag & DG_FLAG_INVISIBLE )
+    {
+        DG_InvisiblePrim( work->laser_prim );
+        DG_InvisiblePrim( work->light_prim );
+        DG_InvisibleObjs( work->object.objs );
+    }
+    else
+    {
+        if ( flags & 1 )
+        {
+            DG_VisiblePrim( work->laser_prim );
+            DG_VisiblePrim( work->light_prim );
+        }
+        else
+        {
+            DG_InvisiblePrim( work->laser_prim );
+            DG_InvisiblePrim( work->light_prim );
+        }
+
+        DG_VisibleObjs( work->object.objs );
+    }
+#else
     if ( !GM_FirstPerson )
     {
         word_800AB824 = -215;
@@ -292,6 +342,8 @@ static void Act( Work *work )
             DG_VisibleObjs( work->object.objs );
         }
     }
+
+#endif
 
     if ( flags & 1 )
     {

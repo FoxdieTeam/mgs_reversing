@@ -111,7 +111,11 @@ struct SETBL se_tbl[128] = {
     { 0x20, 0x01, 0x01, 0x00, { eleopn0300, se_dummy,   se_dummy   }}, /* 98 */
     { 0x10, 0x01, 0x01, 0x00, { sight0800,  se_dummy,   se_dummy   }}, /* 99 */
     { 0xFF, 0x03, 0x00, 0x00, { inelev0200, inelev0201, inelev0202 }}, /* 100 */
+#ifdef PAL
+    { 0x10, 0x01, 0x01, 0x00, { case0300,   se_dummy,   se_dummy   }}, /* 101 */
+#else
     { 0x40, 0x01, 0x01, 0x00, { case0300,   se_dummy,   se_dummy   }}, /* 101 */
+#endif
     { 0xF0, 0x02, 0x00, 0x00, { start00100, start00101, se_dummy   }}, /* 102 */
     { 0x20, 0x01, 0x00, 0x00, { r_tune0100, se_dummy,   se_dummy   }}, /* 103 */
     { 0x80, 0x01, 0x00, 0x00, { r_cancel00, se_dummy,   se_dummy   }}, /* 104 */

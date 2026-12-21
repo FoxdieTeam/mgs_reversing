@@ -91,12 +91,23 @@ static int CheckInsideFloor( HZD_FLR *flr )
         gte_ldsxy3( p3, p4, p0 );
         gte_nclip();
         gte_stopz( SIDE );
+#ifdef PAL
+        if ( *SIDE <= 0 )
+        {
+            gte_ldsxy3( p4, p1, p0 );
+            gte_nclip();
+            gte_stopz( SIDE );
+            return *SIDE <= 0;
+        }
+        return 0;
+#else
         if ( *SIDE > 0 ) return 0;
 
         gte_ldsxy3( p4, p1, p0 );
         gte_nclip();
         gte_stopz( SIDE );
         return *SIDE <= 0;
+#endif
     }
 }
 

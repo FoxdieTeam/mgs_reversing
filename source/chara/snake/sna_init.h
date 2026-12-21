@@ -1,3 +1,8 @@
+#if defined(PAL) && !defined(SNA_INIT_INTEGRAL_SOURCE)
+// The PAL main exe uses the VR-derived Snake (no field_898_flags2): share its struct layout
+#include "chara/snake_vr/sna_init.h"
+#endif
+
 #ifndef __MGS_CHARA_SNA_INIT_H__
 #define __MGS_CHARA_SNA_INIT_H__
 

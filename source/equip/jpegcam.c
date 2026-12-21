@@ -157,7 +157,11 @@ static void jpegcam_unk1_80063704(char *buf, MEMCARD *pMemcard, int arg2, int ar
     /* 　 */
     /* ＰＨＯＴＯ */
     // Shift-JIS
+#ifdef PAL
+    sprintf(buf, "%s%s%s%s", "\x82\x6C\x82\x66\x82\x72", "\x81\x40", "\x82\x6F\x82\x67\x82\x6E\x82\x73\x82\x6E", photo_id);
+#else
     sprintf(buf, "%s%s%s%s", "\x82\x6C\x82\x66\x82\x72\x81\xE7", "\x81\x40", "\x82\x6F\x82\x67\x82\x6E\x82\x73\x82\x6E", photo_id);
+#endif
 }
 
 static void jpegcam_unk2_80063888(char *param_1, int param_2)
@@ -304,11 +308,18 @@ static void JpegApplyDCT(Work *work, char *pIn, int *pOut)
             arg1_ptr = pIn;
             *field_84_ptr = 0;
             k = 0;
+#ifdef PAL
+            for (; k < 8; k++)
+            {
+                *field_84_ptr += arg1_ptr[k] * gJpegcamMatrix2_800BDCD8[k][j];
+            }
+#else
             camIndex = j;
             for (; k < 8; k++)
             {
                 *field_84_ptr += arg1_ptr[k] * gJpegcamMatrix2_800BDCD8[k][camIndex];
             }
+#endif
             field_84_ptr++;
         }
         pIn += 8;
@@ -321,11 +332,18 @@ static void JpegApplyDCT(Work *work, char *pIn, int *pOut)
         for (; j < 8; j++)
         {
             k = accumulator = 0;
+#ifdef PAL
+            for (; k < 8; k++)
+            {
+                accumulator += gJpegcamMatrix1_8009F36C[i][k] * (*(TMat8x8I *)field_84)[k][j];
+            }
+#else
             field_84_ptr2 = (TMat8x8I *)field_84;
             for (; k < 8; k++)
             {
                 accumulator += gJpegcamMatrix1_8009F36C[i][k] * (*field_84_ptr2)[k][j];
             }
+#endif
             *(pOut++) = (accumulator >> 14);
         }
     }
@@ -380,6 +398,19 @@ static int JpegRLEStream(Work *work, int *pData, int q_scale)
             break;
         }
 
+#ifdef PAL
+        temp_v0 = pData[i];
+
+        if ((q_scale < 7) && (temp_v0 < 7) && (temp_v0 >= -8))
+        {
+            new_var2 = (temp_v0 + (q_scale << 4)) + 8;
+            work->field_88[work->field_80++] = new_var2;
+            work->field_7C++;
+        }
+        else
+        {
+            temp_v0 += 256;
+#else
         temp_a1 = pData[i];
 
         if ((q_scale < 7) && ((short)temp_a1 < 7) && ((short)temp_a1 >= -8))
@@ -391,6 +422,7 @@ static int JpegRLEStream(Work *work, int *pData, int q_scale)
         else
         {
             temp_v0 = temp_a1 + 256;
+#endif
 
             if (temp_v0 < 0)
             {
@@ -525,7 +557,11 @@ static void JpegTryCompressFrame(Work *work)
     q_scale = 5;
     iteration = 1;
     rect.x = 16;
+#ifdef PAL
+    rect.y = 32;
+#else
     rect.y = 16;
+#endif
     rect.w = 288;
     rect.h = 176;
     work->field_8C_size = 20000;
@@ -874,7 +910,7 @@ static void JpegcamTakePhoto(Work *work)
     }
     else if (state < 9)
     {
-        DG_ClipDispEnv(256, (state - 4) * 56);
+        DG_ClipDispEnv(256, (state - 4) * (FRAME_HEIGHT / 4));
         DG_UnDrawFrameCount = 1;
     }
     else if (state == 9)
@@ -1009,7 +1045,11 @@ static void Act(Work *work)
 
         if ( !(GM_PlayerStatus & PLAYER_NOT_SIGHT) )
         {
+#ifdef PAL
+            MENU_Locate(200, 41, 0);
+#else
             MENU_Locate(200, 25, 0);
+#endif
             MENU_Color(192, 144, 128);
             MENU_Printf("zoom  : %4d\n", GM_Camera.zoom);
             MENU_Printf("angle : %4d, %4d\n", -work->field_5C_ang.vx, work->field_5C_ang.vy);

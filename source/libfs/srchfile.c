@@ -45,11 +45,19 @@ static void GetFileName(char *dest, char *src, int length)
             break;
         }
 
+#ifdef PAL
+        if (*src == ';')
+        {
+            break;
+        }
+        --length;
+#else
         --length;
         if (*src == ';')
         {
             break;
         }
+#endif
     }
     *dest = 0;
 }

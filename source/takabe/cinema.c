@@ -184,8 +184,13 @@ static int GetResources( Work *work, int time, int type )
     TILE    *tile;
     POLY_G4 *poly;
 
+#ifdef PAL
+    h2 = 46;
+    h1 = 27;
+#else
     h2 = 40;
     h1 = 24;
+#endif
     prims = GV_Malloc( sizeof(PRIMS) );
 
     work->prims = prims;

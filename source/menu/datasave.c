@@ -39,6 +39,52 @@ int          SECTION(".sbss") dword_800ABB94;
 
 extern char *MGS_MemoryCardName; /* in mgs.c */
 
+#ifdef PAL
+int clutsAndIcons_8009E774[6][40] = {
+    {
+        0x14A50421, 0x2D6B2108, 0x463139CE, 0x60491661, 0x363929D6, 0x10550C13, 0x151814B7, 0x19BC195A,
+        0x12211, 0xEEA00310, 0x20000000, 0xEEC00331, 0x23210012, 0xEEB20243, 0x33332213, 0xEEA10134,
+        0x44422233, 0xEEA10123, 0x34322343, 0xEED11212, 0x24444443, 0xEEE02221, 0x24444343, 0xEEE30132,
+        0x23444233, 0xEEE00133, 0x22334301, 0xEEB00123, 0x21224420, 0xED000113, 0x22100100, 0xEA100202,
+        0x32112344, 0xD1100201, 0x23233200, 0xB1000200, 0x2212100, 0x11000220, 0x1211244, 0x11001241,
+    },
+    {
+        0x14A50421, 0x2D6B2108, 0x463139CE, 0x60491661, 0x363929D6, 0x10550C13, 0x151814B7, 0x19BC195A,
+        0x11124444, 0x22221131, 0x21000134, 0x22210222, 0x1114, 0x10001230, 0x10000124, 0x241,
+        0x11123234, 0x20234, 0x43334444, 0x10234, 0x44444444, 0x221233, 0x44444444, 0x21011133,
+        0x34444444, 0x22100123, 0x34444334, 0x11110013, 0x33444421, 0x11000012, 0x33433443, 0x100001,
+        0x23320211, 0xB001001, 0x13333233, 0xBAC10000, 0x1333310, 0xDCB10100, 0x20133444, 0xEECBC100,
+    },
+    {
+        0x14A50421, 0x2D6B2108, 0x463139CE, 0x60491661, 0x363929D6, 0x10550C13, 0x151814B7, 0x19BC195A,
+        0x1343023, 0x11102021, 0x13444312, 0x11001020, 0x3444301, 0x120, 0x22343113, 0x10021,
+        0x32211213, 0x10012, 0x33334433, 0x21002, 0x24444433, 0x11002002, 0x24444334, 0x22210001,
+        0x23444314, 0xAB100010, 0x12444302, 0xCDA10011, 0x22344421, 0xEEBA0002, 0x22212333, 0xEEEC1001,
+        0x21200100, 0xEEC10100, 0x12122344, 0xEC312200, 0x2112310, 0xD4233101, 0x1222332, 0x43332102,
+    },
+    {
+        0x14A50421, 0x2D6B2108, 0x463139CE, 0x217414EF, 0x363929D6, 0x10550C13, 0x151814B7, 0x19BC195A,
+        0x34455555, 0xFFA12022, 0x255300, 0xFFA12300, 0x241CD, 0xFFA12240, 0x21000BDA, 0xFFA11234,
+        0x445521CD, 0xFFB11223, 0x34455300, 0xFFDA1123, 0x33445552, 0xFFFA1122, 0x33445551, 0xFFFA1112,
+        0x12344551, 0xFFFB1221, 0x31344551, 0xFFFDA122, 0x31334451, 0xFFFFA112, 0x22014451, 0xFFFFB012,
+        0x24213451, 0xFFFFB111, 0x22313441, 0xFFFFB201, 0x22311111, 0xFFFFA310, 0x2333344, 0xFFFFA320,
+    },
+    {
+        0x14A50421, 0x35AD2529, 0x88A4631, 0x217414EF, 0x363929D6, 0x49035844, 0x2A4139A2, 0x1E8316E0,
+        0x10013444, 0xEE021020, 0x12221234, 0xEA010031, 0x12224, 0xD0000032, 0x10001224, 0xC0200030,
+        0x10022324, 0xC0410332, 0x32233434, 0xC0210333, 0x44444444, 0xC0110233, 0x44444444, 0xEA010133,
+        0x44444434, 0xECA10133, 0x34444432, 0xEECBA023, 0x34433443, 0xEEEDD013, 0x33421211, 0xEEEED102,
+        0x33333222, 0xEEEEC101, 0x13343310, 0xEEED0100, 0x1334444, 0xEEEA1002, 0x123444, 0xEED01013,
+    },
+    {
+        0x14A50421, 0x35AD2529, 0x88A4631, 0x217414EF, 0x363929D6, 0x44693427, 0x60CD508B, 0x64896CEF,
+        0x11001123, 0xEED00210, 0x10000003, 0xEEB01100, 0x11201013, 0xEB200210, 0x12212124, 0xEB020221,
+        0x22322234, 0xEC211123, 0x44322144, 0xEDB10123, 0x33321234, 0xEEC01012, 0x23211023, 0xEEEB0112,
+        0x22122102, 0xEEED1121, 0x21222332, 0xEEED2122, 0x10121100, 0xEEEC0122, 0x10123433, 0xEEEA0021,
+        0x12222100, 0xEEC00021, 0x1221111, 0xEEA00102, 0x22222222, 0xEB000301, 0x12122333, 0xA0000310,
+    },
+};
+#else
 int clutsAndIcons_8009E774[6][40] = {
     {
         // CLUT for icon 1 (8 * 4 bytes = 32 bytes)
@@ -95,6 +141,7 @@ int clutsAndIcons_8009E774[6][40] = {
         0x12222100, 0xEC00021, 0x1221111,  0xEA00102, 0x22222333, 0xB000301, 0,          0
     }
 };
+#endif
 
 extern MenuWork Work;
 
@@ -144,6 +191,27 @@ static int menu_cardman_save_file(MEMCARD *card)
 
     if (idx == 0)
     {
+#ifdef PAL
+        /* PAL: the if/else chain ends the CSE path, so lv[1] stays lv + 2 */
+        short *lv = &GM_ClearFlag;
+
+        flags2 = lv[0];
+
+        if (flags2 < 4)
+        {
+            idx = flags2;
+        }
+        else if (flags2 == 6)
+        {
+            idx = 0;
+        }
+        else
+        {
+            idx = 3;
+        }
+
+        flags2 |= (lv[1] - 1) * 8;
+#else
         idx = GM_ClearFlag;
         flags1 = GM_ClearFlag;
 
@@ -157,6 +225,7 @@ static int menu_cardman_save_file(MEMCARD *card)
         }
 
         flags2 = flags1 | ((GM_Disk - 1) * 8);
+#endif
     }
     else
     {
@@ -172,7 +241,12 @@ static int menu_cardman_save_file(MEMCARD *card)
     minutes = GM_PlayTimeSeconds / 60;
     if (hours > 99)
     {
+#ifdef PAL
+        minutes = 99;
+        hours = 99;
+#else
         minutes = hours = c99;
+#endif
     }
 
     // 4: start position (offset) of save data title.
@@ -193,23 +267,27 @@ static int menu_cardman_save_file(MEMCARD *card)
         level = 0;
     }
 
+#ifndef PAL
     if (level < 0)
     {
         level = 0;
         memoryCardFileName[13] |= 0x40;
     }
+#endif
 
     memoryCardFileName[15] = ((minutes / 10) + '0') + ((level & 2) << 5);
     memoryCardFileName[16] = ((minutes % 10) + '0') + ((level & 1) << 6);
     memoryCardFileName[17] = flags2 + '@';
     memoryCardFileName[18] = data_info->field_2 + '@';
 
+#ifndef PAL
     if (data_info->field_0[0] == 71 && data_info->field_2 == 1)
     {
         memoryCardFileName[13] &= 0x40;
         memoryCardFileName[13] |= 0x3A;
         memoryCardFileName[14] = GM_Result + '@';
     }
+#endif
 
     for (i = 0; i < 16; i++)
     {
@@ -237,7 +315,11 @@ static int menu_cardman_save_file(MEMCARD *card)
     for (retries = 4; retries > 0; retries--)
     {
         memcard_write(card->port, memoryCardFileName, 0, buffer, size);
+#ifdef PAL
+        while (memcard_status() > 0)
+#else
         while ((flags2 = memcard_status()) > 0)
+#endif
         {
             mts_wait_vbl(2);
         }
@@ -255,6 +337,37 @@ static int menu_cardman_save_file(MEMCARD *card)
     return success;
 }
 
+#ifdef PAL
+const char *saveCaptions_8009EB4C[] = {
+    "\x00",
+    "Guardado completado.",
+    "Fallo al guardar.",
+    "Ocurri\x1f\x18 un error al guardar.",
+    "No hay bloques vac\x1f\x13os.",
+    "Tarjeta de Memoria no formateada.",
+    "Datos guardados.",
+    "Fallo al formatear.",
+    "Tarjeta de Memoria no detectada.",
+    "Guardando...",
+    "Comprobando Tarjeta de Memoria...",
+    "Formateando Tarjeta de Memoria...",
+};
+
+const char *loadCaptions_8009EB7C[] = {
+    "\x00",
+    "Carga completada.",
+    "Fallo al cargar.",
+    "Ocurri\x1f\x18 un error al cargar.",
+    "Ning\x1f\x1dn archivo guardado.",
+    "Tarjeta de Memoria no formateada.",
+    "Datos cargados.",
+    "Fallo al formatear.",
+    "Tarjeta de Memoria no detectada.",
+    "Cargando...",
+    "Comprobando Tarjeta de Memoria.",
+    "Formateando Tarjeta de Memoria.",
+};
+#else
 const char *saveCaptions_8009EB4C[] = {
     "\x00", // Different from the other empty strings used below for some reason
     // セーブが完了しました。 (Save completed.)
@@ -306,6 +419,7 @@ const char *loadCaptions_8009EB7C[] = {
     // フォーマットしています。 (Formatting.)
     "\x82\x35\xc2\x09\xd0\x06\x82\x3e\xc2\x23\x82\x28\x81\x17\x81\x26\x81\x04\x81\x3e\x81\x19\xd0\x03",
 };
+#endif
 
 static int menu_cardman_load_file(MEMCARD *card, int idx)
 {
@@ -343,7 +457,11 @@ static int menu_cardman_load_file(MEMCARD *card, int idx)
                 if (optionFlag & GM_CONFIG_UNKNOWN_0010)
                 {
                     // 0xE100 == GM_CONFIG_ENGLISH | 0x2000 | GM_CONFIG_CAPTION_OFF | GM_CONFIG_SOUND_MONAURAL
+#ifdef PAL
+                    GM_Configuration = (GM_Configuration & ~0xE000) | (optionFlag & 0xE000);
+#else
                     GM_Configuration = (GM_Configuration & ~0xE100) | (optionFlag & 0xE100);
+#endif
                 }
                 if (optionFlag & GM_CONFIG_UNKNOWN_0008)
                 {
@@ -370,12 +488,19 @@ static int menu_cardman_load_file(MEMCARD *card, int idx)
     return success;
 }
 
+#ifdef PAL
+const char *save_prompt_msg_jp_8009EBAC[] = {
+    "\x1f" "ASobreescribir?",
+    "\x1f" "AFormatear Tarjeta de Memoria?",
+};
+#else
 const char *save_prompt_msg_jp_8009EBAC[] = {
     // 上書きしてよろしいですか？
     "\x91\x0b\x90\x27\x81\x0d\x81\x17\x81\x26\x81\x48\x81\x4d\x81\x17\x81\x04\x81\x27\x81\x19\x81\x0b\xc0\x3f",
     // フォーマットしますか？
     "\x82\x35\xc2\x09\xd0\x06\x82\x3e\xc2\x23\x82\x28\x81\x17\x81\x3e\x81\x19\x81\x0b\xc0\x3f",
 };
+#endif
 
 const char *save_prompt_msg_en_8009EBB4[] = {"OVERWRITE OK?", "FORMAT OK?"};
 
@@ -407,6 +532,9 @@ STATIC void menu_cardman_task(void)
     MEMCARD *card;
     int negone;
     int one;
+#ifdef PAL
+    int *pLastCheck;
+#endif
 
     mts_set_vsync_task();
     dword_800ABB54 = 1;
@@ -462,6 +590,9 @@ loop_3:
         dword_800ABB5C = -2;
         dword_800ABB58 = 0x20000001;
         dword_800AB700 &= ~0x80;
+#ifdef PAL
+        pLastCheck = mcd_last_check_800ABB60;
+#endif
         one = 1;
         negone = -1;
 
@@ -469,9 +600,15 @@ loop_18:
         for (port = 0; port < 2; port++)
         {
             temp_a0_2 = memcard_check(port) & 0xFF;
+#ifdef PAL
+            if (temp_a0_2 != pLastCheck[port])
+            {
+                pLastCheck[port] = temp_a0_2;
+#else
             if (temp_a0_2 != mcd_last_check_800ABB60[port])
             {
                 mcd_last_check_800ABB60[port] = temp_a0_2;
+#endif
                 if (temp_a0_2 == 3)
                 {
                     dword_800AB700 &= ~(one << port);
@@ -1093,6 +1230,12 @@ static void show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
 }
 // clang-format on
 
+#ifdef PAL
+#define DS_ROW_H 16 /* 256-line layout */
+#else
+#define DS_ROW_H 18
+#endif
+
 static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
 {
     TextConfig config;
@@ -1160,10 +1303,12 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
 
     var_s5 = 80;
 
+#ifndef PAL
     mult = 52;
-    mult2 = 18;
+#endif
+    mult2 = DS_ROW_H;
 
-    new_var2 = 18;
+    new_var2 = DS_ROW_H;
     if (info->open_count > 0)
     {
         if (--info->open_count >= 5)
@@ -1171,7 +1316,11 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
             return;
         }
 
+#ifdef PAL
+        sp9C = (4 - info->open_count) * ((s6 + 10) / 4);
+#else
         sp9C = (4 - info->open_count) * mult;
+#endif
     }
     else
     {
@@ -1182,14 +1331,25 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
     {
         spA0 = --info->field_18 * (mult2 / 4);
     }
+#ifdef PAL
     else if (info->field_18 == 0)
     {
         spA0 = 0;
     }
     else
     {
-        spA0 = 18;
+        spA0 = mult2;
     }
+#else
+    else if (info->field_18 == 0)
+    {
+        spA0 = 0;
+    }
+    else
+    {
+        spA0 = DS_ROW_H;
+    }
+#endif
 
     new_var3 = 210;
     for (sp88 = 0; sp88 < sp8C; sp88++)
@@ -1216,7 +1376,11 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
 
         if ((sp90 + sp88) == info->current)
         {
-            var_s0 = 18;
+#ifdef PAL
+            var_s0 = mult2;
+#else
+            var_s0 = DS_ROW_H;
+#endif
         }
         else
         {
@@ -1235,7 +1399,7 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
         pPoly->x3 = 160 - (sp9C / 2) + sp9C;
         pPoly->y3 = var_s5 + var_s0;
 
-        setUVWH(pPoly, s8, s6, 210, 18);
+        setUVWH(pPoly, s8, s6, 210, DS_ROW_H);
 
         pPoly->tpage = var_a2;
 
@@ -1282,6 +1446,9 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
                 config.xpos = s8 + 164;
                 config.ypos = s6 + 10;
 
+#ifdef PAL
+                _menu_number_draw_string(prim, &config, difficulty_str_8009EBF0[difficulty]);
+#else
                 if (pos->mes[1] & 0x40)
                 {
                     _menu_number_draw_string(prim, &config, "VE");
@@ -1290,11 +1457,20 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
                 {
                     _menu_number_draw_string(prim, &config, difficulty_str_8009EBF0[difficulty]);
                 }
+#endif
             }
 
             config.xpos = s8 + 180;
             config.ypos = s6 + 10;
 
+#ifdef PAL
+            saveid[0] = pos->mes[1];
+            saveid[1] = pos->mes[2];
+            saveid[2] = ':';
+            saveid[3] = pos->mes[3] & 0x3F;
+            saveid[4] = pos->mes[4] & 0x3F;
+            saveid[5] = 0;
+#else
             saveid[0] = pos->mes[1];
             saveid[1] = pos->mes[2];
             saveid[2] = ':';
@@ -1309,6 +1485,7 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
             }
 
             saveid[5] = 0;
+#endif
             _menu_number_draw_string(prim, &config, saveid);
         }
         else
@@ -1458,8 +1635,13 @@ STATIC void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
     int   previousIndex;
 
     previousIndex = info->current;
+#ifdef PAL
+    info->current += dir;
+    newIndex = info->current;
+#else
     newIndex = info->current + dir;
     info->current = newIndex;
+#endif
     if (newIndex < 0)
     {
         info->current = 0;
@@ -1674,13 +1856,18 @@ STATIC void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *para
         }
     }
 
+#ifndef PAL
     idx_copy = idx;
+#endif
     if (infoChild == info->menu)
     {
         memcpy(&info->menu[0].mes, "NO CARD", 8);
         infoChild->num = 2;
         infoChild = &info->menu[1];
     }
+#ifdef PAL
+    idx_copy = idx;
+#endif
 
     info->kcb = work->kcb;
     info->max_num = infoChild - info->menu;
@@ -1723,6 +1910,23 @@ STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char
         dest->num = i;
     }
 
+#ifdef PAL
+    kcb = work->kcb;
+
+    info->max_num = dest - info->menu;
+    info->xofs = 160;
+    info->yofs = 128;
+    info->width = 64;
+    info->current = index;
+    info->top = 0;
+    info->message = field_20;
+    info->field_E = 1;
+    info->move_dir = 0;
+    info->height = 32;
+    info->enable = 1;
+    info->kcb = kcb;
+}
+#else
     kcb = work->kcb;
 
     info->max_num = dest - info->menu;
@@ -1739,6 +1943,7 @@ STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char
     info->open_count = 4;
     info->kcb = kcb;
 }
+#endif
 
 static void add_select_info(MenuPrim *prim, SELECT_INFO *info)
 {
@@ -1793,11 +1998,13 @@ STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pad, int *outParam,
 {
     short status;
 
+#ifndef PAL
     if (info->open_count > 0)
     {
         info->open_count--;
         return 0;
     }
+#endif
 
     status = pad->status;
     if (info->max_num >= 2)
@@ -1833,8 +2040,13 @@ STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pad, int *outParam,
 
 int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
 {
+#ifdef PAL
+    TextConfig     textConfig1;
+    int            res1, res2;
+#else
     TextConfig     textConfig1, textConfig2;
     int            res1, res2, res3;
+#endif
     char         **captions;
     SELECT_INFO *info;
     int            xpos;
@@ -2097,6 +2309,11 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
         }
         break;
     case 4:
+#ifdef PAL
+    {
+        TextConfig textConfig2;
+        int        res3;
+#endif
         if (dword_800ABB70->max_num != 0)
         {
             textConfig2.xpos = 160;
@@ -2127,6 +2344,9 @@ int menu_radio_do_file_mode(MenuWork *work, GV_PAD *pad)
             dword_800ABB80 = 1;
             dword_800ABB84 = 0;
         }
+#ifdef PAL
+    }
+#endif
         break;
     case 6:
         if (mts_get_task_status(MTSID_MEMORY_CARD) == 0)
@@ -2203,7 +2423,9 @@ STATIC void getAreaName_8004CF20(int code, char **pAreaNameForMenu, char **pArea
 char dockAreaName_8009EC10[] = "\x82\x63\x82\x8F\x82\x83\x82\x8B"; // Ｄｏｃｋ
 
 const char *diff_names_8009EC1C[] = {
+#ifndef PAL
     "\x81\x6D\x82\x75\x82\x64\x81\x6E", /* ［ＶＥ］ */
+#endif
     "\x81\x6D\x82\x64\x82\x79\x81\x6E", /* ［ＥＺ］ */
     "\x81\x6D\x82\x6D\x82\x6C\x81\x6E", /* ［ＮＭ］ */
     "\x81\x6D\x82\x67\x82\x63\x81\x6E", /* ［ＨＤ］ */
@@ -2239,8 +2461,13 @@ STATIC void makeTitle_8004D008(char *title, MEMCARD *pUnused, int hours, int min
         getAreaName_8004CF20(dword_800ABB90, &discard, &areaName);
     }
 
+#ifdef PAL
+    /* ＭＧＳ */
+    sprintf(title, "%s%s%s%s%s%s%s", "\x82\x6C\x82\x66\x82\x72", "\x81\x40", diff_names_8009EC1C[GM_GameLevel], "\x81\x40", playTime, "\x81\x40", areaName);
+#else
     /* ＭＧＳ∫ */
     sprintf(title, "%s%s%s%s%s%s", "\x82\x6C\x82\x66\x82\x72\x81\xE7", diff_names_8009EC1C[GM_GameLevel + 1], "\x81\x40", playTime, "\x81\x40", areaName);
+#endif
 }
 
 // Called by data_info->make_menu

@@ -15,6 +15,32 @@ void HZD_StartDaemon(void)
     GV_SetLoader('h', HZD_LoadInitHzd);
 }
 
+#ifdef PAL
+STATIC void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
+{
+    char *s;
+    int j;
+
+    for (n_traps--; n_traps > (-1); n_traps--)
+    {
+        if (trap->trap.name[0xd] == ((char) (-1)))
+        {
+            break;
+        }
+
+        s = trap->trap.name;
+        j = (sizeof(trap->trap.name)) + 1;
+        for (; (j > 0) && ((*s) != ' '); j--)
+        {
+            s++;
+        }
+
+        *s = '\0';
+        trap->trap.name_id = GV_StrCode(trap->trap.name);
+        trap++;
+    }
+}
+#else
 STATIC void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
 {
     int i;
@@ -43,7 +69,20 @@ STATIC void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
         s = new_var;
     }
 }
+#endif
 
+#ifdef PAL
+STATIC void HZD_ProcessRoutes(HZD_PAT *routes, int n_routes, HZD_DEF *hzm)
+{
+    int i;
+
+    for (i = n_routes - 1; i > -1; i--)
+    {
+        OFFSET_TO_PTR(hzm, &routes->points);
+        routes++;
+    }
+}
+#else
 STATIC void HZD_ProcessRoutes(HZD_PAT *routes, int n_routes, HZD_DEF *hzm)
 {
     HZD_PTP *points;
@@ -56,6 +95,7 @@ STATIC void HZD_ProcessRoutes(HZD_PAT *routes, int n_routes, HZD_DEF *hzm)
         points++;
     }
 }
+#endif
 
 int HZD_LoadInitHzd(void *buf, int id)
 {
@@ -99,6 +139,9 @@ HZD_HDL *HZD_MakeHandler(HZD_DEF *hzd, int areaIndex, int d_segs, int d_flrs)
     HZD_HDL *hzdMap;
     int      i;
     HZD_TRG *trig;
+#ifdef PAL
+    HZD_GRP *grp;
+#endif
 
     if (*(int *)hzd == 0)
     {
@@ -121,13 +164,23 @@ HZD_HDL *HZD_MakeHandler(HZD_DEF *hzd, int areaIndex, int d_segs, int d_flrs)
         hzdMap->max_d_segs = d_segs;
         hzdMap->max_d_flrs = d_flrs;
         hzdMap->def = hzd;
+#ifdef PAL
+        grp = &hzd->groups[areaIndex];
+        hzdMap->grp = grp;
+#else
         hzdMap->grp = &hzd->groups[areaIndex];
+#endif
         hzdMap->n_d_segs = 0;
         hzdMap->n_d_flrs = 0;
         hzdMap->route = *(u_char **)hzd;
 
+#ifdef PAL
+        trig = grp->triggers;
+        for (i = grp->n_triggers; i > 0; i--)
+#else
         trig = hzdMap->grp->triggers;
         for (i = hzdMap->grp->n_triggers; i > 0; i--)
+#endif
         {
             // stop when we find a camera (traps are stored after cameras)
             if (trig->trap.id2 == (char)-1)

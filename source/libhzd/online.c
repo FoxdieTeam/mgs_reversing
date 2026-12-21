@@ -381,10 +381,19 @@ static int CheckInsideFloor( HZD_FLR *flr )
         if ( *SIDE > 0 ) return 0;
 
         gte_NormalClip(p3, p4, p0, SIDE );
+#ifdef PAL
+        if ( *SIDE <= 0 )
+        {
+            gte_NormalClip(p4, p1, p0, SIDE );
+            return *SIDE <= 0;
+        }
+        return 0;
+#else
         if ( *SIDE > 0 ) return 0;
 
         gte_NormalClip(p4, p1, p0, SIDE );
         return *SIDE <= 0;
+#endif
     }
 }
 
@@ -464,7 +473,9 @@ int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_fla
     HZD_GRP *grp;
     HZD_SEG *seg, **dynseg;
     char *flag;
+#ifndef PAL
     HZD_HDL *next;
+#endif
     HZD_FLR *flr, **dynflr;
 
     group = HZD_CurrentGroup;
@@ -507,6 +518,9 @@ int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_fla
     if ( chk_flag & HZD_CHK_D_SEGMENT )
     {
         int i;
+#ifdef PAL
+        HZD_HDL *next;
+#endif
 
         next = NULL;
         while ( ( next = GM_IterHazard( next ) ) != NULL )
@@ -551,6 +565,9 @@ int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *from, SVECTOR *to, int chk_fla
     if ( chk_flag & HZD_CHK_D_FLOOR )
     {
         int i;
+#ifdef PAL
+        HZD_HDL *next;
+#endif
 
         next = NULL;
         while ( ( next = GM_IterHazard( next ) ) != NULL )

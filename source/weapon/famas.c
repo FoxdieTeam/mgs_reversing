@@ -30,7 +30,9 @@ typedef struct _Work
     u_long        *flags;
     int            side;
     int            time;
+#ifndef PAL
     int            is_mp5;    // Use H&K MP5 (for VERY EASY)
+#endif
 } Work;
 
 STATIC SVECTOR stru_800AB850 = { 5, -500, 80, 0 };
@@ -39,7 +41,9 @@ STATIC SVECTOR stru_800AB850 = { 5, -500, 80, 0 };
 
 static void Act(Work *work)
 {
+#ifndef PAL
     int is_mp5;
+#endif
     u_long flags;
     CONTROL *ctrl1;
 
@@ -57,7 +61,9 @@ static void Act(Work *work)
     GM_CurrentMap = work->root_ctrl->map->index;
     DG_GroupObjsEx(work->obj.objs);
 
+#ifndef PAL
     is_mp5 = work->is_mp5;
+#endif
 
     if (work->root_obj->objs->flag & DG_FLAG_INVISIBLE)
     {
@@ -87,6 +93,40 @@ static void Act(Work *work)
         {
             if ( (work->time & 1) == 0 )
             {
+#ifdef PAL
+                DG_SetPos(&work->obj.objs->world);
+                DG_MovePos(&stru_800AB850);
+                ReadRotMatrix(&mtx);
+
+                pMtx = &mtx;
+
+                if ( newSize < 4 )
+                {
+                    f54 = work->side;
+                    v9 = 2;
+                    v10 = 0;
+                }
+                else
+                {
+                    f54 = work->side;
+                    v9 = 0;
+                    v10 = 1;
+                }
+
+                NewBullet(pMtx, f54, v9, v10);
+                newSize--;
+
+                GM_Magazine = newSize;
+                --GM_Weapons[WP_Famas];
+                GM_MagazineMax = MAGAZINE_SIZE;
+
+                GM_SeSet(&work->root_ctrl->mov, SE_FAMAS_SHOT);
+                ctrl2 = work->root_ctrl;
+
+                GM_SetNoise(200, 2, &ctrl2->mov);
+                AN_FamasFlash(&mtx);
+
+#else
                 newSize--;
 
                 DG_SetPos(&work->obj.objs->world);
@@ -143,6 +183,8 @@ static void Act(Work *work)
                     GM_SeSet(&work->root_ctrl->mov, SE_MP5_SHOT);
                 }
 
+#endif
+
                 AN_BulletSmoke(&work->obj.objs->world, work->time == 0);
             }
 
@@ -160,6 +202,13 @@ static void Die(Work *work)
     GM_FreeObject((OBJECT *)&work->obj);
 }
 
+#ifdef PAL
+static int GetResources(Work *work, OBJECT *root_obj, int unit)
+{
+    OBJECT_NO_ROTS *obj = &work->obj;
+
+    GM_InitObjectNoRots(obj, FAMAS_MODEL, BODY_FLAG, 0);
+#else
 static int GetResources(Work *work, OBJECT *root_obj, int unit, int is_mp5)
 {
     OBJECT_NO_ROTS *obj = &work->obj;
@@ -171,6 +220,7 @@ static int GetResources(Work *work, OBJECT *root_obj, int unit, int is_mp5)
         id = MP5SD_MODEL;
 
     GM_InitObjectNoRots(obj, id, BODY_FLAG, 0);
+#endif
 
     if (!obj->objs)
         return -1;
@@ -181,6 +231,47 @@ static int GetResources(Work *work, OBJECT *root_obj, int unit, int is_mp5)
 
 /*---------------------------------------------------------------------------*/
 
+#ifdef PAL
+void *NewFAMAS(CONTROL *root_ctrl, OBJECT *root_obj, int unit, u_long *flags, int side)
+{
+    int mag_size;
+    int temp;
+
+    Work *work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
+    if (work)
+    {
+        GV_SetNamedActor(&work->actor, Act, Die, "famas.c");
+        if (GetResources(work, root_obj, unit) < 0)
+        {
+            GV_DestroyActor(&work->actor);
+            return NULL;
+        }
+
+        work->root_ctrl = root_ctrl;
+        work->root_obj = root_obj;
+        work->unit = unit;
+        work->flags = flags;
+        work->side = side;
+        work->time = 0;
+    }
+
+    mag_size = MAGAZINE_SIZE;
+    if (GM_Magazine)
+        mag_size = MAGAZINE_SIZE + 1;   /* +1 in the chamber */
+
+    temp = GM_Weapons[WP_Famas];
+
+    if ((mag_size > 0) && (mag_size < temp))
+    {
+        temp = (short)mag_size;
+    }
+
+    GM_MagazineMax = mag_size;
+    GM_Magazine = temp;
+
+    return (void *)work;
+}
+#else
 static void *InitFAMAS(CONTROL *root_ctrl, OBJECT *root_obj, int unit, u_long *flags, int is_mp5)
 {
     int mag_size;
@@ -233,3 +324,4 @@ void *NewFAMAS(CONTROL *root_ctrl, OBJECT *root_obj, int unit, u_long *flags, in
 {
     return InitFAMAS(root_ctrl, root_obj, unit, flags, GM_GameLevel < 0);
 }
+#endif

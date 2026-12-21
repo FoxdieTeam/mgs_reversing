@@ -33,7 +33,9 @@ extern int   s05a_dword_800C3630;
 extern int   s05a_dword_800C3634;
 extern int   s05a_dword_800C3638;
 
+#ifndef PAL /* common.h declares it with const parameters in PAL */
 extern void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
+#endif
 extern void AN_Smoke(SVECTOR *pos);
 extern void *NewM1E1Shell(int nName, MATRIX *lpWorld, int nSide, SVECTOR *lpsvectTarget, int nVital, int nLength, int nSpeed, int *lpnResult);
 extern void *NewM1E1Soldier(LPM1E1ACT lpParent);

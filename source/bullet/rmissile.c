@@ -38,8 +38,13 @@ extern int              dword_8009F604;
 #define MISSILE_SPEED_FAST      200
 
 #define FUEL_BAR_XOFFSET        31
+#ifdef PAL
+#define FUEL_BAR_YOFFSET        44
+#define FUEL_BAR_HEIGHT         12
+#else
 #define FUEL_BAR_YOFFSET        39
 #define FUEL_BAR_HEIGHT         10
+#endif
 
 #define COLOR_LIGHT_GREEN       MAKE_RGB0(158,184,138)
 #define COLOR_DARK_GREEN        MAKE_RGB0( 93,135, 90)
@@ -183,7 +188,11 @@ static void DrawEnemyText(Work *work)
     if (!(GM_PlayerStatus & PLAYER_NOT_SIGHT))
     {
         MENU_Color(158, 184, 138);
+#ifdef PAL
+        MENU_Locate(116, 111, 0);
+#else
         MENU_Locate(116, 98, 0);
+#endif
         MENU_Printf("ENEMY\n");
         MENU_ResetText();
     }
@@ -231,13 +240,25 @@ static void DrawMissileHud(Work *work)
     /* print missile XYZ position */
     ctrl = work->control;
 
+#ifdef PAL
+    MENU_Locate(8, 155, 0);
+#else
     MENU_Locate(8, 136, 0);
+#endif
     MENU_Printf("%d", ctrl.mov.vx);
 
+#ifdef PAL
+    MENU_Locate(8, 164, 0);
+#else
     MENU_Locate(8, 144, 0);
+#endif
     MENU_Printf("%d", ctrl.mov.vy);
 
+#ifdef PAL
+    MENU_Locate(8, 173, 0);
+#else
     MENU_Locate(8, 152, 0);
+#endif
     MENU_Printf("%d", ctrl.mov.vz);
 
     MENU_ResetText();
@@ -516,6 +537,9 @@ static void rmissile_act_helper_8006C37C(Work *work)
         y = 120;
     }
 
+#ifdef PAL
+    do {
+#endif
     poly = work->flame->packs[GV_Clock];
 
     for (i = 0; i < 8; i++, poly++)
@@ -575,6 +599,9 @@ static void rmissile_act_helper_8006C37C(Work *work)
     }
 
     DG_SetPos2(&work->control.mov, &work->control.rot);
+#ifdef PAL
+    } while (0);
+#endif
     DG_PutVector(vecs, work->flame_vec, 8);
 }
 
@@ -593,7 +620,11 @@ static void Act(Work *work)
         pad = &GV_PadData[1];
     }
 
+#ifdef PAL
+    if (work->flame_delay-- > 0 || (work->field_11C < 0 ? work->field_11C > -3 : 0))
+#else
     if (work->flame_delay-- > 0 || (work->field_11C < 0 && work->field_11C > -3))
+#endif
     {
         DG_InvisiblePrim(work->flame);
     }
@@ -631,6 +662,9 @@ static void Act(Work *work)
             DG_SetPos2(&work->control.mov, &work->control.rot);
             ReadRotMatrix(&rotation);
 
+#ifdef PAL
+            blast = &blast_data_8009F4B8[4];
+#else
             if (GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO | STATE_DEMO)
                 || !GM_Vitality || GM_GameOverTimer)
             {
@@ -649,6 +683,7 @@ static void Act(Work *work)
                 blast = &blast_data_8009F4B8[4];
             }
 
+#endif
             NewBlast(&rotation, blast);
         }
 
@@ -906,7 +941,9 @@ static int GetResources(Work *work, MATRIX *world, int side)
     work->field_110 = 8;
     ctrl->mov = GM_PlayerPosition;
     work->field_108_svector = GM_PlayerPosition;
+#ifndef PAL
     svector_8009F478 = GM_PlayerPosition;
+#endif
 
     GM_ConfigControlHazard(ctrl, 400, 0xC8, 0xC8);
     ctrl->seg_flag = GetEight();
@@ -961,6 +998,21 @@ void *NewRMissile(MATRIX *world, int side)
             return NULL;
         }
 
+#ifdef PAL
+        work->field_118 = 0;
+        work->speed = 0;
+        work->boost_delay = 30;
+        work->field_11C = 0;
+        work->field_112 = 0;
+        work->fpv_mode = FALSE;
+        work->field_117 = 0;
+        work->hud_delay = 0;
+        work->field_115 = 0;
+        work->field_116 = 0;
+        work->enemy_time = 0;
+        dword_8009F480 = 0;
+        Nik_Blast = 0;
+#else
         work->boost_delay = 30;
         work->field_112 = 0;
         work->fpv_mode = FALSE;
@@ -974,6 +1026,7 @@ void *NewRMissile(MATRIX *world, int side)
         work->field_11C = 0;
         work->enemy_time = 0;
         Nik_Blast = 0;
+#endif
     }
 
     return (void *)work;

@@ -116,6 +116,22 @@ static int GetZoomLimit(Work *work)
 
 static void SetSideLinesPairPosition(LINE_F2 *lines, int x, int y)
 {
+#ifdef PAL
+    int right = SCREEN_WIDTH - x;
+    int bottom = 274 - y;
+
+    lines->x1 = x;
+    do
+    {
+        lines->x0 = x;
+        lines[4].x1 = right;
+        lines[4].x0 = right;
+    } while (0);
+    lines[4].y0 = y;
+    lines->y0 = y;
+    lines[4].y1 = bottom; // Bottom y.
+    lines->y1 = bottom;
+#else
     int offsetIndex;
     lines->x1 = x;
     lines->x0 = x;
@@ -126,6 +142,7 @@ static void SetSideLinesPairPosition(LINE_F2 *lines, int x, int y)
     lines->y0 = y;
     lines[offsetIndex].y1 = SCREEN_HEIGHT - y; // Bottom y.
     lines->y1 = SCREEN_HEIGHT - y;
+#endif
 }
 
 static void DrawSideLines(LINE_F2 *lines, int param_2)
@@ -135,14 +152,22 @@ static void DrawSideLines(LINE_F2 *lines, int param_2)
     int y;
 
     x = param_2 + 258;
+#ifdef PAL
+    y = 75 - (param_2 * 10) / 15;
+#else
     y = 66 - (param_2 * 9) / 15;
+#endif
 
     for (i = 0; i < 4; i++)
     {
         SetSideLinesPairPosition(lines, x, y);
         lines++;
         x += 15;
+#ifdef PAL
+        y -= 10;
+#else
         y -= 9;
+#endif
     }
 }
 
@@ -176,7 +201,11 @@ static void scope_act_helper_8006258C(Work *work)
 
     for (i = 0; i < 4; i++)
     {
+#ifdef PAL
+        SetSideLinesPairPosition(lines, iVar3, 75 - (((iVar3 - 258) * 10) / 15));
+#else
         SetSideLinesPairPosition(lines, iVar3, 66 - (((iVar3 - 258) * 9) / 15));
+#endif
         addPrimEX(ot, lines);
         addPrimEX(ot, lines + 4);
 
@@ -228,6 +257,23 @@ static void ManagePadInput(Work *work, unsigned short pad_status)
             vec.vx = GM_PlayerControl->turn.vx;
         }
 
+#ifdef PAL
+        if (zoomLevel >= 1024)
+        {
+            if (zoomLevel < 2048)
+            {
+                iVar5 = 4;
+            }
+            else
+            {
+                iVar5 = 1;
+            }
+        }
+        else
+        {
+            iVar5 = 16;
+        }
+#else
         if (zoomLevel <= 1023)
         {
             iVar5 = 16;
@@ -243,6 +289,7 @@ static void ManagePadInput(Work *work, unsigned short pad_status)
                 iVar5 = 1;
             }
         }
+#endif
 
         vxMin = vec.vx - 512;
         vxMax = vec.vx + 512;
@@ -465,6 +512,46 @@ static void ManageZoom(Work *work, u_long *ot, int pad_status)
     GM_Camera.zoom = zoomLevel;
 }
 
+#ifdef PAL
+static void DrawMovingRectangle(Work *work, u_long *ot)
+{
+    LINE_F4 *pRect; // Top, right and bottom border.
+    LINE_F2 *pLeftBorder;
+    short    xLeft;
+    short    xRight;
+    short    yTop;
+    short    yBottom;
+    short    x, y;
+
+    pRect = work->rect_lines[GV_Clock];
+    pLeftBorder = (LINE_F2 *)(pRect + 1);
+
+    x = work->rect_offset[0];
+    y = work->rect_offset[1];
+
+    xLeft = x + 130;
+    xRight = x + 189;
+    yTop = y + 116;
+    yBottom = y + 156;
+
+    pLeftBorder->x1 = xLeft; // Bottom point.
+    pLeftBorder->x0 = xLeft; // Top point.
+    pRect->x3 = xLeft; // Bottom left corner.
+    pRect->x0 = xLeft; // Top left corner.
+
+    pRect->x2 = xRight; // Bottom right corner.
+    pRect->x1 = xRight; // Top right corner.
+    pLeftBorder->y0 = yTop; // Top point.
+    pRect->y1 = yTop; // Top right corner.
+    pRect->y0 = yTop; // Top left corner.
+    pLeftBorder->y1 = yBottom; // Bottom point.
+    pRect->y3 = yBottom; // Bottom left corner.
+    pRect->y2 = yBottom; // Bottom right corner.
+
+    addPrimEX(ot, pRect);
+    addPrimEX(ot, pLeftBorder);
+}
+#else
 static void DrawMovingRectangle(Work *work, u_long *ot)
 {
     LINE_F4 *pRect; // Top, right and bottom border.
@@ -485,8 +572,13 @@ static void DrawMovingRectangle(Work *work, u_long *ot)
     pRect->x3 = xy; // Bottom left corner.
     pRect->x0 = xy; // Top left corner.
 
+#ifdef PAL
+    xy = y0 + 116; // x -> y swap.
+    y0 = y0 + 156; // Top y -> bottom y.
+#else
     xy = y0 + 102; // x -> y swap.
     y0 = y0 + 137; // Top y -> bottom y.
+#endif
 
     pRect->x2 = xRight; // Bottom right corner.
     pRect->x1 = xRight; // Top right corner.
@@ -500,6 +592,7 @@ static void DrawMovingRectangle(Work *work, u_long *ot)
     addPrimEX(ot, pRect);
     addPrimEX(ot, pLeftBorder);
 }
+#endif
 
 static void DrawMovingBarGraph(Work *work, u_long *ot)
 {
@@ -534,7 +627,11 @@ static void DrawMovingBarGraph(Work *work, u_long *ot)
         }
 
         primCount /= 2;
+#ifdef PAL
+        lineHeight = 203 - primCount;
+#else
         lineHeight = 178 - primCount;
+#endif
         pLine_F3->y1 = lineHeight;
         pLine_F3->y0 = lineHeight;
         addPrimEX(ot, pLine_F3);
@@ -546,11 +643,19 @@ static void DrawHudText(Work *work)
 {
     if ( (GM_PlayerStatus & PLAYER_NOT_SIGHT) == 0 )
     {
+#ifdef PAL
+        MENU_Locate(20, 38, 0);
+#else
         MENU_Locate(20, 34, 0);
+#endif
         MENU_Color(127, 166, 97);
         MENU_Printf("- ZOOM LEVEL - - %d -", 100 * (GM_Camera.zoom / 320));
         MENU_Color(101, 133, 77);
+#ifdef PAL
+        MENU_Locate(32, 115, 1);
+#else
         MENU_Locate(32, 101, 1);
+#endif
         MENU_Printf("%d", -work->field_6C_turn_vec.vx);
         MENU_ResetText();
     }
@@ -731,15 +836,22 @@ static void InitMovingBarGraph(Work *work)
         for (j = 0; j < 16; j++)
         {
             line->x0 = 68 + j * 12;
+#ifndef PAL
             line->x2 = 76 + j * 12;
             line->x1 = 76 + j * 12;
+#endif
 
             LSTORE(COLOR_DARK_GREEN, &line->r0);
 
             setLineF3(line);
             setSemiTrans(line, 1);
 
+#ifdef PAL
+            line->x1 = line->x2 = 76 + j * 12;
+            line->y2 = 203;
+#else
             line->y2 = 178;
+#endif
             line++;
         }
     }
@@ -754,8 +866,13 @@ static void InitZoomLevelLine(LINE_F3 *pZoomLevelLine)
         LSTORE(COLOR_DARK_GREEN, &pZoomLevelLine->r0);
         setLineF3(pZoomLevelLine);
         pZoomLevelLine->x0 = pZoomLevelLine->x1 = pZoomLevelLine->x2 = 48;
+#ifdef PAL
+        pZoomLevelLine->y0 = pZoomLevelLine->y1 = 52;
+        pZoomLevelLine->y2 = 59;
+#else
         pZoomLevelLine->y0 = pZoomLevelLine->y1 = 46;
         pZoomLevelLine->y2 = 52;
+#endif
         pZoomLevelLine++;
     }
 }

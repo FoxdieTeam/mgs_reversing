@@ -494,10 +494,17 @@ static inline void AdjustOverscan( MATRIX *matrix, int val )
 {
     matrix->m[1][0] = val;
     //matrix->m[1][0] = (matrix->m[1][0] * 58) / 64;
+#ifdef PAL
+    matrix->m[1][1] = (matrix->m[1][1] * 66) / 64;
+    matrix->m[1][2] = (matrix->m[1][2] * 66) / 64;
+
+    matrix->t[1]    = (matrix->t[1]    * 66) / 64;
+#else
     matrix->m[1][1] = (matrix->m[1][1] * 58) / 64;
     matrix->m[1][2] = (matrix->m[1][2] * 58) / 64;
 
     matrix->t[1]    = (matrix->t[1]    * 58) / 64;
+#endif
 }
 
 void DG_PrimChanl( DG_CHANL *chanl, int idx )
@@ -520,7 +527,11 @@ void DG_PrimChanl( DG_CHANL *chanl, int idx )
         return;
     }
 
+#ifdef PAL
+    DG_Clip( &chanl->clip_rect, chanl->screen );
+#else
     DG_Clip( clip_rect, chanl->screen );
+#endif
 
     group_id = DG_CurrentGroupID;
     eye = &chanl->eye_inv;
@@ -550,7 +561,11 @@ void DG_PrimChanl( DG_CHANL *chanl, int idx )
 
             gte_CompMatrix( eye, &prim->world, &modelview );
 
+#ifdef PAL
+            x = (modelview.m[1][0] * 66) / 64;
+#else
             x = (modelview.m[1][0] * 58) / 64;
+#endif
             AdjustOverscan( &modelview, x );
 
             gte_SetRotMatrix( &modelview );

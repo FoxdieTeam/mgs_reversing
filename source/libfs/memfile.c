@@ -82,9 +82,13 @@ int FS_ReadMemfile( int id, int **buf_ptr )
     int         idtemp;
 
     *buf_ptr = NULL;
+#ifdef PAL
+    if (dword_800BDFB8 && (memfile = FS_MEMFILE_BASE)->id)
+#else
     memfile = FS_MEMFILE_BASE;
 
     if (dword_800BDFB8 && memfile->id)
+#endif
     {
         do
         {

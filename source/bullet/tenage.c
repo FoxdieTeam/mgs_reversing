@@ -39,7 +39,11 @@ typedef struct _Work
     int            bounces;
     SVECTOR        step;
     int            type;
+#ifdef PAL
+    u_short        homing_arg3;
+#else
     int            homing_arg3;
+#endif
     int            do_sound;
     int            side;
     int            control_index;
@@ -62,7 +66,7 @@ static void Act(Work *work)
 
     if (GM_lpfnBombHoming)
     {
-        GM_lpfnBombHoming(control, work->fuse_time, &work->homing_arg3);
+        GM_lpfnBombHoming(control, work->fuse_time, (int *)&work->homing_arg3);
     }
 
     if ((work->control.mov.pad != 0) || (GM_GameStatus & STATE_DEMO))

@@ -136,9 +136,16 @@ TARGET *GM_AllocTarget(void)
     // try to find one and use it up.
 
     target = GM_TargetDatas;
+#ifdef PAL
+    i = GM_TargetCount;
+    if (i > 0)
+    {
+        for (; i > 0; i--, target++)
+#else
     if (GM_TargetCount > 0)
     {
         for (i = GM_TargetCount; i > 0; i--, target++)
+#endif
         {
             if (target->class == TARGET_STALE)
             {
@@ -491,7 +498,11 @@ int GM_PushTarget(TARGET *target)
 
 void GM_SetTarget(TARGET *target, int class, int side, SVECTOR *size)
 {
+#ifdef PAL
+    int cur_map = GM_CurrentMap;
+#else
     short cur_map = GM_CurrentMap;
+#endif
     target->class = class;
     target->side = side;
     target->damaged = 0;

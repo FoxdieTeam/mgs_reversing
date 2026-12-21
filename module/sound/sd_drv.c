@@ -177,11 +177,14 @@ void IntSdMain(void)
             sng_adrs_set(sng_play_code);
             SngFadeWkSet();
             sng_status = 3;
+#ifndef PAL
             song_end_last = 0;
+#endif
         }
         break;
 
     case 3:
+#ifndef PAL
         if (song_end_last) {
             if ((song_end_last & 0x1FFF) != (song_end & 0x1FFF)) {
                 printf("*** SOUND WORK IS BROKEN !!! ***\n");
@@ -192,6 +195,7 @@ void IntSdMain(void)
                 printf("*** SOUND WORK IS BROKEN !!! ***\n");
             }
         }
+#endif
         SngFadeInt();
         SngTempoInt();
         for (mtrack = 0; mtrack < SNG_TRACK_NUM; mtrack++) {
@@ -212,7 +216,9 @@ void IntSdMain(void)
                 sptr->mpointer = mptr;
             }
         }
+#ifndef PAL
         song_end_last = song_end;
+#endif
         if ((song_end & 0x1FFF) == 0x1FFF) sng_status = 4;
         break;
 

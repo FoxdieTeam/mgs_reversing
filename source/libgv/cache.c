@@ -289,6 +289,11 @@ int GV_LoadInit( void *data, int name, int cache_mode )
 {
     GV_LOADFUNC func;
     int         ret;
+#ifdef PAL
+    int         id;
+
+    id = name;
+#endif
 
     if ( cache_mode == GV_INIT_NOCACHE )
     {
@@ -306,6 +311,31 @@ int GV_LoadInit( void *data, int name, int cache_mode )
     {
         CACHE *cp;
 
+#ifdef PAL
+        if ( FindCache( id ) != NULL || ( cp = EmptyCache ) == NULL )
+        {
+            printf( "id conflict\n" );
+            return -1;
+        }
+        func = Loaders[ name / 65536 ];
+        if ( func != NULL )
+        {
+            ret = func( data, id );
+            if ( ret <= 0 )
+            {
+                return ret;
+            }
+        }
+        if ( cache_mode != GV_INIT_CACHE )
+        {
+            cp->id = id | CACHEID_RESIDENT;
+        }
+        else
+        {
+            cp->id = id;
+        }
+        cp->buf = data;
+#else
         if ( FindCache( name ) != NULL || EmptyCache == NULL )
         {
             printf( "id conflict\n" );
@@ -323,6 +353,7 @@ int GV_LoadInit( void *data, int name, int cache_mode )
                 return ret;
             }
         }
+#endif
     }
     return 1;
 }

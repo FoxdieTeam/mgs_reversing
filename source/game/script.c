@@ -243,6 +243,54 @@ static int TrapCmd(char *top)
     int         i, arg, code, value;
     int         tmp;
 
+#ifdef PAL
+    if (0x7f < gBindsCount_800ABA64)
+    {
+        printf("binds over\n");
+    }
+
+    i = gBindsCount_800ABA64;
+    bnd = gBindsArray_800b58e0 + i;
+
+    // Trap id
+    arg = GCL_GetNextInt();
+    if (arg == HASH_TRAP_ALL)
+    {
+        arg = 0;
+    }
+    bnd->field_4 = arg;
+
+    // Entity id
+    arg = GCL_GetNextInt();
+    if (arg == HASH_TRAP_ALL)
+    {
+        arg = 0;
+    }
+    bnd->field_0 = arg;
+
+    // Event condition
+    arg = GCL_GetNextInt();
+    if (arg == HASH_TRAP_ALL)
+    {
+        arg = 0;
+    }
+    bnd->field_2_param_m = arg; // mask
+
+    bnd->field_B_param_e = 0; // exec
+    bnd->field_8_param_i_c_flags = 0;
+
+    GCL_GetNextValue(GCL_NextStr(), &code, &value);
+    bnd->command = value;
+    gBindsCount_800ABA64++;
+
+    tmp = GM_ScriptCurrentMap;
+    bnd->map = (short)tmp;
+    HZD_SetBind(0, gBindsArray_800b58e0, gBindsCount_800ABA64);
+
+    return GCL_OK;
+}
+
+#else
     if (0x7f < gBindsCount_800ABA64)
     {
         printf("binds over\n");
@@ -288,6 +336,7 @@ static int TrapCmd(char *top)
 
     return GCL_OK;
 }
+#endif
 
 /*---------------------------------------------------------------------------*/
 
