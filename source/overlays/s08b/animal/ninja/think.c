@@ -2663,8 +2663,6 @@ void s08b_bunsin2_800D2D3C(Work *work)
 
 void s08b_bunsin2_800D2DB0(Work *work)
 {
-    int x;
-
     switch (work->think3)
     {
     case 23:
@@ -2676,13 +2674,12 @@ void s08b_bunsin2_800D2DB0(Work *work)
         if (work->field_19E0 >= 3)
         {
             s08b_bunsin2_800CE064(work);
-            x = work->param_e;
             work->think3 = 27;
             work->think2 = 1;
             work->field_19B8 = 3;
-            if (x >= 0 && GM_GameOverTimer == 0 && GM_Vitality > 0)
+            if (work->param_e >= 0 && GM_GameOverTimer == 0 && GM_Vitality > 0)
             {
-                GCL_ExecProc(x, 0);
+                GCL_ExecProc(work->param_e, 0);
             }
         }
         else
@@ -2967,13 +2964,11 @@ void s08b_bunsin2_800D31EC(Work *work)
 }
 void s08b_bunsin2_800D3394(Work *work)
 {
-    int weapon;
-
-    if (work->think_time >= 151 && (weapon = GM_Weapon) == -1)
+    if (work->think_time >= 151 && GM_Weapon == -1)
     {
         work->think2 = 2;
         work->think3 = 8;
-        work->command = weapon;
+        work->command = -1;
         work->think_time = 0;
     }
     else
@@ -3261,7 +3256,7 @@ void s08b_bunsin2_800D39F8(Work *work)
     case 6:
         if (s08b_bunsin2_800CE8A0(work) != 0)
         {
-            work->think2 = state;
+            work->think2 = 6;
             work->think3 = 21;
         }
         else
@@ -4243,7 +4238,7 @@ void s08b_bunsin2_800D4E3C(Work *work)
         break;
     }
 }
-void s08b_bunsin2_800D4ED0(Work *work)
+void NinjaThink(Work *work)
 {
     int mode = work->think1;
 

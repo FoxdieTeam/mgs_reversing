@@ -256,7 +256,7 @@ void *NewBunsin2(OBJECT *root_obj, int arg1, int *arg2);
 void *NewTenmetu(MATRIX *world, int *force);
 void *NewKatana(MATRIX *world, SVECTOR *svec1, SVECTOR *svec2, int *enable);
 void s08b_bunsin2_800CDB10(Work *work);
-void s08b_bunsin2_800D4ED0(Work *work);
+void NinjaThink(Work *work);
 
 void s08b_ninja_800C800C(void);
 

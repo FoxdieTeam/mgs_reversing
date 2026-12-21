@@ -3409,7 +3409,7 @@ void s08b_bunsin2_800CDB10(Work *work)
 {
     s08b_bunsin2_800CDA40(work);
     s08b_bunsin2_800CD9F0(work);
-    s08b_bunsin2_800D4ED0(work);
+    NinjaThink(work);
     s08b_bunsin2_800CD000(work);
     s08b_bunsin2_800CD990(work);
 }
