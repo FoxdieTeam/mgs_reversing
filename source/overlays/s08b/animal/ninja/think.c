@@ -175,7 +175,6 @@ void s08b_bunsin2_800CF660(Work *work)
 void s08b_bunsin2_800CF704(Work *work)
 {
     int s = work->count3;
-    int r;
 
     if (s == 0)
     {
@@ -186,22 +185,21 @@ void s08b_bunsin2_800CF704(Work *work)
         s08b_dword_800C3450 = 0;
         GM_AlertModeSet(4);
         OpenCinemaScreen(1, 60000);
-        GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40;
+        GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN;
         GM_VoxStream(work->vox[0], 0);
         s08b_ninja_800C79D4(0);
         work->dir = work->player_dir;
     }
     if (s >= 11)
     {
-        r = GM_StreamStatus();
-        if (r == -1)
+        if (GM_StreamStatus() == -1)
         {
             s08b_ninja_800C79D4(2);
             CloseCinemaScreen();
             work->route = 0;
-            work->route_point = r;
+            work->route_point = -1;
             work->think_time = 0;
-            GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40);
+            GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN);
             s08b_bunsin2_800CEB40(work);
             work->think1 = 3;
             work->think2 = 0;
@@ -226,12 +224,9 @@ void s08b_bunsin2_800CF704(Work *work)
     }
     work->count3 = work->count3 + 1;
 }
-void s08b_bunsin2_800CF704(Work *work);
 
 void s08b_bunsin2_800CF880(Work *work)
 {
-    int s;
-
     if (work->count3 == 0)
     {
         GM_VoxStream(work->vox[1], 0);
@@ -239,13 +234,12 @@ void s08b_bunsin2_800CF880(Work *work)
     }
     if (work->count3 >= 11)
     {
-        s = GM_StreamStatus();
-        if (s == -1)
+        if (GM_StreamStatus() == -1)
         {
             work->route = 0;
-            work->route_point = s;
+            work->route_point = -1;
             work->think_time = 0;
-            GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40);
+            GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN);
             s08b_bunsin2_800CEB40(work);
             work->think1 = 1;
             work->think2 = 0;
@@ -258,7 +252,6 @@ void s08b_bunsin2_800CF880(Work *work)
     work->command = 7;
     work->count3 = work->count3 + 1;
 }
-void s08b_bunsin2_800CF880(Work *work);
 
 int s08b_bunsin2_800CF950(void)
 {
@@ -357,7 +350,6 @@ int s08b_bunsin2_800CFA80(Work *work)
     }
     return 0;
 }
-int s08b_bunsin2_800CFA80(Work *work);
 
 int s08b_bunsin2_800CFB98(Work *work)
 {
@@ -369,11 +361,11 @@ int s08b_bunsin2_800CFB98(Work *work)
     {
         if (work->field_7D8 == 1)
         {
-            dir = control->rot.vy + 0x400;
+            dir = control->rot.vy + 1024;
         }
         else
         {
-            dir = control->rot.vy - 0x400;
+            dir = control->rot.vy - 1024;
         }
 
         GV_DirVec2(dir & 0xFFF, 100, &vec);
@@ -510,7 +502,7 @@ void s08b_bunsin2_800CFE54(Work *work)
     {
         if (work->field_19DC != 0)
         {
-            work->think3 = 0x20;
+            work->think3 = 32;
             work->field_19DC = 0;
             work->count3 = 0;
             return;
@@ -518,11 +510,11 @@ void s08b_bunsin2_800CFE54(Work *work)
 
         if (GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT))
         {
-            work->think3 = 0x13;
+            work->think3 = 19;
         }
         else
         {
-            work->think3 = 0x14;
+            work->think3 = 20;
         }
 
         if (GM_GameLevel > GM_LEVEL_EASY)
@@ -569,12 +561,12 @@ int s08b_bunsin2_800D0078(Work *work)
     {
         if (GM_ItemTypes[GM_Item + 1] & 2)
         {
-            GM_Item = -1;
+            GM_Item = IT_None;
         }
 
         if (GM_WeaponTypes[GM_Weapon + 1] & 0x200)
         {
-            GM_Weapon = -1;
+            GM_Weapon = WP_None;
         }
 
         if (GM_GameOverTimer == 0 && GM_Vitality > 0)
@@ -917,7 +909,7 @@ int s08b_bunsin2_800D0864(Work *work)
     GV_SubVec3(&work->target_pos, &work->control.mov, &vec);
     vec.vy = 0;
     work->dir = GV_VecDir2(&vec);
-    if (GV_VecLen3(&vec) < 0x12C)
+    if (GV_VecLen3(&vec) < 300)
     {
         return 1;
     }
@@ -971,7 +963,6 @@ int s08b_bunsin2_800D093C(Work *work)
 }
 int s08b_bunsin2_800D09C4(Work *work)
 {
-    int g;
     int threshold;
 
     if (work->count3 == 0)
@@ -981,22 +972,18 @@ int s08b_bunsin2_800D09C4(Work *work)
     }
     work->flags |= NINJA_FLAG_CLOAK;
 
-    g = GM_GameLevel;
-    if (g == 1)
+    switch (GM_GameLevel)
     {
+    case GM_LEVEL_NORMAL:
         threshold = 150;
-    }
-    else if (g <= 0)
-    {
-        threshold = 450;
-    }
-    else if (g < 4)
-    {
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         threshold = 90;
-    }
-    else
-    {
+        break;
+    default:
         threshold = 450;
+        break;
     }
 
     if (threshold < work->count3)
@@ -1021,7 +1008,6 @@ Work *work;
 
 void s08b_bunsin2_800D0A90(Work *work)
 {
-    int g;
     int threshold;
 
     work->command = 8;
@@ -1031,22 +1017,18 @@ void s08b_bunsin2_800D0A90(Work *work)
         work->field_19DC = work->field_19DC + 1;
     }
 
-    g = GM_GameLevel;
-    if (g == 1)
+    switch (GM_GameLevel)
     {
+    case GM_LEVEL_NORMAL:
         threshold = 15;
-    }
-    else if (g <= 0)
-    {
-        threshold = 60;
-    }
-    else if (g < 4)
-    {
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         threshold = 1;
-    }
-    else
-    {
+        break;
+    default:
         threshold = 60;
+        break;
     }
 
     if (threshold < work->count3)
@@ -1090,7 +1072,7 @@ void s08b_bunsin2_800D0B4C(Work *work)
 
     if (GM_Weapon != WP_None)
     {
-        work->think3 = 0x20;
+        work->think3 = 32;
         work->count3 = 0;
         work->field_1A0C = 1;
         return;
@@ -1104,7 +1086,7 @@ void s08b_bunsin2_800D0B4C(Work *work)
         return;
     }
 
-    if (distance >= 0xFA1)
+    if (distance >= 4001)
     {
         work->think2 = 2;
         work->think3 = 8;
@@ -1112,15 +1094,15 @@ void s08b_bunsin2_800D0B4C(Work *work)
         return;
     }
 
-    if (distance < 0x3E8 && (!(GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT)) || !(GV_Time & 3)))
+    if (distance < 1000 && (!(GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT)) || !(GV_Time & 3)))
     {
         work->field_19E0++;
     }
 
-    if (distance < 0x1F4 || work->field_19E0 >= 0x10)
+    if (distance < 500 || work->field_19E0 >= 16)
     {
         work->think2 = 6;
-        work->think3 = 0xF;
+        work->think3 = 15;
         work->count3 = 0;
         return;
     }
@@ -1142,7 +1124,7 @@ void s08b_bunsin2_800D0B4C(Work *work)
     if (threshold < work->count3)
     {
         work->think2 = 6;
-        work->think3 = distance < 0x3E8 ? 0xF : 0x10;
+        work->think3 = distance < 1000 ? 15 : 16;
         work->count3 = 0;
         return;
     }
@@ -1247,20 +1229,18 @@ void s08b_bunsin2_800D0EB8(Work *work)
     work->command = 8;
     work->dir = work->player_dir;
 
-    if (GM_GameLevel == GM_LEVEL_NORMAL)
+    switch (GM_GameLevel)
     {
+    case GM_LEVEL_NORMAL:
         limit = 15;
-    }
-    else
-    {
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        limit = 5;
+        break;
+    default:
         limit = 30;
-        if (GM_GameLevel > GM_LEVEL_EASY)
-        {
-            if (GM_GameLevel < GM_LEVEL_EXTREME + 1)
-            {
-                limit = 5;
-            }
-        }
+        break;
     }
 
     if (limit < work->count3 && !(GM_PlayerStatus & PLAYER_DOWNED))
@@ -1296,34 +1276,26 @@ int s08b_bunsin2_800D0F54(Work *work)
 int s08b_bunsin2_800D0F88(Work *work)
 {
     int limit;
-    int level;
 
     if (work->count3 == 0)
     {
         work->dir = work->player_dir;
     }
 
-    level = GM_GameLevel;
-    limit = 5;
-    if (level == GM_LEVEL_NORMAL)
+    switch (GM_GameLevel)
     {
+    case GM_LEVEL_NORMAL:
+        limit = 5;
         work->flags |= NINJA_FLAG_CLOAK;
-    }
-    else if (level > GM_LEVEL_EASY)
-    {
-        if (level < GM_LEVEL_EXTREME + 1)
-        {
-            limit = 1;
-            work->flags |= NINJA_FLAG_CLOAK;
-        }
-        else
-        {
-            limit = 10;
-        }
-    }
-    else
-    {
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        limit = 1;
+        work->flags |= NINJA_FLAG_CLOAK;
+        break;
+    default:
         limit = 10;
+        break;
     }
 
     if (limit < work->count3)
@@ -1336,35 +1308,30 @@ int s08b_bunsin2_800D0F88(Work *work)
 }
 int s08b_bunsin2_800D1014(Work *work)
 {
-    int g;
     int threshold;
     int n;
 
-    g = GM_GameLevel;
-    if (g == 1)
+    switch (GM_GameLevel)
     {
+    case GM_LEVEL_NORMAL:
         threshold = 4;
-    }
-    else if (g <= 0)
-    {
-        threshold = 10;
-    }
-    else if (g < 4)
-    {
+        break;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         threshold = 1;
-    }
-    else
-    {
+        break;
+    default:
         threshold = 10;
+        break;
     }
 
     if (threshold < work->count3)
     {
-        if (GM_PlayerStatus & 0x1060)
+        if (GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_GROUND | PLAYER_SQUAT))
         {
             work->command = 18;
         }
-        else if (GM_Weapon == -1)
+        else if (GM_Weapon == WP_None)
         {
             work->command = 17;
         }
@@ -1656,7 +1623,7 @@ int s08b_bunsin2_800D1638(Work *work)
     if (s >= 131 && GM_StreamStatus() == -1)
     {
         s08b_ninja_800C79D4(2);
-        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40);
+        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN);
         CloseCinemaScreen();
         return 1;
     }
@@ -1706,15 +1673,15 @@ int s08b_bunsin2_800D17F8(Work *work)
     {
         if (GM_ItemTypes[GM_Item + 1] & 2)
         {
-            GM_Item = -1;
+            GM_Item = IT_None;
         }
         if (GM_WeaponTypes[GM_Weapon + 1] & 0x200)
         {
-            GM_Weapon = -1;
+            GM_Weapon = WP_None;
         }
         if (GM_GameOverTimer == 0 && GM_Vitality > 0)
         {
-            GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40;
+            GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN;
             s08b_ninja_800C79D4(7);
         }
     }
@@ -1775,7 +1742,7 @@ int s08b_bunsin2_800D1A18(Work *work)
     if (work->count3 >= 131 && GM_StreamStatus() == -1)
     {
         s08b_ninja_800C79D4(1);
-        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40);
+        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN);
         CloseCinemaScreen();
         return 1;
     }
@@ -1788,15 +1755,15 @@ int s08b_bunsin2_800D1AF8(Work *work)
     {
         if (GM_ItemTypes[GM_Item + 1] & 2)
         {
-            GM_Item = -1;
+            GM_Item = IT_None;
         }
         if (GM_WeaponTypes[GM_Weapon + 1] & 0x200)
         {
-            GM_Weapon = -1;
+            GM_Weapon = WP_None;
         }
         if (GM_GameOverTimer == 0 && GM_Vitality > 0)
         {
-            GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40;
+            GM_GameStatus |= STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN;
             s08b_ninja_800C79D4(8);
         }
     }
@@ -1826,7 +1793,7 @@ int s08b_bunsin2_800D1AF8(Work *work)
     if (work->count3 >= 231 && GM_StreamStatus() == -1)
     {
         s08b_ninja_800C79D4(1);
-        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | 0x40);
+        GM_GameStatus &= ~(STATE_RADIO_OFF | STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_PADRELEASE | STATE_CUT_IN);
         CloseCinemaScreen();
         return 1;
     }
@@ -2302,17 +2269,18 @@ void s08b_bunsin2_800D2600(Work *work)
                     {
                         work->field_19DC++;
 
-                        divisor = 3;
-                        if (GM_GameLevel != GM_LEVEL_NORMAL)
+                        switch (GM_GameLevel)
                         {
+                        case GM_LEVEL_NORMAL:
+                            divisor = 3;
+                            break;
+                        case GM_LEVEL_HARD:
+                        case GM_LEVEL_EXTREME:
+                            divisor = 2;
+                            break;
+                        default:
                             divisor = 4;
-                            if (GM_GameLevel > GM_LEVEL_EASY)
-                            {
-                                if (GM_GameLevel < GM_LEVEL_EXTREME + 1)
-                                {
-                                    divisor = 2;
-                                }
-                            }
+                            break;
                         }
 
                         if (work->field_19DC % divisor == 0)
@@ -2964,7 +2932,7 @@ void s08b_bunsin2_800D31EC(Work *work)
 }
 void s08b_bunsin2_800D3394(Work *work)
 {
-    if (work->think_time >= 151 && GM_Weapon == -1)
+    if (work->think_time >= 151 && GM_Weapon == WP_None)
     {
         work->think2 = 2;
         work->think3 = 8;
@@ -3054,7 +3022,7 @@ void s08b_bunsin2_800D3468(Work *work)
             break;
         }
 
-        if (work->think_time >= 151 && work->player_dist < 3000 && work->player_visible == 1 && GM_Weapon != -1)
+        if (work->think_time >= 151 && work->player_dist < 3000 && work->player_visible == 1 && GM_Weapon != WP_None)
         {
             work->think2 = 6;
             if (work->player_dist < 1500)
@@ -3387,7 +3355,7 @@ void s08b_bunsin2_800D3CCC(Work *work)
 
     if (work->player_dist < 3000 && work->think3 != 3 && work->player_visible == 1)
     {
-        if (GM_Weapon != -1)
+        if (GM_Weapon != WP_None)
         {
             if ((unsigned int)(s08b_dword_800C3444 - 6) < 9 || (unsigned int)(s08b_dword_800C3444 - 26) < 9)
             {
@@ -3430,13 +3398,16 @@ void s08b_bunsin2_800D3DBC(Work *work)
     s08b_bunsin2_800D3B00(work);
     work->flags |= NINJA_FLAG_CLOAK;
 
-    limit = 3000;
-    if (GM_GameLevel < 4)
+    switch (GM_GameLevel)
     {
-        if (GM_GameLevel > 0)
-        {
-            limit = 2000;
-        }
+    case GM_LEVEL_NORMAL:
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        limit = 2000;
+        break;
+    default:
+        limit = 3000;
+        break;
     }
 
     if (work->player_dist < limit && work->think3 != 3 && work->player_visible == 1)

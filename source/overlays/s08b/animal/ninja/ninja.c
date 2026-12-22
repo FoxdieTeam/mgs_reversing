@@ -262,9 +262,9 @@ void s08b_ninja_800C8848(Work *work)
 
     GM_Camera.mode = 2;
     GM_Camera.time = 0;
-    GM_Camera.rotate.vx = 0x280;
+    GM_Camera.rotate.vx = 640;
     GM_Camera.rotate.vz = 0;
-    GM_Camera.rotate.vy = 0x800;
+    GM_Camera.rotate.vy = 2048;
     GM_Camera.type = 0;
     GM_Camera.track = 4000;
     GM_Camera.bound2[0].vx = -8830;
@@ -2607,7 +2607,7 @@ void s08b_bunsin2_800CC434(Work *work, int time)
         work->target->class |= TARGET_FLAG;
         control->step.vx = 0;
         control->step.vz = 0;
-        control->rot.vy += 0x80;
+        control->rot.vy += 128;
         control->turn.vy += 128;
     }
 }
@@ -3811,7 +3811,6 @@ void s08b_bunsin2_800CE9BC(Work *work)
     map = work->control.map;
     work->target_addr = HZD_GetAddress(map->hzd, &work->target_pos, -1);
 }
-void s08b_bunsin2_800CE9BC(Work *work);
 
 int s08b_bunsin2_800CEA34(Work *work, int address)
 {
@@ -4044,7 +4043,7 @@ int s08b_bunsin2_800CF150(Work *work)
     CONTROL *control = &work->control;
     int      hit;
 
-    if (work->player_dist < 1000 && GV_DiffDirAbs(control->rot.vy, work->player_dir) < 0x400)
+    if (work->player_dist < 1000 && GV_DiffDirAbs(control->rot.vy, work->player_dir) < 1024)
     {
         if (HZD_OnlineHazardCheck(control->map->hzd, &GM_PlayerPosition, &control->mov, 0xF, 2) == 0)
         {
@@ -4061,7 +4060,7 @@ int s08b_bunsin2_800CF150(Work *work)
 
     if (work->player_dist < 2000)
     {
-        if (GV_DiffDirAbs(control->rot.vy, work->player_dir) < 0x200)
+        if (GV_DiffDirAbs(control->rot.vy, work->player_dir) < 512)
         {
             hit = HZD_OnlineHazardCheck(control->map->hzd, &GM_PlayerPosition, &control->mov, 0xF, 2);
             if (hit != 0)

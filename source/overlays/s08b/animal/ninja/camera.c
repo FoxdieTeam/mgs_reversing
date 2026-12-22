@@ -46,8 +46,8 @@ int s08b_ninja_800C7A3C(void)
 
     if (s08b_dword_800E4320 < 31)
     {
-        GM_Camera.rotate.vx = 0x280;
-        GM_Camera.rotate.vy = 0x800;
+        GM_Camera.rotate.vx = 640;
+        GM_Camera.rotate.vy = 2048;
         GM_Camera.rotate.vz = 0;
         GM_Camera.track = 8000;
         GM_Camera.target = s08b_dword_800E431C->target_pos;
@@ -91,8 +91,8 @@ void s08b_ninja_800C7B68(void)
 {
     GM_Camera.track = 8000;
     GM_Camera.target = s08b_dword_800E431C->target_pos;
-    GM_Camera.rotate.vx = 0x280;
-    GM_Camera.rotate.vy = 0x800;
+    GM_Camera.rotate.vx = 640;
+    GM_Camera.rotate.vy = 2048;
     GM_Camera.rotate.vz = 0;
     s08b_dword_800E4320++;
 }
@@ -103,8 +103,8 @@ int s08b_ninja_800C7BC8(void)
 
     if (s08b_dword_800E4320 < 31)
     {
-        GM_Camera.rotate.vx = 0x280;
-        GM_Camera.rotate.vy = 0x800;
+        GM_Camera.rotate.vx = 640;
+        GM_Camera.rotate.vy = 2048;
         GM_Camera.rotate.vz = 0;
         GM_Camera.track = 8000;
         GM_Camera.target = s08b_dword_800E431C->target_pos;
@@ -150,8 +150,8 @@ int s08b_ninja_800C7CF4(void)
 
     if (s08b_dword_800E4320 < 61)
     {
-        GM_Camera.rotate.vx = 0x280;
-        GM_Camera.rotate.vy = 0x800;
+        GM_Camera.rotate.vx = 640;
+        GM_Camera.rotate.vy = 2048;
         GM_Camera.rotate.vz = 0;
         GM_Camera.track = 8000;
         GM_Camera.target = s08b_dword_800E431C->target_pos;
@@ -190,8 +190,8 @@ void s08b_ninja_800C7E14(void)
     vec = GM_Camera.target;
     s08b_ninja_800C796C(&vec, &GM_PlayerPosition);
     GV_NearExp4V(&GM_Camera.target, &vec, 3);
-    GM_Camera.rotate.vx = 0x280;
-    GM_Camera.rotate.vy = GV_NearExp2(GM_Camera.rotate.vy, 0x800);
+    GM_Camera.rotate.vx = 640;
+    GM_Camera.rotate.vy = GV_NearExp2(GM_Camera.rotate.vy, 2048);
     GM_Camera.rotate.vz = 0;
     GM_Camera.track = GV_NearExp2(GM_Camera.track, 4000);
     if (s08b_dword_800E4320 >= 64)
@@ -212,8 +212,8 @@ void s08b_ninja_800C7ED8(void)
     s08b_ninja_800C796C(&vec, &GM_PlayerPosition);
     GV_NearExp4V(&GM_Camera.target, &vec, 3);
     GM_Camera.track = 8000;
-    GM_Camera.rotate.vx = 0x280;
-    GM_Camera.rotate.vy = 0x800;
+    GM_Camera.rotate.vx = 640;
+    GM_Camera.rotate.vy = 2048;
     GM_Camera.rotate.vz = 0;
     s08b_dword_800E4320++;
 }
@@ -221,8 +221,8 @@ void s08b_ninja_800C7ED8(void)
 void s08b_ninja_800C7F74(void)
 {
     GV_NearExp8V(&GM_Camera.target, &GM_PlayerPosition, 3);
-    GM_Camera.rotate.vx = GV_NearExp4(GM_Camera.rotate.vx, 0x280);
-    GM_Camera.rotate.vy = GV_NearExp4(GM_Camera.rotate.vy, 0x800);
+    GM_Camera.rotate.vx = GV_NearExp4(GM_Camera.rotate.vx, 640);
+    GM_Camera.rotate.vy = GV_NearExp4(GM_Camera.rotate.vy, 2048);
     GM_Camera.rotate.vz = 0;
     GM_Camera.track = GV_NearExp2(GM_Camera.track, 8000);
     if (s08b_dword_800E4320 >= 32)
