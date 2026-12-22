@@ -15,14 +15,12 @@ extern int dword_8009F470;
 // Doors can have multiple moveable leaves (wings),
 // for example elevator doors have 2 leaves (left part, right part),
 // while most typical doors in MGS have only a single leaf (the entire door).
-typedef struct DoorLeafData
-{
+typedef struct DoorLeafData {
     HZD_SEG seg[3];
     SVECTOR field_30;
 } DoorLeafData;
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT         actor;
     CONTROL        control;
     OBJECT_NO_ROTS object;
@@ -53,7 +51,7 @@ typedef struct _Work
 
 int door_where_8009F5F4 = 0;
 
-static void SendMessage(unsigned short addr, unsigned short map)
+static void SendMessage( unsigned short addr, unsigned short map )
 {
     GV_MSG msg;
 
@@ -64,20 +62,16 @@ static void SendMessage(unsigned short addr, unsigned short map)
     GV_SendMessage(&msg);
 }
 
-static void ExecProc(Work *work)
+static void ExecProc( Work *work )
 {
     int      message_type;
     GCL_ARGS args;
     long     argv[4];
 
-    if (work->field_100_param_f_v >= 0)
-    {
-        if (work->field_E2_maybe_state == 2)
-        {
+    if ( work->field_100_param_f_v >= 0 ){
+        if ( work->field_E2_maybe_state == 2 ){
             message_type = HASH_ENTER;
-        }
-        else
-        {
+        } else {
             message_type = HASH_LEAVE;
         }
 
@@ -88,46 +82,46 @@ static void ExecProc(Work *work)
         args.argc = 3;
         args.argv = argv;
 
-        GCL_ExecProc(work->field_100_param_f_v, &args);
+        GCL_ExecProc( work->field_100_param_f_v, &args );
     }
 }
 
-static void OpenDoor(Work *work)
+static void OpenDoor( Work *work )
 {
     SVECTOR *pos;
 
     fprintf(1, " open!! \n");
     pos = &work->control.mov;
 
-    if ((GM_PlayerMap & work->where) && work->field_E2_maybe_state != 4 && work->field_FE_sound_effect != 0 &&
-        work->field_C0[0].vx == 0)
+    if ( (GM_PlayerMap & work->where) &&
+        work->field_E2_maybe_state != 4 &&
+        work->field_FE_sound_effect != 0 &&
+        work->field_C0[0].vx == 0 )
     {
-        GM_SeSet(pos, work->field_FE_sound_effect);
+        GM_SeSet( pos, work->field_FE_sound_effect );
     }
 
     work->field_E2_maybe_state = 2;
 }
 
-static void CloseDoor(Work *work)
+static void CloseDoor( Work *work )
 {
     SVECTOR *pos;
 
-    fprintf(1, " close!! \n");
+    fprintf( 1, " close!! \n" );
     work->field_E2_maybe_state = 1;
     pos = &work->control.mov;
 
-    if ((GM_PlayerMap & work->where) != 0)
-    {
-        if (work->field_FE_sound_effect != 0)
-        {
-            GM_SeSet(pos, work->field_FE_sound_effect);
+    if ( (GM_PlayerMap & work->where) != 0 ){
+        if ( work->field_FE_sound_effect != 0 ){
+            GM_SeSet( pos, work->field_FE_sound_effect );
         }
     }
 
     work->field_E3 = 0;
 }
 
-static int PollMessages(Work *work)
+static int PollMessages( Work *work )
 {
     int hash_enter = HASH_ENTER; // open
     int hash_leave = HASH_LEAVE; // close
@@ -145,71 +139,58 @@ static int PollMessages(Work *work)
     int var_v0;
 
     control = &work->control;
-    control->n_msg = GV_ReceiveMessage(control->name, &control->msg);
+    control->n_msg = GV_ReceiveMessage( control->name, &control->msg );
 
     // Process door close messages:
-    for (i = control->n_msg, msg = control->msg; i > 0; i--, msg++)
-    {
+    for ( i = control->n_msg, msg = control->msg; i > 0; i--, msg++ ){
         message_type = msg->message[0];
 
-        if (message_type != hash_leave)
-        {
+        if ( message_type != hash_leave ){
             continue;
         }
 
-        fprintf(3, "door:close %d\n", work->field_F2_door_counter);
+        fprintf( 3, "door:close %d\n", work->field_F2_door_counter );
 
-        if (msg->message_len > 2)
-        {
-            if (work->field_F4_param_g_v > 0)
-            {
+        if ( msg->message_len > 2 ){
+            if ( work->field_F4_param_g_v > 0 ){
                 temp_s1 = msg->message[1];
                 var_v2 = (short)msg->message[2];
 
-                switch (work->field_F4_param_g_v)
-                {
+                switch ( work->field_F4_param_g_v ){
                 case 1:
                     var_v0 = var_v2 >= work->control.mov.vz;
                     break;
-
                 case 2:
                     var_v0 = var_v2 >= work->control.mov.vx;
                     break;
-
                 default:
                     var_v0 = 0;
                     break;
                 }
 
                 work->field_F6_map_num = work->field_F8_maps[var_v0];
-                SendMessage(temp_s1, work->field_F6_map_num);
+                SendMessage( temp_s1, work->field_F6_map_num );
             }
 
-            if (msg->message[1] > 0 && msg->message[1] < 64)
-            {
+            if ( msg->message[1] > 0 && msg->message[1] < 64 ){
                 continue;
             }
         }
 
-        if (--work->field_F2_door_counter <= 0)
-        {
-            if (((work->field_E2_maybe_state != 0) || (work->field_C0[0].vx != 0)) && (GM_GameOverTimer == 0))
+        if ( --work->field_F2_door_counter <= 0 ){
+            if ( ((work->field_E2_maybe_state != 0) || (work->field_C0[0].vx != 0))
+                && (GM_GameOverTimer == 0) )
             {
-                if (msg->message_len < 4)
-                {
+                if ( msg->message_len < 4 ){
                     work->field_EE = 3;
-                }
-                else
-                {
+                } else {
                     work->field_EE = msg->message[3];
                 }
 
                 work->field_E2_maybe_state = 4;
             }
-        }
-        else
-        {
-            fprintf(3, "cancel\n");
+        } else {
+            fprintf( 3, "cancel\n" );
         }
     }
 
@@ -538,12 +519,12 @@ static void Act(Work *work)
 
 /*---------------------------------------------------------------------------*/
 
-static void Die(Work *work)
+static void Die( Work *work )
 {
     char pad[8]; // unused stack...
 
-    GM_FreeControl(&work->control);
-    GM_FreeObject((OBJECT *)&work->object);
+    GM_FreeControl( &work->control );
+    GM_FreeObject( (OBJECT *)&work->object );
 }
 
 /*---------------------------------------------------------------------------*/
@@ -760,33 +741,28 @@ static int GetResources(Work *work, int name, int where)
 
 /*---------------------------------------------------------------------------*/
 
-void *NewDoor(int name, int where, int argc, char **argv)
+void *NewDoor( int name, int where, int argc, char **argv )
 {
     int     leaf_count;
     Work    *work;
 
-    if (GCL_GetOption('t'))
-    {
+    if ( GCL_GetOption( 't' ) ){
         leaf_count = GCL_StrToInt(GCL_NextStr());
-    }
-    else
-    {
+    } else {
         leaf_count = 1;
     }
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work) + sizeof(DoorLeafData) * (leaf_count - 1));
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) + sizeof(DoorLeafData) * (leaf_count - 1) );
 
     door_where_8009F5F4 = 0;
 
-    if (work)
-    {
-        GV_SetNamedActor(&work->actor, Act, Die, "door.c");
+    if ( work != NULL ){
+        GV_SetNamedActor( &work->actor, Act, Die, "door.c" );
 
         work->leaf_count = leaf_count;
 
-        if (GetResources(work, name, where) < 0)
-        {
-            GV_DestroyActor(&work->actor);
+        if ( GetResources( work, name, where ) < 0 ){
+            GV_DestroyActor( &work->actor );
             return NULL;
         }
     }
