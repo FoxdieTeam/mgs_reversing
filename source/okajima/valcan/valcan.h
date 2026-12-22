@@ -97,7 +97,7 @@ typedef struct _Work {
     int            field_7B4;
     char           pad7B8[0x1C];
     int            stage;
-    int            field_7D8;
+    int            index;
     char           field_7DC[32][2]; // could be smaller
     int            field_81C;
     int            field_820;
