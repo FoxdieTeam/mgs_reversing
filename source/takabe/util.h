@@ -6,10 +6,6 @@
 #include <libgpu.h>
 #include "libhzd.h"
 
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
-
 void Takabe_MatrixToRotateXYZNegated( MATRIX *in, SVECTOR *out );
 void Takabe_MatrixToRotateXYZ( MATRIX *in, SVECTOR *out );
 int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len );
