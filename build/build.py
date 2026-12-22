@@ -35,7 +35,7 @@ def parse_arguments():
     parser.add_argument('--psyq_path', type=str, default=os.environ.get("PSYQ_SDK") or "../../psyq_sdk",
                         help='Path to the root of the cloned PSYQ repo')
     parser.add_argument('--variant', type=str, default='main_exe', choices=['main_exe', 'vr_exe', 'spanish', 'dev_exe'],
-                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), spanish for MGS PAL Spanish Disc 1/2 (SLES-01734 MGS1.EXE/MGS2.EXE; main exe only, overlays not built yet), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
+                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), spanish for MGS PAL Spanish Disc 1/2 (SLES-01734 MGS1.EXE/MGS2.EXE; main exe and the title overlay), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
 
     args = parser.parse_args()
 
@@ -784,8 +784,16 @@ def gen_build_target(targetName):
             #"vrtitle",
         ]
 
-    if args.variant in ('dev_exe', 'spanish'):
+    if args.variant == 'dev_exe':
         OVERLAYS = []
+    elif args.variant == 'spanish':
+        # TODO: the other PAL overlays
+        OVERLAYS = [
+            "title",
+        ]
+
+    # Uninitialized memory of the original overlays
+    um_dir = "../um/spanish" if args.variant == 'spanish' else "../um/stage"
 
     for overlay in OVERLAYS:
         # It turns out that MGS overlays contain uninitialized memory
@@ -837,7 +845,7 @@ def gen_build_target(targetName):
         ninja.newline()
 
         overlayFile = f"../{args.obj_directory}/{overlay}.bin"
-        ninja.build(overlayFile, "uninitializer", inputs=[lhsOverlayFile, rhsOverlayFile, f"../um/stage/{overlay}.bin"], variables={"overlay": f"{overlay}"})
+        ninja.build(overlayFile, "uninitializer", inputs=[lhsOverlayFile, rhsOverlayFile, f"{um_dir}/{overlay}.bin"], variables={"overlay": f"{overlay}"})
         ninja.newline()
 
 #init_psyq_ini_files(args.psyq_path)

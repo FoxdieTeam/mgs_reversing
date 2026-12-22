@@ -45,6 +45,9 @@ from uninitializer import extract
 TARGET_HASH = '4b8252b65953a02021486406cfcdca1c7670d1d1a8f3cf6e750ef6e360dc3a2f'
 TARGET_VR_HASH = 'c370f8e41ec8fb78238bfe2ddbfc25a6d37ec8f0972c86ebfde075ecd4ee8dca'
 TARGET_SPANISH_HASH = '28b530bd53de7e2b69af5f1bfef6098374530c322bf41c59b4d272d130927c6c'
+TARGET_SPANISH_OVERLAYS_HASH = {
+    'title': 'aa4fa665f87b20cbc6d369c7ae1844e06926e21d1e4e6ec00f6dd65ed18d5cea',
+}
 TARGET_OVERLAYS_HASH = {
     'abst': 'aed6a6145201850156d251618561487456e1b02d7ce26a40cf1e492b6fa30ec0',
     'brf': '95f948d72f4b2dd523c3f60b3e036db2971c5f00b3f69d7dc9b4744c48996286',
@@ -270,7 +273,7 @@ class Variant:
 VARIANTS = {
     'main': Variant('main', '../obj', TARGET_HASH, TARGET_OVERLAYS_HASH, '', 'stage'),
     'vr': Variant('vr', '../obj_vr', TARGET_VR_HASH, TARGET_VR_OVERLAYS_HASH, '.vr', 'stage'),
-    'spanish': Variant('spanish', '../obj_spanish', TARGET_SPANISH_HASH, {}, '.spanish', 'stage'),
+    'spanish': Variant('spanish', '../obj_spanish', TARGET_SPANISH_HASH, TARGET_SPANISH_OVERLAYS_HASH, '.spanish', 'spanish'),
 }
 
 
