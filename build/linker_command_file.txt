@@ -2294,12 +2294,11 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\enemy\demokage.obj", overlay
     include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
     include "{{OBJ_DIR}}\enemy\katana.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s08b\animal\ninja\camera.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\animal\ninja\ninja.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\animal\ninja\think.obj", overlay
+    include "{{OBJ_DIR}}\animal\ninja\ninja.obj", overlay
+    include "{{OBJ_DIR}}\animal\ninja\action.obj", overlay
+    include "{{OBJ_DIR}}\animal\ninja\put.obj", overlay
+    include "{{OBJ_DIR}}\animal\ninja\ninjaact.obj", overlay
+    include "{{OBJ_DIR}}\animal\ninja\think.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\mark.obj", overlay
     include "{{OBJ_DIR}}\takabe\cineutil.obj", overlay
     include "{{OBJ_DIR}}\animal\ninja\bunsin2.obj", overlay
@@ -2307,8 +2306,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\d_bloods.obj", overlay
     include "{{OBJ_DIR}}\okajima\plasma.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\okajima\p_sphere.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\okajima\plasma_l.obj", overlay
+    include "{{OBJ_DIR}}\okajima\p_sphere.obj", overlay
+    include "{{OBJ_DIR}}\okajima\plasma_l.obj", overlay
     include "{{OBJ_DIR}}\takabe\chair.obj", overlay
     include "{{OBJ_DIR}}\takabe\glass.obj", overlay
     include "{{OBJ_DIR}}\takabe\paper.obj", overlay

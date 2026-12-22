@@ -351,13 +351,13 @@ Individual overlay progress:
             <td><b>s08b</b></td>
             <td>133 KB</td>
             <td>Laboratory</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s08br</b></td>
             <td>133 KB</td>
             <td>Laboratory (RED)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s08c</b></td>
