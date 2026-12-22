@@ -4,7 +4,6 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libhzd.h"
 
 void Takabe_MatrixToRotateXYZNegated( MATRIX *in, SVECTOR *out );
 void Takabe_MatrixToRotateXYZ( MATRIX *in, SVECTOR *out );
