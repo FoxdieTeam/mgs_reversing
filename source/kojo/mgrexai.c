@@ -537,7 +537,7 @@ static void SetSearchDirection( LPMGREXACT lpAct )
         ymat.t[ 1 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 1 ];
         ymat.t[ 2 ] = lpAct->objWaist.objs->objs[ 1 ].world.t[ 2 ];
 
-        ApplyInverseMatrix( &ymat, &lpAct->field_1A2C, &vec );
+        Takabe_TransRelativityVector( &ymat, &lpAct->field_1A2C, &vec );
 
         Square0( &vec, &sq );
 
