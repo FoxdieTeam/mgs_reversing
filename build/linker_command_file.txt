@@ -2307,8 +2307,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\okajima\d_bloods.obj", overlay
     include "{{OBJ_DIR}}\okajima\plasma.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\okajima\p_sphere.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s08b\okajima\plasma_l.obj", overlay
+    include "{{OBJ_DIR}}\okajima\p_sphere.obj", overlay
+    include "{{OBJ_DIR}}\okajima\plasma_l.obj", overlay
     include "{{OBJ_DIR}}\takabe\chair.obj", overlay
     include "{{OBJ_DIR}}\takabe\glass.obj", overlay
     include "{{OBJ_DIR}}\takabe\paper.obj", overlay

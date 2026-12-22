@@ -337,7 +337,7 @@ int s08b_bunsin2_800CFA80(Work *work)
     if (work->count3 == 70)
     {
         work->sphere_state = 1;
-        s08b_p_sphere_800D9834(&work->body.objs, &work->sphere_state);
+        NewPlasmaSphere(&work->body.objs, &work->sphere_state);
     }
     if (work->count3 >= 71)
     {
@@ -1518,7 +1518,7 @@ int s08b_bunsin2_800D138C(Work *work)
     if (work->count3 == 0)
     {
         work->sphere_state = 1;
-        s08b_p_sphere_800D9834(&work->body.objs, &work->sphere_state);
+        NewPlasmaSphere(&work->body.objs, &work->sphere_state);
     }
     if (work->count3 >= 31)
     {
