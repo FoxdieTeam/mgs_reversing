@@ -69,60 +69,60 @@ typedef struct _Work {
 // Define the ranks one single time, then auto generate the enum,
 //   width array and texture_id array from that list.
 #define RANK_LIST(rank) \
-    rank( HOUND,          0x18, 0x68dd ) \
-    rank( DOBERMAN,       0x26, 0x4e55 ) \
-    rank( FOX,            0x0e, 0xa659 ) \
-    rank( BIGBOSS,        0x22, 0x238f ) \
-    rank( PIGEON,         0x1a, 0x0914 ) \
-    rank( FALCON,         0x1c, 0x6c96 ) \
-    rank( HAWK,           0x14, 0x9380 ) \
-    rank( EAGLE,          0x18, 0x3067 ) \
-    rank( PIRANHA,        0x1e, 0x1ed0 ) \
-    rank( SHARK,          0x18, 0x9a10 ) \
-    rank( JAWS,           0x14, 0x9389 ) \
-    rank( ORCA,           0x14, 0x54fa ) \
-    rank( PIG,            0x0c, 0xcd88 ) \
-    rank( ELEPHANT,       0x26, 0x66ad ) \
-    rank( MAMMOTH,        0x20, 0x540c ) \
-    rank( WHALE,          0x18, 0x998a ) \
-    rank( CAT,            0x0e, 0x9895 ) \
-    rank( DEER,           0x14, 0xa145 ) \
-    rank( ZEBRA,          0x18, 0x1e75 ) \
-    rank( HIPPOPOTAMUS,   0x34, 0xd1cc ) \
-    rank( KOALA,          0x18, 0x18ca ) \
-    rank( CAPIBARA,       0x26, 0xbc94 ) \
-    rank( SLOTH,          0x18, 0xd24f ) \
-    rank( GIANTPANDA,     0x30, 0x0044 ) \
-    rank( CHICKEN,        0x1e, 0xcfea ) \
-    rank( MOUSE,          0x18, 0x69ce ) \
-    rank( RABBIT,         0x1a, 0x7fd7 ) \
-    rank( OSTRICH,        0x1e, 0x5e5f ) \
-    rank( PUMA,           0x14, 0xe23a ) \
-    rank( LEOPARD,        0x20, 0x63e9 ) \
-    rank( PANTHER,        0x20, 0x764a ) \
-    rank( JAGUAR,         0x1c, 0x3ad8 ) \
-    rank( COMODODRAGON,   0x3a, 0xff26 ) \
-    rank( IGUANA,         0x1a, 0xeacd ) \
-    rank( ALLIGATOR,      0x28, 0x9b70 ) \
-    rank( CROCODILE,      0x28, 0xa5b5 ) \
-    rank( MONGOOSE,       0x26, 0xf0f2 ) \
-    rank( HYENA,          0x18, 0x28df ) \
-    rank( JACKAL,         0x1c, 0x12d0 ) \
-    rank( TASMANIANDEVIL, 0x3c, 0xe58f ) \
-    rank( SPIDER,         0x1a, 0x0a49 ) \
-    rank( TARANTULA,      0x2a, 0xa222 ) \
-    rank( BLACKWIDOW,     0x28, 0x6b2b ) \
-    rank( SCORPION,       0x22, 0x5b59 ) \
-    rank( FLYINGSQUIRREL, 0x3c, 0x2f91 ) \
-    rank( BAT,            0x0e, 0x9495 ) \
-    rank( FLYINGFOX,      0x2a, 0xa8ec ) \
-    rank( NIGHTAWOL,      0x26, 0x7321 )
+    rank( HOUND,          24, 0x68dd ) \
+    rank( DOBERMAN,       38, 0x4e55 ) \
+    rank( FOX,            14, 0xa659 ) \
+    rank( BIGBOSS,        34, 0x238f ) \
+    rank( PIGEON,         26, 0x0914 ) \
+    rank( FALCON,         28, 0x6c96 ) \
+    rank( HAWK,           20, 0x9380 ) \
+    rank( EAGLE,          24, 0x3067 ) \
+    rank( PIRANHA,        30, 0x1ed0 ) \
+    rank( SHARK,          24, 0x9a10 ) \
+    rank( JAWS,           20, 0x9389 ) \
+    rank( ORCA,           20, 0x54fa ) \
+    rank( PIG,            12, 0xcd88 ) \
+    rank( ELEPHANT,       38, 0x66ad ) \
+    rank( MAMMOTH,        32, 0x540c ) \
+    rank( WHALE,          24, 0x998a ) \
+    rank( CAT,            14, 0x9895 ) \
+    rank( DEER,           20, 0xa145 ) \
+    rank( ZEBRA,          24, 0x1e75 ) \
+    rank( HIPPOPOTAMUS,   52, 0xd1cc ) \
+    rank( KOALA,          24, 0x18ca ) \
+    rank( CAPIBARA,       38, 0xbc94 ) \
+    rank( SLOTH,          24, 0xd24f ) \
+    rank( GIANTPANDA,     48, 0x0044 ) \
+    rank( CHICKEN,        30, 0xcfea ) \
+    rank( MOUSE,          24, 0x69ce ) \
+    rank( RABBIT,         26, 0x7fd7 ) \
+    rank( OSTRICH,        30, 0x5e5f ) \
+    rank( PUMA,           20, 0xe23a ) \
+    rank( LEOPARD,        32, 0x63e9 ) \
+    rank( PANTHER,        32, 0x764a ) \
+    rank( JAGUAR,         28, 0x3ad8 ) \
+    rank( COMODODRAGON,   58, 0xff26 ) \
+    rank( IGUANA,         26, 0xeacd ) \
+    rank( ALLIGATOR,      40, 0x9b70 ) \
+    rank( CROCODILE,      40, 0xa5b5 ) \
+    rank( MONGOOSE,       38, 0xf0f2 ) \
+    rank( HYENA,          24, 0x28df ) \
+    rank( JACKAL,         28, 0x12d0 ) \
+    rank( TASMANIANDEVIL, 60, 0xe58f ) \
+    rank( SPIDER,         26, 0x0a49 ) \
+    rank( TARANTULA,      42, 0xa222 ) \
+    rank( BLACKWIDOW,     40, 0x6b2b ) \
+    rank( SCORPION,       34, 0x5b59 ) \
+    rank( FLYINGSQUIRREL, 60, 0x2f91 ) \
+    rank( BAT,            14, 0x9495 ) \
+    rank( FLYINGFOX,      42, 0xa8ec ) \
+    rank( NIGHTAWOL,      38, 0x7321 )
 
 #define RANK_ENUM(name, width, id)    RANK_##name,
 #define RANK_WIDTH(name, width, id)   width,
 #define RANK_TEXTURE(name, width, id) id,
 
-enum ranks {
+enum {
     RANK_LIST(RANK_ENUM)
 };
 
@@ -1867,7 +1867,8 @@ static void CalculateRank( Work *work )
 
     printf( "Your Rank is %d\n", work->player_rank );
 
-    if ( work->player_rank == 3 )
+    // Use MG.REX background for Big Boss rank
+    if ( work->player_rank == RANK_BIGBOSS )
     {
         InitRankTex( work, GV_StrCode( "big_back_l" ), &polys[ 0 ] );
         InitRankTex( work, GV_StrCode( "big_back_r" ), &polys[ 1 ] );
