@@ -5,6 +5,6 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-void *NewPlasmaH(SVECTOR *pos1, SVECTOR *pos2, int time);
+void *NewPlasmaH( SVECTOR *start, SVECTOR *end, int time );
 
 #endif // __MGS_OKAJIMA_PLASMA_H_H__
