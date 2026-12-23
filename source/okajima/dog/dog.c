@@ -13,7 +13,7 @@ typedef struct _Work
     GV_ACT         actor;
     int            field_20;
     int            field_24;
-    CONTROL        field_28[3];
+    CONTROL        control[3];
     OBJECT         field_19C[3];
     int            field_448[3];
     DG_DEF        *field_454;
@@ -22,7 +22,7 @@ typedef struct _Work
     MOTION_SEGMENT field_54C[3][19];
     SVECTOR        field_D50[3][18];
     SVECTOR        field_F00[3][18]; /* 0x90 per dog, the block Dog_800CA458 clears */
-    SVECTOR        field_10B0[3];
+    SVECTOR        pre_mov[3];
     MATRIX         field_10C8[3][2];
     TARGET        *field_1188[3];
     TARGET         field_1194[3];
@@ -45,17 +45,17 @@ typedef struct _Work
     int            field_14D4[3];
     int            field_14E0[3];
     int            field_14EC[3];
-    int            field_14F8[3];
+    int            think1[3];
     int            field_1504[3];
-    int            field_1510[3];
+    int            think2[3];
     int            field_151C[3];
     int            field_1528;
     SVECTOR        field_152C[3];
-    int            field_1544[3];
-    int            field_1550[3];
+    int            count1[3];
+    int            count2[3];
     int            field_155C[3];
     int            field_1568[3];
-    int            field_1574[3];
+    int            radar_count[3];
     int            field_1580[3];
     int            field_158C[3];
     int            field_1598[3];
@@ -74,7 +74,7 @@ typedef struct _Work
     int            field_15FC;
     int            field_1600;
     int            field_1604;
-    int            field_1608;
+    int            happy_mes_flag;
     int            field_160C;
     int            field_1610;
     int            field_1614;
@@ -109,7 +109,7 @@ typedef struct _Work
     int            field_17A4;
     int            field_17A8;
     int            field_17AC;
-    int            field_17B0;
+    int            before_proc;
     int            field_17B4;
     char           pad_17B8[0x17D0 - 0x17B8];
     int            field_17D0[3];
@@ -151,31 +151,31 @@ void Dog_800C9E4C(Work *work, int index)
     case 0:
         if (mod == 0)
         {
-            GM_SeSetMode(&work->field_28[0].mov, 0xA0, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[0].mov, 0xA0, GM_SEMODE_NORMAL);
         }
         else if (mod == 15)
         {
-            GM_SeSetMode(&work->field_28[0].mov, 0xA1, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[0].mov, 0xA1, GM_SEMODE_NORMAL);
         }
         break;
     case 1:
         if (mod == 0)
         {
-            GM_SeSetMode(&work->field_28[1].mov, 0xA2, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[1].mov, 0xA2, GM_SEMODE_NORMAL);
         }
         else if (mod == 15)
         {
-            GM_SeSetMode(&work->field_28[1].mov, 0xA3, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[1].mov, 0xA3, GM_SEMODE_NORMAL);
         }
         break;
     case 2:
         if (mod == 0 || mod == 15)
         {
-            GM_SeSetMode(&work->field_28[2].mov, 0xA6, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[2].mov, 0xA6, GM_SEMODE_NORMAL);
         }
         else if (mod == 7 || mod == 23)
         {
-            GM_SeSetMode(&work->field_28[2].mov, 0xA7, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[2].mov, 0xA7, GM_SEMODE_NORMAL);
         }
         break;
     }
@@ -191,10 +191,10 @@ void Dog_800C9F48(Work *work, int index)
     switch (index)
     {
     case 0:
-        GM_SeSetMode(&work->field_28[0].mov, 0xA4, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[0].mov, 0xA4, GM_SEMODE_NORMAL);
         break;
     case 1:
-        GM_SeSetMode(&work->field_28[1].mov, 0xA5, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[1].mov, 0xA5, GM_SEMODE_NORMAL);
         break;
     }
 }
@@ -229,7 +229,7 @@ void Dog_800CA058(Work *work)
 
 void s12c_dog_800CA098(Work *work, int index)
 {
-    if (work->field_14F8[index] > 9 && work->field_14F8[index] < 14)
+    if (work->think1[index] > 9 && work->think1[index] < 14)
     {
         return;
     }
@@ -244,40 +244,40 @@ void s12c_dog_800CA098(Work *work, int index)
         (GM_PlayerPosition.vx > -14000 && GM_PlayerPosition.vx < -4000 &&
          GM_PlayerPosition.vz > -2000 && GM_PlayerPosition.vz < 8000))
     {
-        if (work->field_28[0].mov.vx - work->field_28[1].mov.vx >= 0
-                ? work->field_28[0].mov.vx - work->field_28[1].mov.vx < 500
-                : work->field_28[1].mov.vx - work->field_28[0].mov.vx < 500)
+        if (work->control[0].mov.vx - work->control[1].mov.vx >= 0
+                ? work->control[0].mov.vx - work->control[1].mov.vx < 500
+                : work->control[1].mov.vx - work->control[0].mov.vx < 500)
         {
-            if (work->field_28[0].mov.vx < work->field_28[1].mov.vx)
+            if (work->control[0].mov.vx < work->control[1].mov.vx)
             {
-                if (work->field_28[0].n_touches == 0)
+                if (work->control[0].n_touches == 0)
                 {
-                    work->field_10B0[0].vx -= 20;
-                    work->field_28[0].mov.vx -= 20;
-                    work->field_1550[0] = GV_RandU(128) + 30;
+                    work->pre_mov[0].vx -= 20;
+                    work->control[0].mov.vx -= 20;
+                    work->count2[0] = GV_RandU(128) + 30;
                 }
 
-                if (work->field_28[1].n_touches == 0)
+                if (work->control[1].n_touches == 0)
                 {
-                    work->field_10B0[1].vx += 20;
-                    work->field_28[1].mov.vx += 20;
-                    work->field_1550[1] = GV_RandU(128) + 30;
+                    work->pre_mov[1].vx += 20;
+                    work->control[1].mov.vx += 20;
+                    work->count2[1] = GV_RandU(128) + 30;
                 }
             }
             else
             {
-                if (work->field_28[0].n_touches == 0)
+                if (work->control[0].n_touches == 0)
                 {
-                    work->field_10B0[0].vx += 20;
-                    work->field_28[0].mov.vx += 20;
-                    work->field_1550[0] = GV_RandU(128) + 30;
+                    work->pre_mov[0].vx += 20;
+                    work->control[0].mov.vx += 20;
+                    work->count2[0] = GV_RandU(128) + 30;
                 }
 
-                if (work->field_28[1].n_touches == 0)
+                if (work->control[1].n_touches == 0)
                 {
-                    work->field_10B0[1].vx -= 20;
-                    work->field_28[1].mov.vx -= 20;
-                    work->field_1550[1] = GV_RandU(128) + 30;
+                    work->pre_mov[1].vx -= 20;
+                    work->control[1].mov.vx -= 20;
+                    work->count2[1] = GV_RandU(128) + 30;
                 }
             }
         }
@@ -285,40 +285,40 @@ void s12c_dog_800CA098(Work *work, int index)
     else if (GM_PlayerPosition.vx > 2000 && GM_PlayerPosition.vx < 10000 &&
              GM_PlayerPosition.vz > -2000 && GM_PlayerPosition.vz < 1500)
     {
-        if (work->field_28[0].mov.vz - work->field_28[1].mov.vz >= 0
-                ? work->field_28[0].mov.vz - work->field_28[1].mov.vz < 500
-                : work->field_28[1].mov.vz - work->field_28[0].mov.vz < 500)
+        if (work->control[0].mov.vz - work->control[1].mov.vz >= 0
+                ? work->control[0].mov.vz - work->control[1].mov.vz < 500
+                : work->control[1].mov.vz - work->control[0].mov.vz < 500)
         {
-            if (work->field_28[0].mov.vz < work->field_28[1].mov.vz)
+            if (work->control[0].mov.vz < work->control[1].mov.vz)
             {
-                if (work->field_28[0].n_touches == 0)
+                if (work->control[0].n_touches == 0)
                 {
-                    work->field_10B0[0].vz -= 20;
-                    work->field_28[0].mov.vz -= 20;
-                    work->field_1550[0] = GV_RandU(128) + 30;
+                    work->pre_mov[0].vz -= 20;
+                    work->control[0].mov.vz -= 20;
+                    work->count2[0] = GV_RandU(128) + 30;
                 }
 
-                if (work->field_28[1].n_touches == 0)
+                if (work->control[1].n_touches == 0)
                 {
-                    work->field_10B0[1].vz += 20;
-                    work->field_28[1].mov.vz += 20;
-                    work->field_1550[1] = GV_RandU(128) + 30;
+                    work->pre_mov[1].vz += 20;
+                    work->control[1].mov.vz += 20;
+                    work->count2[1] = GV_RandU(128) + 30;
                 }
             }
             else
             {
-                if (work->field_28[0].n_touches == 0)
+                if (work->control[0].n_touches == 0)
                 {
-                    work->field_10B0[0].vz += 20;
-                    work->field_28[0].mov.vz += 20;
-                    work->field_1550[0] = GV_RandU(128) + 30;
+                    work->pre_mov[0].vz += 20;
+                    work->control[0].mov.vz += 20;
+                    work->count2[0] = GV_RandU(128) + 30;
                 }
 
-                if (work->field_28[1].n_touches == 0)
+                if (work->control[1].n_touches == 0)
                 {
-                    work->field_10B0[1].vz -= 20;
-                    work->field_28[1].mov.vz -= 20;
-                    work->field_1550[1] = GV_RandU(128) + 30;
+                    work->pre_mov[1].vz -= 20;
+                    work->control[1].mov.vz -= 20;
+                    work->count2[1] = GV_RandU(128) + 30;
                 }
             }
         }
@@ -368,32 +368,32 @@ int s12c_dog_800CA4B4(Work *work, int state, int index)
 {
     CONTROL *control;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
 
     if (control->mov.vx > -14000 && control->mov.vx < -4000 && control->mov.vz > -2000 &&
         control->mov.vz < 8000)
     {
         if (GM_PlayerStatus & (PLAYER_INTRUDE | PLAYER_DOWNED))
         {
-            work->field_1510[index] = state;
-            work->field_10B0[index] = control->mov;
+            work->think2[index] = state;
+            work->pre_mov[index] = control->mov;
             control->turn.vy = work->field_152C[index].vy;
-            work->field_1550[index] = index * 60 + 20;
+            work->count2[index] = index * 60 + 20;
             return 1;
         }
 
         if (control->mov.vz < 3000 && GM_PlayerPosition.vz > 2500 &&
-            work->field_14F8[index] != 3)
+            work->think1[index] != 3)
         {
-            work->field_14F8[index] = 10;
-            work->field_1510[index] = 0;
+            work->think1[index] = 10;
+            work->think2[index] = 0;
             return 1;
         }
 
         if (control->mov.vz > 2000 && GM_PlayerPosition.vz < 2500)
         {
-            work->field_14F8[index] = 11;
-            work->field_1510[index] = 0;
+            work->think1[index] = 11;
+            work->think2[index] = 0;
             return 1;
         }
     }
@@ -402,27 +402,27 @@ int s12c_dog_800CA4B4(Work *work, int state, int index)
     {
         if (GM_PlayerStatus & (PLAYER_INTRUDE | PLAYER_DOWNED))
         {
-            work->field_1510[index] = state;
-            work->field_10B0[index] = control->mov;
+            work->think2[index] = state;
+            work->pre_mov[index] = control->mov;
             control->turn.vy = work->field_152C[index].vy;
-            work->field_1550[index] = index * 60 + 20;
+            work->count2[index] = index * 60 + 20;
             return 1;
         }
 
         if (control->mov.vx < 6500 && GM_PlayerPosition.vx > 6000 &&
-            work->field_14F8[index] != 12 && work->field_14F8[index] != 3)
+            work->think1[index] != 12 && work->think1[index] != 3)
         {
-            work->field_14F8[index] = 12;
-            work->field_1510[index] = 0;
+            work->think1[index] = 12;
+            work->think2[index] = 0;
             work->field_1598[index] = 0;
             return 1;
         }
 
         if (control->mov.vx > 5500 && GM_PlayerPosition.vx < 6000 &&
-            work->field_14F8[index] != 13)
+            work->think1[index] != 13)
         {
-            work->field_14F8[index] = 13;
-            work->field_1510[index] = 0;
+            work->think1[index] = 13;
+            work->think2[index] = 0;
             work->field_1598[index] = 0;
             return 1;
         }
@@ -430,10 +430,10 @@ int s12c_dog_800CA4B4(Work *work, int state, int index)
     else if (control->mov.vx > -500 && control->mov.vx < 3500 && control->mov.vz > 500 &&
              control->mov.vz < 2000)
     {
-        work->field_1510[index] = state;
-        work->field_10B0[index] = control->mov;
+        work->think2[index] = state;
+        work->pre_mov[index] = control->mov;
         control->turn.vy = work->field_152C[index].vy;
-        work->field_1550[index] = index * 60 + 20;
+        work->count2[index] = index * 60 + 20;
         return 2;
     }
 
@@ -450,29 +450,29 @@ void s12c_dog_800CA758(Work *work, int index)
     if (((GM_Item == IT_Handkerchief || (GM_Item == IT_Box1 && (work->field_17B4 & 1)) ||
           (GM_Item == IT_Box2 && (work->field_17B4 & 2)) ||
           (GM_Item == IT_Box3 && (work->field_17B4 & 4))) &&
-         work->field_14C8[index] <= 0 && work->field_1608 != 1) ||
-        work->field_1608 == 1)
+         work->field_14C8[index] <= 0 && work->happy_mes_flag != 1) ||
+        work->happy_mes_flag == 1)
     {
         work->field_14C8[index] = GV_RandU(0x40) + 30;
 
         if (work->field_158C[index] == 0 && work->field_1598[index] == 0 &&
-            work->field_14F8[index] != 5)
+            work->think1[index] != 5)
         {
             work->field_1598[index] = 1;
-            work->field_14F8[index] = 5;
-            work->field_1510[index] = 0;
+            work->think1[index] = 5;
+            work->think2[index] = 0;
             Dog_800CA458(work, 18, index);
         }
     }
     else if (work->field_158C[index] == 0 && work->field_1598[index] == 1 &&
              work->field_15B0[index] <= 0 && work->field_14C8[index] <= 0 &&
-             work->field_14F8[index] != 3)
+             work->think1[index] != 3)
     {
         work->field_14C8[index] = GV_RandU(0x40) + 30;
         work->field_1598[index] = 0;
         work->field_15B0[index] = 0;
-        work->field_14F8[index] = 3;
-        work->field_1510[index] = 0;
+        work->think1[index] = 3;
+        work->think2[index] = 0;
         Dog_800CA458(work, 18, index);
     }
 }
@@ -501,7 +501,7 @@ void s12c_dog_800CA96C(Work *work, int index, int hp)
     }
 
     target = &work->field_1194[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
 
     target->vital = hp;
 
@@ -574,21 +574,21 @@ int Dog_800CABF4(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2)
 
 void s12c_dog_800CAC84(Work *work, int index, int state)
 {
-    if (work->field_1510[index] == 37 || work->field_14F8[index] == 12 ||
-        work->field_14F8[index] == 13)
+    if (work->think2[index] == 37 || work->think1[index] == 12 ||
+        work->think1[index] == 13)
     {
-        work->field_28[index].r_sphere = -2;
+        work->control[index].r_sphere = -2;
     }
     else if (index != 2)
     {
         if (work->field_1604 == 0)
         {
-            work->field_28[index].r_sphere = 550;
+            work->control[index].r_sphere = 550;
         }
     }
     else
     {
-        work->field_28[index].r_sphere = 250;
+        work->control[index].r_sphere = 250;
     }
 
     switch (state)
@@ -680,7 +680,7 @@ void s12c_dog_800CAEC8(Work *work, int index, int mark)
         {
         case 0:
             AN_HeadMark(&work->field_19C[0].objs->objs[5].world, mark);
-            control = &work->field_28[0];
+            control = &work->control[0];
             if (mark == 6)
             {
                 GM_SeSet(&control->mov, 0x84);
@@ -688,7 +688,7 @@ void s12c_dog_800CAEC8(Work *work, int index, int mark)
             break;
         case 1:
             AN_HeadMark(&work->field_19C[1].objs->objs[5].world, mark);
-            control = &work->field_28[1];
+            control = &work->control[1];
             if (mark == 6)
             {
                 GM_SeSet(&control->mov, 0xBB);
@@ -696,7 +696,7 @@ void s12c_dog_800CAEC8(Work *work, int index, int mark)
             break;
         case 2:
             AN_Unknown_800CA320(&work->field_19C[2].objs->objs[5].world, mark);
-            control = &work->field_28[2];
+            control = &work->control[2];
             if (mark == 6)
             {
                 GM_SeSet(&control->mov, 0xBC);
@@ -740,7 +740,7 @@ void Dog_800CAFB0(Work *work, int index)
     GM_SetPowerTarget(target2, POWER_ONCE, 2, 0, 0, &DG_ZeroVector);
 }
 
-void Dog_800CB0C8(int *value, int target, int steps)
+void IntSmoother(int *value, int target, int steps)
 {
     *value = ((*value * (steps - 1)) + target) / steps;
 }
@@ -749,8 +749,8 @@ void s12c_dog_800CB114(Work *work, int index)
 {
     RADAR_SIGHT_PARAM *r_param;
 
-    r_param = &work->field_28[index].radar_param;
-    r_param->dir = work->field_28[index].rot.vy + work->field_F00[index][5].vy;
+    r_param = &work->control[index].radar_param;
+    r_param->dir = work->control[index].rot.vy + work->field_F00[index][5].vy;
 
     if (index != 2)
     {
@@ -770,20 +770,20 @@ void s12c_dog_800CB180(Work *work, int index)
 {
     RADAR_SIGHT_PARAM *r_param;
 
-    r_param = &work->field_28[index].radar_param;
-    r_param->dir = work->field_28[index].rot.vy + work->field_F00[index][5].vy;
+    r_param = &work->control[index].radar_param;
+    r_param->dir = work->control[index].rot.vy + work->field_F00[index][5].vy;
 
     if (index != 2)
     {
-        r_param->dis = work->field_1574[index] * 4000 / 255;
+        r_param->dis = work->radar_count[index] * 4000 / 255;
     }
     else
     {
-        r_param->dis = work->field_1574[2] * 5000 / 255;
+        r_param->dis = work->radar_count[2] * 5000 / 255;
     }
 }
 
-void Dog_800CB23C(Work *work, int action, int next, int index)
+void MotionCheckThink2(Work *work, int action, int next, int index)
 {
     if (work->field_1494[index] != action)
     {
@@ -801,7 +801,7 @@ void Dog_800CB23C(Work *work, int action, int next, int index)
         {
             work->field_14EC[index] = 0;
         }
-        work->field_1510[index] = next;
+        work->think2[index] = next;
     }
 }
 
@@ -824,7 +824,7 @@ void Dog_800CB324(Work *work, int action, int next_action, int next, int index)
         }
         work->field_1494[index] = next_action;
         GM_ConfigObjectAction(&work->field_19C[index], work->field_1698[next_action], 0, 4);
-        work->field_1510[index] = next;
+        work->think2[index] = next;
     }
 }
 
@@ -851,11 +851,11 @@ void s12c_dog_800CB42C(Work *work, int action, int next, int next_alt, int index
         }
         if (GV_RandU(chance) != 0)
         {
-            work->field_1510[index] = next;
+            work->think2[index] = next;
         }
         else
         {
-            work->field_1510[index] = next_alt;
+            work->think2[index] = next_alt;
         }
     }
 }
@@ -871,7 +871,7 @@ int s12c_dog_800CB54C(Work *work, int index)
         return 0;
     }
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     radar = &control->radar_param;
 
     if (control->map->index != GM_PlayerMap)
@@ -912,10 +912,10 @@ void Dog_800CB6DC(Work *work, int arg1, int arg2)
 
     for (i = 0; i < 3; i++)
     {
-        if (work->field_14F8[i] != 9)
+        if (work->think1[i] != 9)
         {
-            work->field_14F8[i] = arg1;
-            work->field_1510[i] = arg2;
+            work->think1[i] = arg1;
+            work->think2[i] = arg2;
         }
     }
 }
@@ -941,7 +941,7 @@ void s12c_dog_800CB714(Work *work, int index)
     tail.vy = 0;
     tail.vz = object->objs->objs[4].world.t[2];
 
-    control = &work->field_28[index];
+    control = &work->control[index];
 
     Dog_800CABF4(&head, &tail, &tail);
     DG_SetPos2(&DG_ZeroVector, &tail);
@@ -1046,20 +1046,20 @@ void Dog_800CBBE8(Work *work, int index)
     {
         if (GV_RandU(2))
         {
-            GM_SeSet(&work->field_28[index].mov, 0xB3);
+            GM_SeSet(&work->control[index].mov, 0xB3);
         }
         else
         {
-            GM_SeSet(&work->field_28[index].mov, 0xB4);
+            GM_SeSet(&work->control[index].mov, 0xB4);
         }
     }
     else if (GV_RandU(2))
     {
-        GM_SeSet(&work->field_28[index].mov, 0xB9);
+        GM_SeSet(&work->control[index].mov, 0xB9);
     }
     else
     {
-        GM_SeSet(&work->field_28[index].mov, 0xBA);
+        GM_SeSet(&work->control[index].mov, 0xBA);
     }
 }
 
@@ -1080,11 +1080,11 @@ void Dog_800CBCF4(Work *work, int arg1)
 
     if (GV_RandU(2) != 0)
     {
-        GM_SeSetMode(&work->field_28[arg1].mov, 0xB9, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[arg1].mov, 0xB9, GM_SEMODE_NORMAL);
     }
     else
     {
-        GM_SeSetMode(&work->field_28[arg1].mov, 0xBA, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[arg1].mov, 0xBA, GM_SEMODE_NORMAL);
     }
 
     work->field_1610 = 0;
@@ -1100,12 +1100,12 @@ void s12c_dog_800CBDC4(Work *work, int index)
     int      mod;
 
     object = &work->field_19C[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         Dog_800CA458(work, 18, index);
 
     case 1:
@@ -1118,13 +1118,13 @@ void s12c_dog_800CBDC4(Work *work, int index)
 
         if (dist < 1000)
         {
-            work->field_1510[index] = 5;
-            GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
+            work->think2[index] = 5;
+            GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
         }
         else
         {
             Dog_800C9F48(work, index);
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
         }
         break;
 
@@ -1137,13 +1137,13 @@ void s12c_dog_800CBDC4(Work *work, int index)
 
         if (dist < 500)
         {
-            work->field_1510[index] = 5;
-            GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
+            work->think2[index] = 5;
+            GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
         }
         else
         {
             Dog_800C9F48(work, index);
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
         }
         break;
 
@@ -1152,7 +1152,7 @@ void s12c_dog_800CBDC4(Work *work, int index)
         target.vy = 0;
         target.vz = 0;
         Dog_800CABF4(&control->mov, &target, &control->turn);
-        Dog_800CB23C(work, 25, 14, index);
+        MotionCheckThink2(work, 25, 14, index);
 
         if (GV_RandU(16) == 0)
         {
@@ -1166,7 +1166,7 @@ void s12c_dog_800CBDC4(Work *work, int index)
         target.vz = 0;
         Dog_800CABF4(&control->mov, &target, &control->turn);
         control->rot = control->turn;
-        Dog_800CB23C(work, 21, 17, index);
+        MotionCheckThink2(work, 21, 17, index);
         break;
 
     case 17:
@@ -1178,7 +1178,7 @@ void s12c_dog_800CBDC4(Work *work, int index)
 
         if (dist < 1000)
         {
-            work->field_1510[index] = 20;
+            work->think2[index] = 20;
             break;
         }
 
@@ -1186,38 +1186,38 @@ void s12c_dog_800CBDC4(Work *work, int index)
 
         if (mod == 0)
         {
-            GM_SeSet(&work->field_28[index].mov, 0xB6);
+            GM_SeSet(&work->control[index].mov, 0xB6);
         }
         else if (mod == 8)
         {
             if (GV_RandU(2) != 0)
             {
-                GM_SeSet(&work->field_28[index].mov, 0xB3);
+                GM_SeSet(&work->control[index].mov, 0xB3);
             }
             else
             {
-                GM_SeSet(&work->field_28[index].mov, 0xB4);
+                GM_SeSet(&work->control[index].mov, 0xB4);
             }
         }
 
-        Dog_800CB23C(work, 22, 17, index);
+        MotionCheckThink2(work, 22, 17, index);
         break;
 
     case 20:
-        Dog_800CB23C(work, 23, 27, index);
+        MotionCheckThink2(work, 23, 27, index);
         break;
 
     case 27:
         if (work->field_15F8 != 1)
         {
-            work->field_14F8[index] = 3;
+            work->think1[index] = 3;
         }
         else
         {
-            work->field_14F8[index] = 6;
+            work->think1[index] = 6;
         }
 
-        work->field_1510[index] = 0;
+        work->think2[index] = 0;
         work->field_1598[index] = 0;
         s12c_dog_800CA758(work, index);
         break;
@@ -1234,12 +1234,12 @@ void s12c_dog_800CC180(Work *work, int index)
     int      mod;
 
     object = &work->field_19C[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         Dog_800CA458(work, 18, index);
 
     case 1:
@@ -1252,13 +1252,13 @@ void s12c_dog_800CC180(Work *work, int index)
 
         if (dist < 1000)
         {
-            work->field_1510[index] = 5;
-            GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
+            work->think2[index] = 5;
+            GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
         }
         else
         {
             Dog_800C9F48(work, index);
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
         }
         break;
 
@@ -1271,13 +1271,13 @@ void s12c_dog_800CC180(Work *work, int index)
 
         if (dist < 500)
         {
-            work->field_1510[index] = 5;
-            GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
+            work->think2[index] = 5;
+            GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
         }
         else
         {
             Dog_800C9F48(work, index);
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
         }
         break;
 
@@ -1286,7 +1286,7 @@ void s12c_dog_800CC180(Work *work, int index)
         target.vy = 0;
         target.vz = 0;
         Dog_800CABF4(&control->mov, &target, &control->turn);
-        Dog_800CB23C(work, 25, 14, index);
+        MotionCheckThink2(work, 25, 14, index);
 
         if (GV_RandU(16) == 0)
         {
@@ -1300,7 +1300,7 @@ void s12c_dog_800CC180(Work *work, int index)
         target.vz = 0;
         Dog_800CABF4(&control->mov, &target, &control->turn);
         control->rot = control->turn;
-        Dog_800CB23C(work, 21, 17, index);
+        MotionCheckThink2(work, 21, 17, index);
         break;
 
     case 17:
@@ -1312,7 +1312,7 @@ void s12c_dog_800CC180(Work *work, int index)
 
         if (dist < 1000)
         {
-            work->field_1510[index] = 20;
+            work->think2[index] = 20;
             break;
         }
 
@@ -1320,38 +1320,38 @@ void s12c_dog_800CC180(Work *work, int index)
 
         if (mod == 0)
         {
-            GM_SeSet(&work->field_28[index].mov, 0xB6);
+            GM_SeSet(&work->control[index].mov, 0xB6);
         }
         else if (mod == 8)
         {
             if (GV_RandU(2) != 0)
             {
-                GM_SeSet(&work->field_28[index].mov, 0xB3);
+                GM_SeSet(&work->control[index].mov, 0xB3);
             }
             else
             {
-                GM_SeSet(&work->field_28[index].mov, 0xB4);
+                GM_SeSet(&work->control[index].mov, 0xB4);
             }
         }
 
-        Dog_800CB23C(work, 22, 17, index);
+        MotionCheckThink2(work, 22, 17, index);
         break;
 
     case 20:
-        Dog_800CB23C(work, 23, 27, index);
+        MotionCheckThink2(work, 23, 27, index);
         break;
 
     case 27:
         if (work->field_15F8 != 1)
         {
-            work->field_14F8[index] = 3;
+            work->think1[index] = 3;
         }
         else
         {
-            work->field_14F8[index] = 6;
+            work->think1[index] = 6;
         }
 
-        work->field_1510[index] = 0;
+        work->think2[index] = 0;
         work->field_1598[index] = 0;
         s12c_dog_800CA758(work, index);
         break;
@@ -1367,12 +1367,12 @@ void s12c_dog_800CC53C(Work *work, int index)
     int      dist;
 
     object = &work->field_19C[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         Dog_800CA458(work, 18, index);
 
     case 1:
@@ -1392,41 +1392,41 @@ void s12c_dog_800CC53C(Work *work, int index)
                 {
                     if ((work->field_155C[0] & 0x1F) == 0)
                     {
-                        GM_SeSet(&work->field_28[0].mov, 0x81);
+                        GM_SeSet(&work->control[0].mov, 0x81);
                     }
 
-                    Dog_800CB23C(work, 2, 5, 0);
+                    MotionCheckThink2(work, 2, 5, 0);
                 }
                 else
                 {
-                    work->field_1510[0] = 5;
+                    work->think2[0] = 5;
                 }
             }
             else
             {
                 if ((work->field_155C[0] & 7) == 0)
                 {
-                    GM_SeSetMode(&work->field_28[0].mov, 0xA4, GM_SEMODE_NORMAL);
+                    GM_SeSetMode(&work->control[0].mov, 0xA4, GM_SEMODE_NORMAL);
                 }
 
-                Dog_800CB23C(work, 0, 1, 0);
+                MotionCheckThink2(work, 0, 1, 0);
             }
             break;
 
         case 1:
             if (dist < 1000)
             {
-                work->field_1510[1] = 5;
-                GM_SeSetMode(&work->field_28[1].mov, 0x85, GM_SEMODE_NORMAL);
+                work->think2[1] = 5;
+                GM_SeSetMode(&work->control[1].mov, 0x85, GM_SEMODE_NORMAL);
             }
             else
             {
                 if ((work->field_155C[1] & 7) == 0)
                 {
-                    GM_SeSetMode(&work->field_28[1].mov, 0xA5, GM_SEMODE_NORMAL);
+                    GM_SeSetMode(&work->control[1].mov, 0xA5, GM_SEMODE_NORMAL);
                 }
 
-                Dog_800CB23C(work, 0, 1, 1);
+                MotionCheckThink2(work, 0, 1, 1);
             }
             break;
         }
@@ -1437,7 +1437,7 @@ void s12c_dog_800CC53C(Work *work, int index)
         target.vy = 0;
         target.vz = 5600;
         Dog_800CABF4(&control->mov, &target, &control->turn);
-        Dog_800CB23C(work, 25, 14, index);
+        MotionCheckThink2(work, 25, 14, index);
 
         if (GV_RandU(16) == 0)
         {
@@ -1446,31 +1446,31 @@ void s12c_dog_800CC53C(Work *work, int index)
         break;
 
     case 14:
-        work->field_1510[index] = 37;
+        work->think2[index] = 37;
         target.vx = -7500;
         target.vy = 0;
         target.vz = 5600;
         Dog_800CABF4(&control->mov, &target, &control->turn);
         control->rot = control->turn;
-        GM_SeSetMode(&work->field_28[index].mov, 0xB7, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0xB7, GM_SEMODE_NORMAL);
 
     case 37:
-        Dog_800CB23C(work, 5, 17, index);
+        MotionCheckThink2(work, 5, 17, index);
         break;
 
     case 17:
-        GM_SeSetMode(&work->field_28[index].mov, 0xB5, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0xB5, GM_SEMODE_NORMAL);
 
         if (work->field_15F8 != 1)
         {
-            work->field_14F8[index] = 3;
+            work->think1[index] = 3;
         }
         else
         {
-            work->field_14F8[index] = 6;
+            work->think1[index] = 6;
         }
 
-        work->field_1510[index] = 0;
+        work->think2[index] = 0;
         work->field_1598[index] = 0;
         s12c_dog_800CA758(work, index);
         break;
@@ -1486,12 +1486,12 @@ void s12c_dog_800CC8B4(Work *work, int index)
     int      dist;
 
     object = &work->field_19C[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         Dog_800CA458(work, 18, index);
 
     case 1:
@@ -1511,41 +1511,41 @@ void s12c_dog_800CC8B4(Work *work, int index)
                 {
                     if ((work->field_155C[0] & 0x1F) == 0)
                     {
-                        GM_SeSet(&work->field_28[0].mov, 0x81);
+                        GM_SeSet(&work->control[0].mov, 0x81);
                     }
 
-                    Dog_800CB23C(work, 2, 5, 0);
+                    MotionCheckThink2(work, 2, 5, 0);
                 }
                 else
                 {
-                    work->field_1510[0] = 5;
+                    work->think2[0] = 5;
                 }
             }
             else
             {
                 if ((work->field_155C[0] & 7) == 0)
                 {
-                    GM_SeSetMode(&work->field_28[0].mov, 0xA4, GM_SEMODE_NORMAL);
+                    GM_SeSetMode(&work->control[0].mov, 0xA4, GM_SEMODE_NORMAL);
                 }
 
-                Dog_800CB23C(work, 0, 1, 0);
+                MotionCheckThink2(work, 0, 1, 0);
             }
             break;
 
         case 1:
             if (dist < 1000)
             {
-                work->field_1510[1] = 5;
-                GM_SeSetMode(&work->field_28[1].mov, 0x85, GM_SEMODE_NORMAL);
+                work->think2[1] = 5;
+                GM_SeSetMode(&work->control[1].mov, 0x85, GM_SEMODE_NORMAL);
             }
             else
             {
                 if ((work->field_155C[1] & 7) == 0)
                 {
-                    GM_SeSetMode(&work->field_28[1].mov, 0xA5, GM_SEMODE_NORMAL);
+                    GM_SeSetMode(&work->control[1].mov, 0xA5, GM_SEMODE_NORMAL);
                 }
 
-                Dog_800CB23C(work, 0, 1, 1);
+                MotionCheckThink2(work, 0, 1, 1);
             }
             break;
         }
@@ -1556,7 +1556,7 @@ void s12c_dog_800CC8B4(Work *work, int index)
         target.vy = 0;
         target.vz = -400;
         Dog_800CABF4(&control->mov, &target, &control->turn);
-        Dog_800CB23C(work, 25, 14, index);
+        MotionCheckThink2(work, 25, 14, index);
 
         if (GV_RandU(16) == 0)
         {
@@ -1565,31 +1565,31 @@ void s12c_dog_800CC8B4(Work *work, int index)
         break;
 
     case 14:
-        work->field_1510[index] = 37;
+        work->think2[index] = 37;
         target.vx = index * 300 - 10600;
         target.vy = 0;
         target.vz = -400;
         Dog_800CABF4(&control->mov, &target, &control->turn);
         control->rot = control->turn;
-        GM_SeSetMode(&work->field_28[index].mov, 0xB7, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0xB7, GM_SEMODE_NORMAL);
 
     case 37:
-        Dog_800CB23C(work, 5, 17, index);
+        MotionCheckThink2(work, 5, 17, index);
         break;
 
     case 17:
-        GM_SeSetMode(&work->field_28[index].mov, 0xB5, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0xB5, GM_SEMODE_NORMAL);
 
         if (work->field_15F8 != 1)
         {
-            work->field_14F8[index] = 3;
+            work->think1[index] = 3;
         }
         else
         {
-            work->field_14F8[index] = 6;
+            work->think1[index] = 6;
         }
 
-        work->field_1510[index] = 0;
+        work->think2[index] = 0;
         work->field_1598[index] = 0;
         s12c_dog_800CA758(work, index);
         break;
@@ -1606,61 +1606,61 @@ void s12c_dog_800CCC3C(Work *work, int index)
     HZD_ZON *zone;
     int      i;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     object = &work->field_19C[index];
     hzd = control->map->hzd;
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
-        work->field_10B0[index] = control->mov;
+        work->think2[index] = 1;
+        work->pre_mov[index] = control->mov;
         Dog_800CA458(work, 18, index);
-        work->field_1550[index] = index * 20 + 20;
+        work->count2[index] = index * 20 + 20;
         control->turn.vy = work->field_152C[index].vy;
 
     case 1:
         if (work->field_151C[index] < 3000)
         {
-            work->field_1550[index] = index * 20 + 20;
-            work->field_1510[index] = 6;
-            work->field_10B0[index] = control->mov;
+            work->count2[index] = index * 20 + 20;
+            work->think2[index] = 6;
+            work->pre_mov[index] = control->mov;
             control->turn.vy = work->field_152C[index].vy;
             break;
         }
 
-        if (work->field_1550[index]-- > 0)
+        if (work->count2[index]-- > 0)
         {
-            control->mov.vx = work->field_10B0[index].vx;
-            control->mov.vz = work->field_10B0[index].vz;
+            control->mov.vx = work->pre_mov[index].vx;
+            control->mov.vz = work->pre_mov[index].vz;
 
             if ((work->field_155C[index] & 0x1F) == 0)
             {
-                GM_SeSet(&work->field_28[index].mov, 0x81);
+                GM_SeSet(&work->control[index].mov, 0x81);
             }
 
             control->turn.vy = work->field_152C[index].vy;
-            Dog_800CB23C(work, 2, 1, index);
+            MotionCheckThink2(work, 2, 1, index);
             break;
         }
 
-        work->field_1510[index] = 2;
-        GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
+        work->think2[index] = 2;
+        GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
         break;
 
     case 2:
         if (work->field_151C[index] < 5000)
         {
-            work->field_1550[index] = index * 20 + 20;
-            work->field_1510[index] = 6;
-            work->field_10B0[index] = control->mov;
+            work->count2[index] = index * 20 + 20;
+            work->think2[index] = 6;
+            work->pre_mov[index] = control->mov;
             control->turn.vy = work->field_152C[index].vy;
             break;
         }
 
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
-        Dog_800CB23C(work, 25, 4, index);
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
+        MotionCheckThink2(work, 25, 4, index);
 
         if (GV_RandU(16) == 0)
         {
@@ -1670,7 +1670,7 @@ void s12c_dog_800CCC3C(Work *work, int index)
 
     case 4:
         control->turn.vy = work->field_152C[index].vy;
-        work->field_1510[index] = 5;
+        work->think2[index] = 5;
 
         if (work->field_1604 == 0 && s12c_dog_800CA4B4(work, 6, index) != 0)
         {
@@ -1708,16 +1708,16 @@ void s12c_dog_800CCC3C(Work *work, int index)
 
         if (work->field_151C[index] < 400 && Dog_800CAB34(work, index) != 0)
         {
-            work->field_10B0[index] = control->mov;
+            work->pre_mov[index] = control->mov;
             if (GM_PlayerBody->objs->objs[6].world.t[1] -
                     GM_PlayerBody->objs->objs[12].world.t[1] >=
                 701)
             {
-                work->field_1510[index] = 20;
+                work->think2[index] = 20;
             }
             else
             {
-                work->field_1510[index] = 27;
+                work->think2[index] = 27;
             }
 
             control->turn.vy = work->field_152C[index].vy;
@@ -1726,33 +1726,33 @@ void s12c_dog_800CCC3C(Work *work, int index)
 
         if (work->field_155C[index] % 128 < 100 &&
             work->field_151C[index] < index * 500 + 2000 &&
-            ABS(work->field_28[0].mov.vx - work->field_28[1].mov.vx) >= 501 &&
-            ABS(work->field_28[0].mov.vz - work->field_28[1].mov.vz) >= 501)
+            ABS(work->control[0].mov.vx - work->control[1].mov.vx) >= 501 &&
+            ABS(work->control[0].mov.vz - work->control[1].mov.vz) >= 501)
         {
-            work->field_1550[index] = index * 40 + 40;
-            work->field_1510[index] = 6;
-            work->field_10B0[index] = control->mov;
+            work->count2[index] = index * 40 + 40;
+            work->think2[index] = 6;
+            work->pre_mov[index] = control->mov;
             control->turn.vy = work->field_152C[index].vy;
             break;
         }
 
         Dog_800C9F48(work, index);
-        Dog_800CB23C(work, 0, 4, index);
+        MotionCheckThink2(work, 0, 4, index);
         break;
 
     case 6:
-        if (work->field_1550[index]-- > 0)
+        if (work->count2[index]-- > 0)
         {
-            control->mov.vx = work->field_10B0[index].vx;
-            control->mov.vz = work->field_10B0[index].vz;
+            control->mov.vx = work->pre_mov[index].vx;
+            control->mov.vz = work->pre_mov[index].vz;
 
             if ((work->field_155C[index] & 0x1F) == 0)
             {
-                GM_SeSet(&work->field_28[index].mov, 0x81);
+                GM_SeSet(&work->control[index].mov, 0x81);
             }
 
             control->turn.vy = work->field_152C[index].vy;
-            Dog_800CB23C(work, 2, 6, index);
+            MotionCheckThink2(work, 2, 6, index);
             break;
         }
 
@@ -1763,12 +1763,12 @@ void s12c_dog_800CCC3C(Work *work, int index)
             (GM_PlayerPosition.vx > 2000 && GM_PlayerPosition.vx < 10000 &&
              GM_PlayerPosition.vz > -2000 && GM_PlayerPosition.vz < 1500))
         {
-            GM_SeSetMode(&work->field_28[index].mov, 0x85, GM_SEMODE_NORMAL);
-            control->mov.vx = work->field_10B0[index].vx;
-            control->mov.vz = work->field_10B0[index].vz;
+            GM_SeSetMode(&work->control[index].mov, 0x85, GM_SEMODE_NORMAL);
+            control->mov.vx = work->pre_mov[index].vx;
+            control->mov.vz = work->pre_mov[index].vz;
             control->turn = work->field_152C[index];
             control->turn.vx = 0;
-            work->field_1510[index] = 7;
+            work->think2[index] = 7;
             break;
         }
 
@@ -1777,10 +1777,10 @@ void s12c_dog_800CCC3C(Work *work, int index)
         switch (GV_RandU(2))
         {
         case 0:
-            work->field_1510[index] = 11;
+            work->think2[index] = 11;
             break;
         case 1:
-            work->field_1510[index] = 13;
+            work->think2[index] = 13;
             break;
         }
         break;
@@ -1791,7 +1791,7 @@ void s12c_dog_800CCC3C(Work *work, int index)
             AN_Breath(&object->objs->objs[6].world);
         }
 
-        Dog_800CB23C(work, 25, 32, index);
+        MotionCheckThink2(work, 25, 32, index);
         break;
 
     case 11:
@@ -1800,33 +1800,33 @@ void s12c_dog_800CCC3C(Work *work, int index)
             switch (index)
             {
             case 0:
-                GM_SeSetMode(&work->field_28[0].mov, 0xA4, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[0].mov, 0xA4, GM_SEMODE_NORMAL);
                 break;
             case 1:
-                GM_SeSetMode(&work->field_28[1].mov, 0xA5, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[1].mov, 0xA5, GM_SEMODE_NORMAL);
                 break;
             }
         }
         else if (work->field_155C[index] == 8)
         {
-            GM_SeSetMode(&work->field_28[index].mov, 0xB7, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[index].mov, 0xB7, GM_SEMODE_NORMAL);
         }
 
         s12c_dog_800CA96C(work, index, 0x60);
-        Dog_800CB23C(work, 4, 17, index);
+        MotionCheckThink2(work, 4, 17, index);
 
         if (work->field_151C[index] < 400 && Dog_800CAB34(work, index) != 0)
         {
-            work->field_10B0[index] = control->mov;
+            work->pre_mov[index] = control->mov;
             if (GM_PlayerBody->objs->objs[6].world.t[1] -
                     GM_PlayerBody->objs->objs[12].world.t[1] >=
                 701)
             {
-                work->field_1510[index] = 20;
+                work->think2[index] = 20;
             }
             else
             {
-                work->field_1510[index] = 27;
+                work->think2[index] = 27;
             }
 
             control->turn.vy = work->field_152C[index].vy;
@@ -1835,20 +1835,20 @@ void s12c_dog_800CCC3C(Work *work, int index)
 
     case 13:
         s12c_dog_800CA96C(work, index, 0x60);
-        Dog_800CB23C(work, 17, 17, index);
+        MotionCheckThink2(work, 17, 17, index);
 
         if (work->field_151C[index] < 400 && Dog_800CAB34(work, index) != 0)
         {
-            work->field_10B0[index] = control->mov;
+            work->pre_mov[index] = control->mov;
             if (GM_PlayerBody->objs->objs[6].world.t[1] -
                     GM_PlayerBody->objs->objs[12].world.t[1] >=
                 701)
             {
-                work->field_1510[index] = 20;
+                work->think2[index] = 20;
             }
             else
             {
-                work->field_1510[index] = 27;
+                work->think2[index] = 27;
             }
 
             control->turn.vy = work->field_152C[index].vy;
@@ -1880,19 +1880,19 @@ void s12c_dog_800CCC3C(Work *work, int index)
         rot.vx = 0;
         s12c_dog_800CB97C(&control->turn, &rot, 8);
         Dog_800C9F48(work, index);
-        Dog_800CB23C(work, 0, 4, index);
+        MotionCheckThink2(work, 0, 4, index);
         break;
 
     case 20:
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
-        Dog_800CB23C(work, 19, 20, index);
+        MotionCheckThink2(work, 19, 20, index);
 
         if (work->field_1600 >= 2 || work->field_151C[index] >= 201)
         {
-            work->field_1510[index] = 4;
+            work->think2[index] = 4;
         }
 
         if ((work->field_155C[index] & 0xF) == 0)
@@ -1904,31 +1904,31 @@ void s12c_dog_800CCC3C(Work *work, int index)
                 GM_PlayerBody->objs->objs[12].world.t[1] <
             900)
         {
-            work->field_1510[index] = 4;
+            work->think2[index] = 4;
         }
 
         Dog_800CAB68(work, index, 0x10);
         break;
 
     case 27:
-        if ((GV_Time % 32 < 16 && index == 0 && work->field_14F8[1] == 6 &&
-             work->field_1510[1] == 27) ||
-            (GV_Time % 32 >= 16 && index == 1 && work->field_14F8[0] == 6 &&
-             work->field_1510[0] == 27))
+        if ((GV_Time % 32 < 16 && index == 0 && work->think1[1] == 6 &&
+             work->think2[1] == 27) ||
+            (GV_Time % 32 >= 16 && index == 1 && work->think1[0] == 6 &&
+             work->think2[0] == 27))
         {
-            work->field_1510[index] = 4;
+            work->think2[index] = 4;
             break;
         }
 
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
-        Dog_800CB23C(work, 6, 27, index);
+        MotionCheckThink2(work, 6, 27, index);
 
         if (work->field_1600 >= 2 || work->field_151C[index] >= 501)
         {
-            work->field_1510[index] = 4;
+            work->think2[index] = 4;
         }
 
         if ((work->field_155C[index] & 0xF) == 0)
@@ -1940,7 +1940,7 @@ void s12c_dog_800CCC3C(Work *work, int index)
                 GM_PlayerBody->objs->objs[12].world.t[1] >=
             901)
         {
-            work->field_1510[index] = 4;
+            work->think2[index] = 4;
         }
 
         Dog_800CAB68(work, index, 0x10);
@@ -1950,7 +1950,7 @@ void s12c_dog_800CCC3C(Work *work, int index)
         if (GV_RandU(2) != 0 && !(GM_PlayerStatus & PLAYER_INTRUDE))
         {
             work->field_155C[index] = 0;
-            work->field_1510[index] = 11;
+            work->think2[index] = 11;
             break;
         }
 
@@ -1964,7 +1964,7 @@ void s12c_dog_800CCC3C(Work *work, int index)
         rot.vx = 0;
         s12c_dog_800CB97C(&control->turn, &rot, 8);
         Dog_800C9F48(work, index);
-        Dog_800CB23C(work, 0, 0, index);
+        MotionCheckThink2(work, 0, 0, index);
         break;
     }
 }
@@ -1983,7 +1983,7 @@ void s12c_dog_800CDBC4(Work *work, int index)
        shares that base; taking it here is what keeps it live across the call.
        work->field_1510[index] compiles two instructions shorter. */
     slot = (int *)work + index;
-    control = &work->field_28[index];
+    control = &work->control[index];
     step = &work->field_127E[index];
     route = work->field_1286[index];
     dist = Dog_800CABF4(&control->mov, &route[*step], &rot);
@@ -2008,45 +2008,45 @@ void s12c_dog_800CDBC4(Work *work, int index)
         work->field_14A0[index] = rot.vx;
     }
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
 
     case 1:
-        work->field_F00[index][5].vy = rsin(work->field_1544[index]) / 8;
+        work->field_F00[index][5].vy = rsin(work->count1[index]) / 8;
         delta = index * 2 + 16;
-        work->field_1544[index] += delta;
+        work->count1[index] += delta;
         s12c_dog_800CB42C(work, 1, 1, 5, index, 16);
-        work->field_10B0[index] = control->mov;
+        work->pre_mov[index] = control->mov;
         break;
 
     case 5:
         if (dist >= 3001)
         {
-            work->field_1544[index] = 0;
-            work->field_1550[index] = 0;
-            work->field_1510[index] = 20;
+            work->count1[index] = 0;
+            work->count2[index] = 0;
+            work->think2[index] = 20;
             break;
         }
 
-        work->field_1544[index] = 0;
-        work->field_1550[index] = 8;
+        work->count1[index] = 0;
+        work->count2[index] = 8;
 
     case 14:
-        work->field_1510[index] = 17;
-        work->field_1550[index]--;
+        work->think2[index] = 17;
+        work->count2[index]--;
 
     case 17:
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         work->field_F00[index][5].vy = work->field_F00[index][5].vy * 7 / 8;
-        work->field_1544[index] = 0;
-        Dog_800CB0C8(&work->field_1574[index], 0x80, 16);
+        work->count1[index] = 0;
+        IntSmoother(&work->radar_count[index], 0x80, 16);
 
-        if (work->field_1550[index] > 0)
+        if (work->count2[index] > 0)
         {
-            Dog_800CB23C(work, 9, 14, index);
+            MotionCheckThink2(work, 9, 14, index);
         }
         else if (GV_RandU(0x40) != 0)
         {
@@ -2060,37 +2060,37 @@ void s12c_dog_800CDBC4(Work *work, int index)
 
     case 20:
         work->field_F00[index][5].vy = work->field_F00[index][5].vy * 7 / 8;
-        work->field_1544[index] = 0;
-        Dog_800CB23C(work, 8, 1, index);
+        work->count1[index] = 0;
+        MotionCheckThink2(work, 8, 1, index);
         break;
 
     case 27:
-        work->field_1544[index] = 0;
-        work->field_1550[index] = 60;
+        work->count1[index] = 0;
+        work->count2[index] = 60;
         Dog_800CB324(work, 14, 13, 32, index);
         break;
 
     case 32:
-        GM_SeSetMode(&work->field_28[index].mov, 0xB8, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0xB8, GM_SEMODE_NORMAL);
 
     case 33:
-        work->field_1510[index] = 34;
-        work->field_1550[index]--;
-        GM_SeSetMode(&work->field_28[index].mov, 0xB8, GM_SEMODE_NORMAL);
+        work->think2[index] = 34;
+        work->count2[index]--;
+        GM_SeSetMode(&work->control[index].mov, 0xB8, GM_SEMODE_NORMAL);
 
     case 34:
-        if (work->field_1550[index] > 0 || work->field_151C[index] > 1000)
+        if (work->count2[index] > 0 || work->field_151C[index] > 1000)
         {
-            Dog_800CB23C(work, 13, 33, index);
+            MotionCheckThink2(work, 13, 33, index);
         }
         else
         {
-            Dog_800CB23C(work, 15, 35, index);
+            MotionCheckThink2(work, 15, 35, index);
         }
         break;
 
     case 35:
-        Dog_800CB23C(work, 16, 1, index);
+        MotionCheckThink2(work, 16, 1, index);
         break;
     }
 }
@@ -2104,41 +2104,41 @@ void s12c_dog_800CE034(Work *work, int index)
     int      off;
 
     saved_rot.vx = work->field_14A0[index];
-    control = &work->field_28[index];
+    control = &work->control[index];
     off = index * 8;
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
-        work->field_1544[index] = 0;
-        work->field_1550[index] = GV_RandU(16) + 32;
-        *(u_short *)((char *)work + off + 0x10B0) = control->mov.vx;
-        *(u_short *)((char *)work + off + 0x10B4) = control->mov.vz;
+        work->think2[index] = 1;
+        work->count1[index] = 0;
+        work->count2[index] = GV_RandU(16) + 32;
+        work->pre_mov[index].vx = control->mov.vx;
+		work->pre_mov[index].vz = control->mov.vz;
 
     case 1:
-        work->field_1510[index] = 5;
-        work->field_1550[index]--;
+        work->think2[index] = 5;
+        work->count2[index]--;
 
     case 5:
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
 
-        if (work->field_1550[index] > 0)
+        if (work->count2[index] > 0)
         {
-            Dog_800CB0C8(&work->field_1574[index], 16, 16);
-            Dog_800CB23C(work, 9, 1, index);
+            IntSmoother(&work->radar_count[index], 16, 16);
+            MotionCheckThink2(work, 9, 1, index);
         }
         else
         {
-            work->field_14F8[index] = 0;
-            work->field_1510[index] = 0;
+            work->think1[index] = 0;
+            work->think2[index] = 0;
         }
         break;
     }
 }
 
-void s12c_dog_800CE194(Work *work, int index)
+void Happy(Work *work, int index)
 {
     SVECTOR  rot;
     SVECTOR  point;
@@ -2156,11 +2156,11 @@ void s12c_dog_800CE194(Work *work, int index)
        and an int *dist_out local re-derive it at the store instead. */
     dist = -1;
     off = index * 8;
-    control = &work->field_28[index];
+    control = &work->control[index];
     slot = (int *)work + index;
     hzd = control->map->hzd;
 
-    if (work->field_1608 == 1)
+    if (work->happy_mes_flag == 1)
     {
         work->field_168C = KORE_GuestPosition;
         target.vx = 8500;
@@ -2181,17 +2181,17 @@ void s12c_dog_800CE194(Work *work, int index)
         work->field_15B0[index]--;
     }
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
-        work->field_1544[index] = GV_RandU(16) + 10;
+        work->think2[index] = 1;
+        work->count1[index] = GV_RandU(16) + 10;
         work->field_15B0[index] = 60;
         s12c_dog_800CAEC8(work, index, 6);
 
     case 1:
         if (work->field_1604 == 0 && index != 2 && work->field_151C[index] >= 1501 &&
-            work->field_1608 != 1 && s12c_dog_800CA4B4(work, 5, index) != 0)
+            work->happy_mes_flag != 1 && s12c_dog_800CA4B4(work, 5, index) != 0)
         {
             break;
         }
@@ -2203,9 +2203,9 @@ void s12c_dog_800CE194(Work *work, int index)
 
         if (index == 0 && work->field_1528 < 1000)
         {
-            if (work->field_28[0].n_touches != 0)
+            if (work->control[0].n_touches != 0)
             {
-                work->field_1510[0] = 5;
+                work->think2[0] = 5;
                 break;
             }
 
@@ -2229,44 +2229,44 @@ void s12c_dog_800CE194(Work *work, int index)
         Dog_800CABF4(&control->mov, &point, &rot);
         rot.vx = 0;
         s12c_dog_800CB97C(&control->turn, &rot, 8);
-        work->field_1544[index]--;
+        work->count1[index]--;
 
-        if (work->field_1608 == 0 && work->field_1544[index] < 0 &&
+        if (work->happy_mes_flag == 0 && work->count1[index] < 0 &&
             work->field_151C[index] < index * 500 + 1500)
         {
-            work->field_1510[index] = 5;
+            work->think2[index] = 5;
             work->field_15B0[index] = 60;
             s12c_dog_800CAEC8(work, index, 6);
             break;
         }
 
-        if (work->field_1608 == 1)
+        if (work->happy_mes_flag == 1)
         {
             if (work->field_151C[index] < index * 200 + 1500 || dist < 4000)
             {
-                work->field_1510[index] = 5;
+                work->think2[index] = 5;
                 work->field_15B0[index] = 60;
                 s12c_dog_800CAEC8(work, index, 6);
                 break;
             }
         }
 
-        Dog_800CB23C(work, 12, 1, index);
+        MotionCheckThink2(work, 12, 1, index);
 
         if (index != 2 && work->field_151C[index] < 5000 && work->field_14D4[index] >= 91)
         {
-            work->field_1510[index] = 5;
+            work->think2[index] = 5;
         }
         break;
 
     case 5:
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
-        Dog_800CB23C(work, 10, 14, index);
+        MotionCheckThink2(work, 10, 14, index);
         break;
 
     case 14:
-        work->field_1510[index] = 15;
+        work->think2[index] = 15;
 
         if (work->field_155C[index] % 128 < 20)
         {
@@ -2276,7 +2276,7 @@ void s12c_dog_800CE194(Work *work, int index)
 
         work->field_1610 = 0;
 
-        if (GM_Item == IT_Handkerchief && work->field_1608 != 1 && work->field_1794 != -1)
+        if (GM_Item == IT_Handkerchief && work->happy_mes_flag != 1 && work->field_1794 != -1)
         {
             GCL_ExecProc(work->field_1794, NULL);
             work->field_1794 = -1;
@@ -2291,33 +2291,33 @@ void s12c_dog_800CE194(Work *work, int index)
             switch (GV_RandU(0x1000) % 3)
             {
             case 0:
-                GM_SeSetMode(&work->field_28[index].mov, 0xB0, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xB0, GM_SEMODE_NORMAL);
                 break;
             case 1:
-                GM_SeSetMode(&work->field_28[index].mov, 0xB1, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xB1, GM_SEMODE_NORMAL);
                 break;
             case 2:
-                GM_SeSetMode(&work->field_28[index].mov, 0xB2, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xB2, GM_SEMODE_NORMAL);
                 break;
             }
         }
 
         s12c_dog_800CB42C(work, 11, 14, 17, index, 4);
 
-        if (work->field_1608 != 1)
+        if (work->happy_mes_flag != 1)
         {
-            work->field_1550[index]--;
+            work->count2[index]--;
 
-            if (work->field_1550[index] < 0 && work->field_151C[index] > index * 500 + 5000)
+            if (work->count2[index] < 0 && work->field_151C[index] > index * 500 + 5000)
             {
-                work->field_1510[index] = 1;
-                work->field_1550[index] = GV_RandU(0x80) + 30;
+                work->think2[index] = 1;
+                work->count2[index] = GV_RandU(0x80) + 30;
             }
         }
 
         if (work->field_151C[index] < 1000 && work->field_1778 != GM_PlayerPosition.vy)
         {
-            work->field_1510[index] = 0;
+            work->think2[index] = 0;
         }
         break;
 
@@ -2327,30 +2327,30 @@ void s12c_dog_800CE194(Work *work, int index)
 
         if (index == 2 && (work->field_155C[index] & 0x3F) == 0 && GV_RandU(4) == 0)
         {
-            work->field_1510[index] = 0;
+            work->think2[index] = 0;
         }
 
         if ((work->field_155C[index] & 0x1FF) == 0 && GV_RandU(8) == 0)
         {
-            work->field_1510[index] = 27;
+            work->think2[index] = 27;
         }
 
         s12c_dog_800CB42C(work, 20, 14, 17, index, 4);
 
-        if (work->field_1608 != 1)
+        if (work->happy_mes_flag != 1)
         {
-            work->field_1550[index]--;
+            work->count2[index]--;
 
-            if (work->field_1550[index] < 0 && work->field_151C[index] > index * 500 + 5000)
+            if (work->count2[index] < 0 && work->field_151C[index] > index * 500 + 5000)
             {
-                work->field_1510[index] = 1;
-                work->field_1550[index] = GV_RandU(0x80) + 30;
+                work->think2[index] = 1;
+                work->count2[index] = GV_RandU(0x80) + 30;
             }
         }
 
         if (work->field_151C[index] < 1000 && work->field_1778 != GM_PlayerPosition.vy)
         {
-            work->field_1510[index] = 0;
+            work->think2[index] = 0;
         }
         break;
 
@@ -2359,7 +2359,7 @@ void s12c_dog_800CE194(Work *work, int index)
         break;
 
     case 34:
-        Dog_800CB0C8(&work->field_1574[index], 0, 32);
+        IntSmoother(&work->radar_count[index], 0, 32);
 
         if (work->field_151C[index] < index * 500 + 4000 && work->field_151C[index] > 1000)
         {
@@ -2383,11 +2383,11 @@ void s12c_dog_800CE194(Work *work, int index)
         break;
 
     case 36:
-        Dog_800CB23C(work, 16, 0, index);
+        MotionCheckThink2(work, 16, 0, index);
         break;
     }
 
-    if (index == 2 && (work->field_1510[index] == 15 || work->field_1510[index] == 17))
+    if (index == 2 && (work->think2[index] == 15 || work->think2[index] == 17))
     {
         int timer = work->field_1798;
 
@@ -2423,9 +2423,9 @@ void DogExecProc_800CEB2C(Work *work)
     args.argc = 1;
     args.argv = data;
 
-    if (work->field_17B0 != -1)
+    if (work->before_proc != -1)
     {
-        GCL_ForceExecProc(work->field_17B0, &args);
+        GCL_ForceExecProc(work->before_proc, &args);
     }
 }
 
@@ -2443,7 +2443,7 @@ void s12c_dog_800CEB74(Work *work, int index)
 
     /* as in s12c_dog_800CDBC4: the two per-dog bases are taken up front so the
        case 0 stores below reuse them; the member forms cost four instructions */
-    control = &work->field_28[index];
+    control = &work->control[index];
     slot = (int *)work + index;
     off8 = index * 8;
     hzd = control->map->hzd;
@@ -2453,40 +2453,40 @@ void s12c_dog_800CEB74(Work *work, int index)
         switch (slot[0x1510 / 4])
         {
         case 0:
-            work->field_1510[index] = 1;
-            ((Work *)((char *)work + off8))->field_10B0[0] = control->mov;
+            work->think2[index] = 1;
+            ((Work *)((char *)work + off8))->pre_mov[0] = control->mov;
             Dog_800CA458(work, 18, index);
             control->turn.vy = ((Work *)((char *)work + off8))->field_152C[0].vy;
 
         case 1:
-            control->mov.vx = work->field_10B0[index].vx;
-            control->mov.vz = work->field_10B0[index].vz;
+            control->mov.vx = work->pre_mov[index].vx;
+            control->mov.vz = work->pre_mov[index].vz;
 
             if ((work->field_155C[index] & 0x1F) == 0)
             {
                 GM_SeSet(&control->mov, 0x81);
             }
 
-            Dog_800CB23C(work, 2, 1, index);
+            MotionCheckThink2(work, 2, 1, index);
             break;
         }
 
         return;
     }
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         GM_GameStatus |= STATE_LIFE_OFF | STATE_MENU_DISABLE | STATE_RADAR_OFF;
-        work->field_10B0[index] = control->mov;
+        work->pre_mov[index] = control->mov;
         Dog_800CA458(work, 18, index);
         control->turn.vy = work->field_152C[index].vy;
-        work->field_1550[index] = 30;
+        work->count2[index] = 30;
         work->field_1618 = -1;
 
     case 1:
-        work->field_1550[index]--;
+        work->count2[index]--;
 
         if (GM_Item > IT_Scope && GM_Item < IT_NVG)
         {
@@ -2495,19 +2495,19 @@ void s12c_dog_800CEB74(Work *work, int index)
 
             if (work->field_151C[index] > 900 && work->field_151C[index] < 1100)
             {
-                work->field_10B0[index] = control->mov;
+                work->pre_mov[index] = control->mov;
 
-                if (work->field_1550[index] < 0)
+                if (work->count2[index] < 0)
                 {
                     work->field_179C = 0;
 
                     if (GV_RandU(2) != 0)
                     {
-                        work->field_1510[index] = 7;
+                        work->think2[index] = 7;
                     }
                     else
                     {
-                        work->field_1510[index] = 9;
+                        work->think2[index] = 9;
                     }
                 }
                 break;
@@ -2516,20 +2516,20 @@ void s12c_dog_800CEB74(Work *work, int index)
         else if (work->field_1618 != -1)
         {
             work->field_1618--;
-            control->mov = work->field_10B0[index];
-            Dog_800CB23C(work, 9, 1, index);
+            control->mov = work->pre_mov[index];
+            MotionCheckThink2(work, 9, 1, index);
 
             if (work->field_1618 > 0)
             {
                 break;
             }
 
-            if (work->field_1550[index] >= 0)
+            if (work->count2[index] >= 0)
             {
                 break;
             }
 
-            work->field_1510[index] = 6;
+            work->think2[index] = 6;
             control->turn.vy = work->field_152C[index].vy;
             Dog_800CBCF4(work, index);
             Dog_800CAB68(work, index, 16);
@@ -2539,7 +2539,7 @@ void s12c_dog_800CEB74(Work *work, int index)
         else if (work->field_151C[index] < 300)
         {
             work->field_1618 = 30;
-            work->field_10B0[index] = control->mov;
+            work->pre_mov[index] = control->mov;
             break;
         }
         else if (work->field_151C[index] < 3000)
@@ -2551,7 +2551,7 @@ void s12c_dog_800CEB74(Work *work, int index)
                 GM_SeSet2(0, 0x3F, 0xBD);
             }
 
-            Dog_800CB23C(work, 12, 1, index);
+            MotionCheckThink2(work, 12, 1, index);
             break;
         }
         else
@@ -2569,7 +2569,7 @@ void s12c_dog_800CEB74(Work *work, int index)
         Dog_800CABF4(&control->mov, &pos, &rot);
         rot.vx = 0;
         s12c_dog_800CB97C(&control->turn, &rot, 8);
-        Dog_800CB23C(work, 12, 1, index);
+        MotionCheckThink2(work, 12, 1, index);
 
         if ((GV_Time & 7) == 0 && GV_RandU(4) == 0)
         {
@@ -2578,11 +2578,11 @@ void s12c_dog_800CEB74(Work *work, int index)
         break;
 
     case 6:
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
-        Dog_800CB23C(work, 6, 14, index);
+        MotionCheckThink2(work, 6, 14, index);
         break;
 
     case 7:
@@ -2617,12 +2617,12 @@ void s12c_dog_800CEB74(Work *work, int index)
         work->field_175C.vy += 2500;
         work->field_174C = work->field_175C;
         work->field_1754 = work->field_1764;
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
         control->turn.vy -= 0x400;
-        Dog_800CB23C(work, 26, 14, index);
+        MotionCheckThink2(work, 26, 14, index);
         break;
 
     case 9:
@@ -2657,12 +2657,12 @@ void s12c_dog_800CEB74(Work *work, int index)
         work->field_175C.vy += 2500;
         work->field_174C = work->field_175C;
         work->field_1754 = work->field_1764;
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
         control->turn.vy += 0x400;
-        Dog_800CB23C(work, 27, 14, index);
+        MotionCheckThink2(work, 27, 14, index);
         break;
 
     case 14:
@@ -2682,19 +2682,19 @@ void s12c_dog_800CEB74(Work *work, int index)
         }
 
         DogExecProc_800CEB2C(work);
-        work->field_14F8[index] = 5;
-        work->field_1510[index] = 0;
+        work->think1[index] = 5;
+        work->think2[index] = 0;
 
-        if (work->field_14F8[0] != 5)
+        if (work->think1[0] != 5)
         {
-            work->field_14F8[0] = 5;
-            work->field_1510[0] = 0;
+            work->think1[0] = 5;
+            work->think2[0] = 0;
         }
 
-        if (work->field_14F8[1] != 5)
+        if (work->think1[1] != 5)
         {
-            work->field_14F8[1] = 5;
-            work->field_1510[1] = 0;
+            work->think1[1] = 5;
+            work->think2[1] = 0;
         }
         break;
     }
@@ -2702,19 +2702,19 @@ void s12c_dog_800CEB74(Work *work, int index)
 
 void s12c_dog_800CF578(Work *work, int idx)
 {
-    CONTROL *ctrl = &work->field_28[idx];
+    CONTROL *ctrl = &work->control[idx];
     SVECTOR  vec;
 
-    switch (work->field_1510[idx])
+    switch (work->think2[idx])
     {
     case 0:
-        work->field_1510[idx] = 1;
+        work->think2[idx] = 1;
         GM_SeSetMode(&ctrl->mov, 0x8D, GM_SEMODE_NORMAL);
         work->field_126C[idx]->flag = 0;
         /* fall through */
     case 1:
-        work->field_1574[idx] = 0;
-        Dog_800CB23C(work, 24, 5, idx);
+        work->radar_count[idx] = 0;
+        MotionCheckThink2(work, 24, 5, idx);
         break;
     case 5:
         if (work->field_151C[idx] >= 3001)
@@ -2723,11 +2723,11 @@ void s12c_dog_800CF578(Work *work, int idx)
             vec.vx = 0;
             s12c_dog_800CB97C(&ctrl->turn, &vec, 8);
         }
-        Dog_800CB23C(work, 28, 14, idx);
+        MotionCheckThink2(work, 28, 14, idx);
         break;
     case 14:
-        work->field_14F8[idx] = 6;
-        work->field_1510[idx] = 0;
+        work->think1[idx] = 6;
+        work->think2[idx] = 0;
         s12c_dog_800CA758(work, idx);
         work->field_126C[idx]->flag = 1;
         break;
@@ -2739,26 +2739,26 @@ void s12c_dog_800CF6CC(Work *work, int index)
     CONTROL *control;
     TARGET  *target;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     target = work->field_1188[index];
 
-    work->field_1574[index] = 0;
+    work->radar_count[index] = 0;
     GM_ConfigControlAttribute(control, 1);
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
         target->size = DG_ZeroVector;
-        GM_SeSetMode(&work->field_28[index].mov, 0x91, GM_SEMODE_NORMAL);
+        GM_SeSetMode(&work->control[index].mov, 0x91, GM_SEMODE_NORMAL);
         work->field_126C[index]->flag = 0;
 
     case 1:
-        Dog_800CB23C(work, 24, 5, index);
+        MotionCheckThink2(work, 24, 5, index);
         break;
 
     case 5:
-        work->field_1510[index] = 6;
+        work->think2[index] = 6;
         work->field_155C[index] = 0;
         GM_DogKillCount++;
 
@@ -2779,18 +2779,18 @@ void s12c_dog_800CF6CC(Work *work, int index)
             break;
         }
 
-        if (work->field_177C >= work->field_1780 || work->field_1608 == 1)
+        if (work->field_177C >= work->field_1780 || work->happy_mes_flag == 1)
         {
             Dog_800C9FAC(work, index);
             work->field_1188[index]->class = (work->field_1188[index]->class & ~DOG_TARGET_CLASS) | TARGET_AVAIL;
-            work->field_14F8[index] = 15;
-            work->field_1510[index] = 0;
+            work->think1[index] = 15;
+            work->think2[index] = 0;
             work->field_15C8[index] = 1;
         }
         else
         {
             work->field_177C++;
-            work->field_1510[index] = 14;
+            work->think2[index] = 14;
         }
         break;
 
@@ -2808,7 +2808,7 @@ void s12c_dog_800CF6CC(Work *work, int index)
             control->mov.vz = 1000;
         }
 
-        work->field_1510[index] = 17;
+        work->think2[index] = 17;
         work->field_19C[index].m_ctrl = &work->field_45C[index];
         Dog_800CA000(work, index);
         work->field_1188[index]->class |= DOG_TARGET_CLASS;
@@ -2821,14 +2821,14 @@ void s12c_dog_800CF6CC(Work *work, int index)
 
         if (work->field_15F8 != 1)
         {
-            work->field_14F8[index] = 3;
+            work->think1[index] = 3;
         }
         else
         {
-            work->field_14F8[index] = 6;
+            work->think1[index] = 6;
         }
 
-        work->field_1510[index] = 0;
+        work->think2[index] = 0;
         s12c_dog_800CA758(work, index);
         work->field_126C[index]->flag = 1;
         break;
@@ -2844,19 +2844,19 @@ void s12c_dog_800CFA30(Work *work, int index)
     HZD_ZON *zone;
     int      i;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     hzd = control->map->hzd;
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
 
     case 1:
         if ((work->field_155C[index] & 0x3F) == 0 && GV_RandU(16) == 0)
         {
-            work->field_14F8[index] = 1;
-            work->field_1510[index] = 0;
+            work->think1[index] = 1;
+            work->think2[index] = 0;
             break;
         }
 
@@ -2882,12 +2882,12 @@ void s12c_dog_800CFA30(Work *work, int index)
                 if ((GV_Time & 0x7F) == 0 && GV_RandU(0x20) == 0)
                 {
                     work->field_15DC = 1 - work->field_15DC;
-                    work->field_15E8 = work->field_28[work->field_15DC].mov;
+                    work->field_15E8 = work->control[work->field_15DC].mov;
                 }
 
                 if (GV_RandU(2) == 0)
                 {
-                    work->field_15E8 = work->field_28[work->field_15DC].mov;
+                    work->field_15E8 = work->control[work->field_15DC].mov;
                     zone = &hzd->def->zones[work->field_15E0 & 0xFF];
 
                     for (i = 0; i < 6; i++)
@@ -2924,19 +2924,19 @@ void s12c_dog_800CFA30(Work *work, int index)
         {
             if ((work->field_155C[index] & 0xF) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xA6, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xA6, GM_SEMODE_NORMAL);
             }
             else if (work->field_155C[index] % 16 == 8)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xA7, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xA7, GM_SEMODE_NORMAL);
             }
 
             if ((GV_Time & 3) == 0 && GV_RandU(8) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xBD, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xBD, GM_SEMODE_NORMAL);
             }
 
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
             break;
         }
         else
@@ -2944,39 +2944,39 @@ void s12c_dog_800CFA30(Work *work, int index)
             if (GM_PlayerPosition.vx > -3500 && GM_PlayerPosition.vx < 7000 &&
                 GM_PlayerPosition.vz > 2000 && GM_PlayerPosition.vz < 7500)
             {
-                work->field_1510[index] = 38;
+                work->think2[index] = 38;
                 break;
             }
 
             if ((GV_Time & 3) == 0 && GV_RandU(8) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xBD, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xBD, GM_SEMODE_NORMAL);
             }
 
             if ((work->field_155C[index] & 7) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xBE, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xBE, GM_SEMODE_NORMAL);
             }
 
-            Dog_800CB23C(work, 0, 1, index);
+            MotionCheckThink2(work, 0, 1, index);
         }
         break;
 
     case 5:
-        work->field_1510[index] = 6;
-        GM_SeSetMode(&work->field_28[index].mov, 0xB7, GM_SEMODE_NORMAL);
+        work->think2[index] = 6;
+        GM_SeSetMode(&work->control[index].mov, 0xB7, GM_SEMODE_NORMAL);
 
     case 6:
-        Dog_800CB23C(work, 5, 7, index);
+        MotionCheckThink2(work, 5, 7, index);
         break;
 
     case 7:
-        work->field_1510[index] = 1;
-        GM_SeSetMode(&work->field_28[index].mov, 0xB5, GM_SEMODE_NORMAL);
+        work->think2[index] = 1;
+        GM_SeSetMode(&work->control[index].mov, 0xB5, GM_SEMODE_NORMAL);
         break;
 
     case 38:
-        work->field_1510[index] = 39;
+        work->think2[index] = 39;
         work->field_168C = GM_PlayerPosition;
 
     case 39:
@@ -2993,22 +2993,22 @@ void s12c_dog_800CFA30(Work *work, int index)
 
         if (work->field_151C[index] < 2000)
         {
-            work->field_1510[index] = 40;
+            work->think2[index] = 40;
             break;
         }
 
-        Dog_800CB23C(work, 12, 1, index);
+        MotionCheckThink2(work, 12, 1, index);
         break;
 
     case 40:
         control->turn = work->field_152C[index];
         control->turn.vx = 0;
-        Dog_800CB23C(work, 10, 41, index);
+        MotionCheckThink2(work, 10, 41, index);
         work->field_1798 = GV_RandU(0x80) + 60;
         break;
 
     case 41:
-        work->field_1510[index] = 42;
+        work->think2[index] = 42;
 
     case 42:
         control->turn = work->field_152C[index];
@@ -3017,14 +3017,14 @@ void s12c_dog_800CFA30(Work *work, int index)
         if (work->field_151C[index] > 4000 ||
             (work->field_151C[index] < 1000 && work->field_1778 != GM_PlayerPosition.vy))
         {
-            work->field_1510[index] = 1;
+            work->think2[index] = 1;
         }
 
         s12c_dog_800CB42C(work, 11, 41, 43, index, 4);
 
         if ((work->field_155C[index] & 0x1F) == 0 && GV_RandU(4) == 0)
         {
-            GM_SeSetMode(&work->field_28[index].mov, 0xBC, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[index].mov, 0xBC, GM_SEMODE_NORMAL);
         }
         break;
 
@@ -3035,14 +3035,14 @@ void s12c_dog_800CFA30(Work *work, int index)
         if (work->field_151C[index] > 4000 ||
             (work->field_151C[index] < 1000 && work->field_1778 != GM_PlayerPosition.vy))
         {
-            work->field_1510[index] = 1;
+            work->think2[index] = 1;
         }
 
         s12c_dog_800CB42C(work, 20, 41, 43, index, 4);
         break;
     }
 
-    if (index == 2 && (work->field_1510[index] > 40 && work->field_1510[index] < 44))
+    if (index == 2 && (work->think2[index] > 40 && work->think2[index] < 44))
     {
         int timer = work->field_1798;
 
@@ -3076,7 +3076,7 @@ void s12c_dog_800D0374(Work *work, int index)
     HZD_HDL *hzd;
     HZD_ZON *zone;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     hzd = control->map->hzd;
 
     work->field_14A8[index] = HZD_GetAddress(hzd, &control->mov, work->field_14A8[index]);
@@ -3088,12 +3088,12 @@ void s12c_dog_800D0374(Work *work, int index)
     target.vz = zone->z;
 
     work->field_F00[index][5].vy = work->field_F00[index][5].vy * 7 / 8;
-    work->field_1544[index] = 0;
+    work->count1[index] = 0;
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
+        work->think2[index] = 1;
 
     case 1:
         Dog_800CABF4(&control->mov, &target, &rot);
@@ -3104,62 +3104,62 @@ void s12c_dog_800D0374(Work *work, int index)
         {
             if ((work->field_155C[index] & 0x1F) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xBE, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xBE, GM_SEMODE_NORMAL);
             }
         }
         else
         {
             if ((work->field_155C[index] & 0x1F) == 0)
             {
-                GM_SeSetMode(&work->field_28[index].mov, 0xBC, GM_SEMODE_NORMAL);
+                GM_SeSetMode(&work->control[index].mov, 0xBC, GM_SEMODE_NORMAL);
             }
         }
 
-        Dog_800CB23C(work, 0, 1, index);
+        MotionCheckThink2(work, 0, 1, index);
 
         if (HZD_ReachTo(hzd, work->field_14A8[index], work->field_1688) <= 0)
         {
-            work->field_1510[index] = 5;
-            work->field_1550[index] = 150;
+            work->think2[index] = 5;
+            work->count2[index] = 150;
         }
         break;
 
     case 5:
-        Dog_800CB23C(work, 0, 1, index);
+        MotionCheckThink2(work, 0, 1, index);
 
         if (Dog_800CABF4(&control->mov, &GM_NoisePosition, &control->turn) < 500 ||
-            work->field_1550[index] < 0)
+            work->count2[index] < 0)
         {
-            work->field_1510[index] = 14;
+            work->think2[index] = 14;
         }
         else
         {
-            work->field_1550[index]--;
+            work->count2[index]--;
         }
         break;
 
     case 14:
-        if (work->field_1550[index] > 0)
+        if (work->count2[index] > 0)
         {
-            work->field_1550[index]--;
+            work->count2[index]--;
             Dog_800CABF4(&control->mov, &work->field_168C, &control->turn);
             control->turn.vx = 0;
-            Dog_800CB0C8(&work->field_1574[index], 0x80, 16);
-            Dog_800CB23C(work, 9, 5, index);
+            IntSmoother(&work->radar_count[index], 0x80, 16);
+            MotionCheckThink2(work, 9, 5, index);
         }
         else
         {
             work->field_15F4 = 0;
             if (work->field_15F8 != 1)
             {
-                work->field_14F8[index] = 3;
+                work->think1[index] = 3;
             }
             else
             {
-                work->field_14F8[index] = 6;
+                work->think1[index] = 6;
             }
 
-            work->field_1510[index] = 0;
+            work->think2[index] = 0;
         }
         break;
     }
@@ -3173,12 +3173,12 @@ void s12c_dog_800D0680(Work *work, int index)
     HZD_HDL *hzd;
     HZD_ZON *zone;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     hzd = control->map->hzd;
     work->field_F00[index][5].vy = work->field_F00[index][5].vy * 7 / 8;
-    work->field_1544[index] = 0;
+    work->count1[index] = 0;
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
         if (index != 2)
@@ -3193,12 +3193,12 @@ void s12c_dog_800D0680(Work *work, int index)
 
             work->field_168C = work->field_1286[index][work->field_127E[index]];
             work->field_15A4[index] = HZD_GetAddress(control->map->hzd, &work->field_168C, -1);
-            work->field_1510[index] = 1;
+            work->think2[index] = 1;
         }
         else
         {
-            work->field_14F8[index] = 0;
-            work->field_1510[index] = 0;
+            work->think1[index] = 0;
+            work->think2[index] = 0;
             break;
         }
 
@@ -3210,7 +3210,7 @@ void s12c_dog_800D0680(Work *work, int index)
                 break;
             }
 
-            work->field_1510[index] = 1;
+            work->think2[index] = 1;
         }
 
         work->field_14A8[index] =
@@ -3220,7 +3220,7 @@ void s12c_dog_800D0680(Work *work, int index)
 
         if (index == 0 && work->field_1528 < 1000)
         {
-            work->field_1510[0] = 5;
+            work->think2[0] = 5;
             break;
         }
 
@@ -3237,15 +3237,15 @@ void s12c_dog_800D0680(Work *work, int index)
             {
                 if (control->mov.vz < 3000 && target.vz > 2400)
                 {
-                    work->field_14F8[index] = 10;
-                    work->field_1510[index] = 0;
+                    work->think1[index] = 10;
+                    work->think2[index] = 0;
                     break;
                 }
 
                 if (control->mov.vz > 2000 && target.vz < 2600)
                 {
-                    work->field_14F8[index] = 11;
-                    work->field_1510[index] = 0;
+                    work->think1[index] = 11;
+                    work->think2[index] = 0;
                     break;
                 }
             }
@@ -3255,46 +3255,46 @@ void s12c_dog_800D0680(Work *work, int index)
             {
                 if (control->mov.vx < 6500 && target.vx > 5900)
                 {
-                    work->field_14F8[index] = 12;
-                    work->field_1510[index] = 0;
+                    work->think1[index] = 12;
+                    work->think2[index] = 0;
                     break;
                 }
 
                 if (control->mov.vx > 5500 && target.vx < 6100)
                 {
-                    work->field_14F8[index] = 13;
-                    work->field_1510[index] = 0;
+                    work->think1[index] = 13;
+                    work->think2[index] = 0;
                     break;
                 }
             }
         }
 
         s12c_dog_800CB97C(&control->turn, &rot, GV_RandU(2) + 1);
-        Dog_800CB23C(work, 1, 1, index);
+        MotionCheckThink2(work, 1, 1, index);
 
         if (HZD_ReachTo(hzd, work->field_14A8[index], work->field_15A4[index]) <= 0)
         {
-            work->field_14F8[index] = 0;
-            work->field_1510[index] = 0;
+            work->think1[index] = 0;
+            work->think2[index] = 0;
         }
 
         if (work->field_14D4[index] >= 91)
         {
-            work->field_1510[index] = 5;
+            work->think2[index] = 5;
         }
         break;
 
     case 5:
-        work->field_10B0[index].vx = control->mov.vx;
-        work->field_10B0[index].vz = control->mov.vz;
-        work->field_1510[index] = 6;
+        work->pre_mov[index].vx = control->mov.vx;
+        work->pre_mov[index].vz = control->mov.vz;
+        work->think2[index] = 6;
         work->field_1568[index] = GV_RandU(0x20) + 60;
 
     case 6:
-        control->mov.vx = work->field_10B0[index].vx;
-        control->mov.vz = work->field_10B0[index].vz;
+        control->mov.vx = work->pre_mov[index].vx;
+        control->mov.vz = work->pre_mov[index].vz;
         work->field_F00[index][5].vy = work->field_F00[index][5].vy * 7 / 8;
-        Dog_800CB23C(work, 9, 6, index);
+        MotionCheckThink2(work, 9, 6, index);
 
         if (work->field_1604 != 0 || index == 2)
         {
@@ -3305,7 +3305,7 @@ void s12c_dog_800D0680(Work *work, int index)
 
         if (work->field_1568[index] < 0)
         {
-            work->field_1510[index] = 1;
+            work->think2[index] = 1;
             work->field_1568[index] = GV_RandU(0x20) + 60;
         }
         else
@@ -3327,12 +3327,12 @@ int Dog_800D0BC4(Work *work)
 
     for (i = 0; i < work->field_1278 + 1; i++)
     {
-        if ((work->field_14F8[i] < 8 || work->field_14F8[i] > 9) && work->field_14F8[i] != 12 &&
-            work->field_14F8[i] != 13 && work->field_14F8[i] != 10 && work->field_14F8[i] != 11)
+        if ((work->think1[i] < 8 || work->think1[i] > 9) && work->think1[i] != 12 &&
+            work->think1[i] != 13 && work->think1[i] != 10 && work->think1[i] != 11)
         {
             work->field_158C[i] = 200;
-            work->field_14F8[i] = 4;
-            work->field_1510[i] = 0;
+            work->think1[i] = 4;
+            work->think2[i] = 0;
         }
     }
     return 1;
@@ -3340,68 +3340,68 @@ int Dog_800D0BC4(Work *work)
 
 void s12c_dog_800D0C78(Work *work, int index)
 {
-    if (work->field_1510[index] != 5 && work->field_1510[index] != 14 &&
+    if (work->think2[index] != 5 && work->think2[index] != 14 &&
         work->field_158C[index] <= index / 2 * 25 + 60)
     {
-        work->field_1510[index] = 5;
+        work->think2[index] = 5;
         Dog_800CA458(work, 18, index);
 
         if (work->field_1604 == 0)
         {
-            GM_SeSetMode(&work->field_28[index].mov, 0x84, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[index].mov, 0x84, GM_SEMODE_NORMAL);
         }
         else
         {
-            GM_SeSetMode(&work->field_28[index].mov, 0x86, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[index].mov, 0x86, GM_SEMODE_NORMAL);
         }
     }
 
-    switch (work->field_1510[index])
+    switch (work->think2[index])
     {
     case 0:
-        work->field_1510[index] = 1;
-        work->field_1544[index] = 0;
+        work->think2[index] = 1;
+        work->count1[index] = 0;
         Dog_800CA458(work, 18, index);
-        work->field_10B0[index].vx = work->field_28[index].mov.vx;
-        work->field_10B0[index].vz = work->field_28[index].mov.vz;
-        GM_SeSetMode(&work->field_28[index].mov, 0x8D, GM_SEMODE_NORMAL);
+        work->pre_mov[index].vx = work->control[index].mov.vx;
+        work->pre_mov[index].vz = work->control[index].mov.vz;
+        GM_SeSetMode(&work->control[index].mov, 0x8D, GM_SEMODE_NORMAL);
 
     case 1:
-        work->field_1574[index] = 0x80;
+        work->radar_count[index] = 0x80;
 
-        if (work->field_1544[index] < 16)
+        if (work->count1[index] < 16)
         {
-            work->field_1544[index]++;
+            work->count1[index]++;
         }
 
-        work->field_F00[index][4].vx = work->field_1544[index] * 32;
-        work->field_F00[index][5].vx = work->field_1544[index] * 32;
-        work->field_28[index].mov.vx = work->field_10B0[index].vx;
-        work->field_28[index].mov.vz = work->field_10B0[index].vz;
-        Dog_800CB23C(work, 2, 1, index);
+        work->field_F00[index][4].vx = work->count1[index] * 32;
+        work->field_F00[index][5].vx = work->count1[index] * 32;
+        work->control[index].mov.vx = work->pre_mov[index].vx;
+        work->control[index].mov.vz = work->pre_mov[index].vz;
+        MotionCheckThink2(work, 2, 1, index);
         break;
 
     case 5:
-        Dog_800CB23C(work, 16, 14, index);
+        MotionCheckThink2(work, 16, 14, index);
         break;
 
     case 14:
-        if (work->field_1608)
+        if (work->happy_mes_flag)
         {
             /* the loop reuses index: it is dead once the switch has dispatched */
             for (index = 0; index < 3; index++)
             {
                 if (work->field_15C8[index] == 0)
                 {
-                    work->field_14F8[index] = 5;
-                    work->field_1510[index] = 0;
+                    work->think1[index] = 5;
+                    work->think2[index] = 0;
 
-                    if (work->field_28[index].mov.vx < 6000 ||
-                        work->field_28[index].mov.vz > -1500)
+                    if (work->control[index].mov.vx < 6000 ||
+                        work->control[index].mov.vz > -1500)
                     {
-                        work->field_28[index].mov.vx = index * 500 + 8500;
-                        work->field_28[index].mov.vy = 1000;
-                        work->field_28[index].mov.vz = index * 500 - 1500;
+                        work->control[index].mov.vx = index * 500 + 8500;
+                        work->control[index].mov.vy = 1000;
+                        work->control[index].mov.vz = index * 500 - 1500;
                     }
                 }
             }
@@ -3409,8 +3409,8 @@ void s12c_dog_800D0C78(Work *work, int index)
         else
         {
             work->field_15F4 = 0;
-            work->field_14F8[index] = 3;
-            work->field_1510[index] = 0;
+            work->think1[index] = 3;
+            work->think2[index] = 0;
         }
         break;
     }
@@ -3427,13 +3427,13 @@ void s12c_dog_800D0F30(Work *work, int index)
         return;
     }
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     object = &work->field_19C[index];
     target = work->field_1188[index];
 
-    if (work->field_14F8[index] == 8)
+    if (work->think1[index] == 8)
     {
-        if (work->field_28[index].n_touches != 0 || work->field_14E0[index] == 1)
+        if (work->control[index].n_touches != 0 || work->field_14E0[index] == 1)
         {
             work->field_14E0[index] = 1;
             control->step.vx = 0;
@@ -3446,7 +3446,7 @@ void s12c_dog_800D0F30(Work *work, int index)
         work->field_14E0[index] = 0;
     }
 
-    if (work->field_1510[index] == 37)
+    if (work->think2[index] == 37)
     {
         control->height = object->height * 3 / 2;
         GM_ActControl(control);
@@ -3484,7 +3484,7 @@ void s12c_dog_800D0F30(Work *work, int index)
 
     if (work->field_14EC[index] == -1)
     {
-        if ((work->field_155C[index] & 0x3F) == 0 && work->field_14F8[index] != 9)
+        if ((work->field_155C[index] & 0x3F) == 0 && work->think1[index] != 9)
         {
             AN_Breath(&object->objs->objs[6].world);
         }
@@ -3514,7 +3514,7 @@ void s12c_dog_800D11D4(Work *work, int index)
     OBJECT  *object;
     TARGET  *target;
 
-    control = &work->field_28[index];
+    control = &work->control[index];
     target = work->field_1188[index];
 
     control->step.vx /= 2;
@@ -3523,7 +3523,7 @@ void s12c_dog_800D11D4(Work *work, int index)
 
     object = &work->field_19C[index];
 
-    if (work->field_14F8[2] != 14)
+    if (work->think1[2] != 14)
     {
         if (work->field_1604 == 0 && (control->mov.vx > 3800 && control->mov.vx < 14200) &&
             control->mov.vz > -14200 && control->mov.vz < -9800)
@@ -3598,7 +3598,7 @@ void s12c_dog_800D11D4(Work *work, int index)
 
     if (work->field_14EC[index] == -1)
     {
-        if (GV_RandU(16) == 0 && work->field_14F8[index] != 9)
+        if (GV_RandU(16) == 0 && work->think1[index] != 9)
         {
             AN_BreathDog(&object->objs->objs[6].world);
         }
@@ -3639,26 +3639,26 @@ void s12c_dog_800D16C0(Work *work, int index)
     target = work->field_1188[index];
 
     if ((target->damaged & 4) && work->field_1580[index] <= 0 &&
-        work->field_14F8[index] != 9 && work->field_14F8[index] != 8)
+        work->think1[index] != 9 && work->think1[index] != 8)
     {
         work->field_1580[index] = 60;
 
-        if (work->field_14F8[2] == 14 && (KORE_GuestFlag & 1))
+        if (work->think1[2] == 14 && (KORE_GuestFlag & 1))
         {
             KORE_GuestFlag = (KORE_GuestFlag & ~1) | 2;
         }
 
         if (index == 2 ||
-            (work->field_14F8[index] != 12 && work->field_14F8[index] != 13 &&
-             work->field_1510[index] != 37))
+            (work->think1[index] != 12 && work->think1[index] != 13 &&
+             work->think2[index] != 37))
         {
             if (target->a_mode == 4)
             {
-                GM_SeSet(&work->field_28[index].mov, 0x34);
+                GM_SeSet(&work->control[index].mov, 0x34);
             }
             else if (target->a_mode == 3)
             {
-                GM_SeSet(&work->field_28[index].mov, 0x35);
+                GM_SeSet(&work->control[index].mov, 0x35);
             }
 
             Dog_800D1638(work, GV_RandU(8), 2, index);
@@ -3666,15 +3666,15 @@ void s12c_dog_800D16C0(Work *work, int index)
 
             if (target->vital < 0)
             {
-                work->field_14F8[index] = 9;
-                work->field_1510[index] = 0;
+                work->think1[index] = 9;
+                work->think2[index] = 0;
             }
             else
             {
-                int prev = work->field_14F8[index];
+                int prev = work->think1[index];
 
-                work->field_14F8[index] = 8;
-                work->field_1510[index] = 0;
+                work->think1[index] = 8;
+                work->think2[index] = 0;
                 work->field_1504[index] = prev;
             }
             return;
@@ -3697,7 +3697,7 @@ void s12c_dog_800D187C(Work *work)
         break;
 
     case 2:
-        work->field_175C = work->field_28[2].mov;
+        work->field_175C = work->control[2].mov;
         work->field_175C.vy = 2500;
         work->field_1764 = GM_PlayerPosition;
         work->field_176C = GM_Item;
@@ -3774,7 +3774,7 @@ void s12c_dog_800D187C(Work *work)
 
 void s12c_dog_800D1B54(Work *work, int index)
 {
-    switch (work->field_14F8[index])
+    switch (work->think1[index])
     {
     case 0:
         work->field_1598[index] = 0;
@@ -3815,7 +3815,7 @@ void s12c_dog_800D1B54(Work *work, int index)
     case 5:
         work->field_15F8 = 0;
         work->field_15FC = 0;
-        s12c_dog_800CE194(work, index);
+        Happy(work, index);
         break;
 
     case 14:
@@ -3926,7 +3926,7 @@ void s12c_dog_800D1DA0(Work *work)
     switch (Dog_800CA3C0(work->field_24, 3, names))
     {
     case 0:
-        work->field_1608 = 1;
+        work->happy_mes_flag = 1;
 
         if (work->field_17A8 < 10)
         {
@@ -3936,11 +3936,11 @@ void s12c_dog_800D1DA0(Work *work)
             {
                 if (work->field_15C8[i] == 0)
                 {
-                    work->field_14F8[i] = 5;
-                    work->field_1510[i] = 0;
-                    work->field_28[i].mov.vx = GV_RandS(0x400) + 10000;
-                    work->field_28[i].mov.vy = 1000;
-                    work->field_28[i].mov.vz = -GV_RandU(0x400);
+                    work->think1[i] = 5;
+                    work->think2[i] = 0;
+                    work->control[i].mov.vx = GV_RandS(0x400) + 10000;
+                    work->control[i].mov.vy = 1000;
+                    work->control[i].mov.vz = -GV_RandU(0x400);
                 }
             }
         }
@@ -3950,32 +3950,32 @@ void s12c_dog_800D1DA0(Work *work)
         break;
 
     case 2:
-        work->field_1608 = 1;
+        work->happy_mes_flag = 1;
         work->field_160C = 1;
 
         for (i = 0; i < 3; i++)
         {
             if (work->field_15C8[i] == 0)
             {
-                work->field_14F8[i] = 5;
-                work->field_1510[i] = 0;
+                work->think1[i] = 5;
+                work->think2[i] = 0;
 
-                if (work->field_28[i].mov.vx < 6000 || work->field_28[i].mov.vz > -1500)
+                if (work->control[i].mov.vx < 6000 || work->control[i].mov.vz > -1500)
                 {
-                    work->field_28[i].mov.vx = i * 500 + 8500;
-                    work->field_28[i].mov.vy = 1000;
-                    work->field_28[i].mov.vz = i * 500 - 1500;
+                    work->control[i].mov.vx = i * 500 + 8500;
+                    work->control[i].mov.vy = 1000;
+                    work->control[i].mov.vz = i * 500 - 1500;
                 }
             }
         }
         break;
     }
 
-    if (work->field_1608 == 1 && work->field_160C == 1 && (KORE_GuestFlag & 1) != 0)
+    if (work->happy_mes_flag == 1 && work->field_160C == 1 && (KORE_GuestFlag & 1) != 0)
     {
         flag = 1;
 
-        switch (work->field_14F8[2])
+        switch (work->think1[2])
         {
         case 0:
         case 1:
@@ -4002,12 +4002,12 @@ void s12c_dog_800D1DA0(Work *work)
         {
             work->field_160C = 2;
             work->field_1610 = 0;
-            work->field_14F8[0] = 14;
-            work->field_1510[0] = 0;
-            work->field_14F8[1] = 14;
-            work->field_1510[1] = 0;
-            work->field_14F8[2] = 14;
-            work->field_1510[2] = 0;
+            work->think1[0] = 14;
+            work->think2[0] = 0;
+            work->think1[1] = 14;
+            work->think2[1] = 0;
+            work->think1[2] = 14;
+            work->think2[2] = 0;
         }
         else
         {
@@ -4016,7 +4016,7 @@ void s12c_dog_800D1DA0(Work *work)
     }
 
     hit = Dog_800D0BC4(work);
-    GV_SubVec3(&work->field_28[0].mov, &work->field_28[1].mov, &diff);
+    GV_SubVec3(&work->control[0].mov, &work->control[1].mov, &diff);
     work->field_1528 = GV_VecLen3(&diff);
     count = 0;
 
@@ -4039,7 +4039,7 @@ void s12c_dog_800D1DA0(Work *work)
             work->field_14C8[i]--;
         }
 
-        state = work->field_14F8[i];
+        state = work->think1[i];
         alive = 0;
 
         if (work->field_15C8[i] != 0)
@@ -4054,49 +4054,49 @@ void s12c_dog_800D1DA0(Work *work)
                     if (work->field_17AC > 0)
                     {
                         work->field_17AC--;
-                        work->field_28[i].mov = GM_NoisePosition;
+                        work->control[i].mov = GM_NoisePosition;
                     }
                     else if (GV_Time % 256 < 128)
                     {
-                        work->field_28[i].mov = GM_PlayerPosition;
+                        work->control[i].mov = GM_PlayerPosition;
                     }
                     else if (GV_Time % 4096 < 3072)
                     {
-                        work->field_28[i].mov.vx = 11000;
-                        work->field_28[i].mov.vy = 0;
-                        work->field_28[i].mov.vz = 12000;
+                        work->control[i].mov.vx = 11000;
+                        work->control[i].mov.vy = 0;
+                        work->control[i].mov.vz = 12000;
                     }
                     else
                     {
-                        work->field_28[i].mov.vx = 9000;
-                        work->field_28[i].mov.vy = 0;
-                        work->field_28[i].mov.vz = -8000;
+                        work->control[i].mov.vx = 9000;
+                        work->control[i].mov.vy = 0;
+                        work->control[i].mov.vz = -8000;
                     }
                 }
                 else if (GV_Time % 256 < 128)
                 {
-                    work->field_28[i].mov = GM_PlayerPosition;
+                    work->control[i].mov = GM_PlayerPosition;
                 }
                 else
                 {
-                    work->field_28[i].mov.vx = 9000;
-                    work->field_28[i].mov.vy = 0;
-                    work->field_28[i].mov.vz = -8000;
+                    work->control[i].mov.vx = 9000;
+                    work->control[i].mov.vy = 0;
+                    work->control[i].mov.vz = -8000;
                 }
             }
             else if (GV_Time % 256 < 128)
             {
-                work->field_28[i].mov = GM_PlayerPosition;
+                work->control[i].mov = GM_PlayerPosition;
             }
             else
             {
-                work->field_28[i].mov = work->field_178C;
+                work->control[i].mov = work->field_178C;
             }
         }
         else
         {
             s12c_dog_800CB180(work, i);
-            Dog_800CB0C8(&work->field_1574[i], 0xFF, 8);
+            IntSmoother(&work->radar_count[i], 0xFF, 8);
 
             if (state < 8 || state > 13)
             {
@@ -4108,7 +4108,7 @@ void s12c_dog_800D1DA0(Work *work)
                 work->field_160C != 0)
             {
                 work->field_17A0++;
-                work->field_151C[i] = Dog_800CABF4(&work->field_28[i].mov, &GM_PlayerPosition,
+                work->field_151C[i] = Dog_800CABF4(&work->control[i].mov, &GM_PlayerPosition,
                                                    &work->field_152C[i]);
 
                 if (alive != 0)
@@ -4130,7 +4130,7 @@ void s12c_dog_800D1DA0(Work *work)
                             count++;
 
                             if (work->field_158C[i] == 0 && work->field_1598[i] == 0 &&
-                                state != 6 && work->field_1608 != 1 && work->field_15F8 != 1 &&
+                                state != 6 && work->happy_mes_flag != 1 && work->field_15F8 != 1 &&
                                 work->field_160C == 0)
                             {
                                 work->field_15F8 = 1;
@@ -4144,19 +4144,19 @@ void s12c_dog_800D1DA0(Work *work)
 
                                 if (work->field_14C4 <= 0)
                                 {
-                                    GM_SeSet(&work->field_28[i].mov, 0x53);
+                                    GM_SeSet(&work->control[i].mov, 0x53);
                                     work->field_14C4 = 30;
                                 }
 
-                                work->field_14F8[i] = 6;
-                                work->field_1510[i] = 0;
+                                work->think1[i] = 6;
+                                work->think2[i] = 0;
                                 work->field_1774 = 10;
                             }
                         }
                         else if (state != 6 && work->field_15F8 == 1)
                         {
-                            work->field_14F8[i] = 6;
-                            work->field_1510[i] = 0;
+                            work->think1[i] = 6;
+                            work->think2[i] = 0;
                         }
                     }
                 }
@@ -4209,11 +4209,11 @@ void s12c_dog_800D1DA0(Work *work)
         }
     }
 
-    if (work->field_14F8[0] != 9 && work->field_14F8[1] != 9 && work->field_14F8[2] != 9 &&
+    if (work->think1[0] != 9 && work->think1[1] != 9 && work->think1[2] != 9 &&
         work->field_15F8 == 1 && count <= 0 && !(GM_PlayerStatus & PLAYER_INTRUDE) &&
-        --work->field_15FC < 0 && work->field_14F8[0] != 10 && work->field_14F8[1] != 10 &&
-        work->field_14F8[0] != 11 && work->field_14F8[1] != 11 && work->field_14F8[0] != 12 &&
-        work->field_14F8[1] != 12 && work->field_14F8[0] != 13 && work->field_14F8[1] != 13)
+        --work->field_15FC < 0 && work->think1[0] != 10 && work->think1[1] != 10 &&
+        work->think1[0] != 11 && work->think1[1] != 11 && work->think1[0] != 12 &&
+        work->think1[1] != 12 && work->think1[0] != 13 && work->think1[1] != 13)
     {
         work->field_15F8 = 0;
         work->field_15FC = 0;
@@ -4227,7 +4227,7 @@ void s12c_dog_800D1DA0(Work *work)
     {
         if (--work->field_1740 == 0)
         {
-            GM_SeSetMode(&work->field_28[work->field_1744].mov, 0x82, GM_SEMODE_NORMAL);
+            GM_SeSetMode(&work->control[work->field_1744].mov, 0x82, GM_SEMODE_NORMAL);
         }
     }
 }
@@ -4238,7 +4238,7 @@ void DogDie_800D2798(Work *work)
 
     for (i = 0; i < work->field_1278 + 1; i++)
     {
-        GM_FreeControl(&work->field_28[i]);
+        GM_FreeControl(&work->control[i]);
         GM_FreeObject(&work->field_19C[i]);
         GM_FreePrim(work->field_167C[i]);
         GM_FreeTarget(work->field_1188[i]);
@@ -4321,11 +4321,11 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
 
     if ((opt = GCL_GetOption('o')) != NULL)
     {
-        work->field_17B0 = GCL_StrToInt(opt);
+        work->before_proc = GCL_StrToInt(opt);
     }
     else
     {
-        work->field_17B0 = -1;
+        work->before_proc = -1;
     }
 
     if ((opt = GCL_GetOption('b')) != NULL)
@@ -4388,14 +4388,14 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
 
     if (work->field_1780 < 0 || work->field_1604 == 1 || work->field_1784 != 0)
     {
-        work->field_14F8[0] = 15;
-        work->field_1510[0] = 0;
+        work->think1[0] = 15;
+        work->think2[0] = 0;
         work->field_15C8[0] = 1;
-        work->field_28[0].mov = GM_PlayerPosition;
-        work->field_14F8[1] = 15;
-        work->field_1510[1] = 0;
+        work->control[0].mov = GM_PlayerPosition;
+        work->think1[1] = 15;
+        work->think2[1] = 0;
         work->field_15C8[1] = 1;
-        work->field_28[1].mov = GM_PlayerPosition;
+        work->control[1].mov = GM_PlayerPosition;
     }
 
     if ((opt = GCL_GetOption('p')) != NULL)
@@ -4412,7 +4412,7 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
 
     for (i = 0; i < work->field_1278 + 1; i++)
     {
-        control = &work->field_28[i];
+        control = &work->control[i];
 
         if (GM_InitControl(control, name, map_name) < 0)
         {
@@ -4498,7 +4498,7 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
         else
         {
             work->field_15DC = GV_RandU(2);
-            control->mov = work->field_28[work->field_15DC].mov;
+            control->mov = work->control[work->field_15DC].mov;
         }
 
         s12c_dog_800CB114(work, i);
@@ -4554,15 +4554,15 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
 
         if (work->field_1784 == 0)
         {
-            work->field_14F8[i] = 0;
-            work->field_1510[i] = 0;
+            work->think1[i] = 0;
+            work->think2[i] = 0;
             work->field_1598[i] = 0;
             work->field_15C8[i] = 0;
         }
         else if (i == 2)
         {
-            work->field_14F8[i] = 0;
-            work->field_1510[i] = 0;
+            work->think1[i] = 0;
+            work->think2[i] = 0;
         }
         else
         {
@@ -4570,11 +4570,11 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
             work->field_126C[i]->flag = 0;
         }
 
-        work->field_1544[i] = GV_RandU(0x1000);
+        work->count1[i] = GV_RandU(0x1000);
         work->field_1488[i] = 0;
         work->field_14A0[i] = 0;
         work->field_1494[i] = 2;
-        work->field_1574[i] = 255;
+        work->radar_count[i] = 255;
         work->field_155C[i] = GV_RandU(0x1000);
         work->field_158C[i] = 0;
         work->field_14E0[i] = 0;
@@ -4583,7 +4583,7 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
         if (i == 2)
         {
             hzd = control->map->hzd;
-            work->field_15E8 = work->field_28[work->field_15DC].mov;
+            work->field_15E8 = work->control[work->field_15DC].mov;
             work->field_15E0 = HZD_GetAddress(hzd, &work->field_15E8, -1);
             work->field_14A8[2] = HZD_GetAddress(hzd, &control->mov, -1);
         }
@@ -4610,7 +4610,7 @@ int s12c_dog_800D295C(Work *work, int name, int map_name)
     work->field_14C4 = 0;
     work->field_15F4 = 0;
     work->field_15F8 = 0;
-    work->field_1608 = 0;
+    work->happy_mes_flag = 0;
     work->field_1748 = 0;
     work->field_1774 = 0;
     work->field_160C = 0;
