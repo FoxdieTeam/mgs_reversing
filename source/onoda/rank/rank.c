@@ -66,6 +66,66 @@ typedef struct _Work {
     int      mode;
 } Work;
 
+// Define the ranks one single time, then auto generate the enum,
+//   width array and texture_id array from that list.
+#define RANK_LIST(rank) \
+    rank( HOUND,          24, 0x68dd ) \
+    rank( DOBERMAN,       38, 0x4e55 ) \
+    rank( FOX,            14, 0xa659 ) \
+    rank( BIGBOSS,        34, 0x238f ) \
+    rank( PIGEON,         26, 0x0914 ) \
+    rank( FALCON,         28, 0x6c96 ) \
+    rank( HAWK,           20, 0x9380 ) \
+    rank( EAGLE,          24, 0x3067 ) \
+    rank( PIRANHA,        30, 0x1ed0 ) \
+    rank( SHARK,          24, 0x9a10 ) \
+    rank( JAWS,           20, 0x9389 ) \
+    rank( ORCA,           20, 0x54fa ) \
+    rank( PIG,            12, 0xcd88 ) \
+    rank( ELEPHANT,       38, 0x66ad ) \
+    rank( MAMMOTH,        32, 0x540c ) \
+    rank( WHALE,          24, 0x998a ) \
+    rank( CAT,            14, 0x9895 ) \
+    rank( DEER,           20, 0xa145 ) \
+    rank( ZEBRA,          24, 0x1e75 ) \
+    rank( HIPPOPOTAMUS,   52, 0xd1cc ) \
+    rank( KOALA,          24, 0x18ca ) \
+    rank( CAPIBARA,       38, 0xbc94 ) \
+    rank( SLOTH,          24, 0xd24f ) \
+    rank( GIANTPANDA,     48, 0x0044 ) \
+    rank( CHICKEN,        30, 0xcfea ) \
+    rank( MOUSE,          24, 0x69ce ) \
+    rank( RABBIT,         26, 0x7fd7 ) \
+    rank( OSTRICH,        30, 0x5e5f ) \
+    rank( PUMA,           20, 0xe23a ) \
+    rank( LEOPARD,        32, 0x63e9 ) \
+    rank( PANTHER,        32, 0x764a ) \
+    rank( JAGUAR,         28, 0x3ad8 ) \
+    rank( COMODODRAGON,   58, 0xff26 ) \
+    rank( IGUANA,         26, 0xeacd ) \
+    rank( ALLIGATOR,      40, 0x9b70 ) \
+    rank( CROCODILE,      40, 0xa5b5 ) \
+    rank( MONGOOSE,       38, 0xf0f2 ) \
+    rank( HYENA,          24, 0x28df ) \
+    rank( JACKAL,         28, 0x12d0 ) \
+    rank( TASMANIANDEVIL, 60, 0xe58f ) \
+    rank( SPIDER,         26, 0x0a49 ) \
+    rank( TARANTULA,      42, 0xa222 ) \
+    rank( BLACKWIDOW,     40, 0x6b2b ) \
+    rank( SCORPION,       34, 0x5b59 ) \
+    rank( FLYINGSQUIRREL, 60, 0x2f91 ) \
+    rank( BAT,            14, 0x9495 ) \
+    rank( FLYINGFOX,      42, 0xa8ec ) \
+    rank( NIGHTAWOL,      38, 0x7321 )
+
+#define RANK_ENUM(name, width, id)    RANK_##name,
+#define RANK_WIDTH(name, width, id)   width,
+#define RANK_TEXTURE(name, width, id) id,
+
+enum {
+    RANK_LIST(RANK_ENUM)
+};
+
 /*---------------------------------------------------------------------------*/
 
 static TEXT_LOC textloc[] = {
@@ -73,21 +133,11 @@ static TEXT_LOC textloc[] = {
 };
 
 static u_char rank_width[] = {
-    0x18, 0x26, 0x0E, 0x22, 0x1A, 0x1C, 0x14, 0x18,
-    0x1E, 0x18, 0x14, 0x14, 0x0C, 0x26, 0x20, 0x18,
-    0x0E, 0x14, 0x18, 0x34, 0x18, 0x26, 0x18, 0x30,
-    0x1E, 0x18, 0x1A, 0x1E, 0x14, 0x20, 0x20, 0x1C,
-    0x3A, 0x1A, 0x28, 0x28, 0x26, 0x18, 0x1C, 0x3C,
-    0x1A, 0x2A, 0x28, 0x22, 0x3C, 0x0E, 0x2A, 0x26
+    RANK_LIST(RANK_WIDTH)
 };
 
 static int rank_tex[] = {
-    0x68DD, 0x4E55, 0xA659, 0x238F, 0x0914, 0x6C96, 0x9380, 0x3067,
-    0x1ED0, 0x9A10, 0x9389, 0x54FA, 0xCD88, 0x66AD, 0x540C, 0x998A,
-    0x9895, 0xA145, 0x1E75, 0xD1CC, 0x18CA, 0xBC94, 0xD24F, 0x0044,
-    0xCFEA, 0x69CE, 0x7FD7, 0x5E5F, 0xE23A, 0x63E9, 0x764A, 0x3AD8,
-    0xFF26, 0xEACD, 0x9B70, 0xA5B5, 0xF0F2, 0x28DF, 0x12D0, 0xE58F,
-    0x0A49, 0xA222, 0x6B2B, 0x5B59, 0x2F91, 0x9495, 0xA8EC, 0x7321
+    RANK_LIST(RANK_TEXTURE)
 };
 
 /*---------------------------------------------------------------------------*/
@@ -1591,10 +1641,10 @@ static void CalculateRank( Work *work )
         switch ( GM_GameLevel )
         {
         case GM_LEVEL_VERYEASY:
-        case GM_LEVEL_EASY:    work->player_rank = 0; break;
-        case GM_LEVEL_NORMAL:  work->player_rank = 1; break;
-        case GM_LEVEL_HARD:    work->player_rank = 2; break;
-        case GM_LEVEL_EXTREME: work->player_rank = 3; break;
+        case GM_LEVEL_EASY:    work->player_rank = RANK_HOUND; break;
+        case GM_LEVEL_NORMAL:  work->player_rank = RANK_DOBERMAN; break;
+        case GM_LEVEL_HARD:    work->player_rank = RANK_FOX; break;
+        case GM_LEVEL_EXTREME: work->player_rank = RANK_BIGBOSS; break;
         }
         ok = 1;
     }
@@ -1606,10 +1656,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 4; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 5; break;
-            case GM_LEVEL_HARD:    work->player_rank = 6; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 7; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_PIGEON; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_FALCON; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_HAWK; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_EAGLE; break;
             }
             ok = 1;
         }
@@ -1622,10 +1672,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 8; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 9; break;
-            case GM_LEVEL_HARD:    work->player_rank = 10; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 11; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_PIRANHA; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_SHARK; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_JAWS; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_ORCA; break;
             }
             ok = 1;
         }
@@ -1638,10 +1688,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 24; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 25; break;
-            case GM_LEVEL_HARD:    work->player_rank = 26; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 27; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_CHICKEN; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_MOUSE; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_RABBIT; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_OSTRICH; break;
             }
             ok = 1;
         }
@@ -1654,10 +1704,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 12; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 13; break;
-            case GM_LEVEL_HARD:    work->player_rank = 14; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 15; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_PIG; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_ELEPHANT; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_MAMMOTH; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_WHALE; break;
             }
             ok = 1;
         }
@@ -1670,10 +1720,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 16; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 17; break;
-            case GM_LEVEL_HARD:    work->player_rank = 18; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 19; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_CAT; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_DEER; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_ZEBRA; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_HIPPOPOTAMUS; break;
             }
             ok = 1;
         }
@@ -1686,10 +1736,10 @@ static void CalculateRank( Work *work )
             switch ( GM_GameLevel )
             {
             case GM_LEVEL_VERYEASY:
-            case GM_LEVEL_EASY:    work->player_rank = 20; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = 21; break;
-            case GM_LEVEL_HARD:    work->player_rank = 22; break;
-            case GM_LEVEL_EXTREME: work->player_rank = 23; break;
+            case GM_LEVEL_EASY:    work->player_rank = RANK_KOALA; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_CAPIBARA; break;
+            case GM_LEVEL_HARD:    work->player_rank = RANK_SLOTH; break;
+            case GM_LEVEL_EXTREME: work->player_rank = RANK_GIANTPANDA; break;
             }
             ok = 1;
         }
@@ -1704,10 +1754,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 28; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 29; break;
-                case GM_LEVEL_HARD:    work->player_rank = 30; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 31; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_PUMA; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_LEOPARD; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_PANTHER; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_JAGUAR; break;
                 }
             }
             else if ( ratio < 17 )
@@ -1715,10 +1765,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 36; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 37; break;
-                case GM_LEVEL_HARD:    work->player_rank = 38; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 39; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_MONGOOSE; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_HYENA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_JACKAL; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_TASMANIANDEVIL; break;
                 }
             }
             else
@@ -1726,10 +1776,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 40; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 41; break;
-                case GM_LEVEL_HARD:    work->player_rank = 42; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 43; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_SPIDER; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_TARANTULA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_BLACKWIDOW; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_SCORPION; break;
                 }
             }
             ok = 1;
@@ -1741,10 +1791,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 32; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 33; break;
-                case GM_LEVEL_HARD:    work->player_rank = 34; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 35; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_COMODODRAGON; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_IGUANA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_ALLIGATOR; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_CROCODILE; break;
                 }
             }
             else if ( ratio < 21 )
@@ -1752,10 +1802,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 36; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 37; break;
-                case GM_LEVEL_HARD:    work->player_rank = 38; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 39; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_MONGOOSE; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_HYENA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_JACKAL; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_TASMANIANDEVIL; break;
                 }
             }
             else
@@ -1763,10 +1813,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 44; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 45; break;
-                case GM_LEVEL_HARD:    work->player_rank = 46; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 47; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_FLYINGSQUIRREL; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_BAT; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_FLYINGFOX; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTAWOL; break;
                 }
             }
             ok = 1;
@@ -1778,10 +1828,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 32; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 33; break;
-                case GM_LEVEL_HARD:    work->player_rank = 34; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 35; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_COMODODRAGON; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_IGUANA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_ALLIGATOR; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_CROCODILE; break;
                 }
             }
             else if ( ratio < 17 )
@@ -1789,10 +1839,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 36; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 37; break;
-                case GM_LEVEL_HARD:    work->player_rank = 38; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 39; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_MONGOOSE; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_HYENA; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_JACKAL; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_TASMANIANDEVIL; break;
                 }
             }
             else
@@ -1800,10 +1850,10 @@ static void CalculateRank( Work *work )
                 switch ( GM_GameLevel )
                 {
                 case GM_LEVEL_VERYEASY:
-                case GM_LEVEL_EASY:    work->player_rank = 44; break;
-                case GM_LEVEL_NORMAL:  work->player_rank = 45; break;
-                case GM_LEVEL_HARD:    work->player_rank = 46; break;
-                case GM_LEVEL_EXTREME: work->player_rank = 47; break;
+                case GM_LEVEL_EASY:    work->player_rank = RANK_FLYINGSQUIRREL; break;
+                case GM_LEVEL_NORMAL:  work->player_rank = RANK_BAT; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_FLYINGFOX; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTAWOL; break;
                 }
             }
             ok = 1;
@@ -1817,7 +1867,8 @@ static void CalculateRank( Work *work )
 
     printf( "Your Rank is %d\n", work->player_rank );
 
-    if ( work->player_rank == 3 )
+    // Use MG.REX background for Big Boss rank
+    if ( work->player_rank == RANK_BIGBOSS )
     {
         InitRankTex( work, GV_StrCode( "big_back_l" ), &polys[ 0 ] );
         InitRankTex( work, GV_StrCode( "big_back_r" ), &polys[ 1 ] );
