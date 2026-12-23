@@ -443,6 +443,7 @@ def gen_build_target(targetName):
     ninja.comment("Build target " + targetName)
 
     asmFiles = get_files_recursive("../asm", ".s")
+    asmFiles.append("../module/safechk/safechk.s")
     print("Got " + str(len(asmFiles)) + " asm files")
 
     cFiles = get_files_recursive("../source", ".c")
@@ -457,7 +458,12 @@ def gen_build_target(targetName):
     # build .s files
     for asmFile in asmFiles:
         asmFile = asmFile.replace("\\", "/")
-        asmOFile = asmFile.replace("/asm/", f"/{args.obj_directory}/")
+
+        if "/module/" in asmFile:
+            asmOFile = asmFile.replace("/module/", f"/{args.obj_directory}/")
+        else:
+            asmOFile = asmFile.replace("/asm/", f"/{args.obj_directory}/")
+
         asmOFile = asmOFile.replace(".s", ".obj")
         #print("Build step " + asmFile + " -> " + asmOFile)
         ninja.build(asmOFile, "psyq_asmpsx_assemble", asmFile)

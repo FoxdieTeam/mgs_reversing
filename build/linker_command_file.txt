@@ -578,7 +578,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\stage\change.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\change.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\safety.obj", overlay
-    include "{{OBJ_DIR}}\safechk.obj", overlay
+    include "{{OBJ_DIR}}\safechk\safechk.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
 
     include "{{PSYQ_LIB}}\libc2\EXIT.OBJ", overlay
@@ -715,7 +715,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 {% elif OVERLAY == "title" %}
     include "{{OBJ_DIR}}\stage\title.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\safety.obj", overlay
-    include "{{OBJ_DIR}}\safechk.obj", overlay
+    include "{{OBJ_DIR}}\safechk\safechk.obj", overlay
     include "{{OBJ_DIR}}\chara\others\fonttext.obj", overlay
     include "{{OBJ_DIR}}\onoda\open\open.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
