@@ -15,7 +15,11 @@ STATIC VECTOR SECTION(".data") Lower = {0, -4096, 0, 0};
 int DG_UnDrawFrameCount = 0;
 STATIC int DG_LastWhich = -1;
 
+#ifdef PAL
+static int SECTION(".sbss") gClipHeights_800AB960[2];
+#else
 STATIC int SECTION(".sbss") gClipHeights_800AB960[2];
+#endif
 int   SECTION(".sbss") DG_CurrentGroupID;
 short SECTION(".sbss") DG_ClipMin[2];
 short SECTION(".sbss") DG_ClipMax[2];
@@ -35,11 +39,20 @@ void DG_SetDispEnv( int x, int y, int w, int h, int shift )
     screen = &env->screen;
 
     setRECT( disp, x, y, w, h );
+#ifdef PAL
+    setRECT( screen, 0, 0, 256, 240 );
+    env->isinter = 0;
+    env->isrgb24 = 0;
+    env->screen.y = 0;
+    env->screen.h = FRAME_HEIGHT;
+    env->screen.y = 16;
+#else
     setRECT( screen, 0, 0, 256, SCREEN_HEIGHT );
     env->isinter = 0;
     env->isrgb24 = 0;
     env->screen.y = 8;
     env->screen.h = FRAME_HEIGHT;
+#endif
 
     gClipHeights_800AB960[ 0 ] = x;
     gClipHeights_800AB960[ 1 ] = x + shift;
@@ -47,7 +60,7 @@ void DG_SetDispEnv( int x, int y, int w, int h, int shift )
 
 void DG_ChangeReso( int flag )
 {
-#if 0
+#ifdef PAL
     DRAWENV env;
 
     if ( flag & 1 )
@@ -65,14 +78,14 @@ void DG_ChangeReso( int flag )
 
     if ( flag & 2 )
     {
+        g_dispenv.screen.y = 16;
         g_dispenv.screen.h = 224;
     }
     else
     {
+        g_dispenv.screen.y = 16;
         g_dispenv.screen.h = 256;
     }
-
-    g_dispenv.screen.y = 16;
 
     if ( flag & 4 )
     {
@@ -95,6 +108,13 @@ void DG_ChangeReso( int flag )
     DG_SetDrawEnv( -1, &env );
 #endif
 }
+
+#ifdef PAL
+/* PAL only: empty function called by DG_StartFrame before PutDispEnv */
+void sub_800173DC( void )
+{
+}
+#endif
 
 void DG_InitFrameSystem( void )
 {
@@ -119,6 +139,9 @@ void DG_StartFrame( void )
     {
         if ( DG_LastWhich < 0 || which != DG_LastWhich )
         {
+#ifdef PAL
+            sub_800173DC();
+#endif
             g_dispenv.disp.x = gClipHeights_800AB960[ which ];
             PutDispEnv( &g_dispenv );
 
@@ -189,10 +212,17 @@ void DG_MakeCameraMatrix( DG_CHANL *chanl, SVECTOR *from, SVECTOR *to, int scree
 
 void DG_AdjustOverscan( MATRIX *mat )
 {
+#ifdef PAL
+    mat->m[ 1 ][ 0 ] = ( mat->m[ 1 ][ 0 ] * 66 ) / 64;
+    mat->m[ 1 ][ 1 ] = ( mat->m[ 1 ][ 1 ] * 66 ) / 64;
+    mat->m[ 1 ][ 2 ] = ( mat->m[ 1 ][ 2 ] * 66 ) / 64;
+    mat->t[ 1 ] = ( mat->t[ 1 ] * 66 ) / 64;
+#else
     mat->m[ 1 ][ 0 ] = ( mat->m[ 1 ][ 0 ] * 58 ) / 64;
     mat->m[ 1 ][ 1 ] = ( mat->m[ 1 ][ 1 ] * 58 ) / 64;
     mat->m[ 1 ][ 2 ] = ( mat->m[ 1 ][ 2 ] * 58 ) / 64;
     mat->t[ 1 ] = ( mat->t[ 1 ] * 58 ) / 64;
+#endif
 }
 
 void DG_Clip( RECT *rect, int dist )
@@ -256,7 +286,11 @@ void DG_ClipDispEnv( int x, int y )
 
     g_dispenv.screen.x = 128 - x / 2;
     g_dispenv.screen.w = x;
+#ifdef PAL
+    g_dispenv.screen.y = 144 - y / 2;
+#else
     g_dispenv.screen.y = 120 - y / 2;
+#endif
     g_dispenv.screen.h = y;
     PutDispEnv( &g_dispenv );
 

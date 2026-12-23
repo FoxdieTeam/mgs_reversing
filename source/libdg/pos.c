@@ -126,13 +126,22 @@ void DG_PointCheck( SVECTOR *svector, int n_points )
     DVECTOR *second_points;
 
     int     n_initial_points;
+#ifdef PAL
+    gte_ReadRotMatrix((MATRIX *)SCRPAD_ADDR);
+#else
     MATRIX *matrix2 = (MATRIX *)SCRPAD_ADDR;
 
     gte_ReadRotMatrix(matrix2);
+#endif
 
+#ifdef PAL
+    gte_SetRotMatrix(&DG_Chanls[1].eye_inv);
+    gte_SetTransMatrix(&DG_Chanls[1].eye_inv);
+#else
     matrix = &DG_Chanls[1].eye_inv;
     gte_SetRotMatrix(matrix);
     gte_SetTransMatrix(matrix);
+#endif
 
     gte_ldv3c(svector);
 
@@ -184,10 +193,19 @@ int DG_PointCheckOne( DVECTOR *line )
         return 0;
     }
 
+#ifdef PAL
+    if (first_points.vx + 0xC0 < MAX_X)
+    {
+        return first_points.vy + 0x98 < MAX_Y;
+    }
+
+    return 0;
+#else
     if (!(first_points.vx + 0xC0 < MAX_X))
     {
         return 0;
     }
 
     return first_points.vy + 0x98 < MAX_Y;
+#endif
 }

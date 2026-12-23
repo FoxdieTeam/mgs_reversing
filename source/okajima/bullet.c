@@ -338,10 +338,20 @@ skip_clamp_z:
             }
             else // seg
             {
+#ifdef PAL
+                HZD_FLR *seg;
+
+                work->seg_flag = 2;
+                seg = work->seg;
+                work->normal.vx = seg->p1.h * 16;
+                work->normal.vz = seg->p2.h * 16;
+                work->normal.vy = seg->p3.h * 16;
+#else
                 work->seg_flag = 2;
                 work->normal.vx = work->seg->p1.h * 16;
                 work->normal.vz = work->seg->p2.h * 16;
                 work->normal.vy = work->seg->p3.h * 16;
+#endif
             }
 
             work->hit = 1;
@@ -520,7 +530,9 @@ static int GetResources(Work *work, MATRIX *world, int color, int type, int side
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
+#ifndef PAL
     int      valid;
+#endif
 
     work->seg_flag = 0;
     work->map = GM_CurrentMap;
@@ -540,6 +552,34 @@ static int GetResources(Work *work, MATRIX *world, int color, int type, int side
         work->hit_dist = (work->hit_dist * work->scale) >> 12;
     }
 
+#ifdef PAL
+    if (color == 0)
+    {
+        return 0;
+    }
+
+    if (color >= 0)
+    {
+        if (color <= 2)
+        {
+            work->prim = prim = GM_MakePrim(DG_PRIM_POLY_FT4, 2, work->verts, NULL);
+            if (!prim)
+            {
+                return -1;
+            }
+
+            tex = DG_GetTexture(GV_StrCode("bullet"));
+            if (!tex)
+            {
+                return -1;
+            }
+
+            InitPacks(prim->packs[0], tex, color);
+            InitPacks(prim->packs[1], tex, color);
+            InitTrail(work);
+        }
+    }
+#else
     if (color == 0)
     {
         return 0;
@@ -565,6 +605,7 @@ static int GetResources(Work *work, MATRIX *world, int color, int type, int side
         InitPacks(prim->packs[1], tex, color);
         InitTrail(work);
     }
+#endif
 
     return 0;
 }

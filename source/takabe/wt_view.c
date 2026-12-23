@@ -30,8 +30,8 @@ typedef struct _WaterViewPrims
 {
     DR_TPAGE tpage[4];
     DR_PRIO  priority[2];
-    SPRT     sprt[2][122];
-    SPRT     sprt2[2][122];
+    SPRT     sprt[2][FRAME_HEIGHT/2 + 10];   // 122 (PAL: 138)
+    SPRT     sprt2[2][FRAME_HEIGHT/2 + 10];
     TILE     tile[4];
     TILE     tile2[2];
 } WaterViewPrims;
@@ -65,7 +65,7 @@ static void SetupSprites1(SPRT *sa, SPRT *sb, CVECTOR *color)
     SetSprt(&sprt);
 
     sprt.x0 = -160;
-    sprt.y0 = -112;
+    sprt.y0 = -(FRAME_HEIGHT/2);
     sprt.w = 160;
     sprt.h = 2;
     sprt.u0 = 0;
@@ -75,7 +75,7 @@ static void SetupSprites1(SPRT *sa, SPRT *sb, CVECTOR *color)
     sprt.g0 = color->g;
     sprt.b0 = color->b;
 
-    for (i = 122; i >= 0; i--)
+    for (i = FRAME_HEIGHT/2 + 10; i >= 0; i--)
     {
         *sa = sprt;
         *sb = *sa;
@@ -93,7 +93,7 @@ static void SetupSprites2(SPRT *sa, SPRT *sb, CVECTOR *color)
     SetSprt(&sprt);
 
     sprt.x0 = 0;
-    sprt.y0 = -112;
+    sprt.y0 = -(FRAME_HEIGHT/2);
     sprt.w = 160;
     sprt.h = 2;
     sprt.u0 = 32;
@@ -103,7 +103,7 @@ static void SetupSprites2(SPRT *sa, SPRT *sb, CVECTOR *color)
     sprt.g0 = color->g;
     sprt.b0 = color->b;
 
-    for (i = 122; i >= 0; i--)
+    for (i = FRAME_HEIGHT/2 + 10; i >= 0; i--)
     {
         *sa = sprt;
         *sb = *sa;
@@ -304,8 +304,8 @@ static int WaterViewCreatePrims(Work *work)
 
     tile[1] = tile[0];
 
-    tile[0].y0 = -112;
-    tile[1].y0 = 106;
+    tile[0].y0 = -(FRAME_HEIGHT/2);
+    tile[1].y0 = FRAME_HEIGHT/2 - 6;
 
     tile[2] = tile[0];
     tile[3] = tile[1];
@@ -360,7 +360,7 @@ static void WaterViewDraw(Work *work)
 
     scratch3 = (short *)0x1F80000C;
 
-    for (i = 6; i < 218; i += 2)
+    for (i = 6; i < FRAME_HEIGHT - 6; i += 2)
     {
         if (wt_view_sin_table[nprims & 0x1F] <= 0)
         {
@@ -395,7 +395,7 @@ static void WaterViewDraw(Work *work)
     {
         if ((*scratch1 - scratch3[*scratch1]) != 1)
         {
-            sprt->y0 = *scratch1 - 112;
+            sprt->y0 = *scratch1 - FRAME_HEIGHT/2;
             sprt->v0 = scratch3[*scratch1];
             sprt->h = 2;
             scratch1++;
@@ -408,7 +408,7 @@ static void WaterViewDraw(Work *work)
         {
             nprims++;
 
-            sprt->y0 = *scratch1 - 112;
+            sprt->y0 = *scratch1 - FRAME_HEIGHT/2;
             sprt->v0 = scratch3[*scratch1];
             sprt->h = 1;
 
@@ -416,7 +416,7 @@ static void WaterViewDraw(Work *work)
 
             sprt++;
 
-            sprt->y0 = *scratch1 - 111;
+            sprt->y0 = *scratch1 - (FRAME_HEIGHT/2 - 1);
             sprt->v0 = scratch3[*scratch1] + 1;
             sprt->h = 1;
             scratch1++;
@@ -430,7 +430,7 @@ static void WaterViewDraw(Work *work)
 
     for (i = count1; i > 0; i--)
     {
-        sprt->y0 = *scratch2 - 112;
+        sprt->y0 = *scratch2 - FRAME_HEIGHT/2;
         sprt->v0 = scratch3[*scratch2];
         sprt->h = 2;
         scratch2++;
@@ -449,7 +449,7 @@ static void WaterViewDraw(Work *work)
     {
         if ((*scratch1 - scratch3[*scratch1]) != 1)
         {
-            sprt->y0 = *scratch1 - 112;
+            sprt->y0 = *scratch1 - FRAME_HEIGHT/2;
             sprt->v0 = scratch3[*scratch1];
             sprt->h = 2;
             scratch1++;
@@ -462,7 +462,7 @@ static void WaterViewDraw(Work *work)
         {
             nprims++;
 
-            sprt->y0 = *scratch1 - 112;
+            sprt->y0 = *scratch1 - FRAME_HEIGHT/2;
             sprt->v0 = scratch3[*scratch1];
             sprt->h = 1;
 
@@ -470,7 +470,7 @@ static void WaterViewDraw(Work *work)
 
             sprt++;
 
-            sprt->y0 = *scratch1 - 111;
+            sprt->y0 = *scratch1 - (FRAME_HEIGHT/2 - 1);
             sprt->v0 = scratch3[*scratch1] + 1;
             sprt->h = 1;
 
@@ -486,7 +486,7 @@ static void WaterViewDraw(Work *work)
 
     for (i = count1; i > 0; i--)
     {
-        sprt->y0 = *scratch2 - 112;
+        sprt->y0 = *scratch2 - FRAME_HEIGHT/2;
         sprt->v0 = scratch3[*scratch2];
         sprt->h = 2;
 

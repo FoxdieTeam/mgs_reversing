@@ -12,6 +12,13 @@
 
 /*---------------------------------------------------------------------------*/
 
+// PAL: the clamped value goes through a short temporary before the stores
+#ifdef PAL
+#define CLAMP_RESULT val
+#else
+#define CLAMP_RESULT clamp
+#endif
+
 static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int n_packs)
 {
     SVECTOR *verts;
@@ -21,6 +28,9 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
     int      range;
     int      x, y;
     int      clamp;
+#ifdef PAL
+    short    val;
+#endif
 
     verts = prim->pos;
     in = (SVECTOR *)getScratchAddr(0);
@@ -51,8 +61,11 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
                 clamp = -1024;
             }
 
-            packs->x0 = clamp;
-            packs->x2 = clamp;
+#ifdef PAL
+            val = clamp;
+#endif
+            packs->x0 = CLAMP_RESULT;
+            packs->x2 = CLAMP_RESULT;
 
             clamp = x + range;
 
@@ -65,8 +78,11 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
                 clamp = -1024;
             }
 
-            packs->x1 = clamp;
-            packs->x3 = clamp;
+#ifdef PAL
+            val = clamp;
+#endif
+            packs->x1 = CLAMP_RESULT;
+            packs->x3 = CLAMP_RESULT;
 
             clamp = y - range;
 
@@ -79,8 +95,11 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
                 clamp = -1024;
             }
 
-            packs->y0 = clamp;
-            packs->y1 = clamp;
+#ifdef PAL
+            val = clamp;
+#endif
+            packs->y0 = CLAMP_RESULT;
+            packs->y1 = CLAMP_RESULT;
 
             clamp = y + range;
 
@@ -93,8 +112,11 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
                 clamp = -1024;
             }
 
-            packs->y2 = clamp;
-            packs->y3 = clamp;
+#ifdef PAL
+            val = clamp;
+#endif
+            packs->y2 = CLAMP_RESULT;
+            packs->y3 = CLAMP_RESULT;
         }
         else
         {

@@ -66,11 +66,19 @@ FS_MOVIE_FILE *FS_GetMovieInfo( unsigned int to_find )
         file = fs_movie_info->files;
         while ( count > 0 )
         {
+#ifdef PAL
+            if ( file->id == to_find )
+            {
+                return file;
+            }
+            count--;
+#else
             count--;
             if ( file->id == to_find )
             {
                 return file;
             }
+#endif
             file++;
         }
     }

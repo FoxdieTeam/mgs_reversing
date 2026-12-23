@@ -244,6 +244,7 @@ static inline void CheckSub( SVECTOR *v1, SVECTOR *v2 )
     v2->vz = d;
 }
 
+#ifndef PAL // in PAL SetVec is linked at the start of game/object.c
 static inline short SetPItoPI( short v )
 {
     v &= 4095;
@@ -257,6 +258,7 @@ void SetVec( SVECTOR *v )
     v->vy = SetPItoPI( v->vy );
     v->vz = SetPItoPI( v->vz );
 }
+#endif
 
 int GM_ConfigMotionControl(OBJECT *object, MOTION_CONTROL *m_ctrl, int name, MOTION_SEGMENT *m_segs1, MOTION_SEGMENT *m_segs2, CONTROL *control, SVECTOR *rots)
 {
@@ -375,7 +377,11 @@ void GM_ConfigActionOverride(MOTION_CONTROL *m_ctrl, int action, int time)
 
 static int BeginAction( MOTION_CONTROL *m_ctrl, MOTION_INFO *m_info, int action )
 {
+#ifdef PAL
+    char unused[ 32 ];
+#else
     char unused[ 16 ];
+#endif
     int n_joint, i;
     MOTION_TABLE *table;
     MOTION_SEGMENT *segment;
@@ -768,7 +774,11 @@ static void ApplyJointRotation( MOTION_CONTROL *m_ctrl, MOTION_INFO *m_info )
 
 static int BeginActionOffset( MOTION_CONTROL *m_ctrl, MOTION_INFO *m_info, int action, int time )
 {
+#ifdef PAL
+    char            unused[16];
+#else
     char            unused[8];
+#endif
     int             i;
     MOTION_SEGMENT     *segment;
     int             n_joint;
@@ -830,7 +840,11 @@ static int BeginActionOffset( MOTION_CONTROL *m_ctrl, MOTION_INFO *m_info, int a
     data++;
 
     data += ( a0 / 16 ) & 0x0f;
+#ifdef PAL
+    segment->bit_pos = temp4 = a0 & 0xF;
+#else
     segment->bit_pos = a0 & 0xF;
+#endif
     segment->data = data;
     segment++;
 
@@ -843,8 +857,13 @@ static int BeginActionOffset( MOTION_CONTROL *m_ctrl, MOTION_INFO *m_info, int a
         temp6 = temp4;
 
         segment->e_bit_x = ( temp4 & 0x0f ); temp4 >>= 4;
-        segment->e_bit_y = ( temp4 & 0x0f ); temp6 >>= 8;
+        segment->e_bit_y = ( temp4 & 0x0f );
+#ifdef PAL
+        segment->e_bit_z = temp6 >> 8;
+#else
+        temp6 >>= 8;
         segment->e_bit_z = ( temp6 & 0x0f );
+#endif
 
         segment->data = data;
         segment->bit_pos = 12;
@@ -904,8 +923,13 @@ static void SkipToKeyframe( MOTION_SEGMENT *segment, int time )
 
     /* TODO: fix */
     segment->field_1A = keyframe;
+#ifdef PAL
+    segment->field_1C = speed;
+    do {} while(0);
+#else
     do {} while(0);
     segment->field_1C = speed;
+#endif
 
     tmp = time;
 

@@ -96,16 +96,16 @@ static int EQ_VisibleUnit2(short *arg0, char *arg1)
 
     arg1[0] = x;
 
-    y = arg0[1] + 112;
+    y = arg0[1] + FRAME_HEIGHT / 2;
 
     if (y < 0)
     {
         y = 0;
     }
 
-    if (y > 223)
+    if (y > FRAME_HEIGHT - 1)
     {
-        y = 223;
+        y = FRAME_HEIGHT - 1;
     }
 
     arg1[1] = y;
@@ -395,6 +395,9 @@ void *NewKogaku3(CONTROL *control, OBJECT *parent, int num_parent)
     int max, min;
     long *coord_iter;
     int y;
+#ifdef PAL
+    int j;
+#endif
 
     work = GV_NewActor(GV_ACTOR_MANAGER, sizeof(Work));
 
@@ -462,10 +465,18 @@ void *NewKogaku3(CONTROL *control, OBJECT *parent, int num_parent)
 
         coord_iter = coords;
 
+#ifdef PAL
+        for (j = 8; j > 0; j--)
+#else
         for (i = 8; i > 0; i--)
+#endif
         {
             y = *coord_iter >> 16;
 
+#ifdef PAL
+            max = (y >= max) ? y : max;
+            min = (y <= min) ? y : min;
+#else
             if (y > max)
             {
                 max = y;
@@ -475,6 +486,7 @@ void *NewKogaku3(CONTROL *control, OBJECT *parent, int num_parent)
             {
                 min = y;
             }
+#endif
 
             coord_iter++;
         }

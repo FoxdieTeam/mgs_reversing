@@ -445,6 +445,16 @@ static int LoadDataArchives( FS_STAGE_INFO *info )
 
     ntag = info->current_ptr;
 
+#ifdef PAL
+    if ( info->tag < ( info->tag_start1 - 1 ) )
+    {
+        limit = (DARFILE_TAG *)-1;
+    }
+    else
+    {
+        limit = (DARFILE_TAG *)info->tag_end2;
+    }
+#else
     if ( info->tag >= ( info->tag_start1 - 1 ) )
     {
         limit = (DARFILE_TAG *)info->tag_end2;
@@ -453,6 +463,7 @@ static int LoadDataArchives( FS_STAGE_INFO *info )
     {
         limit = (DARFILE_TAG *)-1;
     }
+#endif
 
     region = ( ( info->tag->mode ) == 'r' ) ? GV_INIT_RESIDENT : GV_INIT_NOCACHE;
 
@@ -569,6 +580,16 @@ void *FS_LoadStageRequest( const char *dirname )
         printf( "no_mem\n" );
     }
 
+#ifdef PAL
+    info->buffer = GV_GetMaxFreeMemory( GV_NORMAL_MEMORY );
+
+    info->mode = 0;
+    info->field_28 = 2;
+    info->tag = NULL;
+    fs_stage_info = info;
+    sound_which_wvx = 0;
+    CDBIOS_ReadRequest( info->buffer, sector, FS_SECTOR_SIZE, StageConfigReadyCallback );
+#else
     buffer = GV_GetMaxFreeMemory( GV_NORMAL_MEMORY );
 
     do {} while ( 0 ); // TODO: Figure out what this was, a compiled out macro, checking mem alloc didn't fail ?
@@ -581,6 +602,7 @@ void *FS_LoadStageRequest( const char *dirname )
     info->tag = NULL;
     sound_which_wvx = 0;
     CDBIOS_ReadRequest( buffer, sector, FS_SECTOR_SIZE, StageConfigReadyCallback );
+#endif
 
     return (void *)info;
 }

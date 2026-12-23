@@ -128,7 +128,11 @@ static void DrawHudNumbers(Work *work)
                 }
             }
 
+#ifdef PAL
+            MENU_Locate(x, 169, 0x122);
+#else
             MENU_Locate(x, 148, 0x122);
+#endif
             MENU_Printf("%02d", var_s0);
 
             tile->x0 = x;
@@ -153,7 +157,11 @@ static void DrawHudVector(Work *work)
 
     if (work->timer >= HUD_DISP_DELAY)
     {
+#ifdef PAL
+        MENU_Locate(40, 64, 0x120);
+#else
         MENU_Locate(40, 56, 0x120);
+#endif
 
         if (work->type == IT_NVG)
         {
@@ -202,7 +210,11 @@ static void DrawHudBarGraph(Work *work)
         y2 = 64 - y2;
     }
 
+#ifdef PAL
+    poly->y0 = poly->y1 = line->y0 = line->y1 = 160 - y2;
+#else
     poly->y0 = poly->y1 = line->y0 = line->y1 = 140 - y2;
+#endif
 
     addPrim(ot, line);
     addPrim(ot, poly);
@@ -217,7 +229,11 @@ static void DrawHudBarGraph(Work *work)
         y2 = 64 - y2;
     }
 
+#ifdef PAL
+    poly->y0 = poly->y1 = line->y0 = line->y1 = 160 - y2;
+#else
     poly->y0 = poly->y1 = line->y0 = line->y1 = 140 - y2;
+#endif
 
     addPrim(ot, line);
     addPrim(ot, poly);
@@ -232,7 +248,11 @@ static void DrawHudBarGraph(Work *work)
         y2 = 64 - y2;
     }
 
+#ifdef PAL
+    poly->y0 = poly->y1 = line->y0 = line->y1 = 160 - y2;
+#else
     poly->y0 = poly->y1 = line->y0 = line->y1 = 140 - y2;
+#endif
 
     addPrim(ot, line);
     addPrim(ot, poly);
@@ -253,7 +273,11 @@ static void DrawHudText(Work *work)
     {
         time = work->scan_timer;
         //  TextConfig_Flags_eLargeFont_10 | TextConfig_Flags_eSemiTransparent_20 | TextConfig_Flags_eDark_100
+#ifdef PAL
+        MENU_Locate(41, 48, 304);
+#else
         MENU_Locate(41, 42, 304);
+#endif
         if (work->type == IT_NVG)
         {
             r = GET_R_FROM_RGBA(NV_HUD_COLOR);
@@ -279,7 +303,11 @@ static void DrawHudText(Work *work)
             MENU_Printf("SCAN");
         }
 
+#ifdef PAL
+        MENU_Locate(137, 48, 304);
+#else
         MENU_Locate(137, 42, 304);
+#endif
 
         if (work->type == IT_NVG)
         {
@@ -362,6 +390,19 @@ static void MoveSightElement(int time, u_short status, DVECTOR *axis, int dir, s
                     axis->vy -= sens;
                 }
             }
+#ifdef PAL
+            else if (!(dir & 4))
+            {
+                if (axis->vy > -max)
+                {
+                    axis->vy -= sens;
+                }
+            }
+            else if (axis->vy < max)
+            {
+                axis->vy += sens;
+            }
+#else
             else if (dir & 4)
             {
                 if (axis->vy < max)
@@ -373,6 +414,7 @@ static void MoveSightElement(int time, u_short status, DVECTOR *axis, int dir, s
             {
                 axis->vy -= sens;
             }
+#endif
         }
         else if (axis->vy > 0)
         {
@@ -423,7 +465,11 @@ static void Act(Work *work)
 
     time = work->timer++;
 
+#ifdef PAL
+    if (!(GM_PlayerStatus & PLAYER_WATCH))
+#else
     if (!(GM_PlayerStatus & PLAYER_NORMAL_WATCH))
+#endif
     {
         status &= ~(PAD_UP | PAD_DOWN);
     }
@@ -459,7 +505,11 @@ static void GoggleSightSetup1(Work *work)
     {
         *(int *)&tile->r0 = work->color;
         setTile1(tile);
+#ifdef PAL
+        tile->y0 = 164;
+#else
         tile->y0 = 144;
+#endif
         tile++;
     }
 }
@@ -493,10 +543,19 @@ static void GoggleSightSetup2(Work *actor)
         setSemiTrans(poly, 1);
         poly->x2 = pos;
         poly->x0 = pos;
+#ifdef PAL
+        poly->x1 = (poly->x3 = pos + 3);
+#else
         poly->x3 = pos + 3;
         poly->x1 = pos + 3;
+#endif
+#ifdef PAL
+        poly->y3 = 0xa0;
+        poly->y2 = 0xa0;
+#else
         poly->y3 = 0x8c;
         poly->y2 = 0x8c;
+#endif
 
         line++;
         poly++;
@@ -544,6 +603,13 @@ void *NewGoggleSight(int type)
         GoggleSightSetup1(work);
         GoggleSightSetup2(work);
 
+#ifdef PAL
+        for (count = 0; count < 4; count++)
+        {
+            work->field_2C_4Array[count].vx = 0;
+            work->field_2C_4Array[count].vy = 0;
+        }
+#else
         count = 0;
         arr = (short *)work;
 
@@ -556,9 +622,15 @@ void *NewGoggleSight(int type)
             arr += 2;
             arr2 = arr;
         }
+#endif
 
+#ifdef PAL
+        work->timer = 0;
+        work->scan_timer = -16;
+#else
         work->scan_timer = -16;
         work->timer = 0;
+#endif
 
         word_8009F714[0] = 0;
 

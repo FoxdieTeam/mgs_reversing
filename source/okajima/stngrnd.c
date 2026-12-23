@@ -150,7 +150,12 @@ static int GetResources(Work *work, MATRIX *world)
     for (i = 0; i < 8; i++)
     {
         val = sp20[i][0];
+#ifdef PAL
+        work->field_20[i].x = val / 2;
+        work->field_20[i].y = val / 2;
+#else
         work->field_20[i].y = work->field_20[i].x = val / 2;
+#endif
         work->field_20[i].h = work->field_20[i].w = val;
         work->field_80_array[i] = sp20[i][1];
 

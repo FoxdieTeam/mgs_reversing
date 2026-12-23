@@ -203,6 +203,9 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
     int xoff;
     int zoff;
 
+#ifdef PAL
+    int       scale;
+#endif
     HZD_SEG  *pWalls;
     HZD_SEG **ppWalls;
     void     *pLimit;
@@ -226,7 +229,9 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
     int count2;
     int count3;
 
+#ifndef PAL
     int scale;
+#endif
 
     int cmp1, cmp2;
 
@@ -250,14 +255,30 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
     HZD_SEG  *pWall;
     HZD_HDL  *pHzdMap;
 
+#ifdef PAL
+#define scratchShort ((short *)0x1f800000)
+#define SCRATCH_INT(off) (*(&pvx[(off) / 8].vxy + (((off) % 8) / 4)))
+#else
     short *scratchShort;
+#define SCRATCH_INT(off) (((int *)scratchShort)[(off) / 4])
+#endif
 
+#ifdef PAL
+    // PAL accesses the scratchpad through absolute addresses instead of a register
+#define pvec getScratchAddr2(PVECTOR, 0)
+#define svec getScratchAddr2(SVECTOR, 0)
+#else
     PVECTOR    *pvec;
     SVECTOR    *svec;
+#endif
 
     int *pWallDst;
     int *pWallDst2;
     int  j;
+#ifdef PAL
+    PVECTOR *pvx;
+    PVECTOR *pvy;
+#endif
 
     if (GM_GameStatus & STATE_DEMO)
     {
@@ -401,8 +422,10 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
     *prim = 0;
     addPrim(ot, prim);
 
+#ifndef PAL
     pvec = getScratchAddr2(PVECTOR, 0);
     svec = getScratchAddr2(SVECTOR, 0);
+#endif
 
     pvec[1].vxy = svec[0].vx - MENU_RadarRangeH / 2;
     pvec[1].vz = svec[0].vx + MENU_RadarRangeH / 2;
@@ -427,7 +450,9 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
         pHzdMap = NULL;
         pWallDst = getScratchAddr2(int, 0x20);
         pWallDst2 = getScratchAddr2(int, 0x24);
+#ifndef PAL
         scratchShort = (short *)svec;
+#endif
         area_bits = HZD_CurrentGroup;
 
         area_mask = 1 << pMap->hzd->def->n_groups;
@@ -482,6 +507,9 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
                     pWall = *ppWalls++;
                 }
 
+#ifdef PAL
+                pvx = getScratchAddr2(PVECTOR, 0);
+#endif
                 if (*pWallFlags & 0x80)
                 {
                     continue;
@@ -490,30 +518,44 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
                 *pWallDst = *(int *)&pWall->p1.x;
                 *pWallDst2 = *(int *)&pWall->p2.x;
 
-                if (((short *)scratchShort)[0x20 / 2] > ((int *)scratchShort)[0xC / 4])
+#ifdef PAL
+                if (*(short *)pWallDst > SCRATCH_INT(0xC))
                 {
                     continue;
                 }
 
-                if (((int *)scratchShort)[0x8 / 4] > ((short *)scratchShort)[0x24 / 2])
+                if (SCRATCH_INT(0x8) > *(short *)pWallDst2)
+#else
+                if (((short *)scratchShort)[0x20 / 2] > SCRATCH_INT(0xC))
+                {
+                    continue;
+                }
+
+                if (SCRATCH_INT(0x8) > ((short *)scratchShort)[0x24 / 2])
+#endif
                 {
                     continue;
                 }
 
                 // The scratchpad and its consequences have been a disaster for the human race.
+#ifdef PAL
+                cmp1 = getScratchAddr2(SVECTOR, 0)[4].vy;
+                cmp2 = getScratchAddr2(SVECTOR, 0)[4].pad;
+#else
                 cmp1 = scratchShort[0x22 / 2];
                 cmp2 = scratchShort[0x26 / 2];
+#endif
 
                 if (cmp1 > cmp2)
                 {
-                    if (((int *)scratchShort)[0x14 / 4] < cmp2 || cmp1 < ((int *)scratchShort)[0x10 / 4])
+                    if (SCRATCH_INT(0x14) < cmp2 || cmp1 < SCRATCH_INT(0x10))
                     {
                         continue;
                     }
                 }
                 else
                 {
-                    if (((int *)scratchShort)[0x14 / 4] < cmp1 || cmp2 < ((int *)scratchShort)[0x10 / 4])
+                    if (SCRATCH_INT(0x14) < cmp1 || cmp2 < SCRATCH_INT(0x10))
                     {
                         continue;
                     }
@@ -522,10 +564,16 @@ void menu_draw_radar(MenuWork *work, u_long *ot, int arg2)
                 gte_ldv0h(0x1F800020);
                 gte_rt();
 
-                if (((((int *)scratchShort)[0x18 / 4] < pWall->p1.y) ||
-                     ((pWall->p1.y + pWall->p1.h) < ((int *)scratchShort)[0x1C / 4])) &&
-                    ((((int *)scratchShort)[0x18 / 4] < pWall->p2.y) ||
-                     ((pWall->p2.y + pWall->p2.h) < ((int *)scratchShort)[0x1C / 4])))
+#ifdef PAL
+                pvy = getScratchAddr2(PVECTOR, 0);
+#define SCRATCH_INT2(off) (*(&pvy[(off) / 8].vxy + (((off) % 8) / 4)))
+#else
+#define SCRATCH_INT2 SCRATCH_INT
+#endif
+                if (((SCRATCH_INT2(0x18) < pWall->p1.y) ||
+                     ((pWall->p1.y + pWall->p1.h) < SCRATCH_INT2(0x1C))) &&
+                    ((SCRATCH_INT2(0x18) < pWall->p2.y) ||
+                     ((pWall->p2.y + pWall->p2.h) < SCRATCH_INT2(0x1C))))
                 {
                     rgb = 0x40004000;
                     ot2 = ot;
@@ -592,6 +640,13 @@ end:
     setDrawTPage(pTpage_2, 1, 0, getTPage(0, 0, 960, 256));
     addPrim(ot, pTpage_2);
 }
+#ifdef PAL
+#undef pvec
+#undef svec
+#undef scratchShort
+#endif
+#undef SCRATCH_INT
+#undef SCRATCH_INT2
 
 void set_sprt(SPRT *pSprt, int x, int y, radar_uv *pRadarUV, int rgb)
 {

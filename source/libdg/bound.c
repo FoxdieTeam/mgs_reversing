@@ -76,7 +76,7 @@ static inline int BoundCheckDepth( int xl, int yl, int xh, int yh )
     int i, bound_flag;
     long *depth;
 
-    if ( xh > 160 || xl < -160 || yh > 112 || yl < -112 )
+    if ( xh > 160 || xl < -160 || yh > FRAME_HEIGHT/2 || yl < -(FRAME_HEIGHT/2) )
     {
         /* prim partially on-screen */
         bound_flag = 1;
@@ -129,7 +129,7 @@ static inline int BoundCheck( DVECTOR *verts )
         }
     }
 
-    if ( xl > 160 || xh < -160 || yl > 112 || yh < -112 )
+    if ( xl > 160 || xh < -160 || yl > FRAME_HEIGHT/2 || yh < -(FRAME_HEIGHT/2) )
     {
         /* prim completely off-screen */
         bound_flag = 0;
@@ -159,8 +159,14 @@ static void BoundObjs( DG_OBJS *objs, int pack, int flag, int arg_flag )
 
             if ( flag & DG_FLAG_BOUND )
             {
+#ifdef PAL
+                MATRIX *screen = &obj->screen;
+                gte_SetRotMatrix( screen );
+                gte_SetTransMatrix( screen );
+#else
                 gte_SetRotMatrix( &obj->screen );
                 gte_SetTransMatrix( &obj->screen );
+#endif
                 MakeBoundVerts( &obj->model->lx );
                 bound_flag = BoundCheck( VXY[ 1 ] );
             }

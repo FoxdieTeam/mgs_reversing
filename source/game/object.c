@@ -26,6 +26,15 @@ static inline short SetPItoPI( short v )
     return v;
 }
 
+#ifdef PAL // in PAL SetVec precedes sub_80034834 (moved here from game/motion.c)
+void SetVec( SVECTOR *v )
+{
+    v->vx = SetPItoPI( v->vx );
+    v->vy = SetPItoPI( v->vy );
+    v->vz = SetPItoPI( v->vz );
+}
+#endif
+
 SVECTOR *sub_80034834( SVECTOR *out, SVECTOR *v1, SVECTOR v2 )
 {
     SVECTOR tmp;
@@ -153,6 +162,22 @@ void GM_ConfigObjectStep( OBJECT *obj, SVECTOR *step )
 
 void GM_ConfigObjectRoot( OBJECT *obj, OBJECT *org, int unit )
 {
+#ifdef PAL
+    MATRIX  *light;
+    DG_OBJS *objs;
+
+    objs = obj->objs;
+    if ( org == NULL || unit < 0 ) {
+        objs->root = NULL;
+        light = obj->light = &DG_LightMatrix;
+    } else {
+        objs->root = &org->objs->objs[unit].world;
+        light = obj->light = org->light;
+    }
+
+    objs->light = light;
+}
+#else
     MATRIX  *light;
     DG_OBJS *objs = obj->objs;
 
@@ -167,6 +192,7 @@ void GM_ConfigObjectRoot( OBJECT *obj, OBJECT *org, int unit )
     obj->light = light;
     objs->light = light;
 }
+#endif
 
 void GM_ConfigObjectJoint( OBJECT *obj )
 {

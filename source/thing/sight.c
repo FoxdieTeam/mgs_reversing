@@ -138,6 +138,11 @@ static inline int calc(int diff, int offset)
 // Handles the animation of the HUD when transitioning into the scope view or the box or gas mask's first-person view.
 // Various permutations show the logic is sound but getting it to match is hard and is essentially forced here by the
 // use of absurd intermediates.
+#ifdef PAL
+#define SIGHT_CONTINUE goto next
+#else
+#define SIGHT_CONTINUE continue
+#endif
 static void sight_800711C0(Work *work, int frameCount, void *primitive, int primOffsetIndicesIndex,
                     SightPrimOffsetIndices *primOffsetIndices, SightPrimOffsetInfo *primOffsetInfo, int primOffset,
                     unsigned int flags)
@@ -172,13 +177,24 @@ static void sight_800711C0(Work *work, int frameCount, void *primitive, int prim
 
     primBuf = work->primitiveBufferInfo->primitiveBuffer + primOffset + 8;
 
+#ifdef PAL
+    index = (int)indices;
+    do
+    {
+        currentPrimOffsetIndex = *(char *)index;
+#else
     for (; index < 4; primBuf += step, currentPrimY += step, currentPrimX += step, index++)
     {
         currentPrimOffsetIndex = indices[index];
+#endif
         if (currentPrimOffsetIndex != 0)
         {
             currentPrimOffsetInfo = &primOffsetInfo[currentPrimOffsetIndex - 1];
+#ifdef PAL
+            if (frameCount == -1)
+#else
             if (frameCount == invalid)
+#endif
             {
                 diff = currentPrimOffsetInfo->nextFrame - currentPrimOffsetInfo->prevFrame;
             }
@@ -186,18 +202,22 @@ static void sight_800711C0(Work *work, int frameCount, void *primitive, int prim
             {
                 if (currentPrimOffsetInfo->nextFrame >= frameCount)
                 {
-                    continue;
+                    SIGHT_CONTINUE;
                 }
                 if ((currentPrimOffsetInfo->prevFrame + 1 < frameCount) && ((flags & 0x8000) != 0))
                 {
-                    continue;
+                    SIGHT_CONTINUE;
                 }
 
                 *(int *)currentPrimX = *(int *)primBuf;
+#ifdef PAL
+                diff = frameCount - currentPrimOffsetInfo->prevFrame;
+#else
                 diff = *(frameCountPtr = &frameCount) - currentPrimOffsetInfo->prevFrame;
+#endif
                 if (diff >= 0)
                 {
-                    continue;
+                    SIGHT_CONTINUE;
                 }
             }
 
@@ -207,8 +227,18 @@ static void sight_800711C0(Work *work, int frameCount, void *primitive, int prim
             *(short *)currentPrimX += localXY.vx;
             *(short *)currentPrimY += localXY.vy;
         }
+#ifdef PAL
+next:
+        primBuf += step;
+        currentPrimY += step;
+        currentPrimX += step;
+        index++;
+    } while (index < (int)indices + 4);
+#else
     }
+#endif
 }
+#undef SIGHT_CONTINUE
 
 // Called every frame when in the first-person view with the thermal goggles or night-vision goggles.
 static void sight_act_helper_80071320(Work *work, void *targetPrim, short *xyOffsetBuffer, int primOffset)
@@ -225,12 +255,23 @@ static void sight_act_helper_80071320(Work *work, void *targetPrim, short *xyOff
     int   gouraudShadedShifted;
     int   index;
     int   step;
+#ifdef PAL
+    DVECTOR localXY;
+#endif
 
+#ifdef PAL
+    if (work->field_50 < 3)
+    {
+        posX = targetPrim + 8;
+        primBuf = work->primitiveBufferInfo->primitiveBuffer;
+        copiedPrim = primBuf + primOffset;
+#else
     posX = targetPrim + 8;
     if (work->field_50 < 3)
     {
         primBuf = work->primitiveBufferInfo->primitiveBuffer;
         copiedPrim = primBuf + primOffset;
+#endif
 
         code = getcode(targetPrim);
         gouraudShaded = (code >> 4) & 1;

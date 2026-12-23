@@ -34,8 +34,8 @@ def parse_arguments():
     # Optional
     parser.add_argument('--psyq_path', type=str, default=os.environ.get("PSYQ_SDK") or "../../psyq_sdk",
                         help='Path to the root of the cloned PSYQ repo')
-    parser.add_argument('--variant', type=str, default='main_exe', choices=['main_exe', 'vr_exe', 'dev_exe'],
-                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
+    parser.add_argument('--variant', type=str, default='main_exe', choices=['main_exe', 'vr_exe', 'spanish', 'dev_exe'],
+                        help='Variant to build: main_exe for MGS Integral Disc 1/2 (SLPM_862.47/SLPM_862.48), vr_exe for MGS Integral VR Disc (SLPM_862.49), spanish for MGS PAL Spanish Disc 1/2 (SLES-01734 MGS1.EXE/MGS2.EXE; main exe and the title overlay), dev_exe for non-matching build with debug mods that can be freely modified and loaded into an emulator')
 
     args = parser.parse_args()
 
@@ -44,12 +44,17 @@ def parse_arguments():
     args.obj_directory = 'obj'
     if args.variant == 'vr_exe':
         args.obj_directory = 'obj_vr'
+    elif args.variant == 'spanish':
+        args.obj_directory = 'obj_spanish'
     elif args.variant == 'dev_exe':
         args.obj_directory = 'obj_dev'
 
     args.defines = ['PSX']
-    args.defines += ['NTSC']
-    args.defines += ['INTEGRAL']
+    if args.variant == 'spanish':
+        args.defines += ['PAL', 'SPANISH']
+    else:
+        args.defines += ['NTSC']
+        args.defines += ['INTEGRAL']
     if args.variant == 'vr_exe':
         args.defines += ['VR_EXE']
     elif args.variant == 'dev_exe':
@@ -274,6 +279,11 @@ ninja.newline()
 ninja.rule("psyq_cc_44", "$psyq_cc_44_exe -quiet -O2 -G $gSize -g0 -Wall $in -o $out""", "Compile $in -> $out")
 ninja.newline()
 
+# The PAL mts library (Nov 12 1998) was built with -O3 (= -O2 -finline-functions): that is what makes
+# cc defer the output of small functions and gives the PAL function order of mts_new/mts_pad
+ninja.rule("psyq_cc_44_o3", "$psyq_cc_44_exe -quiet -O3 -G $gSize -g0 -Wall $in -o $out", "Compile $in -> $out")
+ninja.newline()
+
 ninja.rule("psyq_aspsx_assemble_44", "$psyq_aspsx_44_exe -q -G $gSize $in -o $out", "Assemble $in -> $out")
 ninja.newline()
 
@@ -284,11 +294,14 @@ ninja.newline()
 ninja.rule("psyq_cc_43", "$psyq_cc_43_exe -quiet -O2 -G $gSize -g0 -Wall $in -o $out", "Compile $in -> $out")
 ninja.newline()
 
+ninja.rule("fix_bss43", f"{sys.executable} $src_dir/../build/fix_bss43.py $in $out", "Place cc 4.3 bss like cc 4.4 $in -> $out")
+ninja.newline()
+
 ninja.rule("psyq_aspsx_assemble_2_56", "$psyq_aspsx_2_56_exe -q $in -o $out", "Assemble $in -> $out")
 ninja.newline()
 
 # VR-DISC links with Runtime Library Release 4.5
-psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.4/lib'
+psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.3/lib' if args.variant == 'spanish' else f'{args.psyq_path}/psyq_4.4/lib'
 
 ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in {psyq_lib} $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
 ninja.newline()
@@ -439,6 +452,37 @@ def get_file_global_size(file):
 
     return "0"
 
+def get_main_exe_objs():
+    objs = set()
+    for line in open("linker_command_file.txt"):
+        m = re.match(r'^\s*include\s*"\{\{OBJ_DIR\}\}\\([^"]+)\.obj"\s*$', line)
+        if m:
+            objs.add(m.group(1).replace("\\", "/"))
+    return objs
+
+MAIN_EXE_OBJS = get_main_exe_objs()
+
+def source_rel(cFile):
+    # Path relative to source/ or module/ without extension, as named in the linker file
+    path = re.split(r"/(?:source|module)/", cFile.replace("\\", "/"), maxsplit=1)[1]
+    return os.path.splitext(path)[0]
+
+def is_main_exe_file(cFile):
+    rel = source_rel(cFile)
+    return rel in MAIN_EXE_OBJS
+
+# PAL overlays that are being decompiled against the original PAL STAGE.DIR;
+# they were built with the same 4.3 compiler as the PAL main executable
+PAL_CC43_OVERLAY_OBJS = {
+    "onoda/open/open",
+    "onoda/change/met_logo",
+    "stage/title",
+}
+
+def is_pal_cc43_file(cFile):
+    rel = source_rel(cFile)
+    return rel in MAIN_EXE_OBJS or rel in PAL_CC43_OVERLAY_OBJS
+
 def gen_build_target(targetName):
     ninja.comment("Build target " + targetName)
 
@@ -493,9 +537,20 @@ def gen_build_target(targetName):
         ninja.build(cPreProcHeadersFile, "psyq_c_preprocess_44_headers", cFile)
         ninja.build(cPreProcHeadersFixedFile, "header_deps", cPreProcHeadersFile)
 
-        if "mts/" in cFile or "sound/" in cFile:
+        pal_bss_fix = False
+        # The PAL main executable was built with the older 4.3 compiler throughout
+        if args.variant == 'spanish' and "mts/" in cFile:
+            # The PAL (Nov 12 1998) mts library was rebuilt with the 4.4 compiler
+            compiler = "psyq_cc_44_o3"
+            aspsx = "psyq_aspsx_assemble_44"
+        elif "mts/" in cFile or "sound/" in cFile:
             compiler = "psyq_cc_43"
             aspsx = "psyq_aspsx_assemble_2_56"
+        elif args.variant == 'spanish' and is_pal_cc43_file(cFile):
+            # cc 4.3 with the assembler PsyQ 4.3 ships (2.77, the same binary as 4.4's)
+            compiler = "psyq_cc_43"
+            aspsx = "psyq_aspsx_assemble_44"
+            pal_bss_fix = True
         elif args.variant == 'vr_exe':
             compiler = "psyq_cc_44"
             aspsx = "psyq_aspsx_assemble_2_81"
@@ -513,7 +568,16 @@ def gen_build_target(targetName):
         else:
             ninja.build(cConvertedFile, "convert_c_encoding", cPreProcFile)
 
-        ninja.build(cAsmFile, compiler, cConvertedFile, variables= { "gSize": g_size })
+        if pal_bss_fix:
+            # cc 4.3 ignores SECTION(".sbss"/".bss") on uninitialised variables:
+            # take their placement from what cc 4.4 emits for the same source
+            cAsm43File = cOFile.replace(".obj", ".cc43.asm")
+            cAsm44File = cOFile.replace(".obj", ".cc44.asm")
+            ninja.build(cAsm43File, compiler, cConvertedFile, variables= { "gSize": g_size })
+            ninja.build(cAsm44File, "psyq_cc_44", cConvertedFile, variables= { "gSize": g_size })
+            ninja.build(cAsmFile, "fix_bss43", [cAsm43File, cAsm44File], implicit=["$src_dir/../build/fix_bss43.py"])
+        else:
+            ninja.build(cAsmFile, compiler, cConvertedFile, variables= { "gSize": g_size })
 
         if "overlays/" in cFile:
             ninja.build(cTempOFile, aspsx, cAsmFile, variables= { "gSize": g_size })
@@ -726,6 +790,14 @@ def gen_build_target(targetName):
 
     if args.variant == 'dev_exe':
         OVERLAYS = []
+    elif args.variant == 'spanish':
+        # TODO: the other PAL overlays
+        OVERLAYS = [
+            "title",
+        ]
+
+    # Uninitialized memory of the original overlays
+    um_dir = "../um/spanish" if args.variant == 'spanish' else "../um/stage"
 
     for overlay in OVERLAYS:
         # It turns out that MGS overlays contain uninitialized memory
@@ -777,7 +849,7 @@ def gen_build_target(targetName):
         ninja.newline()
 
         overlayFile = f"../{args.obj_directory}/{overlay}.bin"
-        ninja.build(overlayFile, "uninitializer", inputs=[lhsOverlayFile, rhsOverlayFile, f"../um/stage/{overlay}.bin"], variables={"overlay": f"{overlay}"})
+        ninja.build(overlayFile, "uninitializer", inputs=[lhsOverlayFile, rhsOverlayFile, f"{um_dir}/{overlay}.bin"], variables={"overlay": f"{overlay}"})
         ninja.newline()
 
 #init_psyq_ini_files(args.psyq_path)
@@ -795,10 +867,11 @@ took = time.time() - time_before
 print(f'build took {took:.2f} seconds')
 
 if exit_code == 0 and args.variant != 'dev_exe':
-    ret = subprocess.run([sys.executable, 'compare.py', '--variant', 'vr' if args.variant == 'vr_exe' else 'main'])
+    compare_variant = {'vr_exe': 'vr', 'spanish': 'spanish'}.get(args.variant, 'main')
+    ret = subprocess.run([sys.executable, 'compare.py', '--variant', compare_variant])
     exit_code = ret.returncode
 
-if exit_code == 0 and args.variant != 'dev_exe':
+if exit_code == 0 and args.variant not in ('dev_exe', 'spanish'):
     ret = subprocess.run([sys.executable, 'post_build_checkup.py'])
     exit_code = ret.returncode
 

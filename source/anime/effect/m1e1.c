@@ -106,7 +106,13 @@ static ANIMATION stru_8009F790 = {
 void AN_CaterpillerSmoke( SVECTOR *pos )
 {
     ANIMATION *anm;
+#ifdef PAL
+    PRESCRIPT  pre;
+
+    memset( &pre, 0, 0x14 );
+#else
     PRESCRIPT  pre = {{ 0 }};
+#endif
 
     pre.pos = *pos;
 
@@ -196,6 +202,9 @@ void sub_8007DC24( SVECTOR *pos )
 
 void sub_8007DD80( short param_1, SVECTOR *pos )
 {
+#ifdef PAL
+    ANIMATION *anm;
+#endif
     int i;
     SVECTOR vec1;
     SVECTOR vec2;
@@ -220,8 +229,14 @@ void sub_8007DD80( short param_1, SVECTOR *pos )
         pre[i].scr_num = 0;
     }
 
+#ifdef PAL
+    anm = &stru_8009F774;
+    anm->pre_script = pre;
+    NewAnime( NULL, 0, anm );
+#else
     stru_8009F774.pre_script = pre;
     NewAnime( NULL, 0, &stru_8009F774 );
+#endif
 }
 
 void sub_8007DF10( SVECTOR *rot, SVECTOR *trans )

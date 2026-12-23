@@ -163,6 +163,14 @@ STATIC POLY_GT4 *DG_GetDividePacks( void )
 
 STATIC int DG_GetRVectorCode( RVECTOREX *rvec )
 {
+#ifdef PAL
+    int code;
+
+    code = rvec->c.cd;
+    if ( !code ) return 0;
+
+    return code & rvec[1].c.cd & rvec[3].c.cd & rvec[4].c.cd;
+#else
     int code;
 
     if ( !rvec->c.cd ) return 0;
@@ -170,6 +178,7 @@ STATIC int DG_GetRVectorCode( RVECTOREX *rvec )
     code = rvec[3].c.cd;
 
     return rvec->c.cd & rvec[1].c.cd & code & rvec[4].c.cd;
+#endif
 }
 
 STATIC void DG_SetRVectorCode( RVECTOREX *rvec )
@@ -185,11 +194,11 @@ STATIC void DG_SetRVectorCode( RVECTOREX *rvec )
         code = 2;
     }
 
-    if ( rvec->sxy.vy < -112 )
+    if ( rvec->sxy.vy < -(FRAME_HEIGHT/2) )
     {
         code |= 4;
     }
-    else if ( 112 < rvec->sxy.vy )
+    else if ( FRAME_HEIGHT/2 < rvec->sxy.vy )
     {
         code |= 8;
     }
@@ -285,6 +294,10 @@ STATIC void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *r
     }
 }
 
+#ifdef PAL
+extern volatile long dg_scratch_opz asm("0x1f800008");
+#endif
+
 STATIC int DG_CopyPackToRVector( RVECTOREX *rvec )
 {
     int v1;
@@ -301,8 +314,13 @@ STATIC int DG_CopyPackToRVector( RVECTOREX *rvec )
 
     if ( ( (unsigned int)divide_mem->rvec < 0x1f800254 ) && ( divide_mem->n_packs >= 4 ) )
     {
+#ifdef PAL
+        gte_NormalClip( *(int*)&rvec->sxy, *(int*)&rvec[1].sxy, *(int*)&rvec[3].sxy, &divide_mem->opz );
+        v1 = dg_scratch_opz;
+#else
         gte_NormalClip( *(int*)&rvec->sxy, *(int*)&rvec[1].sxy, *(int*)&rvec[3].sxy, &divide_mem->opz );
         v1 = divide_mem->opz;
+#endif
 
         if ( v1 < 0 ) v1 = -v1;
 
@@ -387,6 +405,21 @@ static inline void divide_setup( void )
     DG_SetRVectorDelta( &rvec[6], &rvec[0], &rvec[3] );
 }
 
+#ifdef PAL
+STATIC void DG_SubDivideRVectors( void )
+{
+    divide_setup();
+
+    GetDivideMem()->rvec += 9;
+
+    if ( DG_CopyPackToRVector( &GetDivideMem()->rvec[-9] ) ) DG_SubDivideRVectors();
+    if ( DG_CopyPackToRVector( &GetDivideMem()->rvec[-8] ) ) DG_SubDivideRVectors();
+    if ( DG_CopyPackToRVector( &GetDivideMem()->rvec[-6] ) ) DG_SubDivideRVectors();
+    if ( DG_CopyPackToRVector( &GetDivideMem()->rvec[-5] ) ) DG_SubDivideRVectors();
+
+    GetDivideMem()->rvec -= 9;
+}
+#else
 //todo: odd function requires do while hack, need to revisit
 STATIC void DG_SubDivideRVectors( void )
 {
@@ -407,6 +440,7 @@ STATIC void DG_SubDivideRVectors( void )
 
     divide_mem->rvec -= 9;
 }
+#endif
 
 typedef struct cpystrct {
     unsigned long cpy[2];
@@ -542,7 +576,11 @@ STATIC void DG_AddSubdividedPrim( DG_OBJ *obj, int idx )
     while ( obj )
     {
         n_packs = obj->n_packs;
+#ifdef PAL
+        pack = (POLY_GT4 *)((u_long)org_pack & 0xffffff);
+#else
         pack = (POLY_GT4*)getaddr( &org_pack );
+#endif
 
         //TODO: below three lines don't seem right but provide fake match
         ot = (u_long *)SCRPAD_ADDR;
@@ -605,8 +643,14 @@ void DG_DivideChanl( DG_CHANL *chanl, int idx )
             {
                 if (obj->bound_mode)
                 {
+#ifdef PAL
+                    MATRIX *screen = &obj->screen;
+                    gte_SetRotMatrix( screen );
+                    gte_SetTransMatrix( screen );
+#else
                     gte_SetRotMatrix( &obj->screen );
                     gte_SetTransMatrix( &obj->screen );
+#endif
 
                     if ( obj->model->flag & DG_MODEL_TRANS )
                     {

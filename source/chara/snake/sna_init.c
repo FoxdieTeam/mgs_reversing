@@ -1,3 +1,4 @@
+#define SNA_INIT_INTEGRAL_SOURCE // keep the Integral SnaInitWork layout when PAL redirects sna_init.h
 #include "sna_init.h"
 
 #include <stdio.h>

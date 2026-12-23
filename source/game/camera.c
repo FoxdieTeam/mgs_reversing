@@ -36,6 +36,19 @@ char                SECTION(".bss") gap_800B7864[ 4 ]; // TODO
 GM_CameraSet        SECTION(".bss") GM_RenderCamera;
 char                SECTION(".bss") gap_800B788C[ 4 ]; // TODO
 
+#ifdef PAL
+static const unsigned short dword_80010C60[][2] =
+{
+    { 0, 0 },
+    { 1, 0x1E },
+    { 2, 0x1E },
+    { 3, 0x1E },
+    { 3, 0x14 },
+    { 3, 0xA },
+    { 3, 0x5 },
+    { 3, 0x3 }
+};
+#else
 static const u_int dword_80010C60[] =
 {
     0,
@@ -47,6 +60,7 @@ static const u_int dword_80010C60[] =
     0x50003,
     0x30003
 };
+#endif
 
 
 /*
@@ -75,6 +89,14 @@ static inline int Bound(int v, int l, int h)
     return v;
 }
 
+#ifdef PAL
+static void BoundTrace(int which)
+{
+    GM_Camera.position.vx = Bound(GM_Camera.position.vx, GM_Camera.bound2[which].vx, GM_Camera.bound1[which].vx);
+    GM_Camera.position.vy = Bound(GM_Camera.position.vy, GM_Camera.bound2[which].vy, GM_Camera.bound1[which].vy);
+    GM_Camera.position.vz = Bound(GM_Camera.position.vz, GM_Camera.bound2[which].vz, GM_Camera.bound1[which].vz);
+}
+#else
 static void BoundTrace(int which)
 {
     SVECTOR *pos;
@@ -84,6 +106,7 @@ static void BoundTrace(int which)
     pos->vy = Bound(pos->vy, GM_Camera.bound2[which].vy, GM_Camera.bound1[which].vy);
     pos->vz = Bound(pos->vz, GM_Camera.bound2[which].vz, GM_Camera.bound1[which].vz);
 }
+#endif
 
 static void CushionTrace(SVECTOR *trg, SVECTOR *mov)
 {
@@ -92,12 +115,21 @@ static void CushionTrace(SVECTOR *trg, SVECTOR *mov)
     trg->vy = GV_NearRange(trg->vy, mov->vy, 150);
 }
 
+#ifdef PAL
 static void LimitTrace(SVECTOR *trg, int which)
 {
     trg->vx = Bound(trg->vx, GM_Camera.limit2[which].vx, GM_Camera.limit1[which].vx);
     trg->vy = Bound(trg->vy, GM_Camera.limit2[which].vy, GM_Camera.limit1[which].vy);
     trg->vz = Bound(trg->vz, GM_Camera.limit2[which].vz, GM_Camera.limit1[which].vz);
 }
+#else
+static void LimitTrace(SVECTOR *trg, int which)
+{
+    trg->vx = Bound(trg->vx, GM_Camera.limit2[which].vx, GM_Camera.limit1[which].vx);
+    trg->vy = Bound(trg->vy, GM_Camera.limit2[which].vy, GM_Camera.limit1[which].vy);
+    trg->vz = Bound(trg->vz, GM_Camera.limit2[which].vz, GM_Camera.limit1[which].vz);
+}
+#endif
 
 static void SaturatedAdd( SVECTOR *vec1, SVECTOR *vec2, SVECTOR *vec3 )
 {
@@ -705,8 +737,13 @@ STATIC void ChangeCamera(int new, int old)
     else
     {
         camera = &GM_CameraList[old];
+#ifdef PAL
+        GM_Camera.mode = dword_80010C60[camera->mode][0];
+        GM_Camera.time = dword_80010C60[camera->mode][1];
+#else
         GM_Camera.mode = dword_80010C60[camera->mode];
         GM_Camera.time = dword_80010C60[camera->mode] >> 16;
+#endif
     }
 }
 
@@ -865,6 +902,25 @@ STATIC void sub_800303E0(SVECTOR *trg)
     LimitTrace(trg, index);
 }
 
+#ifdef PAL
+void GM_PanCamera(SVECTOR *pan)
+{
+    GM_Camera.pan = *pan;
+    GM_Camera.pan.pad = 1;
+
+    GV_AddVec3(&GM_RenderCamera.position, pan, &GM_RenderCamera.position);
+    GV_AddVec3(&GM_RenderCamera.target, pan, &GM_RenderCamera.target);
+
+    GV_AddVec3(&GM_Camera.position, pan, &GM_Camera.position);
+    GV_AddVec3(&GM_Camera.target, pan, &GM_Camera.target);
+
+    GV_AddVec3(&GM_SnakeCamera.pan, pan, &GM_SnakeCamera.pan);
+    GV_AddVec3(&GM_SnakeCamera.position, pan, &GM_SnakeCamera.position);
+    GV_AddVec3(&GM_SnakeCamera.target, pan, &GM_SnakeCamera.target);
+
+    GV_AddVec3(&svec_800ABA88, pan, &svec_800ABA88);
+}
+#else
 void GM_PanCamera(SVECTOR *pan)
 {
     GM_CameraSystemWork *pCamera;
@@ -885,6 +941,7 @@ void GM_PanCamera(SVECTOR *pan)
 
     GV_AddVec3(&svec_800ABA88, pan, &svec_800ABA88);
 }
+#endif
 
 static void Act(GV_ACT *work)
 {
@@ -942,6 +999,17 @@ void *GM_StartCamera(void)
         GV_SetNamedActor(work, Act, NULL, "camera.c");
     }
 
+#ifdef PAL
+    GM_Camera.zoom = 320;
+    GM_RenderCamera.zoom = 320;
+    dword_800ABA90 = 0;
+    GM_event_camera_flag = 0;
+    GM_Camera.first_person = 0;
+    GM_CameraFirstPersonOrg = 0;
+    GM_Camera.flag = 0;
+    GM_CameraFlagsOrg = 0;
+    GM_Camera.pan.pad = 0;
+#else
     GM_Camera.zoom = 320;
     GM_Camera.first_person = 0;
     GM_Camera.flag = 0;
@@ -951,6 +1019,7 @@ void *GM_StartCamera(void)
     GM_event_camera_flag = 0;
     GM_CameraFirstPersonOrg = 0;
     GM_CameraFlagsOrg = 0;
+#endif
     GM_SnakeCamera.track = 10000;
     GM_Camera.track = 10000;
     GM_RenderCamera.track = 10000;
@@ -962,6 +1031,57 @@ void *GM_StartCamera(void)
     return (void *)work;
 }
 
+#ifdef PAL
+void GM_ResetCamera(void)
+{
+    int i;
+    int param = -1;
+    int max = 0x7fff;
+    int min = -0x7fff;
+
+    GM_Camera.alert_mask = 100;
+
+    GM_Camera.bound1[0].vx = max;
+    GM_Camera.bound1[0].vy = max;
+    GM_Camera.bound2[0].vx = min;
+    GM_Camera.bound1[0].vz = max;
+    GM_Camera.limit1[0].vx = 0x7fff;
+    GM_Camera.limit1[0].vy = 0x7fff;
+    GM_Camera.limit1[0].vz = 0x7fff;
+
+    GM_Camera.bound1[1].vx = 0x7fff;
+    GM_Camera.bound1[1].vy = 0x7fff;
+    GM_Camera.bound1[1].vz = 0x7fff;
+    GM_Camera.limit1[1].vx = 0x7fff;
+    GM_Camera.limit1[1].vy = 0x7fff;
+    GM_Camera.limit1[1].vz = 0x7fff;
+
+    GM_CameraRotateSave.vx = 0x280;
+
+    GM_Camera.bound2[0].vy = min;
+    GM_Camera.bound2[0].vz = min;
+    GM_Camera.limit2[0].vx = min;
+    GM_Camera.limit2[0].vy = min;
+    GM_Camera.limit2[0].vz = min;
+
+    GM_Camera.bound2[1].vx = min;
+    GM_Camera.bound2[1].vy = min;
+    GM_Camera.bound2[1].vz = min;
+    GM_Camera.limit2[1].vx = min;
+    GM_Camera.limit2[1].vy = min;
+    GM_Camera.limit2[1].vz = min;
+
+    GM_CameraRotateSave.vy = 0x800;
+    GM_CameraRotateSave.vz = 0;
+
+    for (i = 7 * sizeof(GM_EventCamera); i >= 0; i -= sizeof(GM_EventCamera))
+    {
+        ((GM_EventCamera *)((char *)GM_CameraList + i))->flag = param;
+    }
+
+    dword_800ABA94 = 0;
+}
+#else
 void GM_ResetCamera(void)
 {
     int i;
@@ -1007,6 +1127,7 @@ void GM_ResetCamera(void)
 
     dword_800ABA94 = 0;
 }
+#endif
 
 void GM_ResetSubjectCamera(void)
 {

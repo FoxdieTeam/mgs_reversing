@@ -45,6 +45,53 @@ char *zendata[] = {NULL, NULL, NULL, NULL};
 #define HASH_font   0xCA68  // GV_StrCode("font")
 #define HASH_rubi   0xE0E3  // GV_StrCode("rubi")
 
+#ifdef PAL
+// The PAL text marks the accented letters (0x80-0xFF of font.res) with the
+// escape "0x1F XX". Peeking yields 0x8000 | (XX + 0x80), consuming it yields
+// 0x8000 | (XX + 0x7F) (sic).
+#define FONT_ESCAPE 0x1F
+
+#define PEEK_CHAR( code, m )                     \
+    if ( *( m ) == FONT_ESCAPE )                 \
+    {                                            \
+        ( code ) = 0x8000 | ( *( m + 1 ) + 0x80 ); \
+    }                                            \
+    else if ( *( m ) < 0x80 )                    \
+    {                                            \
+        ( code ) = 0x8000 | *( m );              \
+    }                                            \
+    else                                         \
+    {                                            \
+        ( code ) = ( *( m ) << 8 ) | *( m + 1 ); \
+    }
+
+#define GETNEXTCHAR( code, m )                   \
+    if ( *( m ) == FONT_ESCAPE )                 \
+    {                                            \
+        ( code ) = 0x8000 | ( *( m + 1 ) + 0x7F ); \
+        ( m ) += 2;                              \
+    }                                            \
+    else if ( *( m ) < 0x80 )                    \
+    {                                            \
+        ( code ) = 0x8000 | *( m );              \
+        ( m )++;                                 \
+    }                                            \
+    else                                         \
+    {                                            \
+        ( code ) = ( *( m ) << 8 ) | *( m + 1 ); \
+        ( m ) += 2;                              \
+    }
+
+#define SKIPNEXTCHAR( m )                          \
+    if ( *( m ) != FONT_ESCAPE && *( m ) < 0x80 )  \
+    {                                              \
+        ( m )++;                                   \
+    }                                              \
+    else                                           \
+    {                                              \
+        ( m ) += 2;                                \
+    }
+#else
 #define PEEK_CHAR( code, m )                     \
     if ( *( m ) < 0x80 )                         \
     {                                            \
@@ -77,6 +124,7 @@ char *zendata[] = {NULL, NULL, NULL, NULL};
     {                     \
         ( m ) += 2;       \
     }
+#endif
 
 #define GETCODE( code ) ( ( code ) & ~( TOP_KINSOKU_MASK | BACK_KINSOKU_MASK ) )
 
@@ -122,7 +170,13 @@ void font_free(void)
 
 int font_init_kcb(KCB *kcb, RECT *rect, int x, int y)
 {
+#ifdef PAL
+    static const KCB kcb_zero = {0};
+
+    *kcb = kcb_zero;
+#else
     memset(kcb, 0, 44);
+#endif
     kcb->rect_ptr = rect;
     kcb->rect = *rect;
     kcb->crect.w = 16;
@@ -287,11 +341,19 @@ static int get_zen_font_data(int code)
     }
     else if (code < 0x8300)
     {
+#ifdef PAL
+        var_v0 = code - 0x8201;
+#else
         var_v0 = code - 0x81ae;
+#endif
     }
     else if (code < 0x9600)
     {
+#ifdef PAL
+        var_v0 = code - 0x8F71 - (code / 256);
+#else
         var_v0 = (code - 0x8F71 - (code / 256)) + 0xA9;
+#endif
     }
     else if (code < 0x9A00)
     {
@@ -312,10 +374,13 @@ static unsigned int get_hantable(int a1)
 {
     if (a1 > 0)
     {
+#ifndef PAL
+        // PAL font.res has a glyph for every code from 0x20 to 0xFF
         if (a1 > 128)
         {
             a1 -= 34;
         }
+#endif
 
         a1 -= 32;
     }
@@ -337,8 +402,13 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
     char        *temp_v1_2;
     char        *var_a1;
     char        *var_t1;
+#ifdef PAL
+    unsigned int temp_t3;
+    int          temp_v0;
+#else
     unsigned int temp_t3;
     char         temp_v0;
+#endif
     char         var_t4;
     int          new_var;
     int          new_var2;
@@ -364,7 +434,11 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
     }
 
     var_a1 = glyph;
+#ifdef PAL
+    buffer = buffer + (x / 2) + (y * width);
+#else
     buffer = buffer + (x / 2) + ((++y) * width);
+#endif
 
     if (!(x & 1))
     {
@@ -372,12 +446,27 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
         {
             for (i = 0; i < 12; i++)
             {
+#ifdef PAL
+                *buffer = temp_t3;
+                buffer++;
+                *buffer = temp_t3;
+                buffer++;
+                *buffer = temp_t3;
+                buffer++;
+                *buffer = temp_t3;
+                buffer++;
+                *buffer = temp_t3;
+                buffer++;
+                *buffer = temp_t3;
+                buffer++;
+#else
                 *buffer++ = temp_t3;
                 *buffer++ = temp_t3;
                 *buffer++ = temp_t3;
                 *buffer++ = temp_t3;
                 *buffer++ = temp_t3;
                 *buffer++ = temp_t3;
+#endif
                 buffer += width - 6;
             }
 
@@ -408,6 +497,23 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
     {
         for (i = 0; i < 12; i++)
         {
+#ifdef PAL
+            int hi = temp_t3 & 0xF0;
+            int lo = temp_t3 & 0xF;
+
+            *buffer++ = (*buffer & 0xF) | hi;
+            *buffer = temp_t3;
+            buffer++;
+            *buffer = temp_t3;
+            buffer++;
+            *buffer = temp_t3;
+            buffer++;
+            *buffer = temp_t3;
+            buffer++;
+            *buffer = temp_t3;
+            buffer++;
+            *buffer = (*buffer & 0xF0) | lo;
+#else
             *buffer++ = (*buffer & 0xF) | (temp_t3 & 0xF0);
             *buffer++ = temp_t3;
             *buffer++ = temp_t3;
@@ -415,6 +521,7 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
             *buffer++ = temp_t3;
             *buffer++ = temp_t3;
             *buffer = (*buffer & 0xF0) | (temp_t3 & 0xF);
+#endif
             buffer += width - 6;
         }
 
@@ -422,7 +529,11 @@ static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
     }
 
     var_t5 = 4;
+#ifdef PAL
+    new_var2 = font_color << 2;
+#else
     new_var2 = (font_color & 0xff) << 2;
+#endif
     var_t4 = *var_a1;
 
     for (i = 0; i < 12; i++)
@@ -489,7 +600,11 @@ static int put_hankaku_4bpp(char *buffer, int x, int y, int width, unsigned char
     char *font_location;
 
     unsigned int   glyph, glyph3;
+#ifdef PAL
+    int            glyph2;
+#else
     char           glyph2;
+#endif
     int            glyph4, glyph5, glyph6;
     unsigned short glyph7, glyph8;
 
@@ -540,7 +655,11 @@ static int put_hankaku_4bpp(char *buffer, int x, int y, int width, unsigned char
         location = location + width * (glyph >> 28);
         locationIter = location;
 
+#ifdef PAL
+        glyph8 = font_color << 2;
+#else
         glyph8 = (font_color & 0xFF) << 2;
+#endif
 
         for (i = 0; i < loops; location += width, locationIter = location, i++)
         {
@@ -586,7 +705,11 @@ static int put_hankaku_4bpp(char *buffer, int x, int y, int width, unsigned char
         y2 = 18;
         shift = x % 2;
 
+#ifdef PAL
+        glyph6 = font_color;
+#else
         glyph6 = font_color & 0xFF;
+#endif
 
         location = location + width * 5;
 
@@ -770,7 +893,9 @@ static int put_rubi(char *buffer, int x, int y, int width, int arg4)
     rubiResPtr = &rubiRes->field_0;
     rubiField0 = *rubiResPtr;
 
+#ifndef PAL
     y++;
+#endif
     buffer_iter1 = buffer + x / 2 + y * width;
     buffer_iter2 = buffer_iter1;
     rubiResPtr = rubiRes->field_1;
@@ -860,6 +985,21 @@ static void draw_rubi_string(char *buffer, int x, int y, int width, const char *
     if (rubi_left_y < pos_y_2)
     {
         pos_x = rubi_orikaeshi_xmax - rubi_left_x;
+#ifdef PAL
+        if (x / 2 < pos_x)
+        {
+            pos_y = rubi_left_y;
+        }
+        else
+        {
+            do
+            {
+                pos_y = y;
+            } while (0);
+            pos_x = x;
+            rubi_left_x = 0;
+        }
+#else
         pos_y = rubi_left_y;
         if (x / 2 >= pos_x)
         {
@@ -870,6 +1010,7 @@ static void draw_rubi_string(char *buffer, int x, int y, int width, const char *
             pos_x = x;
             rubi_left_x = 0;
         }
+#endif
     }
     else
     {
@@ -904,6 +1045,9 @@ static void draw_rubi_string(char *buffer, int x, int y, int width, const char *
     pos_x_2 = pos_x;
     while (1)
     {
+#ifdef PAL
+        GETNEXTCHAR(rubiCode, str);
+#else
         if (str[0] < 128)
         {
             do
@@ -917,6 +1061,7 @@ static void draw_rubi_string(char *buffer, int x, int y, int width, const char *
             rubiCode = (str[0] << 8) | str[1];
             str += 2;
         }
+#endif
         rubiCode &= ~0x6000;
         if (rubiCode == 0x807D)
         {

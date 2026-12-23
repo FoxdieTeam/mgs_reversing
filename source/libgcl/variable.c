@@ -20,7 +20,13 @@ extern RadioMemory radio_memory[RADIO_MEMORY_COUNT];
 
 /*---------------------------------------------------------------------------*/
 
+#ifdef PAL
+#define SAVE_VERSION    0x5f
+#define SAVE_LINKVAR_COUNT  0x5f
+#else
 #define SAVE_VERSION    0x60
+#define SAVE_LINKVAR_COUNT  0x60
+#endif
 #define SAVE_VERSION2   0x800
 
 typedef struct SAVE_DATA
@@ -31,7 +37,7 @@ typedef struct SAVE_DATA
     int         padding[3];
     char        stage_name[16];
     short       area_history[8];
-    short       linkvar[0x60];
+    short       linkvar[SAVE_LINKVAR_COUNT];
     short       varbuf[1024];
     RadioMemory radio_memory[RADIO_MEMORY_COUNT];
 } SAVE_DATA; // size 0xA38
@@ -93,9 +99,15 @@ int GCL_MakeSaveFile( char *save_buf )
 
     GM_LastSaveHours = GM_PlayTimeHours;
     GM_LastSaveSeconds = GM_PlayTimeSeconds;
+#ifdef PAL
+    SAVE_LINKVAR( sv_linkvarbuf, GM_SaveCount ) = GM_SaveCount;
+    SAVE_LINKVAR( sv_linkvarbuf, GM_LastSaveHours ) = GM_PlayTimeHours;
+    SAVE_LINKVAR( sv_linkvarbuf, GM_LastSaveSeconds ) = GM_PlayTimeSeconds;
+#else
     SAVE_LINKVAR( sv_linkvarbuf, GM_LastSaveHours ) = GM_PlayTimeHours;
     SAVE_LINKVAR( sv_linkvarbuf, GM_LastSaveSeconds ) = GM_PlayTimeSeconds;
     SAVE_LINKVAR( sv_linkvarbuf, GM_SaveCount ) = GM_SaveCount;
+#endif
 
     save_data->padding[0] = 0;
     save_data->padding[1] = 0;
@@ -104,8 +116,13 @@ int GCL_MakeSaveFile( char *save_buf )
     strcpy( save_data->stage_name, stage_name );
     GM_GetAreaHistory( save_data->area_history );
 
+#ifdef PAL
+    memcpy( save_data->linkvar, sv_linkvarbuf, SAVE_LINKVAR_COUNT * sizeof(short) );
+    memcpy( save_data->varbuf, sv_var_buf, 1024 * sizeof(short) );
+#else
     memcpy( save_data->linkvar, sv_linkvarbuf, 0xC0 );
     memcpy( save_data->varbuf, sv_var_buf, 1024 * sizeof(short) );
+#endif
 
     *(RdMem *)&save_data->radio_memory = *(RdMem *)&radio_memory;
 
@@ -137,10 +154,17 @@ int GCL_SetLoadFile( char *save_buf )
     strcpy( stage_name, save_data->stage_name );
     GM_SetAreaHistory( save_data->area_history );
 
+#ifdef PAL
+    memcpy( sv_linkvarbuf, save_data->linkvar, SAVE_LINKVAR_COUNT * sizeof(short) );
+    memcpy( sv_var_buf, save_data->varbuf, 1024 * sizeof(short) );
+    memcpy( linkvarbuf, save_data->linkvar, SAVE_LINKVAR_COUNT * sizeof(short) );
+    memcpy( var_buf, save_data->varbuf, 1024 * sizeof(short) );
+#else
     memcpy( sv_linkvarbuf, save_data->linkvar, 0xC0 );
     memcpy( sv_var_buf, save_data->varbuf, 1024 * sizeof(short) );
     memcpy( linkvarbuf, save_data->linkvar, 0xC0 );
     memcpy( var_buf, save_data->varbuf, 1024 * sizeof(short) );
+#endif
 
     *(RdMem *)&radio_memory = *(RdMem *)&save_data->radio_memory;
 
@@ -158,7 +182,11 @@ void GCL_InitVar( void )
     level = GM_GameLevel;
 
     memset( var_buf, 0, 1024 * sizeof(short) );
+#ifdef PAL
+    memset( linkvarbuf, 0, (MAX_LINKVARBUF - 1) * sizeof(short) );
+#else
     memset( linkvarbuf, 0, MAX_LINKVARBUF * sizeof(short) );
+#endif
 
     GM_GameLevel = level;
     GM_Configuration = option;
@@ -167,14 +195,22 @@ void GCL_InitVar( void )
 void GCL_InitClearVar( void )
 {
     memset( var_buf, 0, 1024 * sizeof(short) );
+#ifdef PAL
+    memset( &GM_SaveArea, 0, 0xb2 );
+#else
     memset( &GM_SaveArea, 0, 0xb4 );
+#endif
 
     GCL_SaveVar();
 }
 
 void GCL_SaveVar( void )
 {
+#ifdef PAL
+    memcpy( sv_linkvarbuf, linkvarbuf, SAVE_LINKVAR_COUNT * sizeof(short) );
+#else
     memcpy( sv_linkvarbuf, linkvarbuf, MAX_LINKVARBUF * sizeof(short) );
+#endif
     memcpy( sv_var_buf, var_buf, 1024 * sizeof(short) );
     strcpy( stage_name, GM_GetArea( 0 ) );
 }

@@ -25,6 +25,132 @@ typedef struct _Unknown
     short f6;
 } Unknown;
 
+#ifdef PAL
+#define NUM_F4FC 17     /* PAL: no VERY EASY item */
+#else
+#define NUM_F4FC 18
+#endif
+
+/* Konami / KCEJ logo fade timings (frames) */
+#ifdef PAL
+#define LOGO_FADEIN_END     32
+#define LOGO_HOLD_END       100
+#define LOGO_FADEOUT_END    132
+#define LOGO_FADE_STEP      4
+#define LOGO_FADEOUT_START  128
+#else
+#define LOGO_FADEIN_END     20
+#define LOGO_HOLD_END       82
+#define LOGO_FADEOUT_END    102
+#define LOGO_FADE_STEP      6
+#define LOGO_FADEOUT_START  120
+#endif
+
+/* Scrolling background (op_back_l / op_back_r): 500 lines tall */
+#ifdef PAL
+#define BACK_Y0     -0x7F
+#define BACK_Y1     0x175
+#define BACK_HOLD   0x74
+#else
+#define BACK_Y0     -0x70
+#define BACK_Y1     0x184
+#define BACK_HOLD   0x94
+#endif
+
+/* Zooming title picture */
+#ifdef PAL
+#define ZOOM_START1 0x100
+#define ZOOM_START2 0x140
+#define ZOOM_START3 0x180
+#define ZOOM_DIV    256
+#define ZOOM_HALF_H 0x7F
+#else
+#define ZOOM_START1 0xC8
+#define ZOOM_START2 0x108
+#define ZOOM_START3 0x148
+#define ZOOM_DIV    200
+#define ZOOM_HALF_H 0x70
+#endif
+
+/* Screen position moved by d lines in PAL */
+#ifdef PAL
+#define PALY(y, d) ((y) + (d))
+#else
+#define PALY(y, d) (y)
+#endif
+
+/* Main menu items: PAL moves them 10 lines down */
+#ifdef PAL
+#define MENU_Y(y) ((y) + 10)
+#else
+#define MENU_Y(y) (y)
+#endif
+
+/* Main menu: PAL wraps from NEW GAME to VR TRAINING (Integral skips it) */
+#ifdef PAL
+#define MENU_LAST 5
+#else
+#define MENU_LAST 4
+#endif
+
+/* SPECIAL menu sub-states: PAL drops Integral's sub-state 6 */
+#ifdef PAL
+#define SPE_EXIT 6
+#define SPE_FADE 7
+#else
+#define SPE_EXIT 7
+#define SPE_FADE 8
+#endif
+
+/* SPECIAL menu header slide speed */
+#ifdef PAL
+#define SPE_SLIDE 22
+#else
+#define SPE_SLIDE 20
+#endif
+
+/* SPECIAL menu background brightness */
+#ifdef PAL
+#define SPE_BG_SHADE 48
+#else
+#define SPE_BG_SHADE 128
+#endif
+
+/* SPECIAL menu background brightness while fading out */
+#ifdef PAL
+#define SPE_FADE_BRIGHT(t) (0x30 - (t) * 3)
+#else
+#define SPE_FADE_BRIGHT(t) (0x80 - (t) * 8)
+#endif
+
+/* Lowest game level: PAL has no VERY EASY (-1) */
+#ifdef PAL
+#define LEVEL_MIN 0
+#else
+#define LEVEL_MIN -1
+#endif
+
+/* SELECT GAME LEVEL title shade when entering the level menu */
+#ifdef PAL
+#define LEVEL_TITLE_SHADE 0x30
+#else
+#define LEVEL_TITLE_SHADE 0x80
+#endif
+
+/* Height of a text line buffer */
+#ifdef PAL
+#define LINE_H 20
+#else
+#define LINE_H 21
+#endif
+
+/* Half height of the full screen pictures */
+#ifdef PAL
+#define HALF_H 0x7F
+#else
+#define HALF_H 0x70
+#endif
+
 typedef struct _Work
 {
     GV_ACT   actor;
@@ -32,7 +158,7 @@ typedef struct _Work
     int      f30[22];
     int      f88[22];
     int      fE0[6];
-    int      fF8[18];
+    int      fF8[NUM_F4FC];
     int      f140[9];
     int      f164;     /* main per-state frame counter; case 4/5 transitions trigger when f164 crosses thresholds */
     int      f168;
@@ -45,7 +171,7 @@ typedef struct _Work
     int      f184;
     int      f188;
     POLY_FT4 f18C_polys[22];
-    POLY_FT4 f4FC_polys[18];
+    POLY_FT4 f4FC_polys[NUM_F4FC];
     POLY_FT4 f7CC_polys[9];
     POLY_GT4 f934_polys[6];
     GV_PAD  *pad;
@@ -133,9 +259,11 @@ typedef struct _Work
     int      f24EC;
     int      f24F0;
     int      f24F4;
-    int      sound_proc;
-    int      clear_proc;
-    int      f2500;
+#ifndef PAL
+    int      sound_proc;    /* Integral only: -s option */
+    int      clear_proc;    /* Integral only: -k option */
+    int      f2500;         /* Integral only: -l option */
+#endif
 } Work;
 
 typedef struct _Desc
@@ -145,6 +273,35 @@ typedef struct _Desc
     int     color;
 } Desc;
 
+#ifdef PAL
+Desc open_800C32B4[] =
+{
+    {1, {160, 190}, 0x6739},
+    {1, {160, 190}, 0x6739},
+    {1, {160, 210}, 0x6739},
+    {1, {160, 190}, 0x6739},
+    {1, {160, 190}, 0x6739},
+    {1, {160, 190}, 0x6739},
+    {1, {160, 210}, 0},
+    {1, {160, 190}, 0},
+    {1, {160, 210}, 0},
+    {0, {60, 186}, 0},
+    {0, {200, 184}, 0},
+    {0, {214, 186}, 0},
+    {0, {214, 186}, 0},
+    {0, {94, 186}, 0},
+    {0, {118, 186}, 0},
+    {0, {130, 186}, 0},
+    {0, {118, 186}, 0},
+    {0, {130, 186}, 0},
+    {0, {88, 186}, 0},
+    {0, {54, 80}, 0},
+    {0, {54, 80}, 0},
+    {0, {54, 180}, 0},
+    {0, {96, 130}, 0},
+    {0, {200, 130}, 0}
+};
+#else
 Desc open_800C32B4[] =
 {
     {1, {160, 190}, 0},
@@ -172,8 +329,11 @@ Desc open_800C32B4[] =
     {0, {96, 130}, 0},
     {0, {200, 130}, 0}
 };
+#endif
 
+#ifndef PAL
 int title_dword_800C33D4 = -1;
+#endif
 
 CVECTOR title_dword_800C33D8[] =
 {
@@ -195,7 +355,9 @@ signed char open_800C3400[] =
     -1, 0, 1, 0, 0, 1, 0, -1,
 };
 
+#ifndef PAL
 int SECTION(".bss") has_clear_data = 0;
+#endif
 
 extern char *MGS_MemoryCardName; /* in mgs.c */
 extern int   FS_DiskNum;
@@ -212,27 +374,27 @@ static void Open_800C4500(Work *work, int index)
 
     kcb = &work->kcb[index];
 
-    if ((work->f249C + 21) >= 512)
+    if ((work->f249C + LINE_H) >= 512)
     {
         work->f249C = 256;
         work->f2498 = 896;
-        work->f24A4 = 276;
+        work->f24A4 = 255 + LINE_H;
         work->f24A0 = work->f2498;
     }
 
     rect.x = work->f2498;
     rect.y = work->f249C;
     rect.w = 64;
-    rect.h = 21;
+    rect.h = LINE_H;
 
     work->unk[index].f0 = work->f2498;
     work->unk[index].f2 = work->f249C;
-    work->f249C += 21;
+    work->f249C += LINE_H;
 
     font_init_kcb(kcb, &rect, work->f24A0, work->f24A4);
     work->unk[index].f4 = work->f24A0;
     work->unk[index].f6 = work->f24A4;
-    work->f24A4 += 21;
+    work->f24A4 += LINE_H;
 
     font_set_kcb(kcb, -1, -1, 0, 6, 2, 0);
 
@@ -264,12 +426,20 @@ static void Open_800C4674(Work *work, int index)
     if (open_800C32B4[index].f0 == 0)
     {
         work->unk[index].rect.x = open_800C32B4[index].f4.vx;
+#ifdef PAL
+        work->unk[index].rect.y = open_800C32B4[index].f4.vy + 24;
+#else
         work->unk[index].rect.y = open_800C32B4[index].f4.vy;
+#endif
     }
     else if (open_800C32B4[index].f0 == 1)
     {
         work->unk[index].rect.x = open_800C32B4[index].f4.vx - kcb->max_width / 2;
+#ifdef PAL
+        work->unk[index].rect.y = open_800C32B4[index].f4.vy - (short)(kcb->max_height / 2 - 24);
+#else
         work->unk[index].rect.y = open_800C32B4[index].f4.vy - kcb->max_height / 2;
+#endif
     }
 
     work->unk[index].string = 0;
@@ -477,9 +647,13 @@ static void title_open_800C5200(POLY_FT4 *poly, int arg1)
 {
     int tpage;
     u_short tpage2;
+#ifdef PAL
+    int unused[2]; /* the PAL function reserves 8 bytes of stack */
+#endif
 
     tpage = tpage2 = poly->tpage;
-    poly->tpage = (tpage & 0x180) | ((arg1 & 3) << 5) | (poly->tpage & 0x10) | (poly->tpage & 0xF) | (tpage & 0x800);
+    tpage2 = (tpage & 0x180) | ((arg1 & 3) << 5) | (tpage2 & 0x10) | (tpage2 & 0xF) | (tpage & 0x800);
+    poly->tpage = tpage2;
 }
 
 static void title_open_800C5238(POLY_FT4 *poly, DG_TEX *tex, int scale, int width, int height)
@@ -543,7 +717,7 @@ static void title_open_800C53E0(Work *work)
 
     src_ft4 = work->f4FC_polys;
     dst_ft4 = work->prim[2]->packs[GV_Clock];
-    for (i = 0; i < 18; i++)
+    for (i = 0; i < NUM_F4FC; i++)
     {
         *dst_ft4 = *src_ft4;
         SSTOREL(work->fF8[i], &dst_ft4->tag);
@@ -778,7 +952,7 @@ static void title_open_800C593C(Work *work)
             setRGB3(&polys2[i], r, g, b);
         }
 
-        for (i = 0; i < 18; i++)
+        for (i = 0; i < NUM_F4FC; i++)
         {
             r = polys3[i].r0 * scale / 128;
             g = polys3[i].g0 * scale / 128;
@@ -801,6 +975,10 @@ static void title_open_800C593C(Work *work)
         work->f164 = 0;
         work->fA74 = 0;
         work->fB0C = 1;
+#ifdef PAL
+        /* PAL: replay the title voice ("Metal Gear Solid") when coming back from the demo */
+        GM_VoxStream(work->fB10, 0x40000000);
+#endif
     }
 }
 
@@ -823,7 +1001,7 @@ static void title_open_800C5CF0(Work *work)
 {
     int i;
 
-    for (i = 17; i >= 0; i--)
+    for (i = NUM_F4FC - 1; i >= 0; i--)
     {
         work->fF8[i] = 0;
     }
@@ -998,6 +1176,7 @@ static void title_open_800C5D30(Work *work)
     }
 }
 
+#ifndef PAL
 void title_open_800C61E0(Work *work, GCL_ARGS *args)
 {
     GM_SeSet2(0, 63, SE_MENU_GUNSHOT);
@@ -1022,11 +1201,16 @@ void title_open_800C61E0(Work *work, GCL_ARGS *args)
         title_dword_800C33D4 = work->sound_proc;
     }
 }
+#endif
 
 void title_open_800C628C(Work *work)
 {
     GCL_ARGS  args;
+#ifdef PAL
+    long      argv[2];
+#else
     long      argv[3];
+#endif
     POLY_FT4 *p18C = work->f18C_polys;
     POLY_GT4 *p934 = work->f934_polys;
     POLY_FT4 *p4FC = work->f4FC_polys;
@@ -1035,18 +1219,29 @@ void title_open_800C628C(Work *work)
     short     status;
     int       i;
     int       r, g, b;
+#ifdef PAL
+#define x i /* PAL reuses the loop counter */
+    int       y;
+#else
     int       x, y;
+#endif
     int       shade;
     int       bright;
 
+#ifdef PAL
+    args.argc = 2;
+#else
     args.argc = 3;
+#endif
     args.argv = argv;
     press = work->pad->press;
     press2 = work->pad[1].press;
     status = work->pad->status;
     argv[0] = work->mem_flag;
     argv[1] = work->vr_flag;
+#ifndef PAL
     argv[2] = has_clear_data;
+#endif
 
     if (press == 0 && press2 == 0)
     {
@@ -1073,6 +1268,9 @@ void title_open_800C628C(Work *work)
             if (press != 0)
             {
                 work->fA74 = 2;
+#ifdef PAL
+                GM_StreamPlayStop();
+#endif
                 if (sd_sng_play() == 1)
                 {
                     GM_SetSound(SNG_STOP, 0);
@@ -1084,6 +1282,9 @@ void title_open_800C628C(Work *work)
             if (press != 0)
             {
                 work->fA74 = 3;
+#ifdef PAL
+                GM_StreamPlayStop();
+#endif
                 if (sd_sng_play() == 1)
                 {
                     GM_SetSound(SNG_STOP, 0);
@@ -1123,6 +1324,25 @@ void title_open_800C628C(Work *work)
                 switch (work->fA78)
                 {
                 case 0:
+#ifdef PAL
+                    SetColor_GT4(&p934[5], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[5], -0x2C, MENU_Y(0x37), 0x2C, MENU_Y(0x37), -0x2C, MENU_Y(0x3F), 0x2C, MENU_Y(0x3F));
+                    setXY4(&p934[0], -0x26, MENU_Y(0x46), 0x26, MENU_Y(0x46), -0x26, MENU_Y(0x4E), 0x26, MENU_Y(0x4E));
+                    setXY4(&p934[1], -0x28, MENU_Y(0x55), 0x28, MENU_Y(0x55), -0x28, MENU_Y(0x5D), 0x28, MENU_Y(0x5D));
+                    SetSemiTrans(&p934[5], 1);
+                    SetSemiTrans(&p934[0], 0);
+                    SetSemiTrans(&p934[1], 1);
+                    work->fA98 = 2;
+                    work->f184 = 0;
+                    work->fE0[0] = 0x100;
+                    work->fE0[1] = 0x100;
+                    work->fE0[2] = 0;
+                    work->fE0[3] = 0;
+                    work->fE0[4] = 0;
+                    work->fE0[5] = 0x100;
+#else
                     SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
@@ -1140,15 +1360,25 @@ void title_open_800C628C(Work *work)
                     work->fE0[3] = 0;
                     work->fE0[4] = 0x100;
                     work->fE0[5] = 0;
+#endif
                     break;
 
                 case 1:
+#ifdef PAL
+                    SetColor_GT4(&p934[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[0], -0x26, MENU_Y(0x37), 0x26, MENU_Y(0x37), -0x26, MENU_Y(0x3F), 0x26, MENU_Y(0x3F));
+                    setXY4(&p934[1], -0x28, MENU_Y(0x46), 0x28, MENU_Y(0x46), -0x28, MENU_Y(0x4E), 0x28, MENU_Y(0x4E));
+                    setXY4(&p934[2], -0x1A, MENU_Y(0x55), 0x1A, MENU_Y(0x55), -0x1A, MENU_Y(0x5D), 0x1A, MENU_Y(0x5D));
+#else
                     SetColor_GT4(&p934[0], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
                     setXY4(&p934[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
                     setXY4(&p934[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
+#endif
                     SetSemiTrans(&p934[0], 1);
                     SetSemiTrans(&p934[1], 0);
                     SetSemiTrans(&p934[2], 1);
@@ -1163,12 +1393,21 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 2:
+#ifdef PAL
+                    SetColor_GT4(&p934[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[1], -0x28, MENU_Y(0x37), 0x28, MENU_Y(0x37), -0x28, MENU_Y(0x3F), 0x28, MENU_Y(0x3F));
+                    setXY4(&p934[2], -0x1A, MENU_Y(0x46), 0x1A, MENU_Y(0x46), -0x1A, MENU_Y(0x4E), 0x1A, MENU_Y(0x4E));
+                    setXY4(&p934[3], -0x20, MENU_Y(0x55), 0x20, MENU_Y(0x55), -0x20, MENU_Y(0x5D), 0x20, MENU_Y(0x5D));
+#else
                     SetColor_GT4(&p934[1], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
                     setXY4(&p934[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
                     setXY4(&p934[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
+#endif
                     SetSemiTrans(&p934[1], 1);
                     SetSemiTrans(&p934[2], 0);
                     SetSemiTrans(&p934[3], 1);
@@ -1183,12 +1422,21 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 3:
+#ifdef PAL
+                    SetColor_GT4(&p934[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[2], -0x1A, MENU_Y(0x37), 0x1A, MENU_Y(0x37), -0x1A, MENU_Y(0x3F), 0x1A, MENU_Y(0x3F));
+                    setXY4(&p934[3], -0x20, MENU_Y(0x46), 0x20, MENU_Y(0x46), -0x20, MENU_Y(0x4E), 0x20, MENU_Y(0x4E));
+                    setXY4(&p934[4], -0x1E, MENU_Y(0x55), 0x1E, MENU_Y(0x55), -0x1E, MENU_Y(0x5D), 0x1E, MENU_Y(0x5D));
+#else
                     SetColor_GT4(&p934[2], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
                     setXY4(&p934[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
                     setXY4(&p934[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
+#endif
                     SetSemiTrans(&p934[2], 1);
                     SetSemiTrans(&p934[3], 0);
                     SetSemiTrans(&p934[4], 1);
@@ -1203,6 +1451,25 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 4:
+#ifdef PAL
+                    SetColor_GT4(&p934[3], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[5], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[3], -0x20, MENU_Y(0x37), 0x20, MENU_Y(0x37), -0x20, MENU_Y(0x3F), 0x20, MENU_Y(0x3F));
+                    setXY4(&p934[4], -0x1E, MENU_Y(0x46), 0x1E, MENU_Y(0x46), -0x1E, MENU_Y(0x4E), 0x1E, MENU_Y(0x4E));
+                    setXY4(&p934[5], -0x2C, MENU_Y(0x55), 0x2C, MENU_Y(0x55), -0x2C, MENU_Y(0x5D), 0x2C, MENU_Y(0x5D));
+                    SetSemiTrans(&p934[3], 1);
+                    SetSemiTrans(&p934[4], 0);
+                    SetSemiTrans(&p934[5], 1);
+                    work->fA98 = 2;
+                    work->f184 = 0;
+                    work->fE0[0] = 0;
+                    work->fE0[1] = 0;
+                    work->fE0[2] = 0;
+                    work->fE0[3] = 0x100;
+                    work->fE0[4] = 0x100;
+                    work->fE0[5] = 0x100;
+#else
                     SetColor_GT4(&p934[3], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
@@ -1220,15 +1487,25 @@ void title_open_800C628C(Work *work)
                     work->fE0[3] = 0x100;
                     work->fE0[4] = 0x100;
                     work->fE0[5] = 0;
+#endif
                     break;
 
                 case 5:
+#ifdef PAL
+                    SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[4], -0x1E, MENU_Y(0x37), 0x1E, MENU_Y(0x37), -0x1E, MENU_Y(0x3F), 0x1E, MENU_Y(0x3F));
+                    setXY4(&p934[5], -0x2C, MENU_Y(0x46), 0x2C, MENU_Y(0x46), -0x2C, MENU_Y(0x4E), 0x2C, MENU_Y(0x4E));
+                    setXY4(&p934[0], -0x26, MENU_Y(0x55), 0x26, MENU_Y(0x55), -0x26, MENU_Y(0x5D), 0x26, MENU_Y(0x5D));
+#else
                     SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                     setXY4(&p934[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
                     setXY4(&p934[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
+#endif
                     SetSemiTrans(&p934[4], 1);
                     SetSemiTrans(&p934[5], 0);
                     SetSemiTrans(&p934[0], 1);
@@ -1255,7 +1532,7 @@ void title_open_800C628C(Work *work)
                     if (status & PAD_UP)
                     {
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
-                        work->fA78 = 4;
+                        work->fA78 = MENU_LAST;
                         work->fB14 = 1;
                         work->fB1C = 1;
                         work->fB18 = 0;
@@ -1288,7 +1565,7 @@ void title_open_800C628C(Work *work)
                     else if (status & PAD_UP)
                     {
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
-                        work->fA78 = 4;
+                        work->fA78 = MENU_LAST;
                         work->fB14 = 1;
                         work->fB18 = 0;
                         work->fA98 = 2;
@@ -1316,12 +1593,12 @@ void title_open_800C628C(Work *work)
                     work->fA74 = 0x15;
                     work->fF8[0] = 0x300;
                     work->fF8[1] = 0x300;
-                    p4FC[0].r0 = 0x80;
-                    p4FC[0].g0 = 0x80;
-                    p4FC[0].b0 = 0x80;
-                    p4FC[1].r0 = 0x80;
-                    p4FC[1].g0 = 0x80;
-                    p4FC[1].b0 = 0x80;
+                    p4FC[0].r0 = LEVEL_TITLE_SHADE;
+                    p4FC[0].g0 = LEVEL_TITLE_SHADE;
+                    p4FC[0].b0 = LEVEL_TITLE_SHADE;
+                    p4FC[1].r0 = LEVEL_TITLE_SHADE;
+                    p4FC[1].g0 = LEVEL_TITLE_SHADE;
+                    p4FC[1].b0 = LEVEL_TITLE_SHADE;
                     work->f24E4 = 1;
                     work->f24E8 = 0;
                     for (i = 0; i < 22; i++)
@@ -1634,10 +1911,17 @@ void title_open_800C628C(Work *work)
                     else if (status & PAD_DOWN)
                     {
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
+#ifdef PAL
+                        work->fA78 = 5;
+                        work->fB14 = 1;
+                        work->fB18 = 1;
+                        work->fB1C = 1;
+#else
                         work->fB14 = 1;
                         work->fB18 = 1;
                         work->fB1C = 1;
                         work->fA78 = 0;
+#endif
                         work->fA98 = 2;
                         work->f184 = 0;
                     }
@@ -1665,9 +1949,15 @@ void title_open_800C628C(Work *work)
                     else if (status & PAD_DOWN)
                     {
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
+#ifdef PAL
+                        work->fA78 = 5;
+                        work->fB14 = 1;
+                        work->fB18 = 1;
+#else
                         work->fB14 = 1;
                         work->fB18 = 1;
                         work->fA78 = 0;
+#endif
                         work->fA98 = 2;
                         work->f184 = 0;
                     }
@@ -1802,7 +2092,7 @@ void title_open_800C628C(Work *work)
         case 21:
             if (press & PAD_UP)
             {
-                if (work->f24E4 == -1)
+                if (work->f24E4 == LEVEL_MIN)
                 {
                     break;
                 }
@@ -1843,8 +2133,11 @@ void title_open_800C628C(Work *work)
                 {
                     set_kcb_color(work, i, 0);
                 }
+#ifndef PAL
+                /* Integral only: the PAL title script has no -l option and no font text actor */
                 GCL_ExecProc(work->f2500, 0);
                 fonttext_kill_name = 0x46CD;
+#endif
             }
             else if (press & PAD_CROSS)
             {
@@ -1896,6 +2189,25 @@ void title_open_800C628C(Work *work)
                     GM_SetSound(SNG_PLAY_01, 0);
                 }
                 work->fA78 = 0;
+#ifdef PAL
+                SetColor_GT4(&p934[5], 0, 0, 0, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                setXY4(&p934[5], -0x2C, MENU_Y(0x37), 0x2C, MENU_Y(0x37), -0x2C, MENU_Y(0x3F), 0x2C, MENU_Y(0x3F));
+                setXY4(&p934[0], -0x26, MENU_Y(0x46), 0x26, MENU_Y(0x46), -0x26, MENU_Y(0x4E), 0x26, MENU_Y(0x4E));
+                setXY4(&p934[1], -0x28, MENU_Y(0x55), 0x28, MENU_Y(0x55), -0x28, MENU_Y(0x5D), 0x28, MENU_Y(0x5D));
+                SetSemiTrans(&p934[5], 1);
+                SetSemiTrans(&p934[0], 0);
+                SetSemiTrans(&p934[1], 1);
+                work->fA98 = 2;
+                work->f184 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0;
+                work->fE0[3] = 0;
+                work->fE0[4] = 0;
+                work->fE0[5] = 0x100;
+#else
                 SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
                 SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                 SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
@@ -1913,8 +2225,12 @@ void title_open_800C628C(Work *work)
                 work->fE0[3] = 0;
                 work->fE0[4] = 0x100;
                 work->fE0[5] = 0;
+#endif
+#ifndef PAL
+                /* Integral only: the PAL title script has no -l option and no font text actor */
                 GCL_ExecProc(work->f2500, 0);
                 fonttext_kill_name = 0x46CD;
+#endif
             }
             break;
 
@@ -2002,6 +2318,25 @@ void title_open_800C628C(Work *work)
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     work->fA78 = 0;
+#ifdef PAL
+                    SetColor_GT4(&p934[5], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    setXY4(&p934[5], -0x2C, MENU_Y(0x37), 0x2C, MENU_Y(0x37), -0x2C, MENU_Y(0x3F), 0x2C, MENU_Y(0x3F));
+                    setXY4(&p934[0], -0x26, MENU_Y(0x46), 0x26, MENU_Y(0x46), -0x26, MENU_Y(0x4E), 0x26, MENU_Y(0x4E));
+                    setXY4(&p934[1], -0x28, MENU_Y(0x55), 0x28, MENU_Y(0x55), -0x28, MENU_Y(0x5D), 0x28, MENU_Y(0x5D));
+                    SetSemiTrans(&p934[5], 1);
+                    SetSemiTrans(&p934[0], 0);
+                    SetSemiTrans(&p934[1], 1);
+                    work->fA98 = 2;
+                    work->f184 = 0;
+                    work->fE0[0] = 0x100;
+                    work->fE0[1] = 0x100;
+                    work->fE0[2] = 0;
+                    work->fE0[3] = 0;
+                    work->fE0[4] = 0;
+                    work->fE0[5] = 0x100;
+#else
                     SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                     SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
@@ -2019,6 +2354,7 @@ void title_open_800C628C(Work *work)
                     work->fE0[3] = 0;
                     work->fE0[4] = 0x100;
                     work->fE0[5] = 0;
+#endif
                 }
                 else
                 {
@@ -2027,7 +2363,12 @@ void title_open_800C628C(Work *work)
                     title_open_800C5CB8(work);
                     title_open_800C5D10(work);
                 }
+#ifdef PAL
+                set_kcb_color(work, 7, 0);
+                set_kcb_color(work, 8, 0);
+#else
                 set_kcb_color(work, 0x15, 0);
+#endif
             }
             else if (press & PAD_CROSS)
             {
@@ -2074,6 +2415,25 @@ void title_open_800C628C(Work *work)
                     GM_SetSound(SNG_PLAY_01, 0);
                 }
                 work->fA78 = 0;
+#ifdef PAL
+                SetColor_GT4(&p934[5], 0, 0, 0, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                setXY4(&p934[5], -0x2C, MENU_Y(0x37), 0x2C, MENU_Y(0x37), -0x2C, MENU_Y(0x3F), 0x2C, MENU_Y(0x3F));
+                setXY4(&p934[0], -0x26, MENU_Y(0x46), 0x26, MENU_Y(0x46), -0x26, MENU_Y(0x4E), 0x26, MENU_Y(0x4E));
+                setXY4(&p934[1], -0x28, MENU_Y(0x55), 0x28, MENU_Y(0x55), -0x28, MENU_Y(0x5D), 0x28, MENU_Y(0x5D));
+                SetSemiTrans(&p934[5], 1);
+                SetSemiTrans(&p934[0], 0);
+                SetSemiTrans(&p934[1], 1);
+                work->fA98 = 2;
+                work->f184 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0;
+                work->fE0[3] = 0;
+                work->fE0[4] = 0;
+                work->fE0[5] = 0x100;
+#else
                 SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
                 SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
                 SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
@@ -2091,7 +2451,13 @@ void title_open_800C628C(Work *work)
                 work->fE0[3] = 0;
                 work->fE0[4] = 0x100;
                 work->fE0[5] = 0;
+#endif
+#ifdef PAL
+                set_kcb_color(work, 7, 0);
+                set_kcb_color(work, 8, 0);
+#else
                 set_kcb_color(work, 0x15, 0);
+#endif
             }
             break;
 
@@ -2100,10 +2466,12 @@ void title_open_800C628C(Work *work)
             {
                 if (sd_sng_play() == 0)
                 {
+#ifndef PAL
                     if ((GV_PadData[2].status & PAD_R2) && (GV_PadData[2].status & PAD_L2))
                     {
                         argv[2] = 0;
                     }
+#endif
                     GCL_ExecProc(work->end_proc, &args);
                     GV_DestroyActor(&work->actor);
                 }
@@ -2111,18 +2479,24 @@ void title_open_800C628C(Work *work)
             else
             {
                 work->fB0C = 1;
+#ifndef PAL
                 work->fA74 = 9;
+#endif
                 work->f24EC = 0;
                 work->f24AC = 0;
                 work->f24B0 = 0;
                 work->f24B4 = 0;
                 work->f24B8 = 0;
                 work->f24BC = 0;
+#ifdef PAL
+                work->fA74 = 9;
+#else
                 if ((GV_PadData[2].status & PAD_R2) && (GV_PadData[2].status & PAD_L2))
                 {
                     has_clear_data = 0;
                 }
                 title_dword_800C33D4 = work->end_proc;
+#endif
             }
             break;
 
@@ -2219,7 +2593,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x21)
                     {
-                        y = -0xD - (fade - 0x1C) * 20;
+                        y = -0xD - (fade - 0x1C) * SPE_SLIDE;
                         p4FC[2].x0 = -0x32;
                         p4FC[2].y0 = y;
                         p4FC[2].x1 = 0x32;
@@ -2242,22 +2616,22 @@ void title_open_800C628C(Work *work)
                         work->fF8[0] = 0x300;
                         work->fF8[1] = 0x300;
                         p4FC[0].x0 = -0xA0;
-                        p4FC[0].y0 = -0x70;
+                        p4FC[0].y0 = -HALF_H;
                         p4FC[0].x1 = 0;
-                        p4FC[0].y1 = -0x70;
+                        p4FC[0].y1 = -HALF_H;
                         p4FC[0].x2 = -0xA0;
-                        p4FC[0].y2 = 0x70;
+                        p4FC[0].y2 = HALF_H;
                         p4FC[0].x3 = 0;
-                        p4FC[0].y3 = 0x70;
+                        p4FC[0].y3 = HALF_H;
                         p4FC[1].x0 = 0;
-                        p4FC[1].y0 = -0x70;
+                        p4FC[1].y0 = -HALF_H;
                         p4FC[1].x1 = 0xA0;
-                        p4FC[1].y1 = -0x70;
+                        p4FC[1].y1 = -HALF_H;
                         p4FC[1].x2 = 0;
-                        p4FC[1].y2 = 0x70;
+                        p4FC[1].y2 = HALF_H;
                         p4FC[1].x3 = 0xA0;
-                        p4FC[1].y3 = 0x70;
-                        shade = (fade - 0x20) * 128 / 10;
+                        p4FC[1].y3 = HALF_H;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2283,16 +2657,16 @@ void title_open_800C628C(Work *work)
 
                         x = (fade - 36) * 28 / 6;
                         p4FC[5].x0 = -x;
-                        p4FC[5].y0 = 46;
+                        p4FC[5].y0 = MENU_Y(46);
                         p4FC[5].x1 = x;
-                        p4FC[5].y1 = 46;
+                        p4FC[5].y1 = MENU_Y(46);
                         p4FC[5].x2 = -x;
-                        p4FC[5].y2 = 58;
+                        p4FC[5].y2 = MENU_Y(58);
                         p4FC[5].x3 = x;
-                        p4FC[5].y3 = 58;
+                        p4FC[5].y3 = MENU_Y(58);
                         setRGB0(&p4FC[5], 100, 160, 135);
 
-                        shade = (fade - 32) * 128 / 10;
+                        shade = (fade - 32) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2323,13 +2697,18 @@ void title_open_800C628C(Work *work)
                 case 1:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, MENU_Y(0x2E), 0x38, 0xC, 0xFF, 1);
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
 
-                case 7:
+                case SPE_EXIT:
                     if (press & PAD_UP)
                     {
                         work->fB3C = 1;
@@ -2337,21 +2716,21 @@ void title_open_800C628C(Work *work)
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
-                case 8:
+                case SPE_FADE:
                     if (work->f24C8 < 0x11)
                     {
                         r = 0x64 - (work->f24C8 * 100) / 16;
                         g = 0xA0 - work->f24C8 * 10;
                         b = 0x87 - (work->f24C8 * 135) / 16;
 
-                        for (i = 0; i < 18; i++)
+                        for (i = 0; i < NUM_F4FC; i++)
                         {
                             p4FC[i].r0 = r;
                             p4FC[i].g0 = g;
                             p4FC[i].b0 = b;
                         }
 
-                        bright = 0x80 - work->f24C8 * 8;
+                        bright = SPE_FADE_BRIGHT(work->f24C8);
                         p4FC[0].r0 = bright;
                         p4FC[0].g0 = bright;
                         p4FC[0].b0 = bright;
@@ -2388,7 +2767,7 @@ void title_open_800C628C(Work *work)
                     {
                         work->fA74 = 7;
                         work->fA78 = 4;
-                        for (i = 17; i >= 0; i--)
+                        for (i = NUM_F4FC - 1; i >= 0; i--)
                         {
                             work->fF8[i] = 0;
                         }
@@ -2402,12 +2781,21 @@ void title_open_800C628C(Work *work)
                         }
                         work->fA98 = 2;
                         work->f184 = 0;
+#ifdef PAL
+                        work->fE0[0] = 0;
+                        work->fE0[1] = 0;
+                        work->fE0[2] = 0;
+                        work->fE0[3] = 0x100;
+                        work->fE0[4] = 0x100;
+                        work->fE0[5] = 0x100;
+#else
                         work->fE0[0] = 0x100;
                         work->fE0[1] = 0;
                         work->fE0[2] = 0;
                         work->fE0[3] = 0x100;
                         work->fE0[4] = 0x100;
                         work->fE0[5] = 0;
+#endif
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     break;
@@ -2415,9 +2803,9 @@ void title_open_800C628C(Work *work)
 
                 if (press & PAD_CROSS)
                 {
-                    if (work->fB3C != 0 && work->fB3C != 8)
+                    if (work->fB3C != 0 && work->fB3C != SPE_FADE)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -2425,9 +2813,9 @@ void title_open_800C628C(Work *work)
                 }
                 else if (press & PAD_CIRCLE)
                 {
-                    if (work->fB3C == 7)
+                    if (work->fB3C == SPE_EXIT)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -2504,7 +2892,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x21)
                     {
-                        y = -0xD - (fade - 0x1C) * 20;
+                        y = -0xD - (fade - 0x1C) * SPE_SLIDE;
                         p4FC[2].x0 = -0x32;
                         p4FC[2].y0 = y;
                         p4FC[2].x1 = 0x32;
@@ -2527,22 +2915,22 @@ void title_open_800C628C(Work *work)
                         work->fF8[0] = 0x300;
                         work->fF8[1] = 0x300;
                         p4FC[0].x0 = -0xA0;
-                        p4FC[0].y0 = -0x70;
+                        p4FC[0].y0 = -HALF_H;
                         p4FC[0].x1 = 0;
-                        p4FC[0].y1 = -0x70;
+                        p4FC[0].y1 = -HALF_H;
                         p4FC[0].x2 = -0xA0;
-                        p4FC[0].y2 = 0x70;
+                        p4FC[0].y2 = HALF_H;
                         p4FC[0].x3 = 0;
-                        p4FC[0].y3 = 0x70;
+                        p4FC[0].y3 = HALF_H;
                         p4FC[1].x0 = 0;
-                        p4FC[1].y0 = -0x70;
+                        p4FC[1].y0 = -HALF_H;
                         p4FC[1].x1 = 0xA0;
-                        p4FC[1].y1 = -0x70;
+                        p4FC[1].y1 = -HALF_H;
                         p4FC[1].x2 = 0;
-                        p4FC[1].y2 = 0x70;
+                        p4FC[1].y2 = HALF_H;
                         p4FC[1].x3 = 0xA0;
-                        p4FC[1].y3 = 0x70;
-                        shade = (fade - 0x20) * 128 / 10;
+                        p4FC[1].y3 = HALF_H;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2555,43 +2943,46 @@ void title_open_800C628C(Work *work)
                         work->fF8[4] = 0x100;
                         work->fF8[5] = 0x100;
                         work->fF8[6] = 0x100;
-                        p4FC[4].y0 = -0x26;
-                        p4FC[4].y1 = -0x26;
-                        p4FC[4].y2 = -0x1E;
-                        p4FC[4].y3 = -0x1E;
+                        x = (fade - 0x24) * 80 / 6;
+                        p4FC[4].x0 = -x;
+                        p4FC[4].y0 = PALY(-0x26, -5);
+                        p4FC[4].x1 = x;
+                        p4FC[4].y1 = PALY(-0x26, -5);
+                        p4FC[4].x2 = -x;
+                        p4FC[4].y2 = PALY(-0x1E, -5);
+                        p4FC[4].x3 = x;
+                        p4FC[4].y3 = PALY(-0x1E, -5);
                         p4FC[4].r0 = 0x64;
                         p4FC[4].g0 = 0xA0;
                         p4FC[4].b0 = 0x87;
-                        p4FC[5].y0 = 0x2E;
-                        p4FC[5].y1 = 0x2E;
-                        p4FC[5].y2 = 0x3A;
-                        p4FC[5].y3 = 0x3A;
+
+                        x = (fade - 0x24) * 28 / 6;
+                        p4FC[5].x0 = -x;
+                        p4FC[5].y0 = MENU_Y(0x2E);
+                        p4FC[5].x1 = x;
+                        p4FC[5].y1 = MENU_Y(0x2E);
+                        p4FC[5].x2 = -x;
+                        p4FC[5].y2 = MENU_Y(0x3A);
+                        p4FC[5].x3 = x;
+                        p4FC[5].y3 = MENU_Y(0x3A);
                         p4FC[5].r0 = 0x64;
                         p4FC[5].g0 = 0xA0;
                         p4FC[5].b0 = 0x87;
-                        p4FC[6].y0 = -0x3;
-                        p4FC[6].y1 = -0x3;
-                        p4FC[6].y2 = 5;
-                        p4FC[6].y3 = 5;
-                        x = (fade - 0x24) * 80 / 6;
-                        p4FC[4].x1 = x;
-                        p4FC[4].x3 = x;
-                        p4FC[4].x0 = -x;
-                        p4FC[4].x2 = -x;
-                        x = (fade - 0x24) * 28 / 6;
-                        p4FC[5].x1 = x;
-                        p4FC[5].x3 = x;
-                        p4FC[5].x0 = -x;
-                        p4FC[5].x2 = -x;
+
                         x = (fade - 0x24) * 4;
-                        p4FC[6].x1 = x;
-                        p4FC[6].x3 = x;
                         p4FC[6].x0 = -x;
+                        p4FC[6].y0 = PALY(-0x3, 5);
+                        p4FC[6].x1 = x;
+                        p4FC[6].y1 = PALY(-0x3, 5);
                         p4FC[6].x2 = -x;
+                        p4FC[6].y2 = PALY(5, 5);
+                        p4FC[6].x3 = x;
+                        p4FC[6].y3 = PALY(5, 5);
                         p4FC[6].r0 = 0x64;
                         p4FC[6].g0 = 0xA0;
                         p4FC[6].b0 = 0x87;
-                        shade = (fade - 0x20) * 128 / 10;
+
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2610,7 +3001,11 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
+#ifdef PAL
+                        SetCursor(work, -0x50, PALY(-0x26, -5), 0xA0, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+#endif
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -2624,7 +3019,11 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 2;
+#ifdef PAL
+                        SetCursor(work, -0x18, PALY(-0x3, 5), 0x30, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2632,42 +3031,55 @@ void title_open_800C628C(Work *work)
                 case 2:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, MENU_Y(0x2E), 0x38, 0xC, 0xFF, 1);
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
+#ifdef PAL
+                        SetCursor(work, -0x50, PALY(-0x26, -5), 0xA0, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
 
-                case 7:
+                case SPE_EXIT:
                     if (press & PAD_UP)
                     {
                         work->fB3C = 2;
+#ifdef PAL
+                        SetCursor(work, -0x18, PALY(-0x3, 5), 0x30, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
 
-                case 8:
+                case SPE_FADE:
                     if (work->f24C8 < 0x11)
                     {
                         r = 0x64 - (work->f24C8 * 100) / 16;
                         g = 0xA0 - work->f24C8 * 10;
                         b = 0x87 - (work->f24C8 * 135) / 16;
 
-                        for (i = 0; i < 18; i++)
+                        for (i = 0; i < NUM_F4FC; i++)
                         {
                             p4FC[i].r0 = r;
                             p4FC[i].g0 = g;
                             p4FC[i].b0 = b;
                         }
 
-                        bright = 0x80 - work->f24C8 * 8;
+                        bright = SPE_FADE_BRIGHT(work->f24C8);
                         p4FC[0].r0 = bright;
                         p4FC[0].g0 = bright;
                         p4FC[0].b0 = bright;
@@ -2704,7 +3116,7 @@ void title_open_800C628C(Work *work)
                     {
                         work->fA74 = 7;
                         work->fA78 = 4;
-                        for (i = 17; i >= 0; i--)
+                        for (i = NUM_F4FC - 1; i >= 0; i--)
                         {
                             work->fF8[i] = 0;
                         }
@@ -2718,12 +3130,21 @@ void title_open_800C628C(Work *work)
                         }
                         work->fA98 = 2;
                         work->f184 = 0;
+#ifdef PAL
+                        work->fE0[0] = 0;
+                        work->fE0[1] = 0;
+                        work->fE0[2] = 0;
+                        work->fE0[3] = 0x100;
+                        work->fE0[4] = 0x100;
+                        work->fE0[5] = 0x100;
+#else
                         work->fE0[0] = 0x100;
                         work->fE0[5] = 0;
                         work->fE0[1] = 0;
                         work->fE0[2] = 0;
                         work->fE0[3] = 0x100;
                         work->fE0[4] = 0x100;
+#endif
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     break;
@@ -2731,9 +3152,9 @@ void title_open_800C628C(Work *work)
 
                 if (press & PAD_CROSS)
                 {
-                    if (work->fB3C != 0 && work->fB3C != 8)
+                    if (work->fB3C != 0 && work->fB3C != SPE_FADE)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -2741,9 +3162,9 @@ void title_open_800C628C(Work *work)
                 }
                 else if (press & PAD_CIRCLE)
                 {
-                    if (work->fB3C == 7)
+                    if (work->fB3C == SPE_EXIT)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -2829,7 +3250,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x21)
                     {
-                        y = -0xD - (fade - 0x1C) * 20;
+                        y = -0xD - (fade - 0x1C) * SPE_SLIDE;
                         p4FC[2].x0 = -0x32;
                         p4FC[2].y0 = y;
                         p4FC[2].x1 = 0x32;
@@ -2852,22 +3273,22 @@ void title_open_800C628C(Work *work)
                         work->fF8[0] = 0x300;
                         work->fF8[1] = 0x300;
                         p4FC[0].x0 = -0xA0;
-                        p4FC[0].y0 = -0x70;
+                        p4FC[0].y0 = -HALF_H;
                         p4FC[0].x1 = 0;
-                        p4FC[0].y1 = -0x70;
+                        p4FC[0].y1 = -HALF_H;
                         p4FC[0].x2 = -0xA0;
-                        p4FC[0].y2 = 0x70;
+                        p4FC[0].y2 = HALF_H;
                         p4FC[0].x3 = 0;
-                        p4FC[0].y3 = 0x70;
+                        p4FC[0].y3 = HALF_H;
                         p4FC[1].x0 = 0;
-                        p4FC[1].y0 = -0x70;
+                        p4FC[1].y0 = -HALF_H;
                         p4FC[1].x1 = 0xA0;
-                        p4FC[1].y1 = -0x70;
+                        p4FC[1].y1 = -HALF_H;
                         p4FC[1].x2 = 0;
-                        p4FC[1].y2 = 0x70;
+                        p4FC[1].y2 = HALF_H;
                         p4FC[1].x3 = 0xA0;
-                        p4FC[1].y3 = 0x70;
-                        shade = (fade - 0x20) * 128 / 10;
+                        p4FC[1].y3 = HALF_H;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2883,44 +3304,44 @@ void title_open_800C628C(Work *work)
 
                         x = (fade - 0x24) * 80 / 6;
                         p4FC[4].x0 = -x;
-                        p4FC[4].y0 = -0x26;
+                        p4FC[4].y0 = PALY(-0x26, -5);
                         p4FC[4].x1 = x;
-                        p4FC[4].y1 = -0x26;
+                        p4FC[4].y1 = PALY(-0x26, -5);
                         p4FC[4].x2 = -x;
-                        p4FC[4].y2 = -0x1E;
+                        p4FC[4].y2 = PALY(-0x1E, -5);
                         p4FC[4].x3 = x;
-                        p4FC[4].y3 = -0x1E;
+                        p4FC[4].y3 = PALY(-0x1E, -5);
                         p4FC[4].r0 = 0x64;
                         p4FC[4].g0 = 0xA0;
                         p4FC[4].b0 = 0x87;
 
                         x = (fade - 0x24) * 28 / 6;
                         p4FC[5].x0 = -x;
-                        p4FC[5].y0 = 0x2E;
+                        p4FC[5].y0 = MENU_Y(0x2E);
                         p4FC[5].x1 = x;
-                        p4FC[5].y1 = 0x2E;
+                        p4FC[5].y1 = MENU_Y(0x2E);
                         p4FC[5].x2 = -x;
-                        p4FC[5].y2 = 0x3A;
+                        p4FC[5].y2 = MENU_Y(0x3A);
                         p4FC[5].x3 = x;
-                        p4FC[5].y3 = 0x3A;
+                        p4FC[5].y3 = MENU_Y(0x3A);
                         p4FC[5].r0 = 0x64;
                         p4FC[5].g0 = 0xA0;
                         p4FC[5].b0 = 0x87;
 
                         x = (fade - 0x24) * 52 / 6;
                         p4FC[7].x0 = -x;
-                        p4FC[7].y0 = -0x3;
+                        p4FC[7].y0 = PALY(-0x3, 5);
                         p4FC[7].x1 = x;
-                        p4FC[7].y1 = -0x3;
+                        p4FC[7].y1 = PALY(-0x3, 5);
                         p4FC[7].x2 = -x;
-                        p4FC[7].y2 = 5;
+                        p4FC[7].y2 = PALY(5, 5);
                         p4FC[7].x3 = x;
-                        p4FC[7].y3 = 5;
+                        p4FC[7].y3 = PALY(5, 5);
                         p4FC[7].r0 = 0x64;
                         p4FC[7].g0 = 0xA0;
                         p4FC[7].b0 = 0x87;
 
-                        shade = (fade - 0x20) * 128 / 10;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -2939,7 +3360,11 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
+#ifdef PAL
+                        SetCursor(work, -0x50, PALY(-0x26, -5), 0xA0, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+#endif
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -2953,7 +3378,11 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 3;
+#ifdef PAL
+                        SetCursor(work, -0x34, PALY(-0x3, 5), 0x68, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2961,14 +3390,23 @@ void title_open_800C628C(Work *work)
                 case 3:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, MENU_Y(0x2E), 0x38, 0xC, 0xFF, 1);
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
+#ifdef PAL
+                        SetCursor(work, -0x50, PALY(-0x26, -5), 0xA0, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2976,9 +3414,15 @@ void title_open_800C628C(Work *work)
                 case 5:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, 0x38, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x38, 0x38, 0xC, 0xFF, 1);
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
@@ -3037,29 +3481,33 @@ void title_open_800C628C(Work *work)
                         }
                     }
                     break;
-                case 7:
+                case SPE_EXIT:
                     if (press & PAD_UP)
                     {
                         work->fB3C = 3;
+#ifdef PAL
+                        SetCursor(work, -0x34, PALY(-0x3, 5), 0x68, 8, 0xFF, 1);
+#else
                         SetCursor(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
-                case 8:
+                case SPE_FADE:
                     if (work->f24C8 < 0x11)
                     {
                         r = 0x64 - (work->f24C8 * 100) / 16;
                         g = 0xA0 - work->f24C8 * 10;
                         b = 0x87 - (work->f24C8 * 135) / 16;
 
-                        for (i = 0; i < 18; i++)
+                        for (i = 0; i < NUM_F4FC; i++)
                         {
                             p4FC[i].r0 = r;
                             p4FC[i].g0 = g;
                             p4FC[i].b0 = b;
                         }
 
-                        bright = 0x80 - work->f24C8 * 8;
+                        bright = SPE_FADE_BRIGHT(work->f24C8);
                         p4FC[0].r0 = bright;
                         p4FC[0].g0 = bright;
                         p4FC[0].b0 = bright;
@@ -3096,7 +3544,7 @@ void title_open_800C628C(Work *work)
                     {
                         work->fA74 = 7;
                         work->fA78 = 4;
-                        for (i = 17; i >= 0; i--)
+                        for (i = NUM_F4FC - 1; i >= 0; i--)
                         {
                             work->fF8[i] = 0;
                         }
@@ -3110,12 +3558,21 @@ void title_open_800C628C(Work *work)
                         }
                         work->fA98 = 2;
                         work->f184 = 0;
+#ifdef PAL
+                        work->fE0[0] = 0;
+                        work->fE0[1] = 0;
+                        work->fE0[2] = 0;
+                        work->fE0[3] = 0x100;
+                        work->fE0[4] = 0x100;
+                        work->fE0[5] = 0x100;
+#else
                         work->fE0[0] = 0x100;
                         work->fE0[5] = 0;
                         work->fE0[1] = 0;
                         work->fE0[2] = 0;
                         work->fE0[3] = 0x100;
                         work->fE0[4] = 0x100;
+#endif
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     break;
@@ -3143,9 +3600,9 @@ void title_open_800C628C(Work *work)
                         SetCursor(work, -0x34, -0x19, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                     }
-                    else if (work->fB3C != 0 && work->fB3C != 8)
+                    else if (work->fB3C != 0 && work->fB3C != SPE_FADE)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -3153,9 +3610,9 @@ void title_open_800C628C(Work *work)
                 }
                 else if (press & PAD_CIRCLE)
                 {
-                    if (work->fB3C == 7)
+                    if (work->fB3C == SPE_EXIT)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -3278,7 +3735,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x21)
                     {
-                        y = -0xD - (fade - 0x1C) * 20;
+                        y = -0xD - (fade - 0x1C) * SPE_SLIDE;
                         p4FC[2].x0 = -0x32;
                         p4FC[2].y0 = y;
                         p4FC[2].x1 = 0x32;
@@ -3301,22 +3758,22 @@ void title_open_800C628C(Work *work)
                         work->fF8[0] = 0x300;
                         work->fF8[1] = 0x300;
                         p4FC[0].x0 = -0xA0;
-                        p4FC[0].y0 = -0x70;
+                        p4FC[0].y0 = -HALF_H;
                         p4FC[0].x1 = 0;
-                        p4FC[0].y1 = -0x70;
+                        p4FC[0].y1 = -HALF_H;
                         p4FC[0].x2 = -0xA0;
-                        p4FC[0].y2 = 0x70;
+                        p4FC[0].y2 = HALF_H;
                         p4FC[0].x3 = 0;
-                        p4FC[0].y3 = 0x70;
+                        p4FC[0].y3 = HALF_H;
                         p4FC[1].x0 = 0;
-                        p4FC[1].y0 = -0x70;
+                        p4FC[1].y0 = -HALF_H;
                         p4FC[1].x1 = 0xA0;
-                        p4FC[1].y1 = -0x70;
+                        p4FC[1].y1 = -HALF_H;
                         p4FC[1].x2 = 0;
-                        p4FC[1].y2 = 0x70;
+                        p4FC[1].y2 = HALF_H;
                         p4FC[1].x3 = 0xA0;
-                        p4FC[1].y3 = 0x70;
-                        shade = (fade - 0x20) * 128 / 10;
+                        p4FC[1].y3 = HALF_H;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -3345,14 +3802,14 @@ void title_open_800C628C(Work *work)
                         p4FC[4].b0 = 0x87;
 
                         x = (fade - 0x24) * 28 / 6;
-                        p4FC[5].x1 = x;
-                        p4FC[5].x3 = x;
                         p4FC[5].x0 = -x;
+                        p4FC[5].y0 = MENU_Y(0x2E);
+                        p4FC[5].x1 = x;
+                        p4FC[5].y1 = MENU_Y(0x2E);
                         p4FC[5].x2 = -x;
-                        p4FC[5].y0 = 0x2E;
-                        p4FC[5].y1 = 0x2E;
-                        p4FC[5].y2 = 0x3A;
-                        p4FC[5].y3 = 0x3A;
+                        p4FC[5].y2 = MENU_Y(0x3A);
+                        p4FC[5].x3 = x;
+                        p4FC[5].y3 = MENU_Y(0x3A);
                         p4FC[5].r0 = 0x64;
                         p4FC[5].g0 = 0xA0;
                         p4FC[5].b0 = 0x87;
@@ -3383,7 +3840,7 @@ void title_open_800C628C(Work *work)
                         p4FC[7].g0 = 0xA0;
                         p4FC[7].b0 = 0x87;
 
-                        shade = (fade - 0x20) * 128 / 10;
+                        shade = (fade - 0x20) * SPE_BG_SHADE / 10;
                         p4FC[0].r0 = shade;
                         p4FC[0].g0 = shade;
                         p4FC[0].b0 = shade;
@@ -3440,8 +3897,13 @@ void title_open_800C628C(Work *work)
                 case 3:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, MENU_Y(0x2E), 0x38, 0xC, 0xFF, 1);
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
@@ -3455,8 +3917,13 @@ void title_open_800C628C(Work *work)
                 case 5:
                     if (press & PAD_DOWN)
                     {
+#ifdef PAL
+                        work->fB3C = SPE_EXIT;
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1); /* sic: not moved in PAL */
+#else
                         work->fB3C = 7;
                         SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+#endif
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
@@ -3515,7 +3982,7 @@ void title_open_800C628C(Work *work)
                     }
                     break;
 
-                case 7:
+                case SPE_EXIT:
                     if (press & PAD_UP)
                     {
                         work->fB3C = 3;
@@ -3524,21 +3991,21 @@ void title_open_800C628C(Work *work)
                     }
                     break;
 
-                case 8:
+                case SPE_FADE:
                     if (work->f24C8 < 0x11)
                     {
                         r = 0x64 - (work->f24C8 * 100) / 16;
                         g = 0xA0 - work->f24C8 * 10;
                         b = 0x87 - (work->f24C8 * 135) / 16;
 
-                        for (i = 0; i < 18; i++)
+                        for (i = 0; i < NUM_F4FC; i++)
                         {
                             p4FC[i].r0 = r;
                             p4FC[i].g0 = g;
                             p4FC[i].b0 = b;
                         }
 
-                        bright = 0x80 - work->f24C8 * 8;
+                        bright = SPE_FADE_BRIGHT(work->f24C8);
                         p4FC[0].r0 = bright;
                         p4FC[0].g0 = bright;
                         p4FC[0].b0 = bright;
@@ -3575,7 +4042,7 @@ void title_open_800C628C(Work *work)
                     {
                         work->fA74 = 7;
                         work->fA78 = 4;
-                        for (i = 17; i >= 0; i--)
+                        for (i = NUM_F4FC - 1; i >= 0; i--)
                         {
                             work->fF8[i] = 0;
                         }
@@ -3589,12 +4056,21 @@ void title_open_800C628C(Work *work)
                         }
                         work->fA98 = 2;
                         work->f184 = 0;
+#ifdef PAL
+                        work->fE0[0] = 0;
+                        work->fE0[1] = 0;
+                        work->fE0[2] = 0;
+                        work->fE0[3] = 0x100;
+                        work->fE0[4] = 0x100;
+                        work->fE0[5] = 0x100;
+#else
                         work->fE0[0] = 0x100;
                         work->fE0[5] = 0;
                         work->fE0[1] = 0;
                         work->fE0[2] = 0;
                         work->fE0[3] = 0x100;
                         work->fE0[4] = 0x100;
+#endif
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     break;
@@ -3623,9 +4099,9 @@ void title_open_800C628C(Work *work)
                         SetCursor(work, -0x34, -0xD, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                     }
-                    else if (work->fB3C != 0 && work->fB3C != 8)
+                    else if (work->fB3C != 0 && work->fB3C != SPE_FADE)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -3633,9 +4109,9 @@ void title_open_800C628C(Work *work)
                 }
                 else if (press & PAD_CIRCLE)
                 {
-                    if (work->fB3C == 7)
+                    if (work->fB3C == SPE_EXIT)
                     {
-                        work->fB3C = 8;
+                        work->fB3C = SPE_FADE;
                         work->f24C8 = 0;
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                         title_open_800C5D10(work);
@@ -3699,6 +4175,7 @@ void title_open_800C628C(Work *work)
                     }
                 }
                 break;
+#ifndef PAL
             case 4: /* page 4 */
                 switch (work->fB3C)
                 {
@@ -5138,6 +5615,7 @@ void title_open_800C628C(Work *work)
                     }
                 }
                 break;
+#endif
             }
             break;
         case 14:
@@ -5182,6 +5660,9 @@ void title_open_800C628C(Work *work)
         }
     }
 }
+#ifdef PAL
+#undef x
+#endif
 
 void title_open_800CCDC8(Work *work)
 {
@@ -5324,20 +5805,20 @@ void title_open_800CD23C(Work *work, int index, int arg3)
     polys = work->f18C_polys;
     polys += index;
 
-    if (work->f164 <= 20)
+    if (work->f164 <= LOGO_FADEIN_END)
     {
-        shade = work->f164 * 6;
+        shade = work->f164 * LOGO_FADE_STEP;
         setRGB0(&polys[0], shade, shade, shade);
         setRGB0(&polys[1], shade, shade, shade);
     }
-    else if (work->f164 <= 82)
+    else if (work->f164 <= LOGO_HOLD_END)
     {
         setRGB0(&polys[0], 128, 128, 128);
         setRGB0(&polys[1], 128, 128, 128);
     }
-    else if (work->f164 <= 102)
+    else if (work->f164 <= LOGO_FADEOUT_END)
     {
-        shade = 120 - (work->f164 - 82) * 6;
+        shade = LOGO_FADEOUT_START - (work->f164 - LOGO_HOLD_END) * LOGO_FADE_STEP;
         setRGB0(&polys[0], shade, shade, shade);
         setRGB0(&polys[1], shade, shade, shade);
     }
@@ -5362,9 +5843,9 @@ void title_open_800CD320(Work *work, int index)
     polys = work->f18C_polys;
     polys += index;
 
-    if (work->f164 <= 20)
+    if (work->f164 <= LOGO_FADEIN_END)
     {
-        shade = work->f164 * 6;
+        shade = work->f164 * LOGO_FADE_STEP;
 
         polys[0].r0 = shade;
         polys[0].g0 = shade;
@@ -5373,13 +5854,13 @@ void title_open_800CD320(Work *work, int index)
         polys[1].g0 = shade;
         polys[1].b0 = shade;
     }
-    else if (work->f164 <= 82)
+    else if (work->f164 <= LOGO_HOLD_END)
     {
-        work->f164 = 82;
+        work->f164 = LOGO_HOLD_END;
     }
-    else if (work->f164 <= 102)
+    else if (work->f164 <= LOGO_FADEOUT_END)
     {
-        shade = 120 - (work->f164 - 82) * 6;
+        shade = LOGO_FADEOUT_START - (work->f164 - LOGO_HOLD_END) * LOGO_FADE_STEP;
 
         polys[0].r0 = shade;
         polys[0].g0 = shade;
@@ -5454,7 +5935,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, -0xA0, -0x70, 0, -0x70, -0xA0, 0x70, 0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, 0, -HALF_H, -0xA0, HALF_H, 0, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         poly = &work->f18C_polys[1];
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
@@ -5467,7 +5948,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0, -0x70, 0xA0, -0x70, 0, 0x70, 0xA0, 0x70);
+        setXY4(poly, 0, -HALF_H, 0xA0, -HALF_H, 0, HALF_H, 0xA0, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         poly = &work->f18C_polys[2];
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
@@ -5480,7 +5961,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0xA0, -0x70, 0x140, -0x70, 0xA0, 0x70, 0x140, 0x70);
+        setXY4(poly, 0xA0, -HALF_H, 0x140, -HALF_H, 0xA0, HALF_H, 0x140, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         break;
     case 2:
@@ -5509,7 +5990,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, -0xA0, -0x70, 0, -0x70, -0xA0, 0x70, 0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, 0, -HALF_H, -0xA0, HALF_H, 0, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         poly = &work->f18C_polys[1];
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
@@ -5522,7 +6003,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0, -0x70, 0xA0, -0x70, 0, 0x70, 0xA0, 0x70);
+        setXY4(poly, 0, -HALF_H, 0xA0, -HALF_H, 0, HALF_H, 0xA0, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         poly = &work->f18C_polys[2];
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
@@ -5535,7 +6016,7 @@ void title_open_800CD3B8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0xA0, -0x70, 0x140, -0x70, 0xA0, 0x70, 0x140, 0x70);
+        setXY4(poly, 0xA0, -HALF_H, 0x140, -HALF_H, 0xA0, HALF_H, 0x140, HALF_H);
         setRGB0(poly, 0x80, 0x80, 0x80);
         break;
     }
@@ -5585,7 +6066,7 @@ void title_open_800CD800(Work *work, int index)
         poly->y1--;
         poly->y2--;
         poly->y3--;
-        if (work->f16C >= 0x94)
+        if (work->f16C >= BACK_HOLD)
         {
             work->fA80 = 3;
             work->f16C = 0;
@@ -5606,7 +6087,7 @@ void title_open_800CD800(Work *work, int index)
             work->f16C = 0;
             tex = DG_GetTexture(GV_StrCode("op_back_l"));
             title_open_800C5238(poly, tex, 6, 0x140, 0x1F4);
-            setXY4(poly, -0xA0, -0x70, 0xA0, -0x70, -0xA0, 0x184, 0xA0, 0x184);
+            setXY4(poly, -0xA0, BACK_Y0, 0xA0, BACK_Y0, -0xA0, BACK_Y1, 0xA0, BACK_Y1);
             title_open_800C5200(poly, 2);
         }
         break;
@@ -5636,7 +6117,7 @@ void title_open_800CD800(Work *work, int index)
         poly->y1--;
         poly->y2--;
         poly->y3--;
-        if (work->f16C >= 0x94)
+        if (work->f16C >= BACK_HOLD)
         {
             work->fA80 = 6;
             work->f16C = 0;
@@ -5657,7 +6138,7 @@ void title_open_800CD800(Work *work, int index)
             work->f16C = 0;
             tex = DG_GetTexture(GV_StrCode("op_back_r"));
             title_open_800C5238(poly, tex, 6, 0x140, 0x1F4);
-            setXY4(poly, -0xA0, -0x70, 0xA0, -0x70, -0xA0, 0x184, 0xA0, 0x184);
+            setXY4(poly, -0xA0, BACK_Y0, 0xA0, BACK_Y0, -0xA0, BACK_Y1, 0xA0, BACK_Y1);
             title_open_800C5200(poly, 2);
         }
         break;
@@ -5722,7 +6203,7 @@ void title_open_800CDBF8(Work *work, int index)
     case 1:
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
         title_open_800CDB9C(poly, tex, work->f168);
-        setXY4(poly, -0xA0, -0x70, work->fAA0, -0x70, -0xA0, 0x70, work->fAA0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, work->fAA0, -HALF_H, -0xA0, HALF_H, work->fAA0, HALF_H);
         setRGB0(poly, 0, 0, 0);
         poly++;
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
@@ -5735,18 +6216,18 @@ void title_open_800CDBF8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, work->fAA0, -0x70, work->fAA4, -0x70, work->fAA0, 0x70, work->fAA4, 0x70);
+        setXY4(poly, work->fAA0, -HALF_H, work->fAA4, -HALF_H, work->fAA0, HALF_H, work->fAA4, HALF_H);
         setRGB0(poly, 0, 0, 0);
         poly++;
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
         title_open_800CDB4C(poly, tex, work->f168);
-        setXY4(poly, work->fAA4, -0x70, 0xA0, -0x70, work->fAA4, 0x70, 0xA0, 0x70);
+        setXY4(poly, work->fAA4, -HALF_H, 0xA0, -HALF_H, work->fAA4, HALF_H, 0xA0, HALF_H);
         setRGB0(poly, 0, 0, 0);
         break;
     case 2:
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
         title_open_800CDB9C(poly, tex, work->f168);
-        setXY4(poly, -0xA0, -0x70, work->fAA0, -0x70, -0xA0, 0x70, work->fAA0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, work->fAA0, -HALF_H, -0xA0, HALF_H, work->fAA0, HALF_H);
         setRGB0(poly, 0, 0, 0);
         poly++;
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
@@ -5759,12 +6240,12 @@ void title_open_800CDBF8(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, work->fAA0, -0x70, work->fAA4, -0x70, work->fAA0, 0x70, work->fAA4, 0x70);
+        setXY4(poly, work->fAA0, -HALF_H, work->fAA4, -HALF_H, work->fAA0, HALF_H, work->fAA4, HALF_H);
         setRGB0(poly, 0, 0, 0);
         poly++;
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
         title_open_800CDB4C(poly, tex, work->f168);
-        setXY4(poly, work->fAA4, -0x70, 0xA0, -0x70, work->fAA4, 0x70, 0xA0, 0x70);
+        setXY4(poly, work->fAA4, -HALF_H, 0xA0, -HALF_H, work->fAA4, HALF_H, 0xA0, HALF_H);
         setRGB0(poly, 0, 0, 0);
         break;
     }
@@ -5793,11 +6274,10 @@ void title_open_800CDE44(Work *work, int index)
         {
             break;
         }
-        v = work->f168;
         work->f170 = 0;
         work->fA84 = 1;
-        work->fAA0 = -v;
-        work->fAA4 = (-v) + 0xA0;
+        work->fAA0 = -work->f168;
+        work->fAA4 = work->fAA0 + 0xA0;
         title_open_800CDBF8(work, index);
         break;
 
@@ -5806,13 +6286,13 @@ void title_open_800CDE44(Work *work, int index)
         setRGB0(&pack[0], shade, shade, shade);
         setRGB0(&pack[1], shade, shade, shade);
         setRGB0(&pack[2], shade, shade, shade);
-        t3 = work->f170 + 0xC8;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
-        x_aa0 = (work->fAA0 * t3) / 200;
-        x_aa4 = (work->fAA4 * t3) / 200;
+        t3 = work->f170 + ZOOM_START1;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
+        x_aa0 = (work->fAA0 * t3) / ZOOM_DIV;
+        x_aa4 = (work->fAA4 * t3) / ZOOM_DIV;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
         setXY4(&pack[1], x_aa0, top, x_aa4, top, x_aa0, bot, x_aa4, bot);
         setXY4(&pack[2], x_aa4, top, right, top, x_aa4, bot, right, bot);
@@ -5828,13 +6308,13 @@ void title_open_800CDE44(Work *work, int index)
         setRGB0(&pack[0], 0x80, 0x80, 0x80);
         setRGB0(&pack[1], 0x80, 0x80, 0x80);
         setRGB0(&pack[2], 0x80, 0x80, 0x80);
-        t3 = work->f170 + 0x108;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
-        x_aa0 = (work->fAA0 * t3) / 200;
-        x_aa4 = (work->fAA4 * t3) / 200;
+        t3 = work->f170 + ZOOM_START2;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
+        x_aa0 = (work->fAA0 * t3) / ZOOM_DIV;
+        x_aa4 = (work->fAA4 * t3) / ZOOM_DIV;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
         setXY4(&pack[1], x_aa0, top, x_aa4, top, x_aa0, bot, x_aa4, bot);
         setXY4(&pack[2], x_aa4, top, right, top, x_aa4, bot, right, bot);
@@ -5851,11 +6331,11 @@ void title_open_800CDE44(Work *work, int index)
         setRGB0(&pack[0], shade, shade, shade);
         setRGB0(&pack[1], shade, shade, shade);
         setRGB0(&pack[2], shade, shade, shade);
-        t3 = work->f170 + 0x148;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
+        t3 = work->f170 + ZOOM_START3;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
         x_aa0 = (work->fAA0 * t3) / 256;
         x_aa4 = (work->fAA4 * t3) / 256;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
@@ -5865,11 +6345,10 @@ void title_open_800CDE44(Work *work, int index)
         {
             break;
         }
-        v = work->f168;
         work->fA84 = 1;
         work->f170 = 0;
-        work->fAA0 = -v;
-        work->fAA4 = (-v) + 0xA0;
+        work->fAA0 = -work->f168;
+        work->fAA4 = work->fAA0 + 0xA0;
         title_open_800CDBF8(work, index);
         break;
     }
@@ -6097,8 +6576,13 @@ void title_open_800CE748(Work *work, int index)
             poly++;
         }
         {
+#ifdef PAL
+#define width 0xA0
+        if (work->f168 != 0xA0)
+#else
         int width = work->f168;
         if (width != 0xA0)
+#endif
         {
             return;
         }
@@ -6115,7 +6599,7 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, -0xA0, -0x70, 0, -0x70, -0xA0, 0x70, 0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, 0, -HALF_H, -0xA0, HALF_H, 0, HALF_H);
         setRGB0(poly, r, g, b);
         poly = &work->f18C_polys[1];
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
@@ -6128,7 +6612,7 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0, -0x70, width, -0x70, 0, 0x70, width, 0x70);
+        setXY4(poly, 0, -HALF_H, width, -HALF_H, 0, HALF_H, width, HALF_H);
         setRGB0(poly, r, g, b);
         poly = &work->f18C_polys[2];
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
@@ -6141,7 +6625,7 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, width, -0x70, 0x140, -0x70, width, 0x70, 0x140, 0x70);
+        setXY4(poly, width, -HALF_H, 0x140, -HALF_H, width, HALF_H, 0x140, HALF_H);
         setRGB0(poly, r, g, b);
         }
         break;
@@ -6156,8 +6640,13 @@ void title_open_800CE748(Work *work, int index)
             poly++;
         }
         {
+#ifdef PAL
+#define width 0xA0
+        if (work->f168 != 0xA0)
+#else
         int width = work->f168;
         if (width != 0xA0)
+#endif
         {
             return;
         }
@@ -6174,7 +6663,7 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, -0xA0, -0x70, 0, -0x70, -0xA0, 0x70, 0, 0x70);
+        setXY4(poly, -0xA0, -HALF_H, 0, -HALF_H, -0xA0, HALF_H, 0, HALF_H);
         setRGB0(poly, r, g, b);
         poly = &work->f18C_polys[1];
         tex = DG_GetTexture(GV_StrCode("op_back_r"));
@@ -6187,7 +6676,7 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, 0, -0x70, width, -0x70, 0, 0x70, width, 0x70);
+        setXY4(poly, 0, -HALF_H, width, -HALF_H, 0, HALF_H, width, HALF_H);
         setRGB0(poly, r, g, b);
         poly = &work->f18C_polys[2];
         tex = DG_GetTexture(GV_StrCode("op_back_l"));
@@ -6200,12 +6689,13 @@ void title_open_800CE748(Work *work, int index)
         }
         poly->tpage = tex->tpage;
         poly->clut = tex->clut;
-        setXY4(poly, width, -0x70, 0x140, -0x70, width, 0x70, 0x140, 0x70);
+        setXY4(poly, width, -HALF_H, 0x140, -HALF_H, width, HALF_H, 0x140, HALF_H);
         setRGB0(poly, r, g, b);
         }
         break;
     }
 }
+#undef width
 
 const int title_dword_800D8B18 = 0x00000000;
 
@@ -6255,7 +6745,7 @@ void title_open_800CEB14(Work *work, int index)
         poly->y1--;
         poly->y2--;
         poly->y3--;
-        if (work->f16C == 0x94)
+        if (work->f16C == BACK_HOLD)
         {
             work->fA80 = 3;
             work->f16C = 0;
@@ -6282,7 +6772,7 @@ void title_open_800CEB14(Work *work, int index)
             work->f16C = 0;
             tex = DG_GetTexture(GV_StrCode("op_back_l"));
             title_open_800C5238(poly, tex, 6, 0x140, 0x1F4);
-            setXY4(poly, -0xA0, -0x70, 0xA0, -0x70, -0xA0, 0x184, 0xA0, 0x184);
+            setXY4(poly, -0xA0, BACK_Y0, 0xA0, BACK_Y0, -0xA0, BACK_Y1, 0xA0, BACK_Y1);
             setRGB0(poly, 0, 0, 0);
             title_open_800C5200(poly, 2);
         }
@@ -6316,7 +6806,7 @@ void title_open_800CEB14(Work *work, int index)
         poly->y1--;
         poly->y2--;
         poly->y3--;
-        if (work->f16C == 0x94)
+        if (work->f16C == BACK_HOLD)
         {
             work->fA80 = 6;
             work->f16C = 0;
@@ -6343,7 +6833,7 @@ void title_open_800CEB14(Work *work, int index)
             work->f16C = 0;
             tex = DG_GetTexture(GV_StrCode("op_back_r"));
             title_open_800C5238(poly, tex, 6, 0x140, 0x1F4);
-            setXY4(poly, -0xA0, -0x70, 0xA0, -0x70, -0xA0, 0x184, 0xA0, 0x184);
+            setXY4(poly, -0xA0, BACK_Y0, 0xA0, BACK_Y0, -0xA0, BACK_Y1, 0xA0, BACK_Y1);
             setRGB0(poly, 0, 0, 0);
             title_open_800C5200(poly, 2);
         }
@@ -6385,13 +6875,13 @@ void title_open_800CEF54(Work *work, int index)
         setRGB0(&pack[0], sr, sg, sb);
         setRGB0(&pack[1], sr, sg, sb);
         setRGB0(&pack[2], sr, sg, sb);
-        t3 = work->f170 + 0xC8;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
-        x_aa0 = (work->fAA0 * t3) / 200;
-        x_aa4 = (work->fAA4 * t3) / 200;
+        t3 = work->f170 + ZOOM_START1;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
+        x_aa0 = (work->fAA0 * t3) / ZOOM_DIV;
+        x_aa4 = (work->fAA4 * t3) / ZOOM_DIV;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
         setXY4(&pack[1], x_aa0, top, x_aa4, top, x_aa0, bot, x_aa4, bot);
         setXY4(&pack[2], x_aa4, top, right, top, x_aa4, bot, right, bot);
@@ -6407,13 +6897,13 @@ void title_open_800CEF54(Work *work, int index)
         setRGB0(&pack[0], r, g, b);
         setRGB0(&pack[1], r, g, b);
         setRGB0(&pack[2], r, g, b);
-        t3 = work->f170 + 0x108;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
-        x_aa0 = (work->fAA0 * t3) / 200;
-        x_aa4 = (work->fAA4 * t3) / 200;
+        t3 = work->f170 + ZOOM_START2;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
+        x_aa0 = (work->fAA0 * t3) / ZOOM_DIV;
+        x_aa4 = (work->fAA4 * t3) / ZOOM_DIV;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
         setXY4(&pack[1], x_aa0, top, x_aa4, top, x_aa0, bot, x_aa4, bot);
         setXY4(&pack[2], x_aa4, top, right, top, x_aa4, bot, right, bot);
@@ -6432,13 +6922,13 @@ void title_open_800CEF54(Work *work, int index)
         setRGB0(&pack[0], sr, sg, sb);
         setRGB0(&pack[1], sr, sg, sb);
         setRGB0(&pack[2], sr, sg, sb);
-        t3 = work->f170 + 0x148;
-        left = (-(t3 * 0xA0)) / 200;
-        top = (-(t3 * 0x70)) / 200;
-        right = (t3 * 0xA0) / 200;
-        bot = (t3 * 0x70) / 200;
-        x_aa0 = (work->fAA0 * t3) / 200;
-        x_aa4 = (work->fAA4 * t3) / 200;
+        t3 = work->f170 + ZOOM_START3;
+        left = (-(t3 * 0xA0)) / ZOOM_DIV;
+        top = (-(t3 * ZOOM_HALF_H)) / ZOOM_DIV;
+        right = (t3 * 0xA0) / ZOOM_DIV;
+        bot = (t3 * ZOOM_HALF_H) / ZOOM_DIV;
+        x_aa0 = (work->fAA0 * t3) / ZOOM_DIV;
+        x_aa4 = (work->fAA4 * t3) / ZOOM_DIV;
         setXY4(&pack[0], left,  top, x_aa0, top, left,  bot, x_aa0, bot);
         setXY4(&pack[1], x_aa0, top, x_aa4, top, x_aa0, bot, x_aa4, bot);
         setXY4(&pack[2], x_aa4, top, right, top, x_aa4, bot, right, bot);
@@ -6594,6 +7084,149 @@ void title_open_800CF794(Work *work)
     switch (work->fA78)
     {
     case 0:
+#ifdef PAL
+        if (work->fB14 == 5)
+        {
+            setXY4(&poly[5], -0x2C, MENU_Y(0x37), 0x2C, MENU_Y(0x37), -0x2C, MENU_Y(0x3F), 0x2C, MENU_Y(0x3F));
+            setXY4(&poly[0], -0x26, MENU_Y(0x46), 0x26, MENU_Y(0x46), -0x26, MENU_Y(0x4E), 0x26, MENU_Y(0x4E));
+            setXY4(&poly[1], -0x28, MENU_Y(0x55), 0x28, MENU_Y(0x55), -0x28, MENU_Y(0x5D), 0x28, MENU_Y(0x5D));
+            SetColor_GT4(&poly[5], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetSemiTrans(&poly[5], 1);
+            SetSemiTrans(&poly[0], 0);
+            SetSemiTrans(&poly[1], 1);
+            work->fE0[0] = 0x100;
+            work->fE0[1] = 0x100;
+            work->fE0[2] = 0;
+            work->fE0[3] = 0;
+            work->fE0[4] = 0;
+            work->fE0[5] = 0x100;
+        }
+        else
+        {
+            int y = work->fB14 * 3;
+
+            if (work->fB18 == 0)
+            {
+                setXY4(&poly[5], -0x2C, y + MENU_Y(0x28), 0x2C, y + MENU_Y(0x28), -0x2C, y + MENU_Y(0x30), 0x2C, y + MENU_Y(0x30));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x37), 0x26, y + MENU_Y(0x37), -0x26, y + MENU_Y(0x3F), 0x26, y + MENU_Y(0x3F));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x46), 0x28, y + MENU_Y(0x46), -0x28, y + MENU_Y(0x4E), 0x28, y + MENU_Y(0x4E));
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x55), 0x1A, y + MENU_Y(0x55), -0x1A, y + MENU_Y(0x5D), 0x1A, y + MENU_Y(0x5D));
+                SetSemiTrans(&poly[5], 1);
+                SetSemiTrans(&poly[0], 1);
+                SetSemiTrans(&poly[1], 1);
+                SetSemiTrans(&poly[2], 1);
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0;
+                work->fE0[4] = 0;
+                work->fE0[5] = 0x100;
+                if (work->fB14 < 3)
+                {
+                    bot1 = top1;
+                    work->fE0[5] = 0;
+                }
+                else
+                {
+                    bot1 = (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    top2 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    top2 = 0x80;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 3)
+                {
+                    bot3 = 0x80;
+                }
+                else
+                {
+                    bot3 = top3 - (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    bot4 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot4 = 0;
+                    work->fE0[2] = 0;
+                }
+                SetColor_GT4_M(&poly[5], top1, bot1);
+                SetColor_GT4_M(&poly[0], top2, bot2);
+                SetColor_GT4_M(&poly[1], top3, bot3);
+                SetColor_GT4_M(&poly[2], bot4, 0);
+            }
+            else
+            {
+                setXY4(&poly[4], -0x1E, MENU_Y(0x37) - y, 0x1E, MENU_Y(0x37) - y, -0x1E, MENU_Y(0x3F) - y, 0x1E, MENU_Y(0x3F) - y);
+                setXY4(&poly[5], -0x2C, MENU_Y(0x46) - y, 0x2C, MENU_Y(0x46) - y, -0x2C, MENU_Y(0x4E) - y, 0x2C, MENU_Y(0x4E) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x55) - y, 0x26, MENU_Y(0x55) - y, -0x26, MENU_Y(0x5D) - y, 0x26, MENU_Y(0x5D) - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x64) - y, 0x28, MENU_Y(0x64) - y, -0x28, MENU_Y(0x6C) - y, 0x28, MENU_Y(0x6C) - y);
+                SetSemiTrans(&poly[4], 1);
+                SetSemiTrans(&poly[5], 1);
+                SetSemiTrans(&poly[0], 1);
+                SetSemiTrans(&poly[1], 1);
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0;
+                work->fE0[3] = 0;
+                work->fE0[4] = 0x100;
+                work->fE0[5] = 0x100;
+                if (work->fB14 < 4)
+                {
+                    bot1 = 0x80 - work->fB14 * 128 / 3;
+                    work->fE0[4] = 0; /* sic: original zeroes the exit row in this
+                                       * arm; every other case does it in the else */
+                }
+                else
+                {
+                    bot1 = 0;
+                }
+                if (work->fB14 < 3)
+                {
+                    top2 = 0x80;
+                }
+                else
+                {
+                    top2 = 0x80 - (work->fB14 - 2) * 128 / 3;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 4)
+                {
+                    bot3 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot3 = 0x80;
+                }
+                if (work->fB14 < 3)
+                {
+                    bot4 = 0;
+                    work->fE0[1] = 0;
+                }
+                else
+                {
+                    bot4 = (work->fB14 - 2) * 128 / 3;
+                }
+                SetColor_GT4_M(&poly[4], top1, bot1);
+                SetColor_GT4_M(&poly[5], top2, bot2);
+                SetColor_GT4_M(&poly[0], top3, bot3);
+                SetColor_GT4_M(&poly[1], bot4, 0);
+            }
+        }
+        break;
+#else
         if (work->fB14 == 5)
         {
             setXY4(&poly[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
@@ -6618,10 +7251,10 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[4], -0x1E, y + 0x28, 0x1E, y + 0x28, -0x1E, y + 0x30, 0x1E, y + 0x30);
-                setXY4(&poly[0], -0x26, y + 0x37, 0x26, y + 0x37, -0x26, y + 0x3F, 0x26, y + 0x3F);
-                setXY4(&poly[1], -0x28, y + 0x46, 0x28, y + 0x46, -0x28, y + 0x4E, 0x28, y + 0x4E);
-                setXY4(&poly[2], -0x1A, y + 0x55, 0x1A, y + 0x55, -0x1A, y + 0x5D, 0x1A, y + 0x5D);
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x28), 0x1E, y + MENU_Y(0x28), -0x1E, y + MENU_Y(0x30), 0x1E, y + MENU_Y(0x30));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x37), 0x26, y + MENU_Y(0x37), -0x26, y + MENU_Y(0x3F), 0x26, y + MENU_Y(0x3F));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x46), 0x28, y + MENU_Y(0x46), -0x28, y + MENU_Y(0x4E), 0x28, y + MENU_Y(0x4E));
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x55), 0x1A, y + MENU_Y(0x55), -0x1A, y + MENU_Y(0x5D), 0x1A, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[0], 1);
                 SetSemiTrans(&poly[1], 1);
@@ -6676,10 +7309,10 @@ void title_open_800CF794(Work *work)
             }
             else
             {
-                setXY4(&poly[3], -0x20, 0x37 - y, 0x20, 0x37 - y, -0x20, 0x3F - y, 0x20, 0x3F - y);
-                setXY4(&poly[4], -0x1E, 0x46 - y, 0x1E, 0x46 - y, -0x1E, 0x4E - y, 0x1E, 0x4E - y);
-                setXY4(&poly[0], -0x26, 0x55 - y, 0x26, 0x55 - y, -0x26, 0x5D - y, 0x26, 0x5D - y);
-                setXY4(&poly[1], -0x28, 0x64 - y, 0x28, 0x64 - y, -0x28, 0x6C - y, 0x28, 0x6C - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x37) - y, 0x20, MENU_Y(0x37) - y, -0x20, MENU_Y(0x3F) - y, 0x20, MENU_Y(0x3F) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x46) - y, 0x1E, MENU_Y(0x46) - y, -0x1E, MENU_Y(0x4E) - y, 0x1E, MENU_Y(0x4E) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x55) - y, 0x26, MENU_Y(0x55) - y, -0x26, MENU_Y(0x5D) - y, 0x26, MENU_Y(0x5D) - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x64) - y, 0x28, MENU_Y(0x64) - y, -0x28, MENU_Y(0x6C) - y, 0x28, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[3], 1);
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[0], 1);
@@ -6735,16 +7368,26 @@ void title_open_800CF794(Work *work)
             }
         }
         break;
-
+#endif
     case 1:
+#ifdef PAL
         if (work->fB14 == 5)
         {
+#ifdef PAL
+            setXY4(&poly[0], -0x26, MENU_Y(0x37), 0x26, MENU_Y(0x37), -0x26, MENU_Y(0x3F), 0x26, MENU_Y(0x3F));
+            setXY4(&poly[1], -0x28, MENU_Y(0x46), 0x28, MENU_Y(0x46), -0x28, MENU_Y(0x4E), 0x28, MENU_Y(0x4E));
+            setXY4(&poly[2], -0x1A, MENU_Y(0x55), 0x1A, MENU_Y(0x55), -0x1A, MENU_Y(0x5D), 0x1A, MENU_Y(0x5D));
+            SetColor_GT4(&poly[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+#else
             setXY4(&poly[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
             setXY4(&poly[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
             setXY4(&poly[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
             SetColor_GT4(&poly[0], 0, 0, 0, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+#endif
             SetSemiTrans(&poly[0], 1);
             SetSemiTrans(&poly[1], 0);
             SetSemiTrans(&poly[2], 1);
@@ -6761,10 +7404,10 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[0], -0x26, y + 0x28, 0x26, y + 0x28, -0x26, y + 0x30, 0x26, y + 0x30);
-                setXY4(&poly[1], -0x28, y + 0x37, 0x28, y + 0x37, -0x28, y + 0x3F, 0x28, y + 0x3F);
-                setXY4(&poly[2], -0x1A, y + 0x46, 0x1A, y + 0x46, -0x1A, y + 0x4E, 0x1A, y + 0x4E);
-                setXY4(&poly[3], -0x20, y + 0x55, 0x20, y + 0x55, -0x20, y + 0x5D, 0x20, y + 0x5D);
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x28), 0x26, y + MENU_Y(0x28), -0x26, y + MENU_Y(0x30), 0x26, y + MENU_Y(0x30));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x37), 0x28, y + MENU_Y(0x37), -0x28, y + MENU_Y(0x3F), 0x28, y + MENU_Y(0x3F));
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x46), 0x1A, y + MENU_Y(0x46), -0x1A, y + MENU_Y(0x4E), 0x1A, y + MENU_Y(0x4E));
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x55), 0x20, y + MENU_Y(0x55), -0x20, y + MENU_Y(0x5D), 0x20, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[0], 1);
                 SetSemiTrans(&poly[1], 1);
                 SetSemiTrans(&poly[2], 1);
@@ -6819,10 +7462,151 @@ void title_open_800CF794(Work *work)
             }
             else
             {
-                setXY4(&poly[4], -0x1E, 0x37 - y, 0x1E, 0x37 - y, -0x1E, 0x3F - y, 0x1E, 0x3F - y);
-                setXY4(&poly[0], -0x26, 0x46 - y, 0x26, 0x46 - y, -0x26, 0x4E - y, 0x26, 0x4E - y);
-                setXY4(&poly[1], -0x28, 0x55 - y, 0x28, 0x55 - y, -0x28, 0x5D - y, 0x28, 0x5D - y);
-                setXY4(&poly[2], -0x1A, 0x64 - y, 0x1A, 0x64 - y, -0x1A, 0x6C - y, 0x1A, 0x6C - y);
+                setXY4(&poly[5], -0x2C, MENU_Y(0x37) - y, 0x2C, MENU_Y(0x37) - y, -0x2C, MENU_Y(0x3F) - y, 0x2C, MENU_Y(0x3F) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x46) - y, 0x26, MENU_Y(0x46) - y, -0x26, MENU_Y(0x4E) - y, 0x26, MENU_Y(0x4E) - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x55) - y, 0x28, MENU_Y(0x55) - y, -0x28, MENU_Y(0x5D) - y, 0x28, MENU_Y(0x5D) - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x64) - y, 0x1A, MENU_Y(0x64) - y, -0x1A, MENU_Y(0x6C) - y, 0x1A, MENU_Y(0x6C) - y);
+                SetSemiTrans(&poly[5], 1);
+                SetSemiTrans(&poly[0], 1);
+                SetSemiTrans(&poly[1], 1);
+                SetSemiTrans(&poly[2], 1);
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0;
+                work->fE0[4] = 0;
+                work->fE0[5] = 0x100;
+                if (work->fB14 < 4)
+                {
+                    bot1 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot1 = 0;
+                    work->fE0[5] = 0;
+                }
+                if (work->fB14 < 3)
+                {
+                    top2 = 0x80;
+                }
+                else
+                {
+                    top2 = 0x80 - (work->fB14 - 2) * 128 / 3;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 4)
+                {
+                    bot3 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot3 = 0x80;
+                }
+                if (work->fB14 < 3)
+                {
+                    bot4 = 0;
+                    work->fE0[2] = 0;
+                }
+                else
+                {
+                    bot4 = (work->fB14 - 2) * 128 / 3;
+                }
+                SetColor_GT4_M(&poly[5], top1, bot1);
+                SetColor_GT4_M(&poly[0], top2, bot2);
+                SetColor_GT4_M(&poly[1], top3, bot3);
+                SetColor_GT4_M(&poly[2], bot4, 0);
+            }
+        }
+        break;
+#else
+        if (work->fB14 == 5)
+        {
+            setXY4(&poly[0], -0x26, MENU_Y(0x37), 0x26, MENU_Y(0x37), -0x26, MENU_Y(0x3F), 0x26, MENU_Y(0x3F));
+            setXY4(&poly[1], -0x28, MENU_Y(0x46), 0x28, MENU_Y(0x46), -0x28, MENU_Y(0x4E), 0x28, MENU_Y(0x4E));
+            setXY4(&poly[2], -0x1A, MENU_Y(0x55), 0x1A, MENU_Y(0x55), -0x1A, MENU_Y(0x5D), 0x1A, MENU_Y(0x5D));
+            SetColor_GT4(&poly[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetSemiTrans(&poly[0], 1);
+            SetSemiTrans(&poly[1], 0);
+            SetSemiTrans(&poly[2], 1);
+            work->fE0[0] = 0x100;
+            work->fE0[1] = 0x100;
+            work->fE0[2] = 0x100;
+            work->fE0[3] = 0;
+            work->fE0[4] = 0;
+            work->fE0[5] = 0;
+        }
+        else
+        {
+            int y = work->fB14 * 3;
+
+            if (work->fB18 == 0)
+            {
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x28), 0x26, y + MENU_Y(0x28), -0x26, y + MENU_Y(0x30), 0x26, y + MENU_Y(0x30));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x37), 0x28, y + MENU_Y(0x37), -0x28, y + MENU_Y(0x3F), 0x28, y + MENU_Y(0x3F));
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x46), 0x1A, y + MENU_Y(0x46), -0x1A, y + MENU_Y(0x4E), 0x1A, y + MENU_Y(0x4E));
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x55), 0x20, y + MENU_Y(0x55), -0x20, y + MENU_Y(0x5D), 0x20, y + MENU_Y(0x5D));
+                SetSemiTrans(&poly[0], 1);
+                SetSemiTrans(&poly[1], 1);
+                SetSemiTrans(&poly[2], 1);
+                SetSemiTrans(&poly[3], 1);
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0x100;
+                work->fE0[4] = 0;
+                work->fE0[5] = 0;
+                if (work->fB14 < 3)
+                {
+                    bot1 = top1;
+                    work->fE0[0] = 0;
+                }
+                else
+                {
+                    bot1 = (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    top2 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    top2 = 0x80;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 3)
+                {
+                    bot3 = 0x80;
+                }
+                else
+                {
+                    bot3 = top3 - (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    bot4 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot4 = 0;
+                    work->fE0[3] = 0;
+                }
+                SetColor_GT4_M(&poly[0], top1, bot1);
+                SetColor_GT4_M(&poly[1], top2, bot2);
+                SetColor_GT4_M(&poly[2], top3, bot3);
+                SetColor_GT4_M(&poly[3], bot4, 0);
+            }
+            else
+            {
+                setXY4(&poly[4], -0x1E, MENU_Y(0x37) - y, 0x1E, MENU_Y(0x37) - y, -0x1E, MENU_Y(0x3F) - y, 0x1E, MENU_Y(0x3F) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x46) - y, 0x26, MENU_Y(0x46) - y, -0x26, MENU_Y(0x4E) - y, 0x26, MENU_Y(0x4E) - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x55) - y, 0x28, MENU_Y(0x55) - y, -0x28, MENU_Y(0x5D) - y, 0x28, MENU_Y(0x5D) - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x64) - y, 0x1A, MENU_Y(0x64) - y, -0x1A, MENU_Y(0x6C) - y, 0x1A, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[0], 1);
                 SetSemiTrans(&poly[1], 1);
@@ -6877,16 +7661,25 @@ void title_open_800CF794(Work *work)
             }
         }
         break;
-
+#endif
     case 2:
         if (work->fB14 == 5)
         {
+#ifdef PAL
+            setXY4(&poly[1], -0x28, MENU_Y(0x37), 0x28, MENU_Y(0x37), -0x28, MENU_Y(0x3F), 0x28, MENU_Y(0x3F));
+            setXY4(&poly[2], -0x1A, MENU_Y(0x46), 0x1A, MENU_Y(0x46), -0x1A, MENU_Y(0x4E), 0x1A, MENU_Y(0x4E));
+            setXY4(&poly[3], -0x20, MENU_Y(0x55), 0x20, MENU_Y(0x55), -0x20, MENU_Y(0x5D), 0x20, MENU_Y(0x5D));
+            SetColor_GT4(&poly[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+#else
             setXY4(&poly[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
             setXY4(&poly[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
             setXY4(&poly[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
             SetColor_GT4(&poly[1], 0, 0, 0, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+#endif
             SetSemiTrans(&poly[1], 1);
             SetSemiTrans(&poly[2], 0);
             SetSemiTrans(&poly[3], 1);
@@ -6903,10 +7696,10 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[1], -0x28, y + 0x28, 0x28, y + 0x28, -0x28, y + 0x30, 0x28, y + 0x30);
-                setXY4(&poly[2], -0x1A, y + 0x37, 0x1A, y + 0x37, -0x1A, y + 0x3F, 0x1A, y + 0x3F);
-                setXY4(&poly[3], -0x20, y + 0x46, 0x20, y + 0x46, -0x20, y + 0x4E, 0x20, y + 0x4E);
-                setXY4(&poly[4], -0x1E, y + 0x55, 0x1E, y + 0x55, -0x1E, y + 0x5D, 0x1E, y + 0x5D);
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x28), 0x28, y + MENU_Y(0x28), -0x28, y + MENU_Y(0x30), 0x28, y + MENU_Y(0x30));
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x37), 0x1A, y + MENU_Y(0x37), -0x1A, y + MENU_Y(0x3F), 0x1A, y + MENU_Y(0x3F));
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x46), 0x20, y + MENU_Y(0x46), -0x20, y + MENU_Y(0x4E), 0x20, y + MENU_Y(0x4E));
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x55), 0x1E, y + MENU_Y(0x55), -0x1E, y + MENU_Y(0x5D), 0x1E, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[1], 1);
                 SetSemiTrans(&poly[2], 1);
                 SetSemiTrans(&poly[3], 1);
@@ -6961,10 +7754,10 @@ void title_open_800CF794(Work *work)
             }
             else
             {
-                setXY4(&poly[0], -0x26, 0x37 - y, 0x26, 0x37 - y, -0x26, 0x3F - y, 0x26, 0x3F - y);
-                setXY4(&poly[1], -0x28, 0x46 - y, 0x28, 0x46 - y, -0x28, 0x4E - y, 0x28, 0x4E - y);
-                setXY4(&poly[2], -0x1A, 0x55 - y, 0x1A, 0x55 - y, -0x1A, 0x5D - y, 0x1A, 0x5D - y);
-                setXY4(&poly[3], -0x20, 0x64 - y, 0x20, 0x64 - y, -0x20, 0x6C - y, 0x20, 0x6C - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x37) - y, 0x26, MENU_Y(0x37) - y, -0x26, MENU_Y(0x3F) - y, 0x26, MENU_Y(0x3F) - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x46) - y, 0x28, MENU_Y(0x46) - y, -0x28, MENU_Y(0x4E) - y, 0x28, MENU_Y(0x4E) - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x55) - y, 0x1A, MENU_Y(0x55) - y, -0x1A, MENU_Y(0x5D) - y, 0x1A, MENU_Y(0x5D) - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x64) - y, 0x20, MENU_Y(0x64) - y, -0x20, MENU_Y(0x6C) - y, 0x20, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[0], 1);
                 SetSemiTrans(&poly[1], 1);
                 SetSemiTrans(&poly[2], 1);
@@ -7021,14 +7814,24 @@ void title_open_800CF794(Work *work)
         break;
 
     case 3:
+#ifdef PAL
         if (work->fB14 == 5)
         {
+#ifdef PAL
+            setXY4(&poly[2], -0x1A, MENU_Y(0x37), 0x1A, MENU_Y(0x37), -0x1A, MENU_Y(0x3F), 0x1A, MENU_Y(0x3F));
+            setXY4(&poly[3], -0x20, MENU_Y(0x46), 0x20, MENU_Y(0x46), -0x20, MENU_Y(0x4E), 0x20, MENU_Y(0x4E));
+            setXY4(&poly[4], -0x1E, MENU_Y(0x55), 0x1E, MENU_Y(0x55), -0x1E, MENU_Y(0x5D), 0x1E, MENU_Y(0x5D));
+            SetColor_GT4(&poly[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+#else
             setXY4(&poly[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
             setXY4(&poly[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
             setXY4(&poly[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
             SetColor_GT4(&poly[2], 0, 0, 0, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+#endif
             SetSemiTrans(&poly[2], 1);
             SetSemiTrans(&poly[3], 0);
             SetSemiTrans(&poly[4], 1);
@@ -7045,21 +7848,21 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[2], -0x1A, y + 0x28, 0x1A, y + 0x28, -0x1A, y + 0x30, 0x1A, y + 0x30);
-                setXY4(&poly[3], -0x20, y + 0x37, 0x20, y + 0x37, -0x20, y + 0x3F, 0x20, y + 0x3F);
-                setXY4(&poly[4], -0x1E, y + 0x46, 0x1E, y + 0x46, -0x1E, y + 0x4E, 0x1E, y + 0x4E);
-                setXY4(&poly[0], -0x26, y + 0x55, 0x26, y + 0x55, -0x26, y + 0x5D, 0x26, y + 0x5D);
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x28), 0x1A, y + MENU_Y(0x28), -0x1A, y + MENU_Y(0x30), 0x1A, y + MENU_Y(0x30));
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x37), 0x20, y + MENU_Y(0x37), -0x20, y + MENU_Y(0x3F), 0x20, y + MENU_Y(0x3F));
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x46), 0x1E, y + MENU_Y(0x46), -0x1E, y + MENU_Y(0x4E), 0x1E, y + MENU_Y(0x4E));
+                setXY4(&poly[5], -0x2C, y + MENU_Y(0x55), 0x2C, y + MENU_Y(0x55), -0x2C, y + MENU_Y(0x5D), 0x2C, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[2], 1);
                 SetSemiTrans(&poly[3], 1);
                 SetSemiTrans(&poly[4], 1);
-                SetSemiTrans(&poly[0], 1);
+                SetSemiTrans(&poly[5], 1);
                 top1 = 0;
-                work->fE0[0] = 0x100;
-                work->fE0[5] = 0;
+                work->fE0[0] = 0;
                 work->fE0[1] = 0;
                 work->fE0[2] = 0x100;
                 work->fE0[3] = 0x100;
                 work->fE0[4] = 0x100;
+                work->fE0[5] = 0x100;
                 if (work->fB14 < 3)
                 {
                     bot1 = top1;
@@ -7094,19 +7897,19 @@ void title_open_800CF794(Work *work)
                 else
                 {
                     bot4 = 0;
-                    work->fE0[0] = 0;
+                    work->fE0[5] = 0;
                 }
                 SetColor_GT4_M(&poly[2], top1, bot1);
                 SetColor_GT4_M(&poly[3], top2, bot2);
                 SetColor_GT4_M(&poly[4], top3, bot3);
-                SetColor_GT4_M(&poly[0], bot4, 0);
+                SetColor_GT4_M(&poly[5], bot4, 0);
             }
             else
             {
-                setXY4(&poly[1], -0x28, 0x37 - y, 0x28, 0x37 - y, -0x28, 0x3F - y, 0x28, 0x3F - y);
-                setXY4(&poly[2], -0x1A, 0x46 - y, 0x1A, 0x46 - y, -0x1A, 0x4E - y, 0x1A, 0x4E - y);
-                setXY4(&poly[3], -0x20, 0x55 - y, 0x20, 0x55 - y, -0x20, 0x5D - y, 0x20, 0x5D - y);
-                setXY4(&poly[4], -0x1E, 0x64 - y, 0x1E, 0x64 - y, -0x1E, 0x6C - y, 0x1E, 0x6C - y);
+                setXY4(&poly[1], -0x28, MENU_Y(0x37) - y, 0x28, MENU_Y(0x37) - y, -0x28, MENU_Y(0x3F) - y, 0x28, MENU_Y(0x3F) - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x46) - y, 0x1A, MENU_Y(0x46) - y, -0x1A, MENU_Y(0x4E) - y, 0x1A, MENU_Y(0x4E) - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x55) - y, 0x20, MENU_Y(0x55) - y, -0x20, MENU_Y(0x5D) - y, 0x20, MENU_Y(0x5D) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x64) - y, 0x1E, MENU_Y(0x64) - y, -0x1E, MENU_Y(0x6C) - y, 0x1E, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[1], 1);
                 SetSemiTrans(&poly[2], 1);
                 SetSemiTrans(&poly[3], 1);
@@ -7161,8 +7964,295 @@ void title_open_800CF794(Work *work)
             }
         }
         break;
+#else
+        if (work->fB14 == 5)
+        {
+            setXY4(&poly[2], -0x1A, MENU_Y(0x37), 0x1A, MENU_Y(0x37), -0x1A, MENU_Y(0x3F), 0x1A, MENU_Y(0x3F));
+            setXY4(&poly[3], -0x20, MENU_Y(0x46), 0x20, MENU_Y(0x46), -0x20, MENU_Y(0x4E), 0x20, MENU_Y(0x4E));
+            setXY4(&poly[4], -0x1E, MENU_Y(0x55), 0x1E, MENU_Y(0x55), -0x1E, MENU_Y(0x5D), 0x1E, MENU_Y(0x5D));
+            SetColor_GT4(&poly[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetSemiTrans(&poly[2], 1);
+            SetSemiTrans(&poly[3], 0);
+            SetSemiTrans(&poly[4], 1);
+            work->fE0[0] = 0;
+            work->fE0[1] = 0;
+            work->fE0[2] = 0x100;
+            work->fE0[3] = 0x100;
+            work->fE0[4] = 0x100;
+            work->fE0[5] = 0;
+        }
+        else
+        {
+            int y = work->fB14 * 3;
 
+            if (work->fB18 == 0)
+            {
+                setXY4(&poly[2], -0x1A, y + MENU_Y(0x28), 0x1A, y + MENU_Y(0x28), -0x1A, y + MENU_Y(0x30), 0x1A, y + MENU_Y(0x30));
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x37), 0x20, y + MENU_Y(0x37), -0x20, y + MENU_Y(0x3F), 0x20, y + MENU_Y(0x3F));
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x46), 0x1E, y + MENU_Y(0x46), -0x1E, y + MENU_Y(0x4E), 0x1E, y + MENU_Y(0x4E));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x55), 0x26, y + MENU_Y(0x55), -0x26, y + MENU_Y(0x5D), 0x26, y + MENU_Y(0x5D));
+                SetSemiTrans(&poly[2], 1);
+                SetSemiTrans(&poly[3], 1);
+                SetSemiTrans(&poly[4], 1);
+                SetSemiTrans(&poly[0], 1);
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[5] = 0;
+                work->fE0[1] = 0;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0x100;
+                work->fE0[4] = 0x100;
+                if (work->fB14 < 3)
+                {
+                    bot1 = top1;
+                    work->fE0[2] = 0;
+                }
+                else
+                {
+                    bot1 = (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    top2 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    top2 = 0x80;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 3)
+                {
+                    bot3 = 0x80;
+                }
+                else
+                {
+                    bot3 = top3 - (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    bot4 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot4 = 0;
+                    work->fE0[0] = 0;
+                }
+                SetColor_GT4_M(&poly[2], top1, bot1);
+                SetColor_GT4_M(&poly[3], top2, bot2);
+                SetColor_GT4_M(&poly[4], top3, bot3);
+                SetColor_GT4_M(&poly[0], bot4, 0);
+            }
+            else
+            {
+                setXY4(&poly[1], -0x28, MENU_Y(0x37) - y, 0x28, MENU_Y(0x37) - y, -0x28, MENU_Y(0x3F) - y, 0x28, MENU_Y(0x3F) - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x46) - y, 0x1A, MENU_Y(0x46) - y, -0x1A, MENU_Y(0x4E) - y, 0x1A, MENU_Y(0x4E) - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x55) - y, 0x20, MENU_Y(0x55) - y, -0x20, MENU_Y(0x5D) - y, 0x20, MENU_Y(0x5D) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x64) - y, 0x1E, MENU_Y(0x64) - y, -0x1E, MENU_Y(0x6C) - y, 0x1E, MENU_Y(0x6C) - y);
+                SetSemiTrans(&poly[1], 1);
+                SetSemiTrans(&poly[2], 1);
+                SetSemiTrans(&poly[3], 1);
+                SetSemiTrans(&poly[4], 1);
+                top1 = 0;
+                work->fE0[0] = 0;
+                work->fE0[1] = 0x100;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0x100;
+                work->fE0[4] = 0x100;
+                work->fE0[5] = 0;
+                if (work->fB14 < 4)
+                {
+                    bot1 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot1 = 0;
+                    work->fE0[1] = 0;
+                }
+                if (work->fB14 < 3)
+                {
+                    top2 = 0x80;
+                }
+                else
+                {
+                    top2 = 0x80 - (work->fB14 - 2) * 128 / 3;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 4)
+                {
+                    bot3 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot3 = 0x80;
+                }
+                if (work->fB14 < 3)
+                {
+                    bot4 = 0;
+                    work->fE0[4] = 0;
+                }
+                else
+                {
+                    bot4 = (work->fB14 - 2) * 128 / 3;
+                }
+                SetColor_GT4_M(&poly[1], top1, bot1);
+                SetColor_GT4_M(&poly[2], top2, bot2);
+                SetColor_GT4_M(&poly[3], top3, bot3);
+                SetColor_GT4_M(&poly[4], bot4, 0);
+            }
+        }
+        break;
+#endif
     case 4:
+#ifdef PAL
+        if (work->fB14 == 5)
+        {
+            setXY4(&poly[3], -0x20, MENU_Y(0x37), 0x20, MENU_Y(0x37), -0x20, MENU_Y(0x3F), 0x20, MENU_Y(0x3F));
+            setXY4(&poly[4], -0x1E, MENU_Y(0x46), 0x1E, MENU_Y(0x46), -0x1E, MENU_Y(0x4E), 0x1E, MENU_Y(0x4E));
+            setXY4(&poly[5], -0x2C, MENU_Y(0x55), 0x2C, MENU_Y(0x55), -0x2C, MENU_Y(0x5D), 0x2C, MENU_Y(0x5D));
+            SetColor_GT4(&poly[3], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[5], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetSemiTrans(&poly[3], 1);
+            SetSemiTrans(&poly[4], 0);
+            SetSemiTrans(&poly[5], 1);
+            work->fE0[0] = 0;
+            work->fE0[1] = 0;
+            work->fE0[2] = 0;
+            work->fE0[3] = 0x100;
+            work->fE0[4] = 0x100;
+            work->fE0[5] = 0x100;
+        }
+        else
+        {
+            int y = work->fB14 * 3;
+
+            if (work->fB18 == 0)
+            {
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x28), 0x20, y + MENU_Y(0x28), -0x20, y + MENU_Y(0x30), 0x20, y + MENU_Y(0x30));
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x37), 0x1E, y + MENU_Y(0x37), -0x1E, y + MENU_Y(0x3F), 0x1E, y + MENU_Y(0x3F));
+                setXY4(&poly[5], -0x2C, y + MENU_Y(0x46), 0x2C, y + MENU_Y(0x46), -0x2C, y + MENU_Y(0x4E), 0x2C, y + MENU_Y(0x4E));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x55), 0x26, y + MENU_Y(0x55), -0x26, y + MENU_Y(0x5D), 0x26, y + MENU_Y(0x5D));
+                SetSemiTrans(&poly[3], 1);
+                SetSemiTrans(&poly[4], 1);
+                SetSemiTrans(&poly[5], 1);
+#ifdef PAL
+                SetSemiTrans(&poly[0], 1);
+#else
+                SetSemiTrans(&poly[5], 1);
+#endif
+                top1 = 0;
+                work->fE0[0] = 0x100;
+                work->fE0[1] = 0;
+                work->fE0[2] = 0;
+                work->fE0[3] = 0x100;
+                work->fE0[4] = 0x100;
+                work->fE0[5] = 0x100;
+                if (work->fB14 < 3)
+                {
+                    bot1 = top1;
+                    work->fE0[3] = 0;
+                }
+                else
+                {
+                    bot1 = (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    top2 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    top2 = 0x80;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 3)
+                {
+                    bot3 = 0x80;
+                }
+                else
+                {
+                    bot3 = top3 - (work->fB14 - 2) * 128 / 3;
+                }
+                if (work->fB14 < 4)
+                {
+                    bot4 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot4 = 0;
+                    work->fE0[0] = 0;
+                }
+                SetColor_GT4_M(&poly[3], top1, bot1);
+                SetColor_GT4_M(&poly[4], top2, bot2);
+                SetColor_GT4_M(&poly[5], top3, bot3);
+                SetColor_GT4_M(&poly[0], bot4, 0);
+            }
+            else
+            {
+                setXY4(&poly[2], -0x1A, MENU_Y(0x37) - y, 0x1A, MENU_Y(0x37) - y, -0x1A, MENU_Y(0x3F) - y, 0x1A, MENU_Y(0x3F) - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x46) - y, 0x20, MENU_Y(0x46) - y, -0x20, MENU_Y(0x4E) - y, 0x20, MENU_Y(0x4E) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x55) - y, 0x1E, MENU_Y(0x55) - y, -0x1E, MENU_Y(0x5D) - y, 0x1E, MENU_Y(0x5D) - y);
+                setXY4(&poly[5], -0x2C, MENU_Y(0x64) - y, 0x2C, MENU_Y(0x64) - y, -0x2C, MENU_Y(0x6C) - y, 0x2C, MENU_Y(0x6C) - y);
+                SetSemiTrans(&poly[2], 1);
+                SetSemiTrans(&poly[3], 1);
+                SetSemiTrans(&poly[4], 1);
+                SetSemiTrans(&poly[5], 1);
+                top1 = 0;
+                work->fE0[0] = 0;
+                work->fE0[1] = 0;
+                work->fE0[2] = 0x100;
+                work->fE0[3] = 0x100;
+                work->fE0[4] = 0x100;
+                work->fE0[5] = 0x100;
+                if (work->fB14 < 4)
+                {
+                    bot1 = 0x80 - work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot1 = 0;
+                    work->fE0[2] = 0;
+                }
+                if (work->fB14 < 3)
+                {
+                    top2 = 0x80;
+                }
+                else
+                {
+                    top2 = 0x80 - (work->fB14 - 2) * 128 / 3;
+                }
+                bot2 = 0x80;
+                top3 = bot2;
+                if (work->fB14 < 4)
+                {
+                    bot3 = work->fB14 * 128 / 3;
+                }
+                else
+                {
+                    bot3 = 0x80;
+                }
+                if (work->fB14 < 3)
+                {
+                    bot4 = 0;
+                    work->fE0[5] = 0;
+                }
+                else
+                {
+                    bot4 = (work->fB14 - 2) * 128 / 3;
+                }
+                SetColor_GT4_M(&poly[2], top1, bot1);
+                SetColor_GT4_M(&poly[3], top2, bot2);
+                SetColor_GT4_M(&poly[4], top3, bot3);
+                SetColor_GT4_M(&poly[5], bot4, 0);
+            }
+        }
+        break;
+#else
         if (work->fB14 == 5)
         {
             setXY4(&poly[3], -0x20, 0x37, 0x20, 0x37, -0x20, 0x3F, 0x20, 0x3F);
@@ -7187,10 +8277,10 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[3], -0x20, y + 0x28, 0x20, y + 0x28, -0x20, y + 0x30, 0x20, y + 0x30);
-                setXY4(&poly[4], -0x1E, y + 0x37, 0x1E, y + 0x37, -0x1E, y + 0x3F, 0x1E, y + 0x3F);
-                setXY4(&poly[0], -0x26, y + 0x46, 0x26, y + 0x46, -0x26, y + 0x4E, 0x26, y + 0x4E);
-                setXY4(&poly[1], -0x28, y + 0x55, 0x28, y + 0x55, -0x28, y + 0x5D, 0x28, y + 0x5D);
+                setXY4(&poly[3], -0x20, y + MENU_Y(0x28), 0x20, y + MENU_Y(0x28), -0x20, y + MENU_Y(0x30), 0x20, y + MENU_Y(0x30));
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x37), 0x1E, y + MENU_Y(0x37), -0x1E, y + MENU_Y(0x3F), 0x1E, y + MENU_Y(0x3F));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x46), 0x26, y + MENU_Y(0x46), -0x26, y + MENU_Y(0x4E), 0x26, y + MENU_Y(0x4E));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x55), 0x28, y + MENU_Y(0x55), -0x28, y + MENU_Y(0x5D), 0x28, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[3], 1);
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[5], 1); /* sic: original bug, rows are 3,4,0,1 */
@@ -7244,10 +8334,10 @@ void title_open_800CF794(Work *work)
             }
             else
             {
-                setXY4(&poly[2], -0x1A, 0x37 - y, 0x1A, 0x37 - y, -0x1A, 0x3F - y, 0x1A, 0x3F - y);
-                setXY4(&poly[3], -0x20, 0x46 - y, 0x20, 0x46 - y, -0x20, 0x4E - y, 0x20, 0x4E - y);
-                setXY4(&poly[4], -0x1E, 0x55 - y, 0x1E, 0x55 - y, -0x1E, 0x5D - y, 0x1E, 0x5D - y);
-                setXY4(&poly[0], -0x26, 0x64 - y, 0x26, 0x64 - y, -0x26, 0x6C - y, 0x26, 0x6C - y);
+                setXY4(&poly[2], -0x1A, MENU_Y(0x37) - y, 0x1A, MENU_Y(0x37) - y, -0x1A, MENU_Y(0x3F) - y, 0x1A, MENU_Y(0x3F) - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x46) - y, 0x20, MENU_Y(0x46) - y, -0x20, MENU_Y(0x4E) - y, 0x20, MENU_Y(0x4E) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x55) - y, 0x1E, MENU_Y(0x55) - y, -0x1E, MENU_Y(0x5D) - y, 0x1E, MENU_Y(0x5D) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x64) - y, 0x26, MENU_Y(0x64) - y, -0x26, MENU_Y(0x6C) - y, 0x26, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[2], 1);
                 SetSemiTrans(&poly[3], 1);
                 SetSemiTrans(&poly[4], 1);
@@ -7302,16 +8392,25 @@ void title_open_800CF794(Work *work)
             }
         }
         break;
-
+#endif
     case 5:
         if (work->fB14 == 5)
         {
+#ifdef PAL
+            setXY4(&poly[4], -0x1E, MENU_Y(0x37), 0x1E, MENU_Y(0x37), -0x1E, MENU_Y(0x3F), 0x1E, MENU_Y(0x3F));
+            setXY4(&poly[5], -0x2C, MENU_Y(0x46), 0x2C, MENU_Y(0x46), -0x2C, MENU_Y(0x4E), 0x2C, MENU_Y(0x4E));
+            setXY4(&poly[0], -0x26, MENU_Y(0x55), 0x26, MENU_Y(0x55), -0x26, MENU_Y(0x5D), 0x26, MENU_Y(0x5D));
+            SetColor_GT4(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+#else
             setXY4(&poly[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
             setXY4(&poly[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
             setXY4(&poly[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
             SetColor_GT4(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
             SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+#endif
             SetSemiTrans(&poly[4], 1);
             SetSemiTrans(&poly[5], 0);
             SetSemiTrans(&poly[0], 1);
@@ -7328,10 +8427,10 @@ void title_open_800CF794(Work *work)
 
             if (work->fB18 == 0)
             {
-                setXY4(&poly[4], -0x1E, y + 0x28, 0x1E, y + 0x28, -0x1E, y + 0x30, 0x1E, y + 0x30);
-                setXY4(&poly[5], -0x2C, y + 0x37, 0x2C, y + 0x37, -0x2C, y + 0x3F, 0x2C, y + 0x3F);
-                setXY4(&poly[0], -0x26, y + 0x46, 0x26, y + 0x46, -0x26, y + 0x4E, 0x26, y + 0x4E);
-                setXY4(&poly[1], -0x28, y + 0x55, 0x28, y + 0x55, -0x28, y + 0x5D, 0x28, y + 0x5D);
+                setXY4(&poly[4], -0x1E, y + MENU_Y(0x28), 0x1E, y + MENU_Y(0x28), -0x1E, y + MENU_Y(0x30), 0x1E, y + MENU_Y(0x30));
+                setXY4(&poly[5], -0x2C, y + MENU_Y(0x37), 0x2C, y + MENU_Y(0x37), -0x2C, y + MENU_Y(0x3F), 0x2C, y + MENU_Y(0x3F));
+                setXY4(&poly[0], -0x26, y + MENU_Y(0x46), 0x26, y + MENU_Y(0x46), -0x26, y + MENU_Y(0x4E), 0x26, y + MENU_Y(0x4E));
+                setXY4(&poly[1], -0x28, y + MENU_Y(0x55), 0x28, y + MENU_Y(0x55), -0x28, y + MENU_Y(0x5D), 0x28, y + MENU_Y(0x5D));
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[5], 1);
                 SetSemiTrans(&poly[0], 1);
@@ -7386,10 +8485,10 @@ void title_open_800CF794(Work *work)
             }
             else
             {
-                setXY4(&poly[3], -0x20, 0x37 - y, 0x20, 0x37 - y, -0x20, 0x3F - y, 0x20, 0x3F - y);
-                setXY4(&poly[4], -0x1E, 0x46 - y, 0x1E, 0x46 - y, -0x1E, 0x4E - y, 0x1E, 0x4E - y);
-                setXY4(&poly[5], -0x2C, 0x55 - y, 0x2C, 0x55 - y, -0x2C, 0x5D - y, 0x2C, 0x5D - y);
-                setXY4(&poly[0], -0x26, 0x64 - y, 0x26, 0x64 - y, -0x26, 0x6C - y, 0x26, 0x6C - y);
+                setXY4(&poly[3], -0x20, MENU_Y(0x37) - y, 0x20, MENU_Y(0x37) - y, -0x20, MENU_Y(0x3F) - y, 0x20, MENU_Y(0x3F) - y);
+                setXY4(&poly[4], -0x1E, MENU_Y(0x46) - y, 0x1E, MENU_Y(0x46) - y, -0x1E, MENU_Y(0x4E) - y, 0x1E, MENU_Y(0x4E) - y);
+                setXY4(&poly[5], -0x2C, MENU_Y(0x55) - y, 0x2C, MENU_Y(0x55) - y, -0x2C, MENU_Y(0x5D) - y, 0x2C, MENU_Y(0x5D) - y);
+                setXY4(&poly[0], -0x26, MENU_Y(0x64) - y, 0x26, MENU_Y(0x64) - y, -0x26, MENU_Y(0x6C) - y, 0x26, MENU_Y(0x6C) - y);
                 SetSemiTrans(&poly[3], 1);
                 SetSemiTrans(&poly[4], 1);
                 SetSemiTrans(&poly[5], 1);
@@ -7450,6 +8549,7 @@ void title_open_800CF794(Work *work)
     work->fB14++;
 }
 
+#ifndef PAL
 void title_open_800D1B74(char *name)
 {
     int   i;
@@ -7497,6 +8597,7 @@ skip:
         printf("old clear data exists %s\n", name);
     }
 }
+#endif
 
 void title_open_800D1CB4(Work *work)
 {
@@ -7529,7 +8630,9 @@ void title_open_800D1CB4(Work *work)
         for (i = 0; i < card1.file_count; i++)
         {
                 printf("name = %s\n", card1.files[i].name);
+#ifndef PAL
                 title_open_800D1B74(card1.files[i].name);
+#endif
 
                 mismatch = 0;
                 for (j = 0; j < 12; j++)
@@ -7618,7 +8721,9 @@ void title_open_800D1CB4(Work *work)
         for (i = 0; i < card2.file_count; i++)
         {
                 printf("name = %s\n", card2.files[i].name);
+#ifndef PAL
                 title_open_800D1B74(card2.files[i].name);
+#endif
 
                 mismatch = 0;
                 for (j = 0; j < 12; j++)
@@ -7777,10 +8882,12 @@ void title_open_800D1CB4(Work *work)
         }
     }
 
+#ifndef PAL
     if (has_clear_data == 1)
     {
         work->spe_rank += 4;
     }
+#endif
 
     printf("-- Title MemCard Check Reult! --\n");
     printf("save_flag = %d\n", work->save_flag);
@@ -7805,8 +8912,12 @@ void title_open_800D2374(Work *work)
 
     if (work->f24BC)
     {
+#ifdef PAL
+        v = *(volatile int *)&work->f24B4;
+#else
         v = work->f24B4;
         work->f24B4 = v;
+#endif
         return;
     }
 
@@ -7837,6 +8948,9 @@ void title_open_800D2374(Work *work)
         break;
     case 10:
         set_kcb_color(work, 5, 0x6739);
+#ifdef PAL
+        set_kcb_color(work, 6, 0x6739);
+#endif
         break;
     }
 }
@@ -8148,6 +9262,14 @@ void title_open_800D2460(Work *work)
 void title_open_800D2A00(Work *work)
 {
     GCL_ARGS args;
+#ifdef PAL
+    long     argv[2];
+
+    args.argc = 2;
+    args.argv = argv;
+    argv[0] = work->mem_flag;
+    argv[1] = work->vr_flag;
+#else
     long     argv[3];
 
     args.argc = 3;
@@ -8155,6 +9277,7 @@ void title_open_800D2A00(Work *work)
     argv[0] = work->mem_flag;
     argv[1] = work->vr_flag;
     argv[2] = has_clear_data;
+#endif
 
     if (work->f24BC)
     {
@@ -8177,7 +9300,11 @@ void title_open_800D2A00(Work *work)
 
     if (work->f24B4 >= 0x48)
     {
+#ifdef PAL
+        GCL_ExecProc(work->end_proc, &args);
+#else
         GCL_ExecProc(title_dword_800C33D4, &args);
+#endif
         GV_DestroyActor(work);
     }
 }
@@ -8218,6 +9345,45 @@ void title_open_800D2AFC(Work *work)
     }
 }
 
+#ifdef PAL
+void title_open_800D2CA8(Work *work, u_long *ot)
+{
+    int i;
+
+    for (i = 0; i < 24; i++)
+    {
+        set_kcb_color(work, i, 0);
+    }
+
+    switch (work->fB3C)
+    {
+    case 5:
+        set_kcb_color(work, 9, 0x6739);
+        set_kcb_color(work, 0xA, 0x6739);
+        if (work->f24CC == 0) { set_kcb_color(work, 0xB, 0x6739); }
+        else                  { set_kcb_color(work, 0xC, 0x6739); }
+        break;
+    case 6: set_kcb_color(work, 0xD, 0x6739); break;
+    case 4:
+        if (work->demo_rank == 3 || work->demo_rank == 4 || work->demo_rank == 5 || work->demo_rank == 6)
+        {
+            switch (work->fB44)
+            {
+            case 0: set_kcb_color(work, 0xE, 0x654A); break;
+            case 1: set_kcb_color(work, 0xF, 0x654A); break;
+            case 2: set_kcb_color(work, 0x10, 0x2959); break;
+            case 3: set_kcb_color(work, 0x11, 0x2959); break;
+            case 4: set_kcb_color(work, 0x12, 0x6739); break;
+            }
+        }
+        break;
+    case 0: break;
+    case 7: break;
+    }
+
+    title_open_800C47B8(work, ot);
+}
+#else
 void title_open_800D2CA8(Work *work, u_long *ot)
 {
     int i;
@@ -8259,7 +9425,57 @@ void title_open_800D2CA8(Work *work, u_long *ot)
 
     title_open_800C47B8(work, ot);
 }
+#endif
 
+#ifdef PAL
+/* PAL: no VERY EASY entry, no clear data proc, items laid out for 256 lines */
+void title_open_800D2E44(Work *work, u_long *ot)
+{
+    switch (work->f24E4)
+    {
+    case 0:
+        MENU_Locate(0x90, 0x50, 0x10); MENU_Color(0xC0, 0xC0, 0xC0); MENU_Printf("EASY");
+        MENU_Locate(0x88, 0x72, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("NORMAL");
+        MENU_Locate(0x90, 0x94, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("HARD");
+        MENU_Locate(0x84, 0xB6, 0x10);
+        if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
+        MENU_Printf("EXTREME");
+        title_open_800C4F1C(work, -0x14, -0x32, 0x2A, 9, 0xFF, 1);
+        set_kcb_color(work, 4, 0);
+        break;
+    case 1:
+        MENU_Locate(0x90, 0x50, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("EASY");
+        MENU_Locate(0x88, 0x72, 0x10); MENU_Color(0xC0, 0xC0, 0xC0); MENU_Printf("NORMAL");
+        MENU_Locate(0x90, 0x94, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("HARD");
+        MENU_Locate(0x84, 0xB6, 0x10);
+        if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
+        MENU_Printf("EXTREME");
+        title_open_800C4F1C(work, -0x1C, -0x10, 0x3A, 9, 0xFF, 1);
+        set_kcb_color(work, 4, 0);
+        break;
+    case 2:
+        MENU_Locate(0x90, 0x50, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("EASY");
+        MENU_Locate(0x88, 0x72, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("NORMAL");
+        MENU_Locate(0x90, 0x94, 0x10); MENU_Color(0xC0, 0xC0, 0xC0); MENU_Printf("HARD");
+        MENU_Locate(0x84, 0xB6, 0x10);
+        if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
+        MENU_Printf("EXTREME");
+        title_open_800C4F1C(work, -0x14, 0x12, 0x2A, 9, 0xFF, 1);
+        set_kcb_color(work, 4, 0x6739);
+        break;
+    case 3:
+        MENU_Locate(0x90, 0x50, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("EASY");
+        MENU_Locate(0x88, 0x72, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("NORMAL");
+        MENU_Locate(0x90, 0x94, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("HARD");
+        MENU_Locate(0x84, 0xB6, 0x10); MENU_Color(0xC0, 0xC0, 0xC0); MENU_Printf("EXTREME");
+        title_open_800C4F1C(work, -0x20, 0x34, 0x46, 9, 0xFF, 1);
+        set_kcb_color(work, 4, 0x6739);
+        break;
+    }
+
+    title_open_800C47B8(work, ot);
+}
+#else
 void title_open_800D2E44(Work *work, u_long *ot)
 {
     if (has_clear_data)
@@ -8333,6 +9549,7 @@ void title_open_800D2E44(Work *work, u_long *ot)
 
     title_open_800C47B8(work, ot);
 }
+#endif
 
 void title_open_800D3500(Work *work, u_long *ot)
 {
@@ -8347,55 +9564,59 @@ void title_open_800D3500(Work *work, u_long *ot)
     {
         set_kcb_color(work, 21, 0x6739);
 
-        MENU_Locate(54, 60, 0x10);
+        MENU_Locate(54, PALY(60, 16), 0x10);
         MENU_Color(100, 160, 135);
         MENU_Printf("MEMORY CARD SLOT 1  :  ");
 
         if (work->f24F0 == 3)
         {
-            MENU_Locate(223, 60, 0x10);
+            MENU_Locate(223, PALY(60, 16), 0x10);
             MENU_Color(181, 85, 42);
             MENU_Printf("   FULL");
         }
         else
         {
-            MENU_Locate(223, 60, 0x10);
+            MENU_Locate(223, PALY(60, 16), 0x10);
             MENU_Color(181, 85, 42);
             MENU_Printf("NO CARD");
         }
 
-        MENU_Locate(54, 75, 0x10);
+        MENU_Locate(54, PALY(75, 16), 0x10);
         MENU_Color(100, 160, 135);
         MENU_Printf("MEMORY CARD SLOT 2  :  ");
 
         if (work->f24F4 == 3)
         {
-            MENU_Locate(223, 75, 0x10);
+            MENU_Locate(223, PALY(75, 16), 0x10);
             MENU_Color(181, 85, 42);
             MENU_Printf("   FULL");
         }
         else
         {
-            MENU_Locate(223, 75, 0x10);
+            MENU_Locate(223, PALY(75, 16), 0x10);
             MENU_Color(181, 85, 42);
             MENU_Printf("NO CARD");
         }
 
-        MENU_Locate(70, 100, 0x10);
+        MENU_Locate(70, PALY(100, 16), 0x10);
         MENU_Color(100, 160, 135);
         MENU_Printf("DO YOU WANT TO CONTINUE\n");
 
-        MENU_Locate(85, 115, 0x10);
+        MENU_Locate(85, PALY(115, 16), 0x10);
         MENU_Color(100, 160, 135);
         MENU_Printf("YOUR GAME LIKE THIS?");
+#ifdef PAL
+        set_kcb_color(work, 7, 0x6739);
+        set_kcb_color(work, 8, 0x6739);
+#endif
 
         if (work->f24E0 == 0)
         {
-            MENU_Locate(100, 150, 0x10);
+            MENU_Locate(100, PALY(150, 16), 0x10);
             MENU_Color(192, 192, 192);
             MENU_Printf("YES");
 
-            MENU_Locate(200, 150, 0x10);
+            MENU_Locate(200, PALY(150, 16), 0x10);
             MENU_Color(46, 72, 61);
             MENU_Printf("NO");
 
@@ -8403,11 +9624,11 @@ void title_open_800D3500(Work *work, u_long *ot)
         }
         else
         {
-            MENU_Locate(100, 150, 0x10);
+            MENU_Locate(100, PALY(150, 16), 0x10);
             MENU_Color(46, 72, 61);
             MENU_Printf("YES");
 
-            MENU_Locate(200, 150, 0x10);
+            MENU_Locate(200, PALY(150, 16), 0x10);
             MENU_Color(192, 192, 192);
             MENU_Printf("NO");
 
@@ -8625,8 +9846,13 @@ static void Act(Work *work)
                 work->fE0[1] = 256;
                 work->fE0[2] = 0;
                 work->fE0[3] = 0;
+#ifdef PAL
+                work->fE0[4] = 0;
+                work->fE0[5] = 256;
+#else
                 work->fE0[4] = 256;
                 work->fE0[5] = 0;
+#endif
                 break;
 
             case 1:
@@ -8657,12 +9883,20 @@ static void Act(Work *work)
                 break;
 
             case 4:
+#ifdef PAL
+                work->fE0[0] = 0;
+#else
                 work->fE0[0] = 256;
+#endif
                 work->fE0[1] = 0;
                 work->fE0[2] = 0;
                 work->fE0[3] = 256;
                 work->fE0[4] = 256;
+#ifdef PAL
+                work->fE0[5] = 256;
+#else
                 work->fE0[5] = 0;
+#endif
                 break;
 
             case 5:
@@ -8723,8 +9957,10 @@ static void Act(Work *work)
         if (work->fB0C != 0)
         {
             title_open_800C5CB8(work);
+#ifndef PAL
             title_open_800C5CF0(work);
             title_open_800C5D10(work);
+#endif
 
             work->fB0C = 0;
             work->f24C4 = 0;
@@ -8768,6 +10004,9 @@ static void Act(Work *work)
     case 0:
         if (work->fB0C != 0)
         {
+#ifdef PAL
+            GM_StreamPlayStart();
+#endif
             title_open_800C5CB8(work);
             title_open_800C5CF0(work);
             work->fB0C = 0;
@@ -8938,27 +10177,33 @@ static int GetResources(Work *work, int where)
     work->f2498 = 0x340;
     work->f249C = 0x100;
     work->f24A0 = 0x340;
+#ifdef PAL
+    work->f24A4 = 0x113;
+#else
     work->f24A4 = 0x114;
+#endif
 
     work->prim[0] = GM_MakePrim(0x812, 0x16, 0, 0);
-    work->prim[2] = GM_MakePrim(0x812, 0x12, 0, 0);
+    work->prim[2] = GM_MakePrim(0x812, NUM_F4FC, 0, 0);
     work->prim[3] = GM_MakePrim(0x812, 9, 0, 0);
 
     n = 0;
 
+#ifndef PAL
     gpoly = &work->f934_polys[0];
     gp = &work->f934_polys[0];
+#endif
 
     poly = &work->f18C_polys[0];
-    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -0x70, 0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -HALF_H, 0, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_back_r"), poly, 0, -0x70, 0xA0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_back_r"), poly, 0, -HALF_H, 0xA0, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, 0xA0, -0x70, 0x140, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, 0xA0, -HALF_H, 0x140, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
@@ -8966,87 +10211,131 @@ static int GetResources(Work *work, int where)
     setPolyFT4(poly);
     title_open_800C5238(poly, tex, 6, 0x140, 0x1F4);
     setRGB0(poly, 0, 0, 0);
-    setXY4(poly, -0xA0, -0x70, 0xA0, -0x70, -0xA0, 0x184, 0xA0, 0x184);
+    setXY4(poly, -0xA0, BACK_Y0, 0xA0, BACK_Y0, -0xA0, BACK_Y1, 0xA0, BACK_Y1);
     SetSemiTrans(poly, 1);
     title_open_800C5200(poly, 2);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -0x70, 0xA0, 0x70, 1);
+    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -HALF_H, 0xA0, HALF_H, 1);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_back_r"), poly, -0xA0, -0x70, 0xA0, 0x70, 1);
+    title_open_800D4368(work, GV_StrCode("op_back_r"), poly, -0xA0, -HALF_H, 0xA0, HALF_H, 1);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -0x70, 0xA0, 0x70, 1);
+    title_open_800D4368(work, GV_StrCode("op_back_l"), poly, -0xA0, -HALF_H, 0xA0, HALF_H, 1);
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_title"), poly, -0x73, -0x72, 0x73, -0x45, 1);
+#else
     title_open_800D4368(work, GV_StrCode("op_title"), poly, -0x70, -0x66, 0x76, -0x2A, 1);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_copy"), poly, -0x58, 0x6A, 0x58, 0x71, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_copy"), poly, -0x58, 0x60, 0x58, 0x67, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_snake_cut"), poly, -0x3A, -0x58, 0x3A, 0x76, 1);
+#else
     title_open_800D4368(work, GV_StrCode("op_snake_cut"), poly, -0x3A, -0x4C, 0x3A, 0x69, 1);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_eye_open"), poly, -0x1F, 2, 0x15, 0x10, 1);
+#else
     title_open_800D4368(work, GV_StrCode("op_eye_open"), poly, -0x1E, 3, 0x14, 0xF, 1);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_snake_waku"), poly, -0x4E, -0x6F, 0x4E, 0x80, 1);
+#else
     title_open_800D4368(work, GV_StrCode("op_snake_waku"), poly, -0x4E, -0x63, 0x4E, 0x73, 1);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_p_start"), poly, -0x50, 0x50, 0x50, 0x58, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_p_start"), poly, -0x50, 0x46, 0x50, 0x4E, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_n_game"), poly, -0x26, 0x50, -0x28, 0x58, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_n_game"), poly, -0x26, 0x46, -0x28, 0x4E, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_l_game"), poly, -0x26, 0x50, -0x28, 0x58, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_l_game"), poly, -0x26, 0x46, -0x28, 0x4E, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_option"), poly, -0x1A, 0x50, -0x20, 0x58, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_option"), poly, -0x1A, 0x46, -0x20, 0x4E, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_sellevel"), poly, -0x56, -0x5F, 0x56, -0x53, 1);
+#else
     title_open_800D4368(work, GV_StrCode("op_sellevel"), poly, -0x56, -0x55, 0x56, -0x49, 1);
+#endif
     setRGB0(poly, 0x64, 0xA0, 0x87);
     work->f30[n++] = 0;
 
     poly++;
+#ifdef PAL
+    title_open_800D4368(work, GV_StrCode("op_warning"), poly, -0x26, 0x50, -0x28, 0x58, 0);
+#else
     title_open_800D4368(work, GV_StrCode("op_warning"), poly, -0x26, 0x46, -0x28, 0x4E, 0);
+#endif
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_konami_l"), poly, -0xA0, -0x70, 0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_konami_l"), poly, -0xA0, -HALF_H, 0, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_konami_r"), poly, 0, -0x70, 0xA0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_konami_r"), poly, 0, -HALF_H, 0xA0, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_kcej_l"), poly, -0xA0, -0x70, 0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_kcej_l"), poly, -0xA0, -HALF_H, 0, HALF_H, 0);
     work->f30[n++] = 0;
 
     poly++;
-    title_open_800D4368(work, GV_StrCode("op_kcej_r"), poly, 0, -0x70, 0xA0, 0x70, 0);
+    title_open_800D4368(work, GV_StrCode("op_kcej_r"), poly, 0, -HALF_H, 0xA0, HALF_H, 0);
     work->f30[n++] = 0;
 
     n = 0;
 
-    poly += 19;
+    poly += NUM_F4FC + 1;
     title_open_800D41E4(work, GV_StrCode("cur_lu"), poly, 0, 0, 0, 0, 1, 0);
     work->f140[n] = 0;
 
@@ -9093,13 +10382,13 @@ static int GetResources(Work *work, int where)
     n = 0;
 
     poly = &work->f4FC_polys[0];
-    title_open_800D41E4(work, GV_StrCode("sp_back_l"), poly, -0xA0, -0x70, 0, 0x70, 0, 0);
+    title_open_800D41E4(work, GV_StrCode("sp_back_l"), poly, -0xA0, -HALF_H, 0, HALF_H, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
     work->fF8[n] = 0;
 
     poly++;
     n++;
-    title_open_800D41E4(work, GV_StrCode("sp_back_r"), poly, 0, -0x70, 0xA0, 0x70, 0, 0);
+    title_open_800D41E4(work, GV_StrCode("sp_back_r"), poly, 0, -HALF_H, 0xA0, HALF_H, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
     work->fF8[n] = 0;
 
@@ -9192,10 +10481,12 @@ static int GetResources(Work *work, int where)
     setRGB0(poly, 0x64, 0xA0, 0x87);
     work->fF8[16] = 0;
 
+#ifndef PAL
     poly++;
     title_open_800D41E4(work, GV_StrCode("d3_sp_1p_mode"), poly, -0x46, -0x35, 0x46, -0x2D, 1, 2);
     setRGB0(poly, 0x64, 0xA0, 0x87);
     work->fF8[17] = 0;
+#endif
 
     {
         DG_PRIM *prim;
@@ -9212,34 +10503,59 @@ static int GetResources(Work *work, int where)
     n = 0;
 
     gpoly = &work->f934_polys[0];
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_n_game"), gpoly, -0x26, 0x50, 0x26, 0x58, 1);
+#else
     title_open_800D4464(work, GV_StrCode("op_n_game"), gpoly, -0x26, 0x46, 0x26, 0x4E, 1);
+#endif
     work->fE0[n] = 0;
 
     gpoly = &work->f934_polys[1];
     n++;
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_l_game"), gpoly, -0x28, 0x50, 0x28, 0x58, n);
+#else
     title_open_800D4464(work, GV_StrCode("op_l_game"), gpoly, -0x28, 0x46, 0x28, 0x4E, n);
+#endif
     work->fE0[n] = 0;
 
     gpoly = &work->f934_polys[2];
     n++;
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_option"), gpoly, -0x1A, 0x50, 0x1A, 0x58, 1);
+#else
     title_open_800D4464(work, GV_StrCode("op_option"), gpoly, -0x1A, 0x46, 0x1A, 0x4E, 1);
+#endif
     work->fE0[n] = 0;
 
     gpoly = &work->f934_polys[3];
     n++;
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_brf"), gpoly, -0x20, 0x50, 0x20, 0x58, 1);
+#else
     title_open_800D4464(work, GV_StrCode("op_brf"), gpoly, -0x20, 0x46, 0x20, 0x4E, 1);
+#endif
     work->fE0[n] = 0;
 
     gpoly = &work->f934_polys[4];
     n++;
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_special"), gpoly, -0x1E, 0x50, 0x1E, 0x58, 1);
+#else
     title_open_800D4464(work, GV_StrCode("op_special"), gpoly, -0x1E, 0x46, 0x1E, 0x4E, 1);
+#endif
     work->fE0[n] = 0;
 
     gpoly = &work->f934_polys[5];
     n++;
+#ifdef PAL
+    title_open_800D4464(work, GV_StrCode("op_vr"), gpoly, -0x2C, 0x50, 0x2C, 0x58, 1);
+#else
     title_open_800D4464(work, GV_StrCode("op_vr"), gpoly, -0x2C, 0x46, 0x2C, 0x4E, 1);
+#endif
     work->fE0[n] = 0;
 
+#ifndef PAL
     if (GCL_GetOption('s'))
     {
         work->sound_proc = GCL_StrToInt(GCL_NextStr());
@@ -9266,6 +10582,7 @@ static int GetResources(Work *work, int where)
     {
         work->f2500 = -1;
     }
+#endif
 
     if (GCL_GetOption('e'))
     {
@@ -9453,6 +10770,9 @@ static int GetResources(Work *work, int where)
     case 0:
         work->fA74 = 0;
         work->fB0C = 1;
+#ifdef PAL
+        GM_VoxStream(work->fB10, 0x40000000);
+#endif
         break;
 
     case 1:
@@ -9507,12 +10827,21 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 1;
+#ifdef PAL
+        SetColor_GT4(&gp[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+        setXY4(&gp[0], -0x26, MENU_Y(0x37), 0x26, MENU_Y(0x37), -0x26, MENU_Y(0x3F), 0x26, MENU_Y(0x3F));
+        setXY4(&gp[1], -0x28, MENU_Y(0x46), 0x28, MENU_Y(0x46), -0x28, MENU_Y(0x4E), 0x28, MENU_Y(0x4E));
+        setXY4(&gp[2], -0x1A, MENU_Y(0x55), 0x1A, MENU_Y(0x55), -0x1A, MENU_Y(0x5D), 0x1A, MENU_Y(0x5D));
+#else
         SetColor_GT4(&gp[0], 0, 0, 0, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
         setXY4(&gp[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
         setXY4(&gp[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
+#endif
         SetSemiTrans(&gp[0], 1);
         SetSemiTrans(&gp[1], 0);
         SetSemiTrans(&gp[2], 1);
@@ -9568,12 +10897,21 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 2;
+#ifdef PAL
+        SetColor_GT4(&gp[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+        setXY4(&gp[1], -0x28, MENU_Y(0x37), 0x28, MENU_Y(0x37), -0x28, MENU_Y(0x3F), 0x28, MENU_Y(0x3F));
+        setXY4(&gp[2], -0x1A, MENU_Y(0x46), 0x1A, MENU_Y(0x46), -0x1A, MENU_Y(0x4E), 0x1A, MENU_Y(0x4E));
+        setXY4(&gp[3], -0x20, MENU_Y(0x55), 0x20, MENU_Y(0x55), -0x20, MENU_Y(0x5D), 0x20, MENU_Y(0x5D));
+#else
         SetColor_GT4(&gp[1], 0, 0, 0, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
         setXY4(&gp[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
         setXY4(&gp[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
+#endif
         SetSemiTrans(&gp[1], 1);
         SetSemiTrans(&gp[2], 0);
         SetSemiTrans(&gp[3], 1);
@@ -9629,12 +10967,21 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 3;
+#ifdef PAL
+        SetColor_GT4(&gp[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+        setXY4(&gp[2], -0x1A, MENU_Y(0x37), 0x1A, MENU_Y(0x37), -0x1A, MENU_Y(0x3F), 0x1A, MENU_Y(0x3F));
+        setXY4(&gp[3], -0x20, MENU_Y(0x46), 0x20, MENU_Y(0x46), -0x20, MENU_Y(0x4E), 0x20, MENU_Y(0x4E));
+        setXY4(&gp[4], -0x1E, MENU_Y(0x55), 0x1E, MENU_Y(0x55), -0x1E, MENU_Y(0x5D), 0x1E, MENU_Y(0x5D));
+#else
         SetColor_GT4(&gp[2], 0, 0, 0, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[4], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
         setXY4(&gp[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
         setXY4(&gp[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
+#endif
         SetSemiTrans(&gp[2], 1);
         SetSemiTrans(&gp[3], 0);
         SetSemiTrans(&gp[4], 1);
@@ -9692,6 +11039,16 @@ static int GetResources(Work *work, int where)
         work->fA78 = 4;
         SetColor_GT4(&gp[3], 0, 0, 0, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+#ifdef PAL
+        /* PAL: VR TRAINING always follows SPECIAL */
+        SetColor_GT4(&gp[5], 0x80, 0xC0, 0x80, 0, 0, 0);
+        setXY4(&gp[3], -0x20, MENU_Y(0x37), 0x20, MENU_Y(0x37), -0x20, MENU_Y(0x3F), 0x20, MENU_Y(0x3F));
+        setXY4(&gp[4], -0x1E, MENU_Y(0x46), 0x1E, MENU_Y(0x46), -0x1E, MENU_Y(0x4E), 0x1E, MENU_Y(0x4E));
+        setXY4(&gp[5], -0x2C, MENU_Y(0x55), 0x2C, MENU_Y(0x55), -0x2C, MENU_Y(0x5D), 0x2C, MENU_Y(0x5D));
+        SetSemiTrans(&gp[3], 1);
+        SetSemiTrans(&gp[4], 0);
+        SetSemiTrans(&gp[5], 1);
+#else
         SetColor_GT4(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[3], -0x20, 0x37, 0x20, 0x37, -0x20, 0x3F, 0x20, 0x3F);
         setXY4(&gp[4], -0x1E, 0x46, 0x1E, 0x46, -0x1E, 0x4E, 0x1E, 0x4E);
@@ -9699,14 +11056,24 @@ static int GetResources(Work *work, int where)
         SetSemiTrans(&gp[3], 1);
         SetSemiTrans(&gp[4], 0);
         SetSemiTrans(&gp[0], 1);
+#endif
         work->fA98 = 2;
         work->f184 = 0;
+#ifdef PAL
+        work->fE0[0] = 0;
+        work->fE0[1] = 0;
+        work->fE0[2] = 0;
+        work->fE0[3] = 0x100;
+        work->fE0[4] = 0x100;
+        work->fE0[5] = 0x100;
+#else
         work->fE0[0] = 0x100;
         work->fE0[1] = 0;
         work->fE0[2] = 0;
         work->fE0[3] = 0x100;
         work->fE0[4] = 0x100;
         work->fE0[5] = 0;
+#endif
         break;
 
     case 8:
@@ -9751,12 +11118,21 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 5;
+#ifdef PAL
+        SetColor_GT4(&gp[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+        setXY4(&gp[4], -0x1E, MENU_Y(0x37), 0x1E, MENU_Y(0x37), -0x1E, MENU_Y(0x3F), 0x1E, MENU_Y(0x3F));
+        setXY4(&gp[5], -0x2C, MENU_Y(0x46), 0x2C, MENU_Y(0x46), -0x2C, MENU_Y(0x4E), 0x2C, MENU_Y(0x4E));
+        setXY4(&gp[0], -0x26, MENU_Y(0x55), 0x26, MENU_Y(0x55), -0x26, MENU_Y(0x5D), 0x26, MENU_Y(0x5D));
+#else
         SetColor_GT4(&gp[4], 0, 0, 0, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
         SetColor_GT4(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
         setXY4(&gp[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
         setXY4(&gp[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
+#endif
         SetSemiTrans(&gp[4], 1);
         SetSemiTrans(&gp[5], 0);
         SetSemiTrans(&gp[0], 1);
@@ -9791,7 +11167,9 @@ void *NewOpen(int name, int where)
     GM_GameStatus |= STATE_ALL_OFF;
 
     work = GV_NewActor(GV_ACTOR_MANAGER, sizeof(Work));
+#ifndef PAL
     has_clear_data = 0;
+#endif
 
     if (work != NULL)
     {

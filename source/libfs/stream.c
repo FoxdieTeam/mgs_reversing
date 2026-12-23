@@ -156,6 +156,9 @@ static void StartRead( void )
     int* var_a1;
     int* var_v1_2;
     int new_var;
+#ifdef PAL
+    char *heap;
+#endif
 
     if (fs_stream_unread != NULL)
     {
@@ -190,12 +193,22 @@ static void StartRead( void )
             *var_a1++ = *var_v1_2++;
         }
 
+#ifdef PAL
+        heap = fs_stream_heap;
+        *temp_v0 = -1;
+        fs_stream_write_ptr = var_a1;
+        fs_stream_unread = NULL;
+        new_var = (fs_stream_heap_size - ((int)var_a1 - (int)heap)) & ~0x7FF;
+        fs_stream_heap_end = (char *)var_a1 + new_var;
+        fs_stream_bottom = heap;
+#else
         fs_stream_write_ptr = var_a1;
         *temp_v0 = -1;
         fs_stream_unread = NULL;
         new_var = (fs_stream_heap_size - ((int)var_a1 - (int)fs_stream_heap)) & ~0x7FF;
         fs_stream_heap_end = (char *)var_a1 + new_var;
         fs_stream_bottom = fs_stream_heap;
+#endif
 
         SwExitCriticalSection();
     }
@@ -318,7 +331,7 @@ int FS_StreamGetTop( int is_demo )
 {
     int file_id;
 
-#ifndef NO_WARNING_WORKAROUNDS
+#if !defined(NO_WARNING_WORKAROUNDS) && !defined(PAL)
     file_id = *&file_id;
 #endif
 
@@ -568,7 +581,11 @@ int FS_StreamGetTick( void )
         }
 
         fs_stream_last_time = now;
+#ifdef PAL
+        fs_stream_next_time = (ticks * 320) / 630 + 1;
+#else
         fs_stream_next_time = (ticks * 64) / 105 + 1;
+#endif
         return fs_stream_next_time;
     }
 

@@ -187,8 +187,15 @@ static void Act(Work* work)
 
     if (okajima_CHAF_LIFE == work->field_a38)
     {
+#ifdef PAL
+        int life = okajima_CHAF_LIFE - 1;
+
+        work->field_a38 = life;
+        work->field_a40[life] = 1;
+#else
         work->field_a38 = okajima_CHAF_LIFE - 1;
         work->field_a40[okajima_CHAF_LIFE - 1] = 1;
+#endif
     }
 
     for (i = 0; i < 64; i++, var_s5++, var_s4++, var_s7++)
@@ -257,12 +264,17 @@ static int GetResources(Work *work, MATRIX *world)
     work->field_28 = okajima_CHAF_LIFE - 60;
 
     work->map = GM_CurrentMap;
+#ifdef PAL
+    GM_CurrentMap = work->map;
+#endif
 
     work->field_2c.vx = world->t[0];
     work->field_2c.vy = world->t[1];
     work->field_2c.vz = world->t[2];
 
+#ifndef PAL
     work->map = GM_CurrentMap;
+#endif
 
     vec1.vx = 0;
     vec1.vy = 0;

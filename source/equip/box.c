@@ -33,7 +33,9 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
+#ifndef PAL
 STATIC int box_1p_view_flag = FALSE;
+#endif
 
 STATIC const char *box_texture_names[8] = {
     "cb_box11", "cb_box12",
@@ -88,13 +90,19 @@ static void Act(Work *work)
 
         if ( dword_8009F604 != CB_BOX_SIGHT )
         {
+#ifdef PAL
+            NewSight(CB_BOX_SIGHT, CB_BOX_SIGHT, &GM_Camera.first_person, IT_Scope, NULL);
+#else
             box_1p_view_flag = TRUE;
             NewSight(CB_BOX_SIGHT, CB_BOX_SIGHT, (short*)&box_1p_view_flag, IT_Scope, NULL);
+#endif
         }
     }
     else
     {
+#ifndef PAL
         box_1p_view_flag = FALSE;
+#endif
         DG_VisibleObjs(work->object.objs);
     }
 }
@@ -112,7 +120,9 @@ static void Die(Work *work)
         EQ_ChangeTexture(name[i], box_texture_names[i]);
     }
 
+#ifndef PAL
     box_1p_view_flag = FALSE;
+#endif
 }
 
 static int GetResources(Work *work, OBJECT *parent)

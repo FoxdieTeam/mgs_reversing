@@ -142,6 +142,30 @@ static void do_control( void )
 
         if (padbuf_800C1480[i].result == 0) // 0 = successful
         {
+#ifdef PAL
+            switch (GET_TERMINAL_TYPE(&padbuf_800C1480[i]))
+            {
+            case TERMINAL_TYPE_ANALOG:
+                // PAL: the analog (DualShock) data is only used once the actuators are ready
+                if (pad_state_800C14F0[i] != PAD_STATE_ACTUATORS_READY)
+                {
+                    break;
+                }
+
+                capability += 2; // MTS_PAD_ANALOG
+
+                *(u_long *)&pad_800C14E0[i].rx = *(u_long *)&padbuf_800C1480[i].data.anajoy.rx;
+
+            case TERMINAL_TYPE_DIGITAL:
+                capability++; // MTS_PAD_DIGITAL
+
+                pad_800C14E0[i].button =
+                    padbuf_800C1480[i].data.digital.button_hi << 8 |
+                    padbuf_800C1480[i].data.digital.button_lo;
+                break;
+            }
+        }
+#else
             switch (GET_TERMINAL_TYPE(&padbuf_800C1480[i]))
             {
             case TERMINAL_TYPE_ANALOG:
@@ -164,6 +188,7 @@ static void do_control( void )
                 break;
             }
         }
+#endif
 
         pad_800C14E0[i].flag = capability;
 
@@ -242,6 +267,23 @@ long mts_get_pad( long channel, MTS_PAD *pad )
 
     if (channel == 0)
     {
+#ifdef PAL
+        if (pad_800C14E0[PORT1].flag > MTS_PAD_INACTIVE)
+        {
+            channel = 1;
+            if (pad_800C14E0[PORT1].flag == MTS_PAD_DIGITAL &&
+                pad_800C14E0[PORT1].button == BUTTON_STATE_NOTHING_PRESSED &&
+                pad_800C14E0[PORT2].flag != MTS_PAD_INACTIVE &&
+                pad_800C14E0[PORT2].button != BUTTON_STATE_NOTHING_PRESSED)
+            {
+                channel = 2;
+            }
+        }
+        else
+        {
+            channel = 2;
+        }
+#else
         channel = 1;
 
         if (pad_800C14E0[PORT1].flag <= MTS_PAD_INACTIVE)
@@ -257,6 +299,7 @@ long mts_get_pad( long channel, MTS_PAD *pad )
                 channel = 2;
             }
         }
+#endif
     }
 
     if (pad_800C14E0[channel - 1].flag > MTS_PAD_INACTIVE)
@@ -294,6 +337,18 @@ int mts_read_pad( long channel )
         // The first pad is available
         if (pad_800C14E0[PORT1].flag != MTS_PAD_INACTIVE)
         {
+#ifdef PAL
+            if (pad_800C14E0[PORT1].button == BUTTON_STATE_NOTHING_PRESSED &&
+                pad_800C14E0[PORT2].flag != MTS_PAD_INACTIVE &&
+                pad_800C14E0[PORT2].button != BUTTON_STATE_NOTHING_PRESSED)
+            {
+                return (unsigned short)~pad_800C14E0[PORT2].button;
+            }
+            else
+            {
+                return (unsigned short)~pad_800C14E0[PORT1].button;
+            }
+#else
             if (pad_800C14E0[PORT1].button != BUTTON_STATE_NOTHING_PRESSED ||
                 pad_800C14E0[PORT2].flag == MTS_PAD_INACTIVE ||
                 pad_800C14E0[PORT2].button == BUTTON_STATE_NOTHING_PRESSED)
@@ -304,6 +359,7 @@ int mts_read_pad( long channel )
             {
                 return (unsigned short)~pad_800C14E0[PORT2].button;
             }
+#endif
         }
         // The second pad is active
         else if (pad_800C14E0[PORT2].flag != MTS_PAD_INACTIVE)
@@ -438,11 +494,29 @@ void mts_set_pad_vibration2( long channel, long value )
  */
 long mts_get_pad_vibration_type( long channel )
 {
+#ifdef PAL
+    int state;
+
+#endif
     if (channel == 0)
     {
         channel = GET_ACTIVE_PAD_INDEX();
     }
 
+#ifdef PAL
+    state = pad_state_800C14F0[channel - 1];
+    if (state != PAD_STATE_IDENTIFIED)
+    {
+        if (state == PAD_STATE_ACTUATORS_READY)
+        {
+            return 1;
+        }
+
+        return -1;
+    }
+
+    return pad_800C14E0[channel - 1].flag == MTS_PAD_ANALOG ? 2 : 0;
+#else
     if (pad_state_800C14F0[channel - 1] == PAD_STATE_IDENTIFIED)
     {
         return pad_800C14E0[channel - 1].flag == MTS_PAD_ANALOG ? 2 : 0;
@@ -454,6 +528,7 @@ long mts_get_pad_vibration_type( long channel )
     }
 
     return -1;
+#endif
 }
 
 /*---------------------------------------------------------------------------*/

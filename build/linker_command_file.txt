@@ -125,14 +125,14 @@
 
     ; chara/snake
     include "{{OBJ_DIR}}\chara\snake\snake.obj"
-{% if not VR_EXE %}
+{% if not VR_EXE and not PAL %}
     include "{{OBJ_DIR}}\chara\snake\sna_init.obj"
 {% else %}
     include "{{OBJ_DIR}}\chara\snake_vr\sna_init.obj"
 {% endif %}
 
     ; libhzd.lib (cont.)
-    include "{{OBJ_DIR}}\libhzd\navigate.obj
+    include "{{OBJ_DIR}}\libhzd\navigate.obj"
 
     ; game.lib (cont.)
     include "{{OBJ_DIR}}\game\vibrate.obj"
@@ -299,6 +299,19 @@
 {% endif %}
 
     ; PSX Runtime Libraries
+{% if PAL %}
+    ; PAL: the PsyQ 4.3 SDK only ships the .lib archives
+    inclib "libcd.lib"
+    inclib "libc2.lib"
+    inclib "libgpu.lib"
+    inclib "libgte.lib"
+    inclib "libspu.lib"
+    inclib "libetc.lib"
+    inclib "libsn.lib"
+    inclib "libcard.lib"
+    inclib "libapi.lib"
+    inclib "libpad.lib"
+{% else %}
     include "{{PSYQ_LIB}}\libcd\EVENT.OBJ"
     include "{{PSYQ_LIB}}\libcd\SYS.OBJ"
     include "{{PSYQ_LIB}}\libcd\BIOS.OBJ"
@@ -468,6 +481,7 @@
     include "{{PSYQ_LIB}}\libc2\BZERO.OBJ"
     include "{{PSYQ_LIB}}\libpad\PADSEQD.OBJ"
     include "{{PSYQ_LIB}}\libpad\WAITRC2.OBJ"
+{% endif %}
 
 {% if DEV_EXE %}
     ; TODO: Just use inclib here as the order only matters for building overlays.
@@ -482,6 +496,13 @@
     include "{{PSYQ_LIB}}\libsn\SNWRITE.OBJ"
 {% endif %}
 
+{% if PAL %}
+; build/fix_bss43.py addresses `sym+N` of these .sbss globals through an alias so that
+; aspsx 2.77 uses an absolute address, as the PAL exe does
+DG_ClipMin__abs alias DG_ClipMin
+DG_ClipMax__abs alias DG_ClipMax
+GM_PlayerPosition__abs alias GM_PlayerPosition
+{% endif %}
 text    group
     section .rdata, text
     section .text,  text
@@ -571,7 +592,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
 
     include "{{PSYQ_LIB}}\libc2\EXIT.OBJ", overlay
+{% if not PAL %}
+{# PAL links SetDefDrawEnv (E03) into the main exe for DG_ChangeReso #}
     include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+{% endif %}
     include "{{PSYQ_LIB}}\libgpu\E04.OBJ", overlay
     include "{{PSYQ_LIB}}\libapi\A81.OBJ", overlay
 ;------------------------------------------------------------------------------
@@ -700,6 +724,12 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
 ;------------------------------------------------------------------------------
+{% elif OVERLAY == "title" and PAL %}
+{# PAL title: only the title actor (no VR window, safety check or font text) #}
+    include "{{OBJ_DIR}}\stage\title.obj", overlay
+    include "{{OBJ_DIR}}\onoda\open\open.obj", overlay
+    include "{{OBJ_DIR}}\onoda\change\met_logo.obj", overlay
+;------------------------------------------------------------------------------
 {% elif OVERLAY == "title" %}
     include "{{OBJ_DIR}}\stage\title.obj", overlay
     include "{{OBJ_DIR}}\onoda\change\safety.obj", overlay
@@ -711,7 +741,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 
     include "{{PSYQ_LIB}}\libc2\STRNCPY.OBJ", overlay
     include "{{PSYQ_LIB}}\libc2\EXIT.OBJ", overlay
+{% if not PAL %}
+{# PAL links SetDefDrawEnv (E03) into the main exe for DG_ChangeReso #}
     include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+{% endif %}
     include "{{PSYQ_LIB}}\libgpu\E04.OBJ", overlay
     include "{{PSYQ_LIB}}\libapi\A81.OBJ", overlay
 ;------------------------------------------------------------------------------
@@ -1796,7 +1829,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_LIB}}\libcd\C_010.OBJ", overlay
     include "{{PSYQ_LIB}}\libcd\C_011.OBJ", overlay
     include "{{PSYQ_LIB}}\libgpu\BREAK.OBJ", overlay
+{% if not PAL %}
+{# PAL links SetDefDrawEnv (E03) into the main exe for DG_ChangeReso #}
     include "{{PSYQ_LIB}}\libgpu\E03.OBJ", overlay
+{% endif %}
     include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
     include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
     include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay

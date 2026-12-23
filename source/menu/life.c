@@ -15,7 +15,11 @@ STATIC int gTakeDamageCounter_800AB5FC = 0;
 
 STATIC RECT rect_800AB600 = {960, 256, 50, 80};
 
+#ifdef PAL
+STATIC short coords_800AB600[2][2] = {{86, 104}, {44, 104}};
+#else
 STATIC short coords_800AB600[2][2] = {{86, 72}, {44, 72}};
+#endif
 
 int SECTION(".sbss") dword_800ABAEC;
 int SECTION(".sbss") gSnakeLifeYPos_800ABAF0;
@@ -477,7 +481,11 @@ int sub_8003F84C(int idx)
     ClearImage(&rect_800AB600, 0, 0, 0);
 
     font_init_kcb(&desc_font, &rect_800AB600, 960, 510);
+#ifdef PAL
+    font_set_kcb(&desc_font, -1, -1, 0, 6, 2, 2);
+#else
     font_set_kcb(&desc_font, -1, -1, 0, 6, 2, 0);
+#endif
 
     font_buffer = GV_Malloc(font_get_buffer_size(&desc_font));
     if (font_buffer == NULL)
@@ -499,6 +507,67 @@ void menu_printDescription_8003F97C(char *description)
 
 // When scrolling items/weapons menu, draws the life bar, the text "EQUIP" or
 // "WEAPON" and the background rectangle around the item/weapon description.
+#ifdef PAL
+void menu_drawDescriptionPanel_8003F9B4(MenuWork *work, u_long *ot, const char *str)
+{
+    POLY_F4 *polyF4;
+    TILE    *tile;
+    SPRT    *sprt;
+    int      i;
+    int      w;
+    int      x0, x1, x2, x3, x4, x5;
+    short    x;
+
+    work->field_2B |= 2;
+
+    NEW_PRIM(sprt, work);
+
+    *sprt = desc_sprt;
+    addPrim(ot, sprt);
+
+    x0 = desc_sprt.x0;
+    x3 = x0 - 10;
+    w = desc_sprt.w + 10;
+    x1 = x0;
+
+    x4 = menu_number_draw_string(work, ot, x1 - 8, desc_sprt.y0 - 7, str, 0);
+    draw_player_life_8003F4B8(work->prim, x3, 24);
+
+    for (i = 0; i < 2; i++)
+    {
+        NEW_PRIM(polyF4, work);
+
+        LSTORE(0, &polyF4->r0);
+        polyF4->x0 = x3;
+        polyF4->y0 = desc_sprt.y0 - 9;
+        x = x3;
+        x5 = x1 - 12;
+        polyF4->x1 = x2 = x3 + (x4 - x5);
+        polyF4->y1 = desc_sprt.y0 - 9;
+        polyF4->x2 = x;
+        polyF4->y2 = desc_sprt.y0;
+        polyF4->x3 = x2;
+        polyF4->y3 = desc_sprt.y0;
+        polyF4->x3 += 10;
+
+        setPolyF4(polyF4);
+        setSemiTrans(polyF4, 1);
+        addPrim(ot, polyF4);
+
+        NEW_PRIM(tile, work);
+
+        LSTORE(0, &tile->r0);
+        tile->x0 = x;
+        tile->y0 = desc_sprt.y0;
+        tile->w = w;
+        tile->h = desc_sprt.h;
+
+        setTile(tile);
+        setSemiTrans(tile, 1);
+        addPrim(ot, tile);
+    }
+}
+#else
 void menu_drawDescriptionPanel_8003F9B4(MenuWork *work, u_long *ot, const char *str)
 {
     POLY_F4 *polyF4;
@@ -563,6 +632,7 @@ void menu_drawDescriptionPanel_8003F9B4(MenuWork *work, u_long *ot, const char *
         addPrim(ot, tile);
     }
 }
+#endif
 
 extern MenuWork Work;
 

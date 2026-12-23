@@ -143,10 +143,18 @@
 /*---------------------------------------------------------------------------*/
 
 #define SCREEN_WIDTH    (320)
+#ifdef PAL
+#define SCREEN_HEIGHT   (256)
+#else
 #define SCREEN_HEIGHT   (240)
+#endif
 
 #define FRAME_WIDTH     (320)
+#ifdef PAL
+#define FRAME_HEIGHT    (256)   /* PAL: full 256-line frame */
+#else
 #define FRAME_HEIGHT    (224)   /* 240 minus 16-pixel overscan area */
+#endif
 
 /*---------------------------------------------------------------------------*/
 

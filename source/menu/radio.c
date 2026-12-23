@@ -28,6 +28,10 @@ int                       SECTION(".sbss") dword_800ABAF8;
 int                       SECTION(".sbss") gRadioClut_800ABAFC;
 int                       SECTION(".sbss") gCodecAction;
 char                     *SECTION(".sbss") dword_800ABB04;
+#ifdef PAL
+/* cc 4.3: a .comm symbol accessed as sym+offset is not gp-relative, .lcomm is */
+static
+#endif
 MenuCallbackProc_800ABB08 SECTION(".sbss") gMenuCallbackProc_800ABB08;
 int                       SECTION(".sbss") dword_800ABB10;
 int                       SECTION(".sbss") dword_800ABB14;
@@ -751,7 +755,11 @@ void init_radio_message_board(MenuWork *work)
         ClearImage(&RADIO_MES_VRAM_POS_800AB630, 0, 0, 0);
 
         font_init_kcb(ptr_local_kcb, &RADIO_MES_VRAM_POS_800AB630, 960, 510);
+#ifdef PAL
+        font_set_kcb(ptr_local_kcb, -1, -1, 0, 6, 2, 2);
+#else
         font_set_kcb(ptr_local_kcb, -1, -1, 0, 6, 2, 0);
+#endif
 
         allocated_kcb = (KCB *)GV_AllocMemory(GV_PACKET_MEMORY0, font_get_buffer_size(ptr_local_kcb) + sizeof(KCB));
         font_set_buffer(ptr_local_kcb, allocated_kcb + 1);
@@ -947,6 +955,16 @@ STATIC void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
     code = MENU_GetRadioCode( codec_freq_800AB638 );
     if ( code >= 0 )
     {
+#ifdef PAL
+        menu_init_radio_call( work, codec_freq_800AB638, code );
+        work->field_210_codec_state = 2;
+        gMenuCallbackProc_800ABB08.type = 0;
+        gMenuCallbackProc_800ABB08.param2 = codec_freq_800AB638;
+        return;
+    }
+
+    work->field_210_codec_state = 9;
+#else
         menu_init_radio_call( work, codec_freq_800AB638, code );
         work->field_210_codec_state = 2;
         gMenuCallbackProc_800ABB08.type = 0;
@@ -956,6 +974,7 @@ STATIC void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
     {
         work->field_210_codec_state = 9;
     }
+#endif
 
 }
 
@@ -1314,6 +1333,9 @@ skip_fading:
             work->field_212--;
             if (work->field_212 == 0)
             {
+#ifdef PAL
+                menu_radio_codec_helper__helper13_800410E4(work, "NO RESPONSE");
+#else
                 if (GM_Configuration & GM_CONFIG_ENGLISH)
                 {
                     menu_radio_codec_helper__helper13_800410E4(work, "NO RESPONSE");
@@ -1324,6 +1346,7 @@ skip_fading:
                     menu_radio_codec_helper__helper13_800410E4(work,
                         "\x90\xAD\x90\xAE\x81\x02\x81\x4A\x81\x3E\x81\x1B\x81\x53\xD0\x03");
                 }
+#endif
             }
         }
         else
@@ -1613,7 +1636,9 @@ STATIC void menu_radio_act(MenuWork *work, u_long *ot)
             sub_8003CB98(work);
             sub_8003EBDC(work);
             menu_radar_load_rpk_8003AD64();
+#ifndef PAL
             gRadioIncomingCall_8009E708.field_0 = 0;
+#endif
             GM_GameStatus &= ~STATE_MENU_DISABLE;
             printf("callback type %d proc %X\n", gMenuCallbackProc_800ABB08.type,
                                 gMenuCallbackProc_800ABB08.procNameHashed);
@@ -1890,14 +1915,31 @@ void _menu_number_draw_string(MenuPrim *prim, TextConfig *pTextConfig, const cha
     int          width;
     u_long      *ot;
     int          color;
+#ifdef PAL
+    char        *str2;
+#else
     const char  *str2;
+#endif
+#ifdef PAL
+    unsigned char c;
+#else
     unsigned int c;
+#endif
+#ifdef PAL
+    char        *pFormat;
+    unsigned int lc;
+    int          tpx, tpy;
+    int          skip;
+    int          xoffset;
+    SPRT        *pSprt2;
+#else
     unsigned int lc;
     int          tpx, tpy;
     int          skip;
     int          xoffset;
     char        *pFormat;
     SPRT        *pSprt2;
+#endif
 
     pSprt = NULL;
     width = 0;
@@ -1960,6 +2002,34 @@ void _menu_number_draw_string(MenuPrim *prim, TextConfig *pTextConfig, const cha
             pFormat = menu_string_format_8009E714;
             // iterate over the menu_string_format_8009E714 map
             // to find the "skip" value
+#ifdef PAL
+            while (1)
+            {
+                if (pFormat[0] == '\0')
+                {
+                    // if not found ignore the character
+                    goto loop;
+                }
+
+                tpx = 60 + xoffset;
+
+                if (pFormat[0] == lc)
+                {
+                    skip = pFormat[1];
+                    tpy = 488;
+
+                    if (skip < 3)
+                    {
+                        width += 1;
+                        skip += 1;
+                    }
+                    break;
+                }
+
+                pFormat += 2;
+                xoffset += 6;
+            }
+#else
             while (1)
             {
                 if (pFormat[0] == '\0')
@@ -1992,6 +2062,7 @@ void _menu_number_draw_string(MenuPrim *prim, TextConfig *pTextConfig, const cha
                 width += 1;
                 skip += 1;
             }
+#endif
         }
 
         _NEW_PRIM(pSprt2, prim);
@@ -2011,6 +2082,9 @@ void _menu_number_draw_string(MenuPrim *prim, TextConfig *pTextConfig, const cha
 
         addPrim(ot, pSprt2);
         width += skip;
+#ifdef PAL
+loop:
+#endif
     }
 
     pTextConfig->xpos = _menu_draw_number_draw_helper(pSprt, prim->next, pTextConfig->xpos, width, pTextConfig->flags);
@@ -2140,8 +2214,16 @@ void _menu_number_draw_string2(MenuPrim *prim, TextConfig *pTextConfig, const ch
     int          width;
     u_long      *ot;
     int          color;
+#ifdef PAL
+    char        *str2;
+#else
     const char  *str2;
+#endif
+#ifdef PAL
+    unsigned char c;
+#else
     unsigned int c;
+#endif
     unsigned int lc;
     int          tpx, tpy;
     int          skip;
@@ -2160,8 +2242,10 @@ void _menu_number_draw_string2(MenuPrim *prim, TextConfig *pTextConfig, const ch
 
     for (c = *str2; c != 0; c = *++str2)
     {
+#ifndef PAL
         // convert to lowercase
         lc = c | 0x20;
+#endif
 
         if (c == '\n')
         {
@@ -2172,6 +2256,10 @@ void _menu_number_draw_string2(MenuPrim *prim, TextConfig *pTextConfig, const ch
             width = 0;
             continue;
         }
+#ifdef PAL
+        // convert to lowercase
+        lc = c | 0x20;
+#endif
 
         // if is a number
         if ((lc - '0') < 10)

@@ -43,7 +43,11 @@ static void SetLightTexture(POLY_FT4 *poly, DG_TEX *tex)
     u_char offx;
     u_char offy;
     u_char offx_width;
+#ifdef PAL
+    unsigned int offy_height;
+#else
     u_char offy_height;
+#endif
 
     setPolyFT4(poly);
     setSemiTrans(poly, 1);

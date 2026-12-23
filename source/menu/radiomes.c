@@ -123,11 +123,16 @@ void radio_sound_80047414(RADIO_T *unk, unsigned char *pScript)
         i = (signed short int)(pScript[3] | (pScript[2] << 8));
         for (; i > 0; i--)
         {
+#ifdef PAL
+            mts_set_pad_vibration(1, 2);
+            mts_set_pad_vibration2(1, val);
+#else
             if (val > 0)
             {
                 mts_set_pad_vibration(1, 2);
                 mts_set_pad_vibration2(1, val);
             }
+#endif
             mts_wait_vbl(1);
         }
         break;
@@ -141,6 +146,46 @@ unsigned char *radio_getNextValue_800474EC(int *retValue, unsigned char *pScript
     return GCL_GetNextValue(pScript, &code, retValue);
 }
 
+#ifdef PAL
+void radio_if_80047514(RADIO_T *unk, unsigned char *pScript)
+{
+    int expr_result;
+    int code;
+
+loop:
+    pScript = radio_getNextValue_800474EC(&expr_result, pScript);
+loop2:
+    if (expr_result)
+    {
+        menu_gcl_exec_block_800478B4(unk, pScript);
+        return;
+    }
+    pScript = radio_moveToNext_80047880(unk, pScript);
+    if (*pScript == RDCODE_ENDLINE)
+    {
+        code = pScript[1];
+        pScript += 2;
+        if (code == RDCODE_ELSEIF)
+        {
+            goto loop;
+        }
+        else if (code != RDCODE_ELSE)
+        {
+            return;
+        }
+        expr_result = 1;
+        goto loop2;
+    }
+    else
+    {
+        if (*pScript)
+        {
+            printf("illegal code %x\n", *pScript);
+        }
+        return;
+    }
+}
+#else
 void radio_if_80047514(RADIO_T *unk, unsigned char *pScript)
 {
     int expr_result;
@@ -182,6 +227,7 @@ void radio_if_80047514(RADIO_T *unk, unsigned char *pScript)
         }
     }
 }
+#endif
 
 void radio_switch_800475B8(RADIO_T *unk, unsigned char *pScript)
 {
@@ -311,7 +357,11 @@ unsigned char *radio_moveToNext_80047880(RADIO_T *unk, unsigned char *pScript)
 
 unsigned char *menu_gcl_exec_block_800478B4(RADIO_T *unk, unsigned char *pScript)
 {
+#ifdef PAL
+    const int      totalSize = (pScript[2] | (pScript[1] << 8));
+#else
     const int      totalSize = ((pScript[1] << 8) | (pScript[2]));
+#endif
     unsigned char *ptr = pScript + 3;
     int            code;
     int            size;
@@ -510,7 +560,18 @@ void menu_init_radio_call( MenuWork *work, int freq, int code )
     RADIO_T *radio;
     FACE_ANIM *anim;
     short  *clut;
+#ifdef PAL
+    int     startSector;
+#endif
 
+#ifdef PAL
+    // PAL radio codes: low 24 bits = byte offset into RADIO.DAT,
+    // high byte = sector count - 1.
+    offset = code & 0xffffff;
+    size = (((unsigned int)code >> 24) + 1) * 2048;
+    startSector = offset / 2048;
+    offset -= startSector * 2048;
+#else
     offset = code & 0xffff;
 
     if ( GM_Configuration & GM_CONFIG_ENGLISH )
@@ -522,6 +583,7 @@ void menu_init_radio_call( MenuWork *work, int freq, int code )
     {
         size = ( (u_int)code >> 24 ) * 2048;
     }
+#endif
 
     data = GV_AllocMemory( GV_PACKET_MEMORY0, size );
     if ( data == NULL )
@@ -536,7 +598,11 @@ void menu_init_radio_call( MenuWork *work, int freq, int code )
     sub_800469F0( radio );
 
     radio->field_1C_radioDatFragment = data;
+#ifdef PAL
+    radio->field_8_radioDatFragment = (char *)data + offset;
+#else
     radio->field_8_radioDatFragment = data;
+#endif
     radio->field_C_pScript = NULL;
     radio->field_4 = freq;
     radio->field_0_state = 0;
@@ -549,7 +615,11 @@ void menu_init_radio_call( MenuWork *work, int freq, int code )
         anim->field_4 = 0;
     }
 
+#ifdef PAL
+    FS_LoadFileRequest( FS_FILE_RADIO, startSector, size, data );
+#else
     FS_LoadFileRequest( FS_FILE_RADIO, offset, size, data );
+#endif
 
     radio->clut = GV_AllocMemory( GV_PACKET_MEMORY0, 512 );
     if ( radio->clut == NULL )

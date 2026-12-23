@@ -25,6 +25,38 @@ static inline int DG_GetCurrentGroupID(void)
     return DG_CurrentGroupID;
 }
 
+#ifdef PAL
+static inline void DG_SortPrim( u_long *ot, char *prim, int z, unsigned int len )
+{
+    z -= len;
+
+    if (z < 0)
+    {
+        z = 0;
+    }
+
+    ot += z >> 8;
+    addPrim(ot, prim);
+}
+
+static inline void DG_SortPrims( char *prim, int prim_count, int prim_size, u_long *ot, unsigned int len )
+{
+    int z;
+
+    while (--prim_count >= 0)
+    {
+        z = *((u_short *)prim);
+
+        if (z > 0)
+        {
+            DG_SortPrim(ot, prim, z, len);
+        }
+
+        prim += prim_size;
+    }
+}
+#endif
+
 void DG_SortChanl( DG_CHANL *chanl, int idx )
 {
     unsigned int *list;
@@ -42,6 +74,9 @@ void DG_SortChanl( DG_CHANL *chanl, int idx )
     unsigned int len;
 
     int group_id;
+#ifdef PAL
+    int raise;
+#endif
 
     int prim_size;
     int prim_count;
@@ -89,6 +124,17 @@ void DG_SortChanl( DG_CHANL *chanl, int idx )
             continue;
         }
 
+#ifdef PAL
+        raise = pPrim->raise;
+        ((SCRATCHPAD_UNK *)0x1f800000)->len = raise;
+        len = raise;
+
+        prim_count = pPrim->prim_count;
+        prim = (char *)pPrim->packs[idx];
+        prim_size = (short)pPrim->psize;
+
+        ot2 = ((SCRATCHPAD_UNK *)0x1f800000)->ot;
+#else
         // TODO: clean up
         ((SCRATCHPAD_UNK *)0x1f800000)->len = pPrim->raise;
 
@@ -102,6 +148,12 @@ void DG_SortChanl( DG_CHANL *chanl, int idx )
         do {} while (0);
         len = *(unsigned int *)0x1f800008;
 
+#endif
+
+#ifdef PAL
+        /* the inlined helpers keep the loop big enough for loop.c not to hoist idx * 4 */
+        DG_SortPrims(prim, prim_count, prim_size, ot2, len);
+#else
         while (--prim_count >= 0)
         {
             index2 = *((u_short *)prim);
@@ -123,5 +175,6 @@ void DG_SortChanl( DG_CHANL *chanl, int idx )
 
             prim += prim_size;
         }
+#endif
     }
 }

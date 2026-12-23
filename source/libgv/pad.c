@@ -223,6 +223,20 @@ void GV_UpdatePadSystem( void )
                     {
                         temp = local_data->ly - 0x79;
                     }
+#ifdef PAL
+                    temp >>= 3;
+                    ly = temp << 8;
+                    svector.vz = ly;
+
+                    if (((unsigned int)(lx + 0x07FF) < 0x0FFF) && (ly >= -0x07FF) && (ly < 0x800))
+                    {
+                        dir = -1;
+                    }
+                    else
+                    {
+                        dir = (GV_VecDir2(&svector) + PadOrg);
+                    }
+#else
                     // this is all nonsense and clearly not the way it would have been originally programmed
                     ly = temp >> 3;
                     temp = ly << 8;
@@ -242,6 +256,7 @@ void GV_UpdatePadSystem( void )
                         // loc_80016A2C:
                         dir = (GV_VecDir2(&svector) + PadOrg);
                     }
+#endif
                     // loc_80016A40:
                     pad->dir = dir;
                     AnalogStat((int *)&button, &data);
@@ -305,11 +320,18 @@ void GV_UpdatePadSystem( void )
     }
 
     // loc_80016BB4
+#ifdef PAL
+    pad = GV_PadData;
+    chan = 4;
+    t5 = 2;
+    dword_800B05A8[(GV_Time % 6)] = t0;
+#else
     chan = 4;
     t5 = 2;
     dword_800B05A8[(GV_Time % 6)] = t0;
 
     pad = GV_PadData;
+#endif
 
     for (; chan > 0; --chan)
     {

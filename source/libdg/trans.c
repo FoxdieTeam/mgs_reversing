@@ -33,16 +33,30 @@ STATIC unsigned int DG_WriteObjVerticesIndirect( unsigned int vidx, POLY_GT4 *pa
 {
     int *pack_ptr;
     int a2, a3, t3, t5, num, stride;
+#ifdef PAL
+    int i;
+#else
     int i, temp;
+#endif
     unsigned int scrpd_idx, scrpd_idx2;
     unsigned char t6;
+#ifdef PAL
+    int idx;
+#endif
 
+#ifdef PAL
+    t3 = (int)SPAD->parent_packs;
+    if ( !t3 ) return 0;
+
+    t5 = (int)SPAD->vertices;
+#else
     scrpd_idx = SCRPAD_ADDR;
     t3 = *( int* )(scrpd_idx + 0x3F8);
     if ( !t3 ) return 0;
 
 
     t5 = *( int* )( scrpd_idx + 0x3FC );
+#endif
     num = 0;
     stride = 0;
 
@@ -58,16 +72,32 @@ STATIC unsigned int DG_WriteObjVerticesIndirect( unsigned int vidx, POLY_GT4 *pa
 
         if ((vidx & 0x80) == 0)
         {
+#ifdef PAL
+            int temp;
+
+            idx = a2 * 4;
+            a2 = idx + scrpd_idx2;
+            temp = *(int *)(0x1f800200 + idx);
+            a2 = *(int *)a2;
+#else
             a2 = (a2 * 4) + scrpd_idx2;
             temp = ((unsigned int*)a2)[0x80];
             a2 = *( int* )a2;
+#endif
             num = num + temp;
             stride++;
         }
         else
         {
+#ifdef PAL
+            int temp;
+
+            a2 = t5 + ( a2 << 3 );
+            temp = (unsigned short)SPAD->flags;
+#else
             a2 = t5 + ( a2 << 3 );
             temp = ( ( unsigned short* )scrpd_idx2 )[0xFF];
+#endif
             a2 = ( ( short* )a2 )[3];
 
             if (temp & 4)
@@ -166,11 +196,19 @@ STATIC POLY_GT4 *DG_WriteObjVertices( unsigned int *vindices, POLY_GT4 *packs, i
         gte_stopz((int *)0x1f8001f8);
         gte_stsxy3_gt3(&packs->tag);
 
+#ifdef PAL
+        area = SPAD->area;
+#else
         area = *(int *)(scrpad_addr + 0x1f8);
+#endif
 
         if (area <= 0)
         {
+#ifdef PAL
+            if (!*(unsigned short *)&SPAD->bothface || area == 0)
+#else
             if (!(*(short *)(scrpad_addr + 0x1fc)) || area == 0)
+#endif
             {
                 continue;
             }
@@ -206,11 +244,11 @@ static inline void DG_BoundCheck( DVECTOR *vert )
     }
 
     val = vert->vy;
-    if ( val < -112 )
+    if ( val < -(FRAME_HEIGHT/2) )
     {
         clip |= 4;
     }
-    else if ( val > 112 )
+    else if ( val > FRAME_HEIGHT/2 )
     {
         clip |= 8;
     }
@@ -387,7 +425,12 @@ STATIC void DG_TransObj( DG_OBJ *obj, int idx )
 
 void DG_TransChanl( DG_CHANL *chanl, int idx )
 {
+#ifndef PAL
     SCRATCH  *work;
+#else
+    MATRIX   *screen;
+#define work SPAD
+#endif
     DG_OBJS **queue;
     int       n_objects;
     DG_OBJS  *objs;
@@ -397,7 +440,9 @@ void DG_TransChanl( DG_CHANL *chanl, int idx )
     DG_MDL   *model;
     DG_OBJ   *parent;
 
+#ifndef PAL
     work = (SCRATCH *)getScratchAddr(0);
+#endif
 
     DG_Clip(&chanl->clip_rect, chanl->screen);
 
@@ -428,8 +473,14 @@ void DG_TransChanl( DG_CHANL *chanl, int idx )
             work->parent_packs = parent->packs[GV_Clock];
             work->vertices = model->verts;
 
+#ifdef PAL
+            screen = &obj->screen;
+            gte_SetRotMatrix(screen);
+            gte_SetTransMatrix(screen);
+#else
             gte_SetRotMatrix(&obj->screen);
             gte_SetTransMatrix(&obj->screen);
+#endif
 
             work->flags = no_gbound && obj->bound_mode == 1;
             if (objs->flag & DG_FLAG_SHADE)
@@ -441,6 +492,9 @@ void DG_TransChanl( DG_CHANL *chanl, int idx )
         }
     }
 }
+#ifdef PAL
+#undef work
+#endif
 
 void DG_TransEnd( void )
 {

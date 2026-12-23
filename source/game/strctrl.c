@@ -36,6 +36,9 @@ int str_8009E288 = 0;
 
 static void Act2( Work *work )
 {
+#ifdef PAL
+    printf( "FS_StreamTaskState = %d\n", FS_StreamTaskState() );
+#endif
     if ( !FS_StreamTaskState() )
     {
         GV_DestroyActor( &work->actor );
@@ -46,6 +49,9 @@ static void Act( Work *work )
 {
     int sd_code;
     int stream_data;
+#ifdef PAL
+    int tick;
+#endif
 
     GM_CurrentMap = work->map;
     FS_StreamSync();
@@ -76,7 +82,12 @@ loop_case3:
             ( work->field_34_pStreamData = ( int* )FS_StreamGetData( 0x10 ) ) )
         {
             stream_data = *work->field_34_pStreamData;
+#ifdef PAL
+            tick = stream_data >> 8;
+            if ( ( FS_StreamGetTick() >= tick ) &&
+#else
             if ( ( FS_StreamGetTick() >= ( stream_data >> 8 ) ) &&
+#endif
                 !FS_StreamIsForceStop() )
             {
                 switch ( stream_data & 0xFF )
@@ -85,6 +96,9 @@ loop_case3:
                     if ( !sd_str_play() )
                     {
                         FS_StreamClearType( work->field_34_pStreamData, 1 );
+#ifdef PAL
+                        printf( "START PCM %d\n", tick );
+#endif
                         FS_StreamSoundMode();
                         sd_code = 0xE0000000;
                         if ( !work->field_26_flags )
@@ -97,16 +111,24 @@ loop_case3:
                     printf( "Double Pcm !!\n" );
                     return;
                 case 5:
+#ifdef PAL
+                    printf( "START DEMO\n" );
+#endif
                     DG_UnDrawFrameCount = 3;
                     DM_ThreadStream( DMT_EXECUTE, 0 );
                     work->field_24 = 1;
                     break;
                 case 3:
+#ifdef PAL
+                    printf( "START JIMAKU( type %d )\n", work->field_26_flags );
+#endif
                     NewJimakuControl( work->field_26_flags );
                     break;
+#ifndef PAL
                 case 6:
                     NewJimakuControl( work->field_26_flags | 0x80 );
                     break;
+#endif
                 default:
                     printf( "??? WRONG TYPE HEADER!!\n" );
                     break;
@@ -205,7 +227,18 @@ int GM_StreamStatus( void )
     int state;
 
     state = StrctrlWork.field_20_state - 1;
+#ifdef PAL
+    if ( GV_PadData[1].status & PAD_B )
+    {
+        int force_stop = FS_StreamIsForceStop();
+        printf( "stream status = %d %d %d\n", state, force_stop, FS_StreamIsEnd() );
+    }
+#endif
+#ifdef PAL
+    if ( state == -1 && FS_StreamTaskState() )
+#else
     if ( !(StrctrlWork.field_20_state || !FS_StreamTaskState()) )
+#endif
     {
         return 2;
     }

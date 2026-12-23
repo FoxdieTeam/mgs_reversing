@@ -1,5 +1,39 @@
 #define __IN_MTS_NEW__
 
+#ifdef PAL
+// The PAL mts library was built with -O3. With -finline-functions cc defers the output of the
+// small functions to the end of the file and emits them in the order in which they were
+// first declared. Declare them here in the PAL order, before any header does.
+long mts_get_current_task_id( void );
+long mts_get_task_status( long id );
+void mts_reset_interrupt_overrun( void );
+void mts_set_stack_check( long tasknr, void *stack_top, long stack_size );
+void mts_set_exception_func( void ( *func )( void ) );
+void mts_get_use_stack_size( long *max, long *now, long *limit );
+int mts_sta_tsk( int tasknr, void ( *procedure )( void ), void *stack_pointer );
+void mts_ext_tsk( void );
+void mts_send_msg( int dst, int data0, int data1 );
+int mts_recv_msg( int src, int *data0, int *data1 );
+void mts_boot_task( int tasknr, void ( *procedure )( void ), void *stack_pointer, long stack_size );
+void mts_init_vsync( void );
+void mts_set_vsync_callback_func( int ( *func )( void ) );
+int mts_get_tick_count( void );
+void mts_set_vsync_control_func( void ( *func )( void ) );
+long set_stdout_stream( long stream );
+void reset_stdout_stream( void );
+void set_output_stream( long stream );
+void mts_CpuTrapCallback( void );
+void mts_task_start( void );
+void mts_SioTaskEntrypoint( void );
+void mts_shutdown( void );
+int mts_get_task_res1( long id );
+void mts_lock_sio( void );
+void mts_unlock_sio( void );
+int fprintf();
+int printf();
+int cprintf();
+#endif
+
 #include <sys/types.h>
 #include <kernel.h>
 #include <libapi.h>
@@ -25,7 +59,11 @@ extern int          current_task;
 extern int          mts_task_ready_table; // (i-th bit = 1) => i-th task is ready to be transfered execution to
 extern unsigned int system_task_stack[ 128 ];
 extern unsigned int idle_task_stack[ 256 ];
+#ifdef PAL
+extern int          target_task_id;
+#else
 extern volatile int target_task_id;
+#endif
 extern MTS_ITASK    int_table[ MTS_NR_INT_TASK ];
 
 /*
@@ -158,8 +196,13 @@ static inline void mts_TransferExecution( int tasknr )
     }
     else
     {
+#ifdef PAL
+        current_task = tasknr;
+        change = 1;
+#else
         change = 1;
         current_task = tasknr;
+#endif
     }
 
     if ( change )
@@ -225,11 +268,20 @@ static inline int mts_FindFirstReadyTask( void )
 {
     int bit;
     int tasknr;
+#ifdef PAL
+    int ready;
+
+    ready = mts_task_ready_table;
+#endif
 
     bit = 1;
     for ( tasknr = 0; tasknr < MTS_NR_TASK; tasknr++ )
     {
+#ifdef PAL
+        if ( ready & bit )
+#else
         if ( mts_task_ready_table & bit )
+#endif
         {
             break;
         }
@@ -254,6 +306,10 @@ void mts_VSyncCallback( void )
     MTS_ITASK *iter;
     MTS_ITASK *chain;
 
+#ifdef PAL
+    tasknr = -1;
+#endif
+
     // get time from boot (libref.pdf page 348)
     mts_time = VSync( -1 );
 
@@ -262,7 +318,9 @@ void mts_VSyncCallback( void )
         mts_controller_callback();
     }
 
+#ifndef PAL
     tasknr = -1;
+#endif
     iter = mts_itask_chain.next;
     chain = &mts_itask_chain;
 
@@ -396,10 +454,15 @@ static inline void mts_CreateTask( int tasknr, void *stackend, void *entrypoint 
     taskp->intr = NULL;
 
     // Open a thread for the task and store its ID in the task control block
+#ifdef PAL
+    // OpenTh is buggy - does not initialize the SR register, so we have to do it ourselves
+    taskp->tcb = mts_GetTcbEntry(taskp->tid = OpenTh( (long (*)(void))&mts_task_start, (int)stackend, GetGp() ));
+#else
     taskp->tid = OpenTh( (long (*)(void))&mts_task_start, (int)stackend, GetGp() );
 
     // OpenTh is buggy - does not initialize the SR register, so we have to do it ourselves
     taskp->tcb = mts_GetTcbEntry(taskp->tid);
+#endif
     taskp->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit (2)
 
     taskp->state = MTS_TASK_READY;
@@ -410,9 +473,19 @@ static inline void mts_CreateTask( int tasknr, void *stackend, void *entrypoint 
     SwExitCriticalSection();
 }
 
+#ifdef PAL
+#define MTS_TASK_NONNEG(tasknr) 1
+#else
+#define MTS_TASK_NONNEG(tasknr) (tasknr >= 0)
+#endif
+
 static inline int mts_task_valid(int tasknr)
 {
+#ifdef PAL
+    if ((unsigned int)tasknr < MTS_NR_TASK)
+#else
     if (tasknr >= MTS_TASK_SYSTEM && tasknr < MTS_NR_TASK)
+#endif
     {
         return 1;
     }
@@ -444,7 +517,7 @@ void mts_send( int dst, unsigned char *message )
     MTS_TASK *to;
     MTS_TASK *from;
 
-    mts_assert( dst >= 0 && mts_task_valid(dst), 776, "send dst %d", dst );
+    mts_assert( MTS_TASK_NONNEG(dst) && mts_task_valid(dst), 776, "send dst %d", dst );
 
     to = &task[ dst ];
     mts_assert( to->state != MTS_TASK_DEAD, 779, "send state DEAD %d", dst );
@@ -545,7 +618,7 @@ int mts_receive( int src, unsigned char *message )
     mts_assert( src == MTS_TASK_ANY ||
                 src == MTS_TASK_INTR ||
                 src == MTS_TASK_INTR2 ||
-                ( src >= 0 && mts_task_valid(src) ),
+                ( MTS_TASK_NONNEG(src) && mts_task_valid(src) ),
                 896, "rcv src %d", src );
 
     mts_assert( src < 0 || task[ src ].state != MTS_TASK_DEAD,
@@ -857,7 +930,13 @@ void mts_reset_interrupt_wait( long id )
 
 void mts_reset_interrupt_overrun( void )
 {
+#ifdef PAL
+    MTS_TASK *taskp;
+    taskp = &task[ current_task ];
+    taskp->overrun = 0;
+#else
     task[ current_task ].overrun = 0;
+#endif
 }
 
 /**
@@ -894,9 +973,15 @@ void mts_SioTaskEntrypoint( void );
  */
 void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer )
 {
+#ifdef PAL
+    int          trap_event;
+    int          i;
+    int          j;
+#else
     int          trap_event;
     unsigned int i;
     int          j;
+#endif
 
     SetConf( 16, MTS_NR_TASK, 0x801FFF00UL );
     ResetCallback();
@@ -916,17 +1001,28 @@ void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer )
         ExitCriticalSection();
     }
 
+#ifdef PAL
+    for ( i = 0; i < (unsigned int)MTS_NR_TASK; i++ )
+#else
     for ( i = 0; i < MTS_NR_TASK; i++ )
+#endif
     {
         task[ i ].state = MTS_TASK_DEAD;
         task[ i ].stack_top = NULL;
         task[ i ].stack_size = 0;
     }
 
+#ifdef PAL
+    for ( i = 0; i < MTS_MAX_SEMAPHORE; i++ )
+    {
+        semaphore[ i ] = SEMAPHORE_NOT_WAITING;
+    }
+#else
     for ( j = 0; j < MTS_MAX_SEMAPHORE; j++ )
     {
         semaphore[ j ] = SEMAPHORE_NOT_WAITING;
     }
+#endif
 
     mts_task_ready_table = 0;
 
@@ -953,13 +1049,40 @@ void mts_boot( int tasknr, void (*procedure)(void), void *stack_pointer )
         int_table[ j ].tasknr = 0;
     }
 
+#ifdef PAL
+    // current_task = -1; SwEnterCriticalSection();
+    // In asm: from C, cc 4.4 either keeps the %hi of current_task in a saved register
+    // across the call (PAL reloads it) or puts the lui after the li, or the -1 in v0.
+    __asm__ volatile (
+        ".set noreorder\n\t"
+        "lui $2, %%hi(current_task)\n\t"
+        "addiu $3, $0, -1\n\t"
+        "jal SwEnterCriticalSection\n\t"
+        "sw $3, %%lo(current_task)($2)\n\t"
+        ".set reorder"
+        :
+        :
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14",
+          "$15", "$24", "$25", "$31", "memory" );
+
+    {
+#else
     current_task = -1;
 
     {
         SwEnterCriticalSection();
+#endif
 
         target_task_id = 0;
+#ifdef PAL
+        // Keeps the %hi of current_task (from the inlined mts_TransferExecution) below
+        // the store above: sched2 would otherwise move it up (the store has the greater
+        // potential hazard of the two).
+        __asm__ volatile ("");
+        mts_TransferExecution(*(volatile int *)&target_task_id);
+#else
         mts_TransferExecution(target_task_id);
+#endif
 
         SwExitCriticalSection();
     }
@@ -994,6 +1117,9 @@ void mts_SystemTaskEntrypoint( void )
 {
     int         src;
     int         send;
+#ifdef PAL
+    int         ready;
+#endif
     int         tasknr;
     void      (*start)(void);
     void       *stack_pointer;
@@ -1004,11 +1130,16 @@ void mts_SystemTaskEntrypoint( void )
     while ( 1 )
     {
         src = mts_receive( MTS_TASK_ANY, (unsigned char *)&msg );
+#ifdef PAL
+        mts_assert( src > MTS_TASK_SYSTEM && src < MTS_TASK_IDLE,
+                    1278, "system client %d", src );
+#else
         mts_assert( src >= 0 &&
                     mts_task_valid(src) &&
                     src != MTS_TASK_SYSTEM &&
                     src != MTS_TASK_IDLE,
                     1278, "system client %d", src );
+#endif
 
         send = 1;
 
@@ -1021,7 +1152,7 @@ void mts_SystemTaskEntrypoint( void )
 
             printf( "TASK %d START:", msg.tasknr );
 
-            if ( tasknr >= 0 &&
+            if ( MTS_TASK_NONNEG(tasknr) &&
                  mts_task_valid(tasknr) &&
                  task[ tasknr ].state == MTS_TASK_DEAD &&
                  start &&
@@ -1034,12 +1165,28 @@ void mts_SystemTaskEntrypoint( void )
                 taskp->task_queue = -1;
                 taskp->u.callback = (int ( * )( void ))start;
                 taskp->intr = NULL;
+#ifdef PAL
+                taskp->tcb = mts_GetTcbEntry(taskp->tid = OpenTh( (long (*)(void))mts_task_start, (int)stack_pointer, GetGp() ));
+#else
                 taskp->tid = OpenTh( (long (*)(void))mts_task_start, (int)stack_pointer, GetGp() );
                 taskp->tcb = mts_GetTcbEntry(taskp->tid);
+#endif
                 taskp->tcb->reg[ R_SR ] = SR_IBIT3; // SR = system status register, interrupt bit 3
 
+#ifdef PAL
+                taskp->state = MTS_TASK_READY;
+
+                /* the block notes lengthen the life of the %hi enough for loop.c to hoist it */
+                ready = mts_task_ready_table;
+                {
+                    int bit = 1 << tasknr;
+
+                    mts_task_ready_table = ready | bit;
+                }
+#else
                 taskp->state = MTS_TASK_READY;
                 mts_task_ready_table |= 1 << tasknr;
+#endif
 
                 taskp->overrun = 0;
 
@@ -1317,9 +1464,18 @@ void mts_print_process_status( void )
         {
             cprintf( " %d\n", task[ i ].intr->last );
         }
+#ifdef PAL
+        else if ( task[ i ].state == MTS_TASK_READY )
+        {
+            cprintf( "\n" );
+        }
+        else if ( task[ i ].state == MTS_TASK_SENDING ||
+                  task[ i ].state == MTS_TASK_RECEIVING )
+#else
         else if ( ( task[ i ].state != MTS_TASK_READY ) &&
                   ( task[ i ].state == MTS_TASK_SENDING ||
                     task[ i ].state == MTS_TASK_RECEIVING ) )
+#endif
         {
             cprintf( " %d\n", task[ i ].pending );
         }
@@ -1372,8 +1528,15 @@ void mts_SioTaskEntrypoint( void )
 
     while ( 1 )
     {
+#ifdef PAL
+        if ( !mts_sio_unlocked )
+        {
+            continue;
+        }
+#else
         while ( !mts_sio_unlocked )
             ;
+#endif
 
         ch = sio_getchar2();
 

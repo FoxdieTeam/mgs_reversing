@@ -36,7 +36,11 @@ static void LinkModelToParent( DG_MDL *mdl, DG_MDL *parent )
         if ( verts2->pad != -1 )
         {
             flag |= index;
+#ifdef PAL
+            *indices = (u_char)index | 0x80;
+#else
             *indices |= 0x80;
+#endif
         }
         indices++;
     }

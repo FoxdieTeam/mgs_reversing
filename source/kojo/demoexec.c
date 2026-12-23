@@ -678,8 +678,15 @@ static BOOL ShowEffect(
     case EFFECT_BLOODCIRCLE:
         if((lpfnEffect = GM_GetCharaID(DEMOID_BLOODCIRCLE)) != NULL)
         {
+#ifdef PAL
+            if((((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType == 4)
+                || (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType == 5)
+                || (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType == 6)
+                || (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType == 7))
+#else
             if((((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType >= 4)
                 && (((LPEFFECTBLOODCIRCLE)lpEffect->byBuffer)->nType <= 7))
+#endif
             {
                 ((CHARABLOODCIRCLE)lpfnEffect)(
                     &svectMove,
@@ -1135,6 +1142,26 @@ static BOOL ShowEffect(
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_URINATIONCIRCLE)) != NULL)
             {
+#ifdef PAL
+                int n = ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType;
+                int m = n + 2;
+                if((n != 2) && (n != 3) && (n != 4) && (n != 5))
+                {
+                    lpEAct->lpActor = ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                        &svectMove,
+                        m,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSize,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSpeed);
+                }
+                else
+                {
+                    ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                        &svectMove,
+                        m,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSize,
+                        ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSpeed);
+                }
+#else
                 if((((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType >= 2)
                     && (((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nType <= 5))
                 {
@@ -1152,6 +1179,7 @@ static BOOL ShowEffect(
                         ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSize,
                         ((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->nSpeed);
                 }
+#endif
             }
         }
         break;
@@ -1259,6 +1287,26 @@ static BOOL ShowEffect(
     case EFFECT_URINATIONCIRCLE2:
         if((lpfnEffect = GM_GetCharaID(DEMOID_URINATIONCIRCLE2)) != NULL)
         {
+#ifdef PAL
+            int n = ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType;
+            int m = n + 4;
+            if((n == 0) || (n == 1) || (n == 2) || (n == 3))
+            {
+                ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    m,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSpeed);
+            }
+            else
+            {
+                lpEAct->lpActor = ((CHARAURINATIONCIRCLE)lpfnEffect)(
+                    &svectMove,
+                    m,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSize,
+                    ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSpeed);
+            }
+#else
             if((((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType >= 0)
                 && (((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nType <= 3))
             {
@@ -1276,6 +1324,7 @@ static BOOL ShowEffect(
                     ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSize,
                     ((LPEFFECTURINATIONCIRCLE2)lpEffect->byBuffer)->nSpeed);
             }
+#endif
         }
         break;
 

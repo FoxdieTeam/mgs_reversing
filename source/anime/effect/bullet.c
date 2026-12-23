@@ -677,6 +677,9 @@ void NewAnime_8005DF50(SVECTOR *arg0, SVECTOR *arg1)
     SVECTOR   sp18;
     PRESCRIPT pre[4];
     int       i;
+#ifdef PAL
+    ANIMATION *anm;
+#endif
 
     sp18.vx = arg1->vx;
     sp18.vy = arg1->vy - 448;
@@ -703,8 +706,14 @@ void NewAnime_8005DF50(SVECTOR *arg0, SVECTOR *arg1)
     pre[3].scr_num = 1;
     pre[3].s_anim = 0;
 
+#ifdef PAL
+    anm = &stru_8009F1D0;
+    anm->pre_script = pre;
+    NewAnime( NULL, 0, anm );
+#else
     stru_8009F1D0.pre_script = pre;
     NewAnime( NULL, 0, &stru_8009F1D0 );
+#endif
 }
 
 void NewAnime_8005E090(SVECTOR *pPos)
@@ -784,6 +793,9 @@ void AN_MissileSmoke(MATRIX *pMatrix)
     SVECTOR   vec1, vec2;
     MATRIX    m;
     PRESCRIPT pre;
+#ifdef PAL
+    ANIMATION *anm;
+#endif
 
     m = *pMatrix;
     vec1.vx = 0;
@@ -798,8 +810,14 @@ void AN_MissileSmoke(MATRIX *pMatrix)
     pre.speed.vz = 0;
     pre.scr_num = 0;
     pre.s_anim = 0;
+#ifdef PAL
+    anm = &stru_8009F1B4;
+    anm->pre_script = &pre;
+    NewAnime(NULL, 0, anm);
+#else
     stru_8009F1B4.pre_script = &pre;
     NewAnime(NULL, 0, &stru_8009F1B4);
+#endif
 }
 
 void AN_HeavyFlash(MATRIX *rotation)
@@ -885,7 +903,13 @@ void AN_HeavyFlash(MATRIX *rotation)
 void AN_RecoilSmoke(SVECTOR *pos)
 {
     ANIMATION *anm;
+#ifdef PAL
+    PRESCRIPT  pre;
+
+    memset( &pre, 0, 0x14 );
+#else
     PRESCRIPT  pre = {{ 0 }};
+#endif
 
     pre.pos = *pos;
 

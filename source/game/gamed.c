@@ -123,7 +123,9 @@ char            SECTION(".bss") gap_800B58BC[ 4 ]; // TODO
 static u_short  SECTION(".bss") GM_SystemCallbackProc[ 6 ];
 char            SECTION(".bss") gap_800B58CC[ 4 ]; // TODO
 
+#ifndef PAL
 char SECTION(".bss") GM_PDA_Name[ 16 ];
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -377,7 +379,11 @@ static void Act(Work *work)
     {
         int minutes;
         gTotalFrameTime += GV_PassageTime;
+#ifdef PAL
+        minutes = gTotalFrameTime / 50;
+#else
         minutes = gTotalFrameTime / 60;
+#endif
         GM_PlayTimeHours = minutes / 3600;
         GM_PlayTimeSeconds = minutes % 3600;
     }

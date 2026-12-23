@@ -129,8 +129,13 @@ static void CloseDoor(Work *work)
 
 static int PollMessages(Work *work)
 {
+#ifdef PAL
+    int hash_enter; // open
+    int hash_leave; // close
+#else
     int hash_enter = HASH_ENTER; // open
     int hash_leave = HASH_LEAVE; // close
+#endif
 
     GV_MSG *msg;
     int     message_type; // e.g. hash_enter, hash_leave
@@ -145,6 +150,10 @@ static int PollMessages(Work *work)
     int var_v0;
 
     control = &work->control;
+#ifdef PAL
+    hash_enter = HASH_ENTER;
+    hash_leave = HASH_LEAVE;
+#endif
     control->n_msg = GV_ReceiveMessage(control->name, &control->msg);
 
     // Process door close messages:
@@ -195,7 +204,11 @@ static int PollMessages(Work *work)
         {
             if (((work->field_E2_maybe_state != 0) || (work->field_C0[0].vx != 0)) && (GM_GameOverTimer == 0))
             {
+#ifdef PAL
+                if (msg->message_len < 2)
+#else
                 if (msg->message_len < 4)
+#endif
                 {
                     work->field_EE = 3;
                 }
@@ -219,7 +232,11 @@ static int PollMessages(Work *work)
         message_type = msg->message[0];
         temp_s1_2 = msg->message[1];
 
+#ifdef PAL
+        if ((temp_s1_2 > 0) && (temp_s1_2 < 64))
+#else
         if ((msg->message[1] > 0) && (msg->message[1] < 64))
+#endif
         {
             continue;
         }
@@ -605,17 +622,30 @@ static void DoorInitHzdSegments_8006F7AC(Work *work, DoorLeafData *leaf, int arg
         }
     }
 
+#ifdef PAL
+    ppMaps = pMaps;
+    param_v = work->field_EC_param_v_v;
+
+    for (i = 0; i < count; i++, ppMaps++)
+    {
+#else
     param_v = work->field_EC_param_v_v;
 
     for (i = 0, ppMaps = pMaps; i < count; i++, ppMaps++)
     {
+#endif
         pSeg = &leaf->seg[0];
         door_loader_t_param_sub_8006F748(pSeg, &vecs[0], &vecs[1], param_v);
         HZD_QueueDynamicSegment2(*ppMaps, pSeg, flags);
 
+#ifdef PAL
+        pSeg = &leaf->seg[1];
+#endif
         if (arg2 > 0)
         {
+#ifndef PAL
             pSeg = &leaf->seg[1];
+#endif
             door_loader_t_param_sub_8006F748(pSeg, &vecs[2], &vecs[3], param_v);
             HZD_QueueDynamicSegment2(*ppMaps, pSeg, flags);
 

@@ -77,6 +77,9 @@ static void SetGrenadeTarget( void )
 static void Act( Work *work )
 {
     unsigned int  root_obj_objs_flag;
+#ifdef PAL
+    unsigned int  inv;
+#endif
     SVECTOR      *svector;
     SVECTOR      *ctrl_pos;
     u_long        flags;
@@ -89,7 +92,12 @@ static void Act( Work *work )
 
     GM_CurrentMap = work->root_ctrl->map->index;
     DG_GroupObjsEx( work->object.objs );
+#ifdef PAL
+    inv = work->root_obj->objs->flag & DG_FLAG_INVISIBLE;
+    root_obj_objs_flag = inv != 0;
+#else
     root_obj_objs_flag = ( work->root_obj->objs->flag & 0xFF ) >> 7;
+#endif
 
     if ( !( root_obj_objs_flag ) )
     {

@@ -100,12 +100,24 @@ void sub_8004D4A0(RadioCodecStru_800ABB98 *pStru)
     {
         font_draw_string(kcb, param_2, param_3, pStru->field_10_array[i + field_2].name, 2);
 
+#ifdef PAL
+        if (i % 2 == 0)
+        {
+            param_2 = 96;
+        }
+        else
+        {
+            param_2 = 0;
+            param_3 = param_3 + 12;
+        }
+#else
         param_2 = 96;
         if (i % 2)
         {
             param_2 = 0;
             param_3 = param_3 + 12;
         }
+#endif
     }
 
     font_update(kcb);
@@ -266,6 +278,14 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
 
         _NEW_PRIM(pLine, pPrim);
 
+#ifdef PAL
+        LSTORE(0x1A1F13, &pLine->r0);
+
+        pLine->x0 = x + 23;
+        pLine->x1 = x + 159;
+
+        pLine->y1 = pLine->y0 = y + 145;
+#else
         pLine->x0 = x + 23;
         pLine->x1 = x + 159;
 
@@ -273,6 +293,7 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
         pLine->y1 = y + 145;
 
         LSTORE(0x1A1F13, &pLine->r0);
+#endif
         setLineF2(pLine);
         addPrim(pPrim->ot, pLine);
 
@@ -283,6 +304,26 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
         setTile(pTile);
         addPrim(pPrim->ot, pTile);
 
+#ifdef PAL
+        if (!(i & 1))
+        {
+            x = 138;
+        }
+        else
+        {
+            x = 0;
+
+            if (work->field_212 > 0)
+            {
+                temp = y + 20;
+                y = temp - work->field_212 * 5;
+            }
+            else
+            {
+                y += 20;
+            }
+        }
+#else
         x = 138;
 
         if (i & 1)
@@ -299,6 +340,7 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
                 y += 20;
             }
         }
+#endif
     }
 
     yend = y + 136;
@@ -313,9 +355,13 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
     pLine2->x1 = 16;
 
     pLine2->x2 = 16;
+#ifdef PAL
+    pLine2->y3 = pLine2->y2 = yend;
+#else
     pLine2->y2 = yend;
 
     pLine2->y3 = yend;
+#endif
     pLine2->x3 = 160;
 
     setLineF4(pLine2);
@@ -331,9 +377,13 @@ void menu_radio_draw_mem(MenuWork *work, u_long *ot)
     pLine2->x1 = 304;
 
     pLine2->x2 = 304;
+#ifdef PAL
+    pLine2->y3 = pLine2->y2 = yend;
+#else
     pLine2->y2 = yend;
 
     pLine2->y3 = yend;
+#endif
     pLine2->x3 = 160;
 
     setLineF4(pLine2);
@@ -365,9 +415,17 @@ void menu_radio_codec_helper_helper4_8004DE20(MenuWork *work)
     i = 0;
     radioMemoryIter = radio_memory;
 
+#ifdef PAL
+    for (; i < RADIO_MEMORY_COUNT; radioMemoryIter++, i++)
+#else
     for (; i < RADIO_MEMORY_COUNT; i++, radioMemoryIter++)
+#endif
     {
+#ifdef PAL
+        if (radio_memory[i].freq != 0)
+#else
         if (radioMemoryIter->freq != 0)
+#endif
         {
             stru_800ABB98_copy->field_10_array[count] = *radioMemoryIter;
             count++;
@@ -433,8 +491,13 @@ int menu_radio_codec_helper_helper2_8004DF68( MenuWork *work, GV_PAD *pad )
 
     if ( pad->press & PAD_CIRCLE )
     {
+#ifdef PAL
+        gRadioCodecFrequency_800ABB9E = pStru->field_10_array[pStru->idx].freq;
+        current_call = pStru->idx;
+#else
         current_call = pStru->idx;
         gRadioCodecFrequency_800ABB9E = pStru->field_10_array[current_call].freq;
+#endif
         word_800ABB9C = 1;
         GM_SeSet2(0, 0x3f, SE_RADIO_SELECT);
     }

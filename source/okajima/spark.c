@@ -181,7 +181,12 @@ static void spark_loader4_80074234(POLY_FT4 *poly, int count, DG_TEX *tex)
 
     while (--count >= 0)
     {
+#ifdef PAL
+        LCOPY(&scratch->tag, &poly->tag);
+        LCOPY(&scratch->r0, &poly->r0);
+#else
         LCOPY2(&scratch->tag, &poly->tag, &scratch->r0, &poly->r0);
+#endif
         LCOPY(&scratch->u0, &poly->u0);
         LCOPY(&scratch->u1, &poly->u1);
         LCOPY(&scratch->u2, &poly->u2);

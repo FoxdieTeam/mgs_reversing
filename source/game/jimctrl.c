@@ -11,9 +11,13 @@
 typedef struct {
     GV_ACT actor;
     int   field_20;
+#ifdef PAL
+    int   field_24;
+#else
     short field_24;
     char  field_26;
     char  field_27;
+#endif
     int   field_28;
     int   field_2C;
     int   field_30;
@@ -93,6 +97,12 @@ static void init_id( void )
     int i;
     PAKU *chara;
 
+#ifdef PAL
+    for ( i = ( PAKU_MAX - 2 ) * sizeof( PAKU ); i >= 0; i -= sizeof( PAKU ) )
+    {
+        ( (PAKU *)( (char *)&chara_work[ 1 ] + i ) )->id = 0;
+    }
+#else
     i = PAKU_MAX - 2;
     chara = &chara_work[ i + 1 ];
     for ( ; i >= 0; i-- )
@@ -100,6 +110,7 @@ static void init_id( void )
         chara->id = 0;
         chara--;
     }
+#endif
 }
 
 static void set_id( int index, int id )
@@ -293,6 +304,7 @@ static void Act(Work *work)
 
     str_counter >>= 2;
 
+#ifndef PAL
     pStrData2 = FS_StreamGetData(work->field_27);
     if (pStrData2)
     {
@@ -303,11 +315,16 @@ static void Act(Work *work)
     {
         work->field_30 = 0;
     }
+#endif
 
     switch (work->field_20)
     {
     case 0:
+#ifdef PAL
+        pStrData = FS_StreamGetData(3);
+#else
         pStrData = FS_StreamGetData(work->field_26);
+#endif
 
         if (!pStrData)
         {
@@ -381,6 +398,37 @@ static void Die(Work *work)
     FS_StreamClose();
 }
 
+#ifdef PAL
+void *NewJimakuControl(u_long flags)
+{
+    int  *seekResult;
+    Work *work = &jimaku_work;
+
+    seekResult = FS_StreamGetData(4);
+    if (seekResult)
+    {
+        work->field_28 = *seekResult;
+        FS_StreamClear(seekResult);
+
+        init_id();
+        GV_InitActor(GV_ACTOR_MANAGER, &work->actor, NULL);
+        GV_SetNamedActor(&work->actor, Act, Die, "jimctrl.c");
+
+        work->field_24 = flags;
+
+        FS_StreamOpen();
+
+        work->field_2C = 0;
+        work->field_30 = -1;
+        work->field_34 = 0;
+        work->field_20 = 0;
+        GM_JimakuCounter = 0;
+
+        return (void *)work;
+    }
+
+}
+#else
 void *NewJimakuControl(u_long flags)
 {
     int           *seekResult;
@@ -435,6 +483,7 @@ void *NewJimakuControl(u_long flags)
         return (void *)&jimaku_work;
     }
 }
+#endif
 
 /*---------------------------------------------------------------------------*/
 

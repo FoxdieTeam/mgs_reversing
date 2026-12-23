@@ -12,6 +12,10 @@
 #define CDBIOS_STACK_SIZE 1024
 
 static CDBIOS_TASK  SECTION(".bss") cdbios_task;
+#ifdef PAL
+/* PAL addresses ticks as a plain symbol (no CSE of the address across the calls) */
+extern int cdbios_task_ticks asm("cdbios_task+16");
+#endif
 char                SECTION(".bss") gap_800B4E7C[ 12 ]; // TODO
 static char         SECTION(".bss") cdbios_stack[ CDBIOS_STACK_SIZE ];
 
@@ -72,10 +76,17 @@ static void CDBIOS_Stop(void)
 
 static void CDBIOS_Error(void)
 {
+#ifdef PAL
+    if (cdbios_task_ticks == 0)
+    {
+        cdbios_task_ticks = mts_get_tick_count();
+    }
+#else
     if (cdbios_task.ticks == 0)
     {
         cdbios_task.ticks = mts_get_tick_count();
     }
+#endif
 
     cdbios_next_state = CDBIOS_STATE_ERROR;
     CdReadyCallback(0);

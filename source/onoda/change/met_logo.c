@@ -359,6 +359,16 @@ static void DrawAnimation( Work *work, u_long *ot )
         // Unused but asm doesn't match without it
         gradient = work->gradient;
 
+#ifdef PAL
+        if ( work->gradient_max != 0 )
+        {
+            shade = 160;
+        }
+        else
+        {
+            shade = work->gradient * 4;
+        }
+#else
         if ( work->gradient_max == 0 )
         {
             shade = work->gradient * 4;
@@ -367,6 +377,7 @@ static void DrawAnimation( Work *work, u_long *ot )
         {
             shade = 160;
         }
+#endif
 
         if ( work->gradient == 40 )
         {
@@ -388,7 +399,7 @@ static void DrawBackgroundFade( Work *work, u_long *ot, int shade )
     setTile( tile );
     setSemiTrans( tile, 1 );
     setXY0( tile, 0, 0 );
-    setWH( tile, SCREEN_WIDTH, SCREEN_HEIGHT );
+    setWH( tile, SCREEN_WIDTH, 240 );
     addPrim( ot, tile );
 
     tpage = &work->fade_tpage[ GV_Clock ];

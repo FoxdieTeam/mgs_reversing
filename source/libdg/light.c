@@ -181,6 +181,15 @@ int DG_GetLightMatrix( SVECTOR *pos, MATRIX *light )
     VECTOR lightDistance;
     TLIGHT *pTmpLightList;
 
+#ifdef PAL
+    memcpy(&light[0].m, DG_LightMatrix.m, 20);
+    memcpy(&light[1].m, DG_ColorMatrix.m, 20);
+
+    lightOut = (SVECTOREX *)light->m[1];
+    pColorOut = &light[1].m[0][1];
+    pFixedLightsIter = fix_lights;
+    lightsAvailable = 2;
+#else
     lightOut = (SVECTOREX *)light->m[1];
     pColorOut = &light[1].m[0][1];
     pFixedLightsIter = fix_lights;
@@ -188,6 +197,7 @@ int DG_GetLightMatrix( SVECTOR *pos, MATRIX *light )
 
     memcpy(&light[0].m, DG_LightMatrix.m, 20);
     memcpy(&light[1].m, DG_ColorMatrix.m, 20);
+#endif
 
     pTmpLightList = &tlights[~GV_Time & 1];
     lightCount2 = pTmpLightList->n_lights;

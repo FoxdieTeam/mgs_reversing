@@ -25,8 +25,13 @@ static void MakeLight( SVECTOR *verts, int n_verts, PLIGHT *buffer, DG_LIT *ligh
         gte_stlvnl1( &vert.vy );
         gte_stlvnl2( &vert.vz );
 
+#ifdef PAL
+        lit = lights;
+        count = 2;
+#else
         count = 2;
         lit = lights;
+#endif
         for ( i = n_lights; i > 0; i--, lit++ )
         {
             int e, r;

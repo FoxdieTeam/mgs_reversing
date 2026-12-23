@@ -7,7 +7,12 @@
 
 STATIC int     SECTION(".sbss") song_status;
 STATIC int     SECTION(".sbss") dword_800ABA74; // padding
+#ifdef PAL
+/* cc 4.3: a .comm symbol accessed as sym+offset is not gp-relative, .lcomm is */
+static int     SECTION(".sbss") song_codes[2];
+#else
 STATIC int     SECTION(".sbss") song_codes[2];
+#endif
 STATIC short   SECTION(".sbss") new_alert_mode;
 STATIC short   SECTION(".sbss") word_800ABA82;  // padding
 
@@ -67,10 +72,20 @@ int GM_GetNoiseSound(int flag, int noise)
 
 void GM_SoundStart(void)
 {
+#ifdef PAL
+    int idx;
+
+    if (song_status == 0)
+    {
+        idx = (GM_AlertMode != ALERT_OFF);
+        set_song(song_codes[idx]);
+    }
+#else
     if (song_status == 0)
     {
         set_song(song_codes[GM_AlertMode != ALERT_OFF]);
     }
+#endif
 }
 
 //AlertCmd() ?

@@ -531,6 +531,15 @@ static void memcard_retry(int port)
  */
 MEMCARD *memcard_files(int port)
 {
+#ifdef PAL
+    if (gMemCards[port].last_op == 1 || gMemCards[port].last_op == 4)
+    {
+        memcard_load_files(port);
+        gMemCards[port].last_op = 1;
+        return &gMemCards[port];
+    }
+    return 0;
+#else
     MEMCARD *pCardBase = gMemCards;
     MEMCARD *pCard = &pCardBase[port];
 
@@ -541,6 +550,7 @@ MEMCARD *memcard_files(int port)
         return pCard;
     }
     return 0;
+#endif
 }
 
 /**

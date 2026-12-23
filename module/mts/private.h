@@ -152,6 +152,9 @@ extern void *mts_get_bss_tail(void);
 #ifdef DEV_EXE
 #define MTS_BUILD_DATE  __DATE__
 #define MTS_BUILD_TIME  __TIME__
+#elif defined(PAL)
+#define MTS_BUILD_DATE  "Nov 12 1998"
+#define MTS_BUILD_TIME  "20:00:47"
 #else
 #define MTS_BUILD_DATE  "Jul 11 1998"
 #define MTS_BUILD_TIME  "22:16:33"

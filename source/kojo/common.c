@@ -37,12 +37,22 @@ static SVECTOR FloorDir = {0, 255, 0, 0};
 
 /******************************************************************************
  */
+#ifdef PAL
+// PAL: const-qualified inputs (loads are not reordered after the scratchpad stores)
+void GetHazard(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    const SVECTOR* lpsvectBoundMin,
+    const SVECTOR* lpsvectBoundMax)
+#else
 void GetHazard(
     HZD_SEG* lpSegment,
     HZD_FLR* lpFloor,
     MATRIX*  lpWorld,
     SVECTOR* lpsvectBoundMin,
     SVECTOR* lpsvectBoundMax)
+#endif
 {
     VECTOR normal;
     SVECTOR *bound1, *bound2;
@@ -86,9 +96,15 @@ void GetHazard(
     DG_SetPos(lpWorld);
     DG_PutVector(bound1, bound1, 8);
 
+#ifdef PAL
+    first = 0;
+    bound2[0] = bound1[0];
+
+#else
     bound2[0] = bound1[0];
 
     first = 0;
+#endif
     for(i = 0; i < 8; i++)
     {
         if((bound1[i].vx < bound2[0].vx)
@@ -305,10 +321,17 @@ void GetMatrix(
 
 /******************************************************************************
  */
+#ifdef PAL
+void CreateRay(
+    LPRAY   lpRay,
+    const VECTOR* lpvectFrom,
+    const VECTOR* lpvectTo)
+#else
 void CreateRay(
     LPRAY   lpRay,
     VECTOR* lpvectFrom,
     VECTOR* lpvectTo)
+#endif
 {
     lpRay->pos.vx = lpvectFrom->vx;
     lpRay->pos.vy = lpvectFrom->vy;
@@ -320,11 +343,19 @@ void CreateRay(
 
 /******************************************************************************
  */
+#ifdef PAL
+void CreateCullPlane(
+    VECTOR* lpvectPlane,
+    const VECTOR* lpvect1,
+    const VECTOR* lpvect2,
+    const VECTOR* lpvect3)
+#else
 void CreateCullPlane(
     VECTOR* lpvectPlane,
     VECTOR* lpvect1,
     VECTOR* lpvect2,
     VECTOR* lpvect3)
+#endif
 {
     // cross(lpvect2 - lpvect1, lpvect3 - lpvect2)
     lpvectPlane->vx = (lpvect2->vy - lpvect1->vy) * (lpvect3->vz - lpvect2->vz) - (lpvect2->vz - lpvect1->vz) * (lpvect3->vy - lpvect2->vy);
@@ -337,10 +368,17 @@ void CreateCullPlane(
 
 /******************************************************************************
  */
+#ifdef PAL
+VECTOR* PlaneTest(
+    VECTOR* lpvectRes,
+    const RAY* lpRay,
+    const VECTOR* lpvectPlane)
+#else
 VECTOR* PlaneTest(
     VECTOR* lpvectRes,
     LPRAY   lpRay,
     VECTOR* lpvectPlane)
+#endif
 {
     VECTOR vect1;
     int denom, t;
@@ -361,7 +399,11 @@ VECTOR* PlaneTest(
     }
 
     *lpvectRes = vect1;
+#ifdef PAL
+    do { return lpvectRes; } while (0);
+#else
     return lpvectRes;
+#endif
 }
 
 /******************************************************************************
@@ -423,12 +465,22 @@ void DeleteChain(
 
 /******************************************************************************
  */
+#ifdef PAL
+// PAL: const-qualified inputs (loads are not reordered after the scratchpad stores)
+void GetHazard2(
+    HZD_SEG* lpSegment,
+    HZD_FLR* lpFloor,
+    MATRIX*  lpWorld,
+    const SVECTOR* lpsvectBoundMin,
+    const SVECTOR* lpsvectBoundMax)
+#else
 void GetHazard2(
     HZD_SEG* lpSegment,
     HZD_FLR* lpFloor,
     MATRIX*  lpWorld,
     SVECTOR* lpsvectBoundMin,
     SVECTOR* lpsvectBoundMax)
+#endif
 {
     ScrPad2 *scrpad;
     SVECTOR *vec;
@@ -557,6 +609,38 @@ void GetHazard2(
     lpFloor[1].b1.h = 0;
     lpFloor[1].b2.h = 0;
 
+#ifdef PAL
+    max = scrpad->bound2[0].vx;
+    min = max;
+
+    if (scrpad->bound2[1].vx < min)
+    {
+        min = scrpad->bound2[1].vx;
+    }
+    if (max < scrpad->bound2[1].vx)
+    {
+        max = scrpad->bound2[1].vx;
+    }
+
+    if (scrpad->bound2[2].vx < min)
+    {
+        min = scrpad->bound2[2].vx;
+    }
+    if (max < scrpad->bound2[2].vx)
+    {
+        max = scrpad->bound2[2].vx;
+    }
+
+    if (scrpad->bound2[3].vx < min)
+    {
+        min = scrpad->bound2[3].vx;
+    }
+    if (max < scrpad->bound2[3].vx)
+    {
+        max = scrpad->bound2[3].vx;
+    }
+
+#else
     min = scrpad->bound2[0].vx;
     max = scrpad->bound2[0].vx;
     min = __min(min, scrpad->bound2[1].vx);
@@ -565,11 +649,49 @@ void GetHazard2(
     max = __max(max, scrpad->bound2[2].vx);
     min = __min(min, scrpad->bound2[3].vx);
     max = __max(max, scrpad->bound2[3].vx);
+#endif
+#ifdef PAL
+    lpFloor[1].b1.x = lpFloor[0].b1.x = min;
+    lpFloor[1].b2.x = lpFloor[0].b2.x = max;
+#else
     lpFloor[0].b1.x = min;
     lpFloor[1].b1.x = min;
     lpFloor[0].b2.x = max;
     lpFloor[1].b2.x = max;
+#endif
 
+#ifdef PAL
+    max = scrpad->bound2[0].vy;
+    min = max;
+
+    if (scrpad->bound2[1].vy < min)
+    {
+        min = scrpad->bound2[1].vy;
+    }
+    if (max < scrpad->bound2[1].vy)
+    {
+        max = scrpad->bound2[1].vy;
+    }
+
+    if (scrpad->bound2[2].vy < min)
+    {
+        min = scrpad->bound2[2].vy;
+    }
+    if (max < scrpad->bound2[2].vy)
+    {
+        max = scrpad->bound2[2].vy;
+    }
+
+    if (scrpad->bound2[3].vy < min)
+    {
+        min = scrpad->bound2[3].vy;
+    }
+    if (max < scrpad->bound2[3].vy)
+    {
+        max = scrpad->bound2[3].vy;
+    }
+
+#else
     min = scrpad->bound2[0].vy;
     max = scrpad->bound2[0].vy;
     min = __min(min, scrpad->bound2[1].vy);
@@ -578,9 +700,42 @@ void GetHazard2(
     max = __max(max, scrpad->bound2[2].vy);
     min = __min(min, scrpad->bound2[3].vy);
     max = __max(max, scrpad->bound2[3].vy);
+#endif
     lpFloor[0].b1.y = min;
     lpFloor[0].b2.y = max;
 
+#ifdef PAL
+    max = scrpad->bound2[0].vz;
+    min = max;
+
+    if (scrpad->bound2[1].vz < min)
+    {
+        min = scrpad->bound2[1].vz;
+    }
+    if (max < scrpad->bound2[1].vz)
+    {
+        max = scrpad->bound2[1].vz;
+    }
+
+    if (scrpad->bound2[2].vz < min)
+    {
+        min = scrpad->bound2[2].vz;
+    }
+    if (max < scrpad->bound2[2].vz)
+    {
+        max = scrpad->bound2[2].vz;
+    }
+
+    if (scrpad->bound2[3].vz < min)
+    {
+        min = scrpad->bound2[3].vz;
+    }
+    if (max < scrpad->bound2[3].vz)
+    {
+        max = scrpad->bound2[3].vz;
+    }
+
+#else
     min = scrpad->bound2[0].vz;
     max = scrpad->bound2[0].vz;
     min = __min(min, scrpad->bound2[1].vz);
@@ -589,11 +744,49 @@ void GetHazard2(
     max = __max(max, scrpad->bound2[2].vz);
     min = __min(min, scrpad->bound2[3].vz);
     max = __max(max, scrpad->bound2[3].vz);
+#endif
+#ifdef PAL
+    lpFloor[1].b1.z = lpFloor[0].b1.z = min;
+    lpFloor[1].b2.z = lpFloor[0].b2.z = max;
+#else
     lpFloor[0].b1.z = min;
     lpFloor[1].b1.z = min;
     lpFloor[0].b2.z = max;
     lpFloor[1].b2.z = max;
+#endif
 
+#ifdef PAL
+    max = scrpad->bound2[4].vy;
+    min = max;
+
+    if (scrpad->bound2[5].vy < min)
+    {
+        min = scrpad->bound2[5].vy;
+    }
+    if (max < scrpad->bound2[5].vy)
+    {
+        max = scrpad->bound2[5].vy;
+    }
+
+    if (scrpad->bound2[6].vy < min)
+    {
+        min = scrpad->bound2[6].vy;
+    }
+    if (max < scrpad->bound2[6].vy)
+    {
+        max = scrpad->bound2[6].vy;
+    }
+
+    if (scrpad->bound2[7].vy < min)
+    {
+        min = scrpad->bound2[7].vy;
+    }
+    if (max < scrpad->bound2[7].vy)
+    {
+        max = scrpad->bound2[7].vy;
+    }
+
+#else
     min = scrpad->bound2[4].vy;
     max = scrpad->bound2[4].vy;
     min = __min(min, scrpad->bound2[5].vy);
@@ -602,6 +795,7 @@ void GetHazard2(
     max = __max(max, scrpad->bound2[6].vy);
     min = __min(min, scrpad->bound2[7].vy);
     max = __max(max, scrpad->bound2[7].vy);
+#endif
     lpFloor[1].b1.y = min;
     lpFloor[1].b2.y = max;
 

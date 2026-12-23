@@ -264,6 +264,9 @@ static inline int HZD_helper2_80029D50(HZD_BND *pBind, HZD_EVT *event)
         }
         else if (GM_PlayerStatus != 0)
         {
+#ifdef PAL
+            mask = 0xFFF04010;
+#else
             if ((GM_FirstPerson != 0) && !(GM_PlayerStatus & PLAYER_INTRUDE))
             {
                 mask = 0xFFF4C011;
@@ -272,6 +275,7 @@ static inline int HZD_helper2_80029D50(HZD_BND *pBind, HZD_EVT *event)
             {
                 mask = 0xFFF44010;
             }
+#endif
 
             if (GM_PlayerStatus & ~mask)
             {

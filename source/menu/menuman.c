@@ -71,9 +71,14 @@ static void Act(MenuWork *work)
     if ( ( !(GV_PauseLevel & GV_PAUSE_PAUSE) && (GM_LoadComplete > 0) ) &&
          ( !GM_LoadRequest ) )
     {
+#ifndef PAL
         idx_as_flag = 1;
+#endif
         if (GM_GameStatus >= 0)
         {
+#ifdef PAL
+            idx_as_flag = 1;
+#endif
             flag = work->flag;
             for (i = 0; i < MENU_MODULE_MAX; i++)
             {
@@ -205,6 +210,26 @@ void MENU_Locate(int xpos, int ypos, int flags)
     config->flags = flags;
 }
 
+#ifdef PAL
+void MENU_Color(int r, int g, int b)
+{
+    unsigned int color;
+    unsigned int code;
+
+    if ((gMenuTextConfig_8009E2E4.flags & TextConfig_Flags_eSemiTransparent_20) != 0)
+    {
+        color = MAKE_RGB(r, g, b);
+        code = ((GPU_CODE_SPRT | GPU_CODE_SEMITRANS) << RGBA_A_SHIFT);
+    }
+    else
+    {
+        color = MAKE_RGB(r, g, b);
+        code = ((GPU_CODE_SPRT & ~GPU_CODE_SEMITRANS) << RGBA_A_SHIFT);
+    }
+
+    gMenuTextConfig_8009E2E4.color = color | code;
+}
+#else
 void MENU_Color(int r, int g, int b)
 {
     unsigned int color;
@@ -224,6 +249,7 @@ void MENU_Color(int r, int g, int b)
 
     config->color = color | code;
 }
+#endif
 
 void MENU_ResetText(void)
 {
@@ -236,8 +262,14 @@ void add_tpage(void)
 {
     DR_TPAGE *pPrim; // $a0
 
+#ifdef PAL
+    /* PAL does not CSE the address of menu_prim between the read and the write of next */
+    pPrim = (DR_TPAGE*)menu_prim.next;
+    *(u_char **)((char *)&gMenuTextConfig_8009E2E4 - sizeof(MenuPrim)) = (u_char *)pPrim + sizeof(DR_TPAGE);
+#else
     pPrim = (DR_TPAGE*)menu_prim.next;
     menu_prim.next += sizeof(DR_TPAGE);
+#endif
     setDrawTPage(pPrim, 1, 1, getTPage(0, gMenuTextConfig_8009E2E4.flags >> 8, 960, 256));
 
     addPrim(menu_prim.ot, pPrim);
