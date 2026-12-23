@@ -2760,7 +2760,7 @@ void s12c_dog_800CF6CC(Work *work, int index)
     case 5:
         work->field_1510[index] = 6;
         work->field_155C[index] = 0;
-        GM_UnkFlagA6++;
+        GM_DogKillCount++;
 
     case 6:
         work->field_19C[index].m_ctrl = NULL;
