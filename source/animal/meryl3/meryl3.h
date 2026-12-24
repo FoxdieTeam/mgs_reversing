@@ -37,7 +37,7 @@ typedef struct _Work {
     int            time;
     int            time2;
     int            n_action;
-    int            trg_yaw;
+    int            trg_dir;
     int            trg_pitch;
     short          shot_t;
     PAD            pad;
@@ -48,12 +48,28 @@ typedef struct _Work {
     int            count1;
     int            m_count;
     char           pad_994[0x10];
-    int            player_dir;
+    int            sn_dir;
     int            player_dis;
     char           pad_9AC[0x4];
     void          *shadow;
     void          *glight;
 } Work;
+
+#define SP_READYGUN 1
+#define SP_SHOOT    2
+#define SP_RUN      4
+#define SP_RELOAD   8
+
+#define TH3_RUN        0
+#define TH3_READYGUN   1
+#define TH3_READYGUN2  2
+#define TH3_SHOOT      3
+#define TH3_FIRSTSHOOT 4
+#define TH3_RELOAD     5
+#define TH3_AIM        6
+#define TH3_STOP       7
+
+#define SETTHINK3( think ) work->think3 = think
 
 /*---------------------------------------------------------------------------*/
 

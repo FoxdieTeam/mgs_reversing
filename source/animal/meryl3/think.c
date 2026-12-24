@@ -28,7 +28,7 @@ static int GetDir(SVECTOR *from, SVECTOR *to)
     return GV_VecDir2(&vec);
 }
 
-static int LockOn(Work *work, int shake)
+static int Homing(Work *work, int shake)
 {
     CONTROL *control;
     int      dir;
@@ -36,29 +36,29 @@ static int LockOn(Work *work, int shake)
     control = &work->control;
     dir = GetDir(&control->mov, &aimpos);
 
-    GM_GetHomingTarget2(&work->body.objs->objs[6].world, dir, &work->trg_yaw,
+    GM_GetHomingTarget2(&work->body.objs->objs[6].world, dir, &work->trg_dir,
                         &work->trg_pitch, control->map->index, 6000, 4096);
 
-    if (work->trg_yaw < 0)
+    if (work->trg_dir < 0)
     {
-        work->trg_yaw = dir + GV_RandS(shake);
+        work->trg_dir = dir + GV_RandS(shake);
         return 0;
     }
     else
     {
-        work->trg_yaw += GV_RandS(shake);
+        work->trg_dir += GV_RandS(shake);
         return 1;
     }
 }
 
-static void Think3_Phase0(Work *work)
+static void Think3_Run(Work *work)
 {
-    work->pad.press |= PAD_L1;
-    work->trg_yaw = work->player_dir;
+    work->pad.press |= SP_RUN;
+    work->trg_dir = work->sn_dir;
 
     if (ZAKO_GameFlag == 0 || ZAKO_GameFlag == 4)
     {
-        work->think3 = 1;
+        SETTHINK3( TH3_READYGUN );
         work->count3 = 0;
     }
     else
@@ -67,31 +67,31 @@ static void Think3_Phase0(Work *work)
     }
 }
 
-static void Think3_Phase1(Work *work)
+static void Think3_ReadyGun(Work *work)
 {
     if (ZAKO_GameFlag == 2)
     {
-        work->think3 = 0;
+        SETTHINK3( TH3_RUN );
         work->count3 = 0;
     }
     else if (ZAKO_GameFlag == 6)
     {
-        LockOn(work, 2);
+        Homing(work, 2);
         work->shot_t = 90;
-        work->think3 = 4;
+        SETTHINK3( TH3_FIRSTSHOOT );
         work->count3 = 0;
     }
     else
     {
         if (work->m_count < 300)
         {
-            if (LockOn(work, 256))
+            if (Homing(work, 256))
             {
-                work->pad.press |= PAD_L2;
+                work->pad.press |= SP_READYGUN;
             }
             else
             {
-                work->pad.press |= PAD_L1;
+                work->pad.press |= SP_RUN;
             }
         }
 
@@ -99,25 +99,16 @@ static void Think3_Phase1(Work *work)
     }
 }
 
-#define SP_READYGUN 1
-#define SP_SHOOT    2
-
-#define TH3_READYGUN2 2
-#define TH3_SHOOT     3
-#define TH3_RELOAD    5
-
-#define SETTHINK3( think ) work->think3 = think
-
-static void Think3_Phase2(Work *work)
+static void Think3_ReadyGun2(Work *work)
 {
     if (ZAKO_GameFlag == 14)
     {
-        work->think3 = 6;
+        SETTHINK3( TH3_AIM );
         work->count3 = 0;
         return;
     }
 
-    if (LockOn(work, 8))
+    if (Homing(work, 8))
     {
         work->pad.press |= SP_READYGUN;
 
@@ -166,10 +157,11 @@ static void Think3_FirstShoot(Work *work)
 		return ;
 	}
 
-    if ((work->count3 % 10) == 0 && LockOn(work, 8))
-    {
-        GV_DiffDirAbs(work->trg_yaw, work->player_dir);
-    }
+    if ( !(work->count3 % 10) ) {
+		if ( Homing( work, 8 ) ) {
+			GV_DiffDirAbs( work->trg_dir, work->sn_dir ) ;
+		}
+	}
 
     if ( !(work->count3 % 3) )
     {
@@ -179,22 +171,22 @@ static void Think3_FirstShoot(Work *work)
     work->count3++;
 }
 
-static void Think3_Phase5(Work *work)
+static void Think3_Reload(Work *work)
 {
     if (work->count3 < 4)
     {
-        work->pad.press |= PAD_R1;
+        work->pad.press |= SP_RELOAD;
     }
 
     if (ZAKO_GameFlag == 8)
     {
-        work->think3 = 2;
+        SETTHINK3( TH3_READYGUN2 );
     }
 
     work->count3++;
 }
 
-static void Think3_Phase6(Work *work)
+static void Think3_Aim(Work *work)
 {
     SVECTOR dir;
 
@@ -204,7 +196,7 @@ static void Think3_Phase6(Work *work)
     work->pad.dir = GV_VecDir2(&dir);
     if (GV_VecLen3(&dir) < 500)
     {
-        work->think3 = 7;
+        SETTHINK3( TH3_STOP );
         work->count3 = 0;
         return;
     }
@@ -216,28 +208,28 @@ static void Think2_Phase0(Work *work)
 {
     switch (work->think3)
     {
-    case 0:
-        Think3_Phase0(work);
+    case TH3_RUN:
+        Think3_Run(work);
         break;
-    case 1:
-        Think3_Phase1(work);
+    case TH3_READYGUN:
+        Think3_ReadyGun(work);
         break;
-    case 2:
-        Think3_Phase2(work);
+    case TH3_READYGUN2:
+        Think3_ReadyGun2(work);
         break;
-    case 3:
+    case TH3_SHOOT:
         Think3_Shoot(work);
         break;
-    case 4:
+    case TH3_FIRSTSHOOT:
         Think3_FirstShoot(work);
         break;
-    case 5:
-        Think3_Phase5(work);
+    case TH3_RELOAD:
+        Think3_Reload(work);
         break;
-    case 6:
-        Think3_Phase6(work);
+    case TH3_AIM:
+        Think3_Aim(work);
         break;
-    case 7:
+    case TH3_STOP:
         break;
     }
 }
