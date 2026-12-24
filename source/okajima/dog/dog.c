@@ -2808,7 +2808,7 @@ static void s12c_dog_800CF6CC(Work *work, int i)
     case 5:
         work->think2[i] = 6;
         work->count3[i] = 0;
-        GM_UnkFlagA6++;
+        GM_DogKillCount++;
 
     case 6:
         work->body[i].m_ctrl = NULL;
