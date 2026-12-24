@@ -68,6 +68,23 @@ typedef struct _Work {
 
 // Define the ranks one single time, then auto generate the enum,
 //   width array and texture_id array from that list.
+#if 0
+/* Japanese version. */
+#define RANK_LIST(rank) \
+    rank(BIGBOSS,         80, 0x3c11) /*GV_StrCode("rank_big")      */ \
+    rank(FOX,             44, 0x4ce2) /*GV_StrCode("rank_fox")      */ \
+    rank(FALCON,          72, 0xbebf) /*GV_StrCode("rank_condor")   */ \
+    rank(CHICKEN,         76, 0x3875) /*GV_StrCode("rank_chicken")  */ \
+    rank(TURTLE,          72, 0x20b5) /*GV_StrCode("rank_turtle")   */ \
+    rank(PIG,             40, 0x7411) /*GV_StrCode("rank_pig")      */ \
+    rank(HIPPOPOTAMUS,   120, 0x83b9) /*GV_StrCode("rank_hipo")     */ \
+    rank(LEOPARD,         80, 0xcc73) /*GV_StrCode("rank_leopard")  */ \
+    rank(GRIZZLY,         76, 0x096d) /*GV_StrCode("rank_grizzly")  */ \
+    rank(JACKAL,          72, 0x6614) /*GV_StrCode("rank_jackal")   */ \
+    rank(TARANTULA,       96, 0x63f1) /*GV_StrCode("rank_tara")     */ \
+    rank(GAZELLE,         80, 0x305e) /*GV_StrCode("rank_gazelle")  */ \
+    rank(JAWS,            52, 0x649e) /*GV_StrCode("rank_jaws")     */
+#else
 #define RANK_LIST(rank) \
     rank(HOUND,           48, 0x68dd) /*GV_StrCode("hound")         */ \
     rank(DOBERMAN,        76, 0x4e55) /*GV_StrCode("doberman")      */ \
@@ -121,6 +138,7 @@ typedef struct _Work {
 /*  rank(THELEGEND,       92, 0x00aa) /*GV_StrCode("legend")        */ \
 /*  rank(THEHERO,         72, 0x7952) /*GV_StrCode("thehero")       */ \
 /*  rank(THESOLDIER,      96, 0x415a) /*GV_StrCode("thesoldier")    */
+#endif
 
 #define RANK_ENUM(name, width, id)    RANK_##name,
 #define RANK_WIDTH(name, width, id)   (width)/2,
