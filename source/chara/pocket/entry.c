@@ -1691,7 +1691,7 @@ void rank_800D28D4( Work *work, PKT_JOB *job )
         if ( time == 0 )
         {
             strcpy( GM_PDA_Name, work->name );
-            rank_800CBD14( GM_UnkFlag00, GM_PDA_ClearRank, GM_PDA_Name );
+            rank_800CBD14( GM_GameClearCount, GM_PDA_ClearRank, GM_PDA_Name );
             GCL_ExecProc( work->procs[ 2 ], NULL );
             job->field_14 = 9;
             job->time = 0;

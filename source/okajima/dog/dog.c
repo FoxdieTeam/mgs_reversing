@@ -141,7 +141,7 @@ typedef struct _Work
     int            field_17A4;
     int            field_17A8;
     int            field_17AC;
-    int            field_17B0;
+    int            before_proc;
     int            box_urine_flag;
     char           pad_17B8[0x17D0 - 0x17B8];
     int            field_17D0[3];
@@ -2471,9 +2471,9 @@ static void DogExecProc_800CEB2C(Work *work)
     args.argc = 1;
     args.argv = data;
 
-    if (work->field_17B0 != -1)
+    if (work->before_proc != -1)
     {
-        GCL_ForceExecProc(work->field_17B0, &args);
+        GCL_ForceExecProc(work->before_proc, &args);
     }
 }
 
@@ -4369,11 +4369,11 @@ static int GetResources(Work *work, int name, int map_name)
 
     if ((opt = GCL_GetOption('o')) != NULL)
     {
-        work->field_17B0 = GCL_StrToInt(opt);
+        work->before_proc = GCL_StrToInt(opt);
     }
     else
     {
-        work->field_17B0 = -1;
+        work->before_proc = -1;
     }
 
     if ((opt = GCL_GetOption('b')) != NULL)
