@@ -77,13 +77,13 @@ static void Think3_Phase1(Work *work)
     else if (ZAKO_GameFlag == 6)
     {
         LockOn(work, 2);
-        work->field_970 = 90;
+        work->shot_t = 90;
         work->think3 = 4;
         work->count3 = 0;
     }
     else
     {
-        if (work->field_990 < 300)
+        if (work->m_count < 300)
         {
             if (LockOn(work, 256))
             {
@@ -99,6 +99,15 @@ static void Think3_Phase1(Work *work)
     }
 }
 
+#define SP_READYGUN 1
+#define SP_SHOOT    2
+
+#define TH3_READYGUN2 2
+#define TH3_SHOOT     3
+#define TH3_RELOAD    5
+
+#define SETTHINK3( think ) work->think3 = think
+
 static void Think3_Phase2(Work *work)
 {
     if (ZAKO_GameFlag == 14)
@@ -110,62 +119,61 @@ static void Think3_Phase2(Work *work)
 
     if (LockOn(work, 8))
     {
-        work->pad.press |= PAD_L2;
+        work->pad.press |= SP_READYGUN;
 
-        if ((work->field_990 % 64) == 0)
+        if ( !(work->m_count % 64) )
         {
-            work->field_970 = GV_RandU(8) + 14;
-            work->think3 = 3;
+            work->shot_t = GV_RandU(8) + 14;
+            SETTHINK3( TH3_SHOOT );
             work->count3 = 0;
             return;
         }
     }
     else
     {
-        work->pad.press |= PAD_L2;
+        work->pad.press |= SP_READYGUN;
     }
 
     work->count3++;
 }
 
-static void Think3_Phase3(Work *work)
+static void Think3_Shoot(Work *work)
 {
-    work->pad.press |= PAD_L2;
+    work->pad.press |= SP_READYGUN;
 
-    if (work->field_970 < work->count3)
+    if ( work->count3 > work->shot_t )
     {
-        work->think3 = 2;
+        SETTHINK3( TH3_READYGUN2 );
         work->count3 = 0;
         return;
     }
 
-    if ((work->count3 % 3) == 0)
+    if ( !(work->count3 % 3) )
     {
-        work->pad.press |= PAD_R2;
+        work->pad.press |= SP_SHOOT;
     }
 
     work->count3++;
 }
 
-static void Think3_Phase4(Work *work)
+static void Think3_FirstShoot(Work *work)
 {
-    work->pad.press |= PAD_L2;
+	work->pad.press |= SP_READYGUN;
 
-    if (work->field_970 < work->count3)
-    {
-        work->think3 = 5;
-        work->count3 = 0;
-        return;
-    }
+	if ( work->count3 > work->shot_t ) {
+		SETTHINK3( TH3_RELOAD ) ;
+		work->count3 = 0 ;
+		return ;
+	}
 
     if ((work->count3 % 10) == 0 && LockOn(work, 8))
     {
         GV_DiffDirAbs(work->trg_yaw, work->player_dir);
     }
 
-    if ((work->count3 % 3) == 0)
+    if ( !(work->count3 % 3) )
     {
-        work->pad.press |= PAD_R2;
+        work->pad.press |= SP_SHOOT;
     }
 
     work->count3++;
@@ -218,10 +226,10 @@ static void Think2_Phase0(Work *work)
         Think3_Phase2(work);
         break;
     case 3:
-        Think3_Phase3(work);
+        Think3_Shoot(work);
         break;
     case 4:
-        Think3_Phase4(work);
+        Think3_FirstShoot(work);
         break;
     case 5:
         Think3_Phase5(work);

@@ -39,14 +39,14 @@ typedef struct _Work {
     int            n_action;
     int            trg_yaw;
     int            trg_pitch;
-    short          field_970;
+    short          shot_t;
     PAD            pad;
     int            think1;
     int            think2;
     int            think3;
     int            count3;
     int            count1;
-    int            field_990;
+    int            m_count;
     char           pad_994[0x10];
     int            player_dir;
     int            player_dis;
