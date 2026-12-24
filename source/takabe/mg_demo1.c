@@ -25,8 +25,8 @@ typedef struct _Work {
     int            dy;
     int            base_rot_y;
     int            rot_y_off;
-    int            saved_weapon;
     int            saved_item;
+    int            saved_weapon;
     CONTROL        control;
     OBJECT         body;
     MOTION_CONTROL m_ctrl;
@@ -182,7 +182,7 @@ static void Act(Work *work)
         {
             if (work->se_timer == 0)
             {
-                if (linkvarbuf[21] <= 0)
+                if (GM_Weapons[ WP_Stinger ] <= 0)
                 {
                     switch (GV_RandU(2))
                     {
@@ -238,10 +238,10 @@ static void Act(Work *work)
         {
             GV_PadMask = 0;
             GM_GameStatus = (GM_GameStatus & ~(STATE_PADRELEASE | STATE_PAUSE_ONLY)) | (STATE_PADMASK | STATE_VOX_MENU);
-            work->saved_item = linkvarbuf[14];
-            linkvarbuf[14] = 4;
-            work->saved_weapon = linkvarbuf[15];
-            linkvarbuf[15] = -1;
+            work->saved_weapon = GM_Weapon;
+            GM_Weapon = WP_Stinger;
+            work->saved_item = GM_Item;
+            GM_Item = IT_None;
         }
     }
     else if (work->stream_flag == 0 && status == 1)
@@ -256,8 +256,8 @@ static void Act(Work *work)
         {
             GV_PadMask = 0;
             DG_UnDrawFrameCount = 8;
-            linkvarbuf[15] = work->saved_weapon;
-            linkvarbuf[14] = work->saved_item;
+            GM_Item = work->saved_item;
+            GM_Weapon = work->saved_weapon;
             GM_PlayerStatus &= ~PLAYER_PAD_OFF;
             GM_GameStatus &= ~STATE_VOX_MENU;
             GCL_ExecProc(work->proc, NULL);
@@ -299,7 +299,7 @@ static int GetResources(Work *work, int name, int where)
     GM_PlayerStatus = 0;
     GV_PadMask = 0;
     GV_PadData[0].status = GV_PadData[0].press = GV_PadData[0].release = 0;
-    linkvarbuf[16] = 0;
+    GM_PlayerStance = STAND;
     GM_GameStatus |= STATE_PADRELEASE | STATE_PADMASK | STATE_PAUSE_ONLY;
     GM_Camera.first_person = 2;
 

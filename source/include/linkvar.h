@@ -5,7 +5,7 @@
 
 /*---------------------------------------------------------------------------*/
 // 0x00 General
-#define GM_UnkFlag00            linkvarbuf[ 0 ]
+#define GM_GameClearCount       linkvarbuf[ 0 ]
 #define GM_GameLevel            linkvarbuf[ 1 ] // -1 to 3
 #define GM_Configuration        linkvarbuf[ 2 ]
 #define GM_ClearFlag            linkvarbuf[ 3 ] // 0 = none, 1 = bandana, 2 = stealth, > 2 = tuxedo
@@ -127,7 +127,7 @@
 #define GM_PitfallDeathCount    linkvarbuf[ 80 ] // number of holes fallen into
 #define GM_MouseKillCount       linkvarbuf[ 81 ]
 #define GM_CrowKillCount        linkvarbuf[ 82 ]
-#define GM_UnkFlagA6            linkvarbuf[ 83 ] // unused
+#define GM_DogKillCount         linkvarbuf[ 83 ] // unused but set
 #define GM_UnkFlagA8            linkvarbuf[ 84 ] // unused
 #define GM_UnkFlagAA            linkvarbuf[ 85 ] // unused
 #define GM_RationUseCount       linkvarbuf[ 86 ] // score screen

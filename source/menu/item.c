@@ -478,7 +478,7 @@ void menu_item_close(MenuWork *work)
     {
         pLinkVar[15] = index;
         menu_panel_set(get_panel_tex(index), 0);
-        work->items.field_11 = pLinkVar[15];
+        work->items.field_11 = pLinkVar[15]; // GM_Item would not match...
     }
     else
     {
