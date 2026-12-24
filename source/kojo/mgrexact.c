@@ -200,7 +200,7 @@ void MGRexAct(
     }
     else
     {
-        if((nPlayerDis > 12000) && (lpAct->control.mov.vz + 2000) < (GM_SnakeCamera.position.vz && s17a_800E5E30 == 0))
+        if((nPlayerDis > 12000) && (lpAct->control.mov.vz + 2000 < GM_SnakeCamera.position.vz) && (s17a_800E5E30 == 0))
         {
             msg.address = 0xC356;
             msg._len = 2;
