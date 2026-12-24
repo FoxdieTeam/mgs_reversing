@@ -78,7 +78,7 @@ void s17a_800E3BA8( LPMGREXACT lpAct, int action )
     if ( action == 2 && lpAct->field_1980 != 2 && lpAct->nBehaveMode > 2 )
     {
         se_id = GV_RandU( 2 ) ? 128 : 129;
-        DG_COPY_VEC( &pos, (VECTOR *)lpAct->objCockpit2.objs->objs[ 1 ].world.t );
+        DG_COPY_VEC( &pos, (VECTOR*)lpAct->objCockpit2.objs->objs[ 1 ].world.t );
         GM_SeSetMode( &pos, se_id, GM_SEMODE_BOMB );
     }
 

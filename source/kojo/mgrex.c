@@ -31,7 +31,7 @@
  * locals
  */
 
-MGREXACT lpMGRexAct = {};
+MGREXACT gMGRexAct = {};
 static char LifebarName[] = "MG-REX";
 
 int SECTION(".bss") s17a_800E5E30;
@@ -45,285 +45,353 @@ int SECTION(".bss") s17a_800E5E38[8];
 void *NewMGRex(int name, int where, int argc, char **argv)
 {
     LPMGREXACT lpAct;
-    char          *str;
-    int            i;
-    int            val;
-    SVECTOR        size;
+    char*      lpOption;
+    int        i;
+    int        val;
+    SVECTOR    size;
     MENU_BAR_CONF *bar;
 
-    if (name != MGREX_NAME)
+    if(name != MGREX_NAME)
     {
-        GV_ZeroMemory(&lpMGRexAct, sizeof(MGREXACT));
+        GV_ZeroMemory(&gMGRexAct, sizeof(MGREXACT));
         printf("mem clear ok!\n");
-        return (void *)-1;
+        return (void*)-1;
     }
 
-    lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(MGREXACT));
-    if (lpAct == NULL)
-    {
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(MGREXACT))) == NULL)
         return NULL;
-    }
 
     GV_SetNamedActor(&lpAct->actor, MGRexAct, MGRexDie, "mgrex.c");
 
     lpAct->nName = name;
     lpAct->nMap = where;
 
-    if (GM_InitControl(&lpAct->control, 0, where) < 0)
+    if(GM_InitControl(&lpAct->control, 0, where) < 0)
     {
         GV_DestroyActor(&lpAct->actor);
         return NULL;
     }
 
-    lpAct->light[0].t[0] = lpMGRexAct.light[0].t[0];
-    lpAct->light[0].t[1] = lpMGRexAct.light[0].t[1];
-    lpAct->light[0].t[2] = lpMGRexAct.light[0].t[2];
-    if (GCL_GetOption('a'))
+    lpAct->light[0].t[0] = gMGRexAct.light[0].t[0];
+    lpAct->light[0].t[1] = gMGRexAct.light[0].t[1];
+    lpAct->light[0].t[2] = gMGRexAct.light[0].t[2];
+    if(GCL_GetOption('a'))
     {
         lpAct->light[0].t[0] = 16;
         lpAct->light[0].t[1] = 16;
         lpAct->light[0].t[2] = 16;
-        if ((str = GCL_NextStr())) lpAct->light[0].t[0] = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->light[0].t[1] = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->light[0].t[2] = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->light[0].t[0] = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->light[0].t[1] = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->light[0].t[2] = GCL_StrToInt(lpOption);
     }
 
-    lpAct->field_05AC = lpMGRexAct.field_05AC;
-    lpAct->field_05B0 = lpMGRexAct.field_05B0;
-    lpAct->field_05B4 = lpMGRexAct.field_05B4;
-    lpAct->field_05B8 = lpMGRexAct.field_05B8;
-    if (GCL_GetOption('e'))
+    lpAct->field_05AC = gMGRexAct.field_05AC;
+    lpAct->field_05B0 = gMGRexAct.field_05B0;
+    lpAct->field_05B4 = gMGRexAct.field_05B4;
+    lpAct->field_05B8 = gMGRexAct.field_05B8;
+    if(GCL_GetOption('e'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_05AC = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_05B0 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_05B4 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_05B8 = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05AC = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05B0 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05B4 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05B8 = GCL_StrToInt(lpOption);
     }
 
-    lpAct->field_05D4 = lpMGRexAct.field_05D4;
-    lpAct->field_05D8 = lpMGRexAct.field_05D8;
-    lpAct->field_05DC = lpMGRexAct.field_05DC;
-    lpAct->field_05E0 = lpMGRexAct.field_05E0;
-    if (GCL_GetOption('c'))
+    lpAct->field_05D4 = gMGRexAct.field_05D4;
+    lpAct->nDecayBulletLength = gMGRexAct.nDecayBulletLength;
+    lpAct->nDecayLaserLength = gMGRexAct.nDecayLaserLength;
+    lpAct->nDecayATMLength = gMGRexAct.nDecayATMLength;
+    if(GCL_GetOption('c'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_05D4 = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_05D8 = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_05DC = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_05E0 = GCL_StrToInt(str) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05D4 = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nDecayBulletLength = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nDecayLaserLength = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nDecayATMLength = GCL_StrToInt(lpOption) * 1000;
     }
 
-    lpAct->field_05BC = lpMGRexAct.field_05BC;
-    lpAct->field_05C0 = lpMGRexAct.field_05C0;
-    lpAct->field_05C4 = lpMGRexAct.field_05C4;
-    lpAct->field_05C8 = lpMGRexAct.field_05C8;
-    lpAct->field_05CC = lpMGRexAct.field_05CC;
-    lpAct->field_05D0 = lpMGRexAct.field_05D0;
-
-    if (GCL_GetOption('d'))
+    lpAct->field_05BC = gMGRexAct.field_05BC;
+    lpAct->field_05C0 = gMGRexAct.field_05C0;
+    lpAct->field_05C4 = gMGRexAct.field_05C4;
+    lpAct->field_05C8 = gMGRexAct.field_05C8;
+    lpAct->field_05CC = gMGRexAct.field_05CC;
+    lpAct->field_05D0 = gMGRexAct.field_05D0;
+    if(GCL_GetOption('d'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_05BC = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05C0 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05C4 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05C8 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05CC = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05D0 = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05BC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05C0 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05C4 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05C8 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05CC = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05D0 = GCL_StrToInt(lpOption);
     }
 
-    lpAct->field_05E4 = lpMGRexAct.field_05E4;
-    lpAct->field_05E8 = lpMGRexAct.field_05E8;
-    lpAct->field_05EC = lpMGRexAct.field_05EC;
-    if (GCL_GetOption('s'))
+    lpAct->field_05E4 = gMGRexAct.field_05E4;
+    lpAct->field_05E8 = gMGRexAct.field_05E8;
+    lpAct->field_05EC = gMGRexAct.field_05EC;
+    if(GCL_GetOption('s'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_05E4 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05E8 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_05EC = GCL_StrToInt(str) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05E4 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05E8 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05EC = GCL_StrToInt(lpOption) * 4096 / 360;
     }
 
-    lpAct->field_05F0 = lpMGRexAct.field_05F0;
-    lpAct->field_05F4 = lpMGRexAct.field_05F4;
-    lpAct->field_05F8 = lpMGRexAct.field_05F8;
-    lpAct->field_05FC = lpMGRexAct.field_05FC;
-    lpAct->field_0600 = lpMGRexAct.field_0600;
-    lpAct->field_0604 = lpMGRexAct.field_0604;
-    lpAct->field_0608 = lpMGRexAct.field_0608;
-    lpAct->field_060C = lpMGRexAct.field_060C;
-    lpAct->field_0610 = lpMGRexAct.field_0610;
-    lpAct->field_0614 = lpMGRexAct.field_0614;
-    lpAct->field_0618 = lpMGRexAct.field_0618;
-    lpAct->field_061C = lpMGRexAct.field_061C;
-    lpAct->field_0620 = lpMGRexAct.field_0620;
-    if (GCL_GetOption('g'))
+    lpAct->field_05F0 = gMGRexAct.field_05F0;
+    lpAct->field_05F4 = gMGRexAct.field_05F4;
+    lpAct->field_05F8 = gMGRexAct.field_05F8;
+    lpAct->field_05FC = gMGRexAct.field_05FC;
+    lpAct->field_0600 = gMGRexAct.field_0600;
+    lpAct->field_0604 = gMGRexAct.field_0604;
+    lpAct->field_0608 = gMGRexAct.field_0608;
+    lpAct->field_060C = gMGRexAct.field_060C;
+    lpAct->field_0610 = gMGRexAct.field_0610;
+    lpAct->field_0614 = gMGRexAct.field_0614;
+    lpAct->field_0618 = gMGRexAct.field_0618;
+    lpAct->nBulletLength = gMGRexAct.nBulletLength;
+    lpAct->field_0620 = gMGRexAct.field_0620;
+    if(GCL_GetOption('g'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_05F0 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05F4 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_05F8 = GCL_StrToInt(str) + 1;
-        if ((str = GCL_NextStr())) lpAct->field_05FC = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0600 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0604 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0608 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_060C = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0610 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0614 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0618 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_061C = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0620 = GCL_StrToInt(str) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05F0 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05F4 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05F8 = GCL_StrToInt(lpOption) + 1;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_05FC = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0600 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0604 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0608 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_060C = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0610 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0614 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0618 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nBulletLength = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0620 = GCL_StrToInt(lpOption) * 1000000 / 108000;
     }
 
-    lpAct->field_0624 = lpMGRexAct.field_0624;
-    lpAct->field_0628 = lpMGRexAct.field_0628;
-    lpAct->field_062C = lpMGRexAct.field_062C;
-    lpAct->field_0630 = lpMGRexAct.field_0630;
-    lpAct->field_0634 = lpMGRexAct.field_0634;
-    lpAct->field_0638 = lpMGRexAct.field_0638;
-    lpAct->field_063C = lpMGRexAct.field_063C;
-    lpAct->field_0640 = lpMGRexAct.field_0640;
-    lpAct->field_0644 = lpMGRexAct.field_0644;
-    lpAct->field_0648 = lpMGRexAct.field_0648;
-    lpAct->field_064C = lpMGRexAct.field_064C;
-    lpAct->field_0650 = lpMGRexAct.field_0650;
-    lpAct->field_0654 = lpMGRexAct.field_0654;
-    lpAct->field_0658 = lpMGRexAct.field_0658;
-    lpAct->field_065C = lpMGRexAct.field_065C;
-    if (GCL_GetOption('l'))
+    lpAct->field_0624 = gMGRexAct.field_0624;
+    lpAct->field_0628 = gMGRexAct.field_0628;
+    lpAct->field_062C = gMGRexAct.field_062C;
+    lpAct->field_0630 = gMGRexAct.field_0630;
+    lpAct->field_0634 = gMGRexAct.field_0634;
+    lpAct->field_0638 = gMGRexAct.field_0638;
+    lpAct->field_063C = gMGRexAct.field_063C;
+    lpAct->field_0640 = gMGRexAct.field_0640;
+    lpAct->field_0644 = gMGRexAct.field_0644;
+    lpAct->nLaserLength = gMGRexAct.nLaserLength;
+    lpAct->field_064C = gMGRexAct.field_064C;
+    lpAct->field_0650 = gMGRexAct.field_0650;
+    lpAct->field_0654 = gMGRexAct.field_0654;
+    lpAct->field_0658 = gMGRexAct.field_0658;
+    lpAct->field_065C = gMGRexAct.field_065C;
+    if(GCL_GetOption('l'))
     {
-        if ((str = GCL_NextStr())) lpAct->field_0624 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0628 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_062C = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0630 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0634 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0638 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_063C = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0640 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0644 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0648 = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_064C = GCL_StrToInt(str) * 1000000 / 108000;
-        if ((str = GCL_NextStr())) lpAct->field_0650 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0654 = __min(__max(GCL_StrToInt(str), 0), 255);
-        if ((str = GCL_NextStr())) lpAct->field_0658 = __min(__max(GCL_StrToInt(str), 0), 255);
-        if ((str = GCL_NextStr())) lpAct->field_065C = __min(__max(GCL_StrToInt(str), 0), 255);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0624 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0628 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_062C = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0630 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0634 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0638 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_063C = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0640 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0644 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nLaserLength = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_064C = GCL_StrToInt(lpOption) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0650 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0654 = __min(__max(GCL_StrToInt(lpOption), 0), 255);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0658 = __min(__max(GCL_StrToInt(lpOption), 0), 255);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_065C = __min(__max(GCL_StrToInt(lpOption), 0), 255);
     }
 
-    lpAct->field_0660 = lpMGRexAct.field_0660;
-    lpAct->field_0664 = lpMGRexAct.field_0664;
-    lpAct->field_0668 = lpMGRexAct.field_0668;
-    lpAct->field_066C = lpMGRexAct.field_066C;
-    lpAct->field_0670 = lpMGRexAct.field_0670;
-    lpAct->field_0674 = lpMGRexAct.field_0674;
-    lpAct->field_0678 = lpMGRexAct.field_0678;
-    lpAct->field_067C = lpMGRexAct.field_067C;
-    lpAct->field_0680 = lpMGRexAct.field_0680;
-    lpAct->field_0684 = lpMGRexAct.field_0684;
-    if (GCL_GetOption('m'))
+    lpAct->field_0660 = gMGRexAct.field_0660;
+    lpAct->field_0664 = gMGRexAct.field_0664;
+    lpAct->field_0668 = gMGRexAct.field_0668;
+    lpAct->field_066C = gMGRexAct.field_066C;
+    lpAct->field_0670 = gMGRexAct.field_0670;
+    lpAct->field_0674 = gMGRexAct.field_0674;
+    lpAct->field_0678 = gMGRexAct.field_0678;
+    lpAct->nATMLength = gMGRexAct.nATMLength;
+    lpAct->field_0680 = gMGRexAct.field_0680;
+    lpAct->field_0684 = gMGRexAct.field_0684;
+    if(GCL_GetOption('m'))
     {
         lpAct->field_0684 = NULL;
-        if ((str = GCL_NextStr())) lpAct->field_0660 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0664 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0668 = GCL_StrToInt(str) + 1;
-        if ((str = GCL_NextStr())) lpAct->field_066C = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0670 = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0674 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0678 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_067C = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0680 = GCL_StrToInt(str) * 1000000 / 108000;
-        if ((str = GCL_NextStr()))
-        {
-            if (GCL_StrToInt(str) == 1)
-            {
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0660 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0664 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0668 = GCL_StrToInt(lpOption) + 1;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_066C = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0670 = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0674 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0678 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nATMLength = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0680 = GCL_StrToInt(lpOption) * 1000000 / 108000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            if(GCL_StrToInt(lpOption) == 1)
                 lpAct->field_0684 = &GM_PlayerPosition;
-            }
-        }
     }
 
-    lpAct->control.mov  = lpMGRexAct.control.mov;
-    lpAct->control.turn = lpMGRexAct.control.turn;
-    lpAct->field_0688   = lpMGRexAct.field_0688;
-    lpAct->field_0690   = lpMGRexAct.field_0690;
-    lpAct->field_0698   = lpMGRexAct.field_0698;
-    lpAct->field_06A0   = lpMGRexAct.field_06A0;
-    lpAct->field_06A8   = lpMGRexAct.field_06A8;
-    lpAct->field_06B0   = lpMGRexAct.field_06B0;
-    if (GCL_GetOption('p'))
+    lpAct->control.mov  = gMGRexAct.control.mov;
+    lpAct->control.turn = gMGRexAct.control.turn;
+    lpAct->field_0688   = gMGRexAct.field_0688;
+    lpAct->field_0690   = gMGRexAct.field_0690;
+    lpAct->field_0698   = gMGRexAct.field_0698;
+    lpAct->field_06A0   = gMGRexAct.field_06A0;
+    lpAct->field_06A8   = gMGRexAct.field_06A8;
+    lpAct->field_06B0   = gMGRexAct.field_06B0;
+    if(GCL_GetOption('p'))
     {
-        if ((str = GCL_NextStr())) lpAct->control.mov.vx = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->control.mov.vy = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->control.mov.vz = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->control.turn.vx = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->control.turn.vy = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->control.turn.vz = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0688.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0688.vx  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0688.vy  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0688.vz  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0690.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0690.vx  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0690.vy  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0690.vz  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_0698.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_0698.vx  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0698.vy  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_0698.vz  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_06A0.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_06A0.vx  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_06A0.vy  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_06A0.vz  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_06A8.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_06A8.vx  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_06A8.vy  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_06A8.vz  = GCL_StrToInt(str) * 1000;
-        if ((str = GCL_NextStr())) lpAct->field_06B0.pad = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_06B0.vx  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_06B0.vy  = GCL_StrToInt(str) * 4096 / 360;
-        if ((str = GCL_NextStr())) lpAct->field_06B0.vz  = GCL_StrToInt(str) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vx = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vy = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.mov.vz = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vx = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vy = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->control.turn.vz = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0688.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0688.vx  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0688.vy  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0688.vz  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0690.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0690.vx  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0690.vy  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0690.vz  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0698.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0698.vx  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0698.vy  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_0698.vz  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A0.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A0.vx  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A0.vy  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A0.vz  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A8.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A8.vx  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A8.vy  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06A8.vz  = GCL_StrToInt(lpOption) * 1000;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06B0.pad = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06B0.vx  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06B0.vy  = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_06B0.vz  = GCL_StrToInt(lpOption) * 4096 / 360;
     }
     else
     {
-        if (lpAct->field_0698.pad)
-        {
-            lpAct->control.mov = lpMGRexAct.field_0698;
-        }
-        if (lpAct->field_06A0.pad)
-        {
-            lpAct->control.turn = lpMGRexAct.field_06A0;
-        }
+        if(lpAct->field_0698.pad)
+            lpAct->control.mov = gMGRexAct.field_0698;
+
+        if(lpAct->field_06A0.pad)
+            lpAct->control.turn = gMGRexAct.field_06A0;
     }
 
-    if (GCL_GetOption('z'))
+    if(GCL_GetOption('z'))
     {
         lpAct->field_1764 = -1;
         lpAct->field_1768 = -1;
-        if ((str = GCL_NextStr())) lpAct->field_1768 = GCL_StrToInt(str);
-        if ((str = GCL_NextStr())) lpAct->field_1764 = GCL_StrToInt(str);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_1768 = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->field_1764 = GCL_StrToInt(lpOption);
     }
     else
     {
-        lpAct->field_1764 = lpMGRexAct.field_1764;
-        lpAct->field_1768 = lpMGRexAct.field_1768;
+        lpAct->field_1764 = gMGRexAct.field_1764;
+        lpAct->field_1768 = gMGRexAct.field_1768;
     }
 
-    if (lpAct->field_05BC > 0)
-    {
+    if(lpAct->field_05BC > 0)
         lpAct->nBehaveMode = 0;
-    }
     else
-    {
         lpAct->nBehaveMode = 3;
-    }
 
-    if (GCL_GetOption('b'))
+    if(GCL_GetOption('b'))
     {
         val = GCL_StrToInt(GCL_NextStr());
-        if (val == 0)
-        {
+        if(val == 0)
             lpAct->nBehaveMode = 0;
-        }
-        else if (val == 1)
-        {
+        else if(val == 1)
             lpAct->nBehaveMode = 3;
-        }
-        else if (val == 2)
-        {
+        else if(val == 2)
             lpAct->nBehaveMode = 5;
-        }
     }
 
     lpAct->control.r_sphere = -2;
@@ -365,33 +433,30 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     lpAct->field_0778 = lpAct->field_05F0;
     lpAct->field_077C = lpAct->field_05F0;
 
-    lpAct->field_07AC = lpAct->field_061C;
-    lpAct->field_07AC = (lpAct->field_07AC < lpAct->field_0648) ? lpAct->field_07AC : lpAct->field_0648;
-    lpAct->field_07AC = (lpAct->field_07AC < lpAct->field_067C) ? lpAct->field_07AC : lpAct->field_067C;
+    lpAct->nWeaponMinLength = lpAct->nBulletLength;
+    lpAct->nWeaponMinLength = __min(lpAct->nWeaponMinLength, lpAct->nLaserLength);
+    lpAct->nWeaponMinLength = __min(lpAct->nWeaponMinLength, lpAct->nATMLength);
 
-    lpAct->field_07B0 = lpAct->field_061C;
-    lpAct->field_07B0 = (lpAct->field_07B0 > lpAct->field_0648) ? lpAct->field_07B0 : lpAct->field_0648;
-    lpAct->field_07B0 = (lpAct->field_07B0 > lpAct->field_067C) ? lpAct->field_07B0 : lpAct->field_067C;
+    lpAct->nWeaponMaxLength = lpAct->nBulletLength;
+    lpAct->nWeaponMaxLength = __max(lpAct->nWeaponMaxLength, lpAct->nLaserLength);
+    lpAct->nWeaponMaxLength = __max(lpAct->nWeaponMaxLength, lpAct->nATMLength);
 
-    lpAct->field_07B4 = (lpAct->field_07AC + lpAct->field_07B0) / 2;
-
-    lpAct->field_07B8 = lpAct->field_061C - lpAct->field_05D8;
-    lpAct->field_07B8 = (lpAct->field_07B8 < lpAct->field_0648 - lpAct->field_05DC)
-                           ? lpAct->field_07B8
-                           : (lpAct->field_0648 - lpAct->field_05DC);
-    lpAct->field_07B8 = (lpAct->field_07B8 < lpAct->field_067C - lpAct->field_05E0)
-                           ? lpAct->field_07B8
-                           : (lpAct->field_067C - lpAct->field_05E0);
-
-    lpAct->field_07BC = lpAct->field_061C - lpAct->field_05D8;
-    lpAct->field_07BC = (lpAct->field_07BC > lpAct->field_0648 - lpAct->field_05DC)
-                           ? lpAct->field_07BC
-                           : (lpAct->field_0648 - lpAct->field_05DC);
-    lpAct->field_07BC = (lpAct->field_07BC > lpAct->field_067C - lpAct->field_05E0)
-                           ? lpAct->field_07BC
-                           : (lpAct->field_067C - lpAct->field_05E0);
-
-    lpAct->field_07C0 = (lpAct->field_07B8 + lpAct->field_07BC) / 2;
+    lpAct->nWeaponMeanLength = (lpAct->nWeaponMinLength + lpAct->nWeaponMaxLength) / 2;
+// clang-format off
+    lpAct->nWeaponDecayMinLength
+        = lpAct->nBulletLength - lpAct->nDecayBulletLength;
+    lpAct->nWeaponDecayMinLength = __min(lpAct->nWeaponDecayMinLength,
+        lpAct->nLaserLength - lpAct->nDecayLaserLength);
+    lpAct->nWeaponDecayMinLength = __min(lpAct->nWeaponDecayMinLength,
+        lpAct->nATMLength - lpAct->nDecayATMLength);
+    lpAct->nWeaponDecayMaxLength
+        = lpAct->nBulletLength - lpAct->nDecayBulletLength;
+    lpAct->nWeaponDecayMaxLength = __max(lpAct->nWeaponDecayMaxLength,
+        lpAct->nLaserLength - lpAct->nDecayLaserLength);
+    lpAct->nWeaponDecayMaxLength = __max(lpAct->nWeaponDecayMaxLength,
+        lpAct->nATMLength - lpAct->nDecayATMLength);
+// clang-format on
+    lpAct->nWeaponDecayMeanLength = (lpAct->nWeaponDecayMinLength + lpAct->nWeaponDecayMaxLength) / 2;
 
     lpAct->nSizeZ = (lpAct->objLeftLeg.objs->objs[8].model->uz - lpAct->objLeftLeg.objs->objs[8].model->lz) / 2;
 
@@ -436,22 +501,22 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     lpAct->field_06F4.vy = -((lpAct->objRightLeg.objs->objs[1].model->uy - lpAct->objRightLeg.objs->objs[1].model->ly) / 5);
     lpAct->field_06F4.vz = (lpAct->objRightLeg.objs->objs[1].model->uz - lpAct->objRightLeg.objs->objs[1].model->lz) * 6 / 7;
 
-    for (i = 0; i < 10; i++)
+    for(i = 0; i < 10; i++)
     {
         lpAct->objWaist.objs->objs[i].world = DG_ZeroMatrix;
     }
-    for (i = 0; i < 13; i++)
+    for(i = 0; i < 13; i++)
     {
         lpAct->objLeftLeg.objs->objs[i].world = DG_ZeroMatrix;
     }
-    for (i = 0; i < 13; i++)
+    for(i = 0; i < 13; i++)
     {
         lpAct->objRightLeg.objs->objs[i].world = DG_ZeroMatrix;
     }
 
     lpAct->field_1A9C = lpAct->objWaist.objs->objs[3].model->ty;
 
-    if (lpAct->nBehaveMode == 0)
+    if(lpAct->nBehaveMode == 0)
     {
         lpAct->field_1960 = 1;
         lpAct->field_1954 = -1;
@@ -461,7 +526,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
         GM_ConfigObjectAction(&lpAct->objRightLeg, 47, 0, 0);
         lpAct->life_total = lpAct->nLifeOld = lpAct->nLifeNow = lpAct->field_05BC;
     }
-    else if (lpAct->nBehaveMode == 3)
+    else if(lpAct->nBehaveMode == 3)
     {
         s17a_800DEBB4(lpAct, 0, 0);
         GM_ConfigObjectAction(&lpAct->objWaist, 0, 0, 0);
@@ -503,7 +568,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     GM_ConfigObjectLight(&lpAct->objCockpit2, lpAct->liqLight);
     GM_ConfigObjectJoint(&lpAct->objCockpit2);
 
-    if (lpAct->nBehaveMode == 0)
+    if(lpAct->nBehaveMode == 0)
     {
         GM_InitObjectNoRots(&lpAct->objRadar, GV_StrCode("radar_f1"), 0x15D, 0);
         DG_InvisibleObjs(lpAct->objCockpit.objs);
@@ -511,7 +576,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
         DG_InvisibleObjs(lpAct->objCockpit3.objs);
         lpAct->field_1A28 = &lpAct->objWaist.objs->objs[6];
     }
-    else if (lpAct->nBehaveMode == 3 || lpAct->nBehaveMode == 5)
+    else if((lpAct->nBehaveMode == 3) || (lpAct->nBehaveMode == 5))
     {
         GM_InitObjectNoRots(&lpAct->objRadar, GV_StrCode("radar_f3"), 0x15D, 0);
         lpAct->field_1A28 = &lpAct->objCockpit2.objs->objs[1];
@@ -525,7 +590,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     lpAct->control2.r_sphere = -2;
     GM_ConfigControlRadarparam(&lpAct->control2, 0, 20000, 200, 0);
 
-    if (lpAct->nBehaveMode == 0)
+    if(lpAct->nBehaveMode == 0)
     {
         lpAct->field_1970 = 0;
         lpAct->field_1974 = 0;
@@ -534,10 +599,10 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     }
     else
     {
-        lpAct->field_1970 = lpMGRexAct.field_1970;
-        lpAct->field_1974 = lpMGRexAct.field_1974;
-        lpAct->field_1978 = lpMGRexAct.field_1978;
-        lpAct->field_197C = lpMGRexAct.field_197C;
+        lpAct->field_1970 = gMGRexAct.field_1970;
+        lpAct->field_1974 = gMGRexAct.field_1974;
+        lpAct->field_1978 = gMGRexAct.field_1978;
+        lpAct->field_197C = gMGRexAct.field_197C;
     }
 
     GM_InitObjectNoRots(&lpAct->objLeftHatch, GV_StrCode("l_hatch1") + lpAct->field_1970, 0x15D, 0);
@@ -548,18 +613,18 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     GM_ConfigObjectLight((OBJECT *)&lpAct->objRightHatch, lpAct->light);
     GM_ConfigObjectRoot((OBJECT *)&lpAct->objRightHatch, &lpAct->objRightLeg, 1);
 
-    lpMGRexAct = *lpAct;
+    gMGRexAct = *lpAct;
 
     lpAct->lpBodySegments = GV_Malloc(sizeof(HZD_SEG) * 45);
     MGRexPutBodySegments(lpAct, lpAct->lpBodySegments);
-    for (i = 0; i < 37; i++)
+    for(i = 0; i < 37; i++)
     {
         HZD_QueueDynamicSegment2(lpAct->control.map->hzd, &lpAct->lpBodySegments[i], 0x7F);
     }
 
     lpAct->lpFootSegments = &lpAct->lpBodySegments[37];
     MGRexPutFootSegments(lpAct, lpAct->lpFootSegments);
-    for (i = 0; i < 8; i++)
+    for(i = 0; i < 8; i++)
     {
         HZD_QueueDynamicSegment2(lpAct->control.map->hzd, &lpAct->lpFootSegments[i], 0x51);
     }
@@ -575,5 +640,5 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     lpAct->nBodyTurn = lpAct->waistRots[0].vy;
     GM_GameStatus &= ~STATE_DEMO;
 
-    return (void *)lpAct;
+    return (void*)lpAct;
 }
