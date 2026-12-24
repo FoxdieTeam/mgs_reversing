@@ -69,19 +69,19 @@ static inline void UnsetMode( Work *work )
 
 static int CheckPad(Work *work)
 {
-    if (work->pad.press & PAD_L2)
+    if (work->pad.press & SP_READYGUN)
     {
         SetMode(work, ActAim);
         return 1;
     }
 
-    if (work->pad.press & PAD_L1)
+    if (work->pad.press & SP_RUN)
     {
         SetMode(work, ActRun);
         return 1;
     }
 
-    if (work->pad.press & PAD_R1)
+    if (work->pad.press & SP_RELOAD)
     {
         SetMode(work, ActReload);
         return 1;
@@ -241,7 +241,7 @@ static void ActRun(Work *work, int time)
         return;
     }
 
-    if (!(work->pad.press & PAD_L1))
+    if (!(work->pad.press & SP_RUN))
     {
         if (!CheckPad(work))
         {
@@ -250,7 +250,7 @@ static void ActRun(Work *work, int time)
         return;
     }
 
-    control->turn.vy = work->trg_yaw;
+    control->turn.vy = work->trg_dir;
     work->target->class |= (TARGET_SEEK | TARGET_POWER);
 }
 
@@ -288,7 +288,7 @@ static void ActReload(Work *work, int time)
         return;
     }
 
-    control->turn.vy = work->trg_yaw;
+    control->turn.vy = work->trg_dir;
     control->step = DG_ZeroVector;
     work->target->class |= (TARGET_SEEK | TARGET_POWER);
 }
@@ -315,16 +315,16 @@ static void ActAim(Work *work, int time)
 
     AdjustTarget(work);
 
-    if (!(press & PAD_L2))
+    if (!(press & SP_READYGUN))
     {
         SetMode(work, ActStandStill);
         return;
     }
 
-    work->control.turn.vy = work->trg_yaw;
+    work->control.turn.vy = work->trg_dir;
     work->control.step = DG_ZeroVector;
 
-    if (press & PAD_R2)
+    if (press & SP_SHOOT)
     {
         SetMode(work, ActShoot);
         return;
@@ -349,7 +349,7 @@ static void ActShoot(Work *work, int time)
 
     AdjustTarget(work);
 
-    work->control.turn.vy = work->trg_yaw;
+    work->control.turn.vy = work->trg_dir;
     work->control.step = DG_ZeroVector;
 
     SetMode(work, ActAim);
@@ -429,7 +429,7 @@ static void CheckPlayer(Work *work)
     GV_SubVec3(&GM_PlayerPosition, &work->control.mov, &vec);
     vec.vy = 0;
 
-    work->player_dir = GV_VecDir2(&vec);
+    work->sn_dir = GV_VecDir2(&vec);
     work->player_dis = GV_VecLen3(&vec);
 }
 
