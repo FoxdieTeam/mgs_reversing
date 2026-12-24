@@ -68,59 +68,81 @@ typedef struct _Work {
 
 // Define the ranks one single time, then auto generate the enum,
 //   width array and texture_id array from that list.
+#if 0
+/* Japanese version. */
 #define RANK_LIST(rank) \
-    rank( HOUND,          24, 0x68dd ) \
-    rank( DOBERMAN,       38, 0x4e55 ) \
-    rank( FOX,            14, 0xa659 ) \
-    rank( BIGBOSS,        34, 0x238f ) \
-    rank( PIGEON,         26, 0x0914 ) \
-    rank( FALCON,         28, 0x6c96 ) \
-    rank( HAWK,           20, 0x9380 ) \
-    rank( EAGLE,          24, 0x3067 ) \
-    rank( PIRANHA,        30, 0x1ed0 ) \
-    rank( SHARK,          24, 0x9a10 ) \
-    rank( JAWS,           20, 0x9389 ) \
-    rank( ORCA,           20, 0x54fa ) \
-    rank( PIG,            12, 0xcd88 ) \
-    rank( ELEPHANT,       38, 0x66ad ) \
-    rank( MAMMOTH,        32, 0x540c ) \
-    rank( WHALE,          24, 0x998a ) \
-    rank( CAT,            14, 0x9895 ) \
-    rank( DEER,           20, 0xa145 ) \
-    rank( ZEBRA,          24, 0x1e75 ) \
-    rank( HIPPOPOTAMUS,   52, 0xd1cc ) \
-    rank( KOALA,          24, 0x18ca ) \
-    rank( CAPIBARA,       38, 0xbc94 ) \
-    rank( SLOTH,          24, 0xd24f ) \
-    rank( GIANTPANDA,     48, 0x0044 ) \
-    rank( CHICKEN,        30, 0xcfea ) \
-    rank( MOUSE,          24, 0x69ce ) \
-    rank( RABBIT,         26, 0x7fd7 ) \
-    rank( OSTRICH,        30, 0x5e5f ) \
-    rank( PUMA,           20, 0xe23a ) \
-    rank( LEOPARD,        32, 0x63e9 ) \
-    rank( PANTHER,        32, 0x764a ) \
-    rank( JAGUAR,         28, 0x3ad8 ) \
-    rank( COMODODRAGON,   58, 0xff26 ) \
-    rank( IGUANA,         26, 0xeacd ) \
-    rank( ALLIGATOR,      40, 0x9b70 ) \
-    rank( CROCODILE,      40, 0xa5b5 ) \
-    rank( MONGOOSE,       38, 0xf0f2 ) \
-    rank( HYENA,          24, 0x28df ) \
-    rank( JACKAL,         28, 0x12d0 ) \
-    rank( TASMANIANDEVIL, 60, 0xe58f ) \
-    rank( SPIDER,         26, 0x0a49 ) \
-    rank( TARANTULA,      42, 0xa222 ) \
-    rank( BLACKWIDOW,     40, 0x6b2b ) \
-    rank( SCORPION,       34, 0x5b59 ) \
-    rank( FLYINGSQUIRREL, 60, 0x2f91 ) \
-    rank( BAT,            14, 0x9495 ) \
-    rank( FLYINGFOX,      42, 0xa8ec ) \
-    rank( NIGHTAWOL,      38, 0x7321 )
+    rank(BIGBOSS,         80, 0x3c11) /*GV_StrCode("rank_big")      */ \
+    rank(FOX,             44, 0x4ce2) /*GV_StrCode("rank_fox")      */ \
+    rank(FALCON,          72, 0xbebf) /*GV_StrCode("rank_condor")   */ \
+    rank(CHICKEN,         76, 0x3875) /*GV_StrCode("rank_chicken")  */ \
+    rank(TURTLE,          72, 0x20b5) /*GV_StrCode("rank_turtle")   */ \
+    rank(PIG,             40, 0x7411) /*GV_StrCode("rank_pig")      */ \
+    rank(HIPPOPOTAMUS,   120, 0x83b9) /*GV_StrCode("rank_hipo")     */ \
+    rank(LEOPARD,         80, 0xcc73) /*GV_StrCode("rank_leopard")  */ \
+    rank(GRIZZLY,         76, 0x096d) /*GV_StrCode("rank_grizzly")  */ \
+    rank(JACKAL,          72, 0x6614) /*GV_StrCode("rank_jackal")   */ \
+    rank(TARANTULA,       96, 0x63f1) /*GV_StrCode("rank_tara")     */ \
+    rank(GAZELLE,         80, 0x305e) /*GV_StrCode("rank_gazelle")  */ \
+    rank(JAWS,            52, 0x649e) /*GV_StrCode("rank_jaws")     */
+#else
+#define RANK_LIST(rank) \
+    rank(HOUND,           48, 0x68dd) /*GV_StrCode("hound")         */ \
+    rank(DOBERMAN,        76, 0x4e55) /*GV_StrCode("doberman")      */ \
+    rank(FOX,             28, 0xa659) /*GV_StrCode("fox")           */ \
+    rank(BIGBOSS,         68, 0x238f) /*GV_StrCode("bigboss")       */ \
+    rank(PIGEON,          52, 0x0914) /*GV_StrCode("pigeon")        */ \
+    rank(FALCON,          56, 0x6c96) /*GV_StrCode("falcon")        */ \
+    rank(HAWK,            40, 0x9380) /*GV_StrCode("hawk")          */ \
+    rank(EAGLE,           48, 0x3067) /*GV_StrCode("eagle")         */ \
+    rank(PIRANHA,         60, 0x1ed0) /*GV_StrCode("piranha")       */ \
+    rank(SHARK,           48, 0x9a10) /*GV_StrCode("shark")         */ \
+    rank(JAWS,            40, 0x9389) /*GV_StrCode("jaws")          */ \
+    rank(ORCA,            40, 0x54fa) /*GV_StrCode("orca")          */ \
+    rank(PIG,             24, 0xcd88) /*GV_StrCode("pig")           */ \
+    rank(ELEPHANT,        76, 0x66ad) /*GV_StrCode("elephant")      */ \
+    rank(MAMMOTH,         64, 0x540c) /*GV_StrCode("mammoth")       */ \
+    rank(WHALE,           48, 0x998a) /*GV_StrCode("whale")         */ \
+    rank(CAT,             28, 0x9895) /*GV_StrCode("cat")           */ \
+    rank(DEER,            40, 0xa145) /*GV_StrCode("deer")          */ \
+    rank(ZEBRA,           48, 0x1e75) /*GV_StrCode("zebra")         */ \
+    rank(HIPPOPOTAMUS,   104, 0xd1cc) /*GV_StrCode("hippopotamus")  */ \
+    rank(KOALA,           48, 0x18ca) /*GV_StrCode("koala")         */ \
+    rank(CAPYBARA,        76, 0xbc94) /*GV_StrCode("capibara")      */ \
+    rank(SLOTH,           48, 0xd24f) /*GV_StrCode("sloth")         */ \
+    rank(GIANTPANDA,      96, 0x0044) /*GV_StrCode("giantpanda")    */ \
+    rank(CHICKEN,         60, 0xcfea) /*GV_StrCode("chicken")       */ \
+    rank(MOUSE,           48, 0x69ce) /*GV_StrCode("mouse")         */ \
+    rank(RABBIT,          52, 0x7fd7) /*GV_StrCode("rabbit")        */ \
+    rank(OSTRICH,         60, 0x5e5f) /*GV_StrCode("ostrich")       */ \
+    rank(PUMA,            40, 0xe23a) /*GV_StrCode("puma")          */ \
+    rank(LEOPARD,         64, 0x63e9) /*GV_StrCode("leopard")       */ \
+    rank(PANTHER,         64, 0x764a) /*GV_StrCode("panther")       */ \
+    rank(JAGUAR,          56, 0x3ad8) /*GV_StrCode("jaguar")        */ \
+    rank(COMODODRAGON,   116, 0xff26) /*GV_StrCode("comododragon")  */ \
+    rank(IGUANA,          52, 0xeacd) /*GV_StrCode("iguana")        */ \
+    rank(ALLIGATOR,       80, 0x9b70) /*GV_StrCode("alligator")     */ \
+    rank(CROCODILE,       80, 0xa5b5) /*GV_StrCode("crocodile")     */ \
+    rank(MONGOOSE,        76, 0xf0f2) /*GV_StrCode("mongoose")      */ \
+    rank(HYENA,           48, 0x28df) /*GV_StrCode("hyena")         */ \
+    rank(JACKAL,          56, 0x12d0) /*GV_StrCode("jackal")        */ \
+    rank(TASMANIANDEVIL, 120, 0xe58f) /*GV_StrCode("tasmaniandevil")*/ \
+    rank(SPIDER,          52, 0x0a49) /*GV_StrCode("spider")        */ \
+    rank(TARANTULA,       84, 0xa222) /*GV_StrCode("tarantula")     */ \
+    rank(CENTIPEDE,       80, 0x6b2b) /*GV_StrCode("blackwidow")    */ \
+    rank(SCORPION,        68, 0x5b59) /*GV_StrCode("scorpion")      */ \
+    rank(FLYINGSQUIRREL, 120, 0x2f91) /*GV_StrCode("flyingsquirrel")*/ \
+    rank(BAT,             28, 0x9495) /*GV_StrCode("bat")           */ \
+    rank(FLYINGFOX,       84, 0xa8ec) /*GV_StrCode("flyingfox")     */ \
+    rank(NIGHTOWL,        76, 0x7321) /*GV_StrCode("nightawol")     */ \
+/*  rank(HUSKIE,          52, 0x1111) /*GV_StrCode("huskie")        */ \
+/*  rank(THELEGEND,       92, 0x00aa) /*GV_StrCode("legend")        */ \
+/*  rank(THEHERO,         72, 0x7952) /*GV_StrCode("thehero")       */ \
+/*  rank(THESOLDIER,      96, 0x415a) /*GV_StrCode("thesoldier")    */
+#endif
 
 #define RANK_ENUM(name, width, id)    RANK_##name,
-#define RANK_WIDTH(name, width, id)   width,
-#define RANK_TEXTURE(name, width, id) id,
+#define RANK_WIDTH(name, width, id)   (width)/2,
+#define RANK_TEXTURE(name, width, id) (id),
 
 enum {
     RANK_LIST(RANK_ENUM)
@@ -1737,7 +1759,7 @@ static void CalculateRank( Work *work )
             {
             case GM_LEVEL_VERYEASY:
             case GM_LEVEL_EASY:    work->player_rank = RANK_KOALA; break;
-            case GM_LEVEL_NORMAL:  work->player_rank = RANK_CAPIBARA; break;
+            case GM_LEVEL_NORMAL:  work->player_rank = RANK_CAPYBARA; break;
             case GM_LEVEL_HARD:    work->player_rank = RANK_SLOTH; break;
             case GM_LEVEL_EXTREME: work->player_rank = RANK_GIANTPANDA; break;
             }
@@ -1778,7 +1800,7 @@ static void CalculateRank( Work *work )
                 case GM_LEVEL_VERYEASY:
                 case GM_LEVEL_EASY:    work->player_rank = RANK_SPIDER; break;
                 case GM_LEVEL_NORMAL:  work->player_rank = RANK_TARANTULA; break;
-                case GM_LEVEL_HARD:    work->player_rank = RANK_BLACKWIDOW; break;
+                case GM_LEVEL_HARD:    work->player_rank = RANK_CENTIPEDE; break;
                 case GM_LEVEL_EXTREME: work->player_rank = RANK_SCORPION; break;
                 }
             }
@@ -1816,7 +1838,7 @@ static void CalculateRank( Work *work )
                 case GM_LEVEL_EASY:    work->player_rank = RANK_FLYINGSQUIRREL; break;
                 case GM_LEVEL_NORMAL:  work->player_rank = RANK_BAT; break;
                 case GM_LEVEL_HARD:    work->player_rank = RANK_FLYINGFOX; break;
-                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTAWOL; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTOWL; break;
                 }
             }
             ok = 1;
@@ -1853,7 +1875,7 @@ static void CalculateRank( Work *work )
                 case GM_LEVEL_EASY:    work->player_rank = RANK_FLYINGSQUIRREL; break;
                 case GM_LEVEL_NORMAL:  work->player_rank = RANK_BAT; break;
                 case GM_LEVEL_HARD:    work->player_rank = RANK_FLYINGFOX; break;
-                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTAWOL; break;
+                case GM_LEVEL_EXTREME: work->player_rank = RANK_NIGHTOWL; break;
                 }
             }
             ok = 1;
