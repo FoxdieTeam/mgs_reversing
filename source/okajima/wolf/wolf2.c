@@ -68,13 +68,13 @@ static void ExecProcJ( Work *work )
 }
 
 /* レーザーサイト光点部分の表示パケットの明るさを更新する */
-static void ShadeLight( TILE *packs, int shade )
+static  void    ShadeLight( TILE *packs, int shade )
 {
     setRGB0( packs, shade, shade / 4, shade / 4 ) ;
 }
 
 /* レーザーサイト光点部分の表示パケットを初期化する */
-static void InitLight( TILE *packs )
+static  void    InitLight( TILE *packs )
 {
     int     i ;
 
@@ -89,12 +89,12 @@ static void InitLight( TILE *packs )
 /* 表示パケットのＵＶ座標を更新する 
     用意されたケムリ状のテクスチャのうち、
     ??????平ラインが表示されるように設定 */
-static void TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
+static  void    TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
 {
     int     i, u0, u1 ;
 
     u0 = tex->off_x ;
-    v = tex->off_y + (63 & v) ;
+    v = tex->off_y + ( 63 & v ) ;
     for ( i = MAX_PRIMS ; i > 0 ; -- i ) {
 //      u1 = u0 + 7 ;
         u1 = u0 + 64/MAX_PRIMS-1 ;
@@ -105,7 +105,7 @@ static void TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
 }
 
 /* 表示パケットを初期化する */
-static void InitPacks( POLY_FT4 *packs, DG_TEX *tex )
+static  void    InitPacks( POLY_FT4 *packs, DG_TEX *tex )
 {
     int     i ;
 
