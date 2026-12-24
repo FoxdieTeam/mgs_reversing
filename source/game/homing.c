@@ -6,7 +6,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-#ifdef VR_EXE
+#ifdef VRDISC
 #define HOMING_MAX 64
 #else
 #define HOMING_MAX 8

@@ -51,7 +51,7 @@ def parse_arguments():
     args.defines += ['NTSC']
     args.defines += ['INTEGRAL']
     if args.variant == 'vr_exe':
-        args.defines += ['VR_EXE']
+        args.defines += ['VRDISC']
     elif args.variant == 'dev_exe':
         args.defines += ['DEV_EXE']
 

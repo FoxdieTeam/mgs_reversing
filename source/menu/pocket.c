@@ -14,6 +14,9 @@
 #include "game.h"
 #include "menu/radio.h"
 #include "menu/menuman.h"
+#include "main/mgs.h"   // for MGS_MemoryCardName
+
+extern GV_PAD *GM_CurrentPadData; /* in gvd.c */
 
 /*---------------------------------------------------------------------------*/
 
@@ -50,9 +53,6 @@ typedef struct _RankPocketOut {
     } entries[ 7 ];
     unsigned char pad3[ 16 ];
 } RankPocketOut;
-
-extern char *MGS_MemoryCardName; /* in mgs.c */
-extern GV_PAD *GM_CurrentPadData; /* in gvd.c */
 
 void rank_800CC19C( char *dst );
 void rank_800CDFC8( MenuPrim *prim, SELECT_INFO *info );

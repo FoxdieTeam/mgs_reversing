@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
+#include <memory.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
@@ -20,6 +21,7 @@
 #include "common.h"
 #include "mgrex.h"
 
+/***↓↓↓↓↓ TODO: ALL OF THIS IS NOT HERE IN THE MEMLEAK ↓↓↓↓↓***/
 extern int amissile_alive_8009F490;
 extern SVECTOR svector_8009F494;
 extern int dword_8009F49C;
@@ -34,14 +36,14 @@ typedef struct
     MATRIX mat;
 } ScrPad;
 
-#define SCRPAD  ((ScrPad *)SCRPAD_ADDR)
+#define SCRPAD  ((ScrPad*)SCRPAD_ADDR)
 
 typedef struct {
     SVECTOR tmp[8];
     HZD_SEG segs[8];
 } ScrPad2;
 
-#define SCRPAD2 ((ScrPad2 *)SCRPAD_ADDR)
+#define SCRPAD2 ((ScrPad2*)SCRPAD_ADDR)
 
 #define TMP     (SCRPAD2->tmp)
 #define SEGS    (SCRPAD2->segs)
@@ -220,6 +222,7 @@ static SVECTOR RightFootSegments[] =
     {-500, -200, -1500},
     {500, -200, -1500},
 };
+/***↑↑↑↑↑ TODO: ALL OF THIS IS NOT HERE IN THE MEMLEAK ↑↑↑↑↑***/
 
 /******************************************************************************
  * publics
@@ -231,7 +234,7 @@ static SVECTOR RightFootSegments[] =
  */
 int MGRexOnlineHazardCheck(    /* HZD_OnlineHazardCheck 関数戻り値 */
     HZD_HDL*   lpHazard,    /* 当たり???????? */
-    SVECTOR*   lpSVect1,    /* 直線開始座 */
+    SVECTOR*   lpSVect1,    /* 直線開始座... */
     SVECTOR*   lpSVect2,
     int        nChkFlag,
     int        nSegFlag)
@@ -241,11 +244,11 @@ int MGRexOnlineHazardCheck(    /* HZD_OnlineHazardCheck 関数戻り値 */
     SVECTOR svect3;
     int nDx, nDy, nDz, nDist, nStep, nCur, i;
 
-    nDx = ( lpSVect2->vx - lpSVect1->vx ) / 4;
-    nDy = ( lpSVect2->vy - lpSVect1->vy ) / 4;
-    nDz = ( lpSVect2->vz - lpSVect1->vz ) / 4;
+    nDx = (lpSVect2->vx - lpSVect1->vx) / 4;
+    nDy = (lpSVect2->vy - lpSVect1->vy) / 4;
+    nDz = (lpSVect2->vz - lpSVect1->vz) / 4;
 
-    nDist = SquareRoot0( nDx * nDx + nDy * nDy + nDz * nDz ) * 4;
+    nDist = SquareRoot0(nDx * nDx + nDy * nDy + nDz * nDz) * 4;
     nStep = nDist / 20000 + 1;
 
     svect3.vx = nDx / nStep;
@@ -261,19 +264,15 @@ int MGRexOnlineHazardCheck(    /* HZD_OnlineHazardCheck 関数戻り値 */
 
     nCur = 0;
 
-    for ( i = 0; i < nStep; i++ )
+    for(i = 0; i < nStep; i++)
     {
         nCur += 20000;
 
-        if ( nCur > nDist )
-        {
+        if(nCur > nDist)
             svect2 = *lpSVect2;
-        }
 
-        if ( HZD_OnlineHazardCheck( lpHazard, &svect1, &svect2, nChkFlag, nSegFlag ) )
-        {
+        if(HZD_OnlineHazardCheck(lpHazard, &svect1, &svect2, nChkFlag, nSegFlag))
             return 1;
-        }
 
         svect1.vx += svect3.vx;
         svect1.vy += svect3.vy;
@@ -293,14 +292,14 @@ int MGRexOnlineHazardCheck2(
     int         nChkFlag,
     int         nSegFlag)
 {
-    if ( GM_PlayerPosition.vx >= -16000 && GM_PlayerPosition.vx <= 16000 &&
-         GM_PlayerPosition.vy >= 0 &&
-         GM_PlayerPosition.vz >= -28000 && GM_PlayerPosition.vz <= 27000 )
+    if ((GM_PlayerPosition.vx >= -16000) && (GM_PlayerPosition.vx <= 16000) &&
+        (GM_PlayerPosition.vy >= 0) &&
+        (GM_PlayerPosition.vz >= -28000) && (GM_PlayerPosition.vz <= 27000))
     {
         return 0;
     }
 
-    return MGRexOnlineHazardCheck( lpHazard, lpSVect1, lpSVect2, nChkFlag, nSegFlag );
+    return MGRexOnlineHazardCheck(lpHazard, lpSVect1, lpSVect2, nChkFlag, nSegFlag);
 }
 
 /******************************************************************************
@@ -323,20 +322,18 @@ void MGRexCheckMissile(
     int *spad;
     int t;
     int v;
-    spad = (int *)getScratchAddr(0);
+    spad = (int*)getScratchAddr(0);
     dword_8009F49C = 0;
 
-    if (!amissile_alive_8009F490)
-    {
+    if(amissile_alive_8009F490 == NULL)
         return;
-    }
 
-    scr = (ScrPad *) (spad + 4);
+    scr = (ScrPad*) (spad + 4);
     wall = LeftLegWalls;
     objs = lpAct->objLeftLeg.objs;
     count = 0;
 
-    for (i = 0; i < 2; i++, scr++, wall++, count++)
+    for(i = 0; i < 2; i++, scr++, wall++, count++)
     {
         obj = &objs->objs[wall->unit];
         RotMatrix_gte(&wall->rot, &scr->mat);
@@ -352,7 +349,7 @@ void MGRexCheckMissile(
 
     objs = lpAct->objRightLeg.objs;
     wall = RightLegWalls;
-    for (i = 0; i < 2; count++, i++, scr++, wall++)
+    for(i = 0; i < 2; count++, i++, scr++, wall++)
     {
         obj = &objs->objs[wall->unit];
         RotMatrix_gte(&wall->rot, &scr->mat);
@@ -368,7 +365,7 @@ void MGRexCheckMissile(
 
     objs = lpAct->objWaist.objs;
     wall = WaistWalls;
-    for (i = 0; i < 7; count++, i++, scr++, wall++)
+    for(i = 0; i < 7; count++, i++, scr++, wall++)
     {
         obj = &objs->objs[wall->unit];
         RotMatrix_gte(&wall->rot, &scr->mat);
@@ -382,11 +379,11 @@ void MGRexCheckMissile(
         scr->vec = &wall->vec;
     }
 
-    scr = (ScrPad *) (spad + 4);
-    for (i = count; i > 0; scr++, i--)
+    scr = (ScrPad*)(spad + 4);
+    for(i = count; i > 0; scr++, i--)
     {
         DG_TransposeMatrix(&scr->mat, &scr->mat);
-        p = (int *)getScratchAddr(0);
+        p = (int*)getScratchAddr(0);
         v = svector_8009F494.vx;
         t = scr->mat.t[0];
         v -= t;
@@ -399,16 +396,18 @@ void MGRexCheckMissile(
         t = scr->mat.t[2];
         v -= t;
         *++p = v;
-        p = (int *)getScratchAddr(0);
-        ApplyMatrixLV(&scr->mat, (VECTOR *)p, (VECTOR *)p);
+        p = (int*)getScratchAddr(0);
+        ApplyMatrixLV(&scr->mat, (VECTOR*)p, (VECTOR*)p);
         vec = scr->vec;
         vx = vec->vx;
         vy = vec->vy;
         vz = vec->vz;
-        if (((((((*((int *)getScratchAddr(0))) < vx) && ((-vx) < (*((int *)getScratchAddr(0))))) && ((*((int *)getScratchAddr(1))) < vy)) && ((-vy) < (*((int *)getScratchAddr(1))))) && ((*((int *)getScratchAddr(2))) < vz)) && ((-vz) < (*((int *)getScratchAddr(2)))))
+        if (((((((*((int*)getScratchAddr(0))) < vx) && ((-vx) < (*((int*)getScratchAddr(0)))))
+            && ((*((int*)getScratchAddr(1))) < vy)) && ((-vy) < (*((int*)getScratchAddr(1)))))
+            && ((*((int*)getScratchAddr(2))) < vz)) && ((-vz) < (*((int*)getScratchAddr(2)))))
         {
             dword_8009F49C = 1;
-            if (GM_GameLevel > 0)
+            if(GM_GameLevel > 0)
             {
                 s17a_800E3BA8(lpAct, 2);
                 lpAct->field_1A2C = GM_PlayerControl->mov;
@@ -432,7 +431,7 @@ static void TransformBodySegments(
 
     vec0 = lpSVectTemp;
 
-    for (i = nCount; i > 0; i--)
+    for(i = nCount; i > 0; i--)
     {
         *vec0 = *lpSVect1;
         lpSVect1++;
@@ -444,12 +443,10 @@ static void TransformBodySegments(
     vec0 = lpSVectTemp;
     vec1 = lpSVectTemp + 1;
 
-    for (i = nCount; i > 0; i--)
+    for(i = nCount; i > 0; i--)
     {
-        if (i == 1)
-        {
+        if(i == 1)
             vec1 = lpSVectTemp;
-        }
 
         lpSegs->p1.x = vec0->vx;
         lpSegs->p1.z = vec0->vz;
@@ -474,7 +471,7 @@ static void PutSegments(
 {
     int i;
 
-    for (i = nCount; i > 0; i--)
+    for(i = nCount; i > 0; i--)
     {
         HZD_SetDynamicSegment(lpSegs, lpOut);
         lpSegs++;
@@ -544,7 +541,7 @@ static void TransformFootSegments(
 
     vec0 = lpSVectTemp;
 
-    for (i = nCount; i > 0; i--)
+    for(i = nCount; i > 0; i--)
     {
         *vec0 = *lpSVect1;
         lpSVect1++;
@@ -556,12 +553,10 @@ static void TransformFootSegments(
     vec0 = lpSVectTemp;
     vec1 = lpSVectTemp + 1;
 
-    for (i = nCount; i > 0; i--)
+    for(i = nCount; i > 0; i--)
     {
-        if (i == 1)
-        {
+        if(i == 1)
             vec1 = lpSVectTemp;
-        }
 
         lpSegs->p1.x = vec0->vx;
         lpSegs->p1.z = vec0->vz;

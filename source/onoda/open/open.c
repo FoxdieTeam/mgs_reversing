@@ -10,6 +10,12 @@
 #include "libfs.h"      // for FS_ResetCdFilePosition
 #include "font/font.h"
 #include "menu/menuman.h"
+#include "main/mgs.h"   // for MGS_MemoryCardName
+
+extern int FS_DiskNum;
+extern int fonttext_kill_name;
+
+extern void *NewMetalGearLogo(int *exit);
 
 typedef struct _Unknown
 {
@@ -196,13 +202,6 @@ signed char open_800C3400[] =
 };
 
 int SECTION(".bss") has_clear_data = 0;
-
-extern char *MGS_MemoryCardName; /* in mgs.c */
-extern int   FS_DiskNum;
-
-extern int fonttext_kill_name;
-
-extern void *NewMetalGearLogo(int *exit);
 
 static void Open_800C4500(Work *work, int index)
 {
@@ -845,7 +844,7 @@ static void title_open_800C5D30(Work *work)
     int      check1, check2;
     int      max1, max2;
     int      error1, error2;
-    char    *name;
+    const char *name;
     int      found;
     int      i, j;
     int      mismatch;
@@ -7453,7 +7452,7 @@ void title_open_800CF794(Work *work)
 void title_open_800D1B74(char *name)
 {
     int   i;
-    char *str;
+    const char *str;
 
     if (has_clear_data == 1)
     {
@@ -7502,7 +7501,7 @@ void title_open_800D1CB4(Work *work)
 {
     MEMCARD card1, card2;
     int      check1, check2;
-    char    *name;
+    const char *name;
     int      found;
     int      photo, vr;
     int      i, j;

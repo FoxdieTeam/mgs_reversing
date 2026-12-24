@@ -473,7 +473,7 @@ static void rmissile_act_helper_8006C114(Work *work)
         if (GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO | STATE_DEMO))
         {
             blast = &blast_data_8009F4B8[7];
-        #ifdef VR_EXE
+        #ifdef VRDISC
             if ((GM_GameStatus & STATE_PADDEMO) &&
                 !(GM_PlayerStatus & PLAYER_PAD_OFF) &&
                 !(GM_GameStatus & STATE_PADRELEASE))
@@ -635,7 +635,7 @@ static void Act(Work *work)
                 || !GM_Vitality || GM_GameOverTimer)
             {
                 blast = &blast_data_8009F4B8[7];
-            #ifdef VR_EXE
+            #ifdef VRDISC
                 if ((GM_GameStatus & STATE_PADDEMO) &&
                     !(GM_PlayerStatus & PLAYER_PAD_OFF) &&
                     !(GM_GameStatus & STATE_PADRELEASE))

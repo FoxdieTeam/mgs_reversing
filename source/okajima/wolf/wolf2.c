@@ -19,6 +19,8 @@ void  AN_Breath(MATRIX *world);
 void WOLF_Init(Work *work);
 void WOLF_Act(Work *work);
 
+#define MAX_PRIMS       8
+
 #define MOTION_DATA     GV_StrCode("sniper")
 #define BODY_DATA       GV_StrCode("sniper")
 #define BODY_DATA2      GV_StrCode("snp_cold")
@@ -28,27 +30,26 @@ void WOLF_Act(Work *work);
 #define BODY_FLAG       (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND | DG_FLAG_SHADE | DG_FLAG_IRTEXTURE)
 #define WEAPON_FLAG     (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_GBOUND | DG_FLAG_SHADE | DG_FLAG_ONEPIECE)
 
-void wolf2_ExecProcC(Work *work)
+static void ExecProcC( Work *work )
 {
-    GCL_ARGS args;
+    GCL_ARGS arg;
     u_long   data[3];
 
-    if (work->f9C0 >= 0)
-    {
-        args.argc = 3;
-        args.argv = data;
+    if ( work->f9C0 >= 0 ) {
+        arg.argc = 3;
+        arg.argv = data;
 
         data[0] = GM_PlayerPosition.vx;
         data[1] = GM_PlayerPosition.vy;
         data[2] = GM_PlayerPosition.vz;
 
-        GCL_ExecProc(work->f9C0, &args);
+        GCL_ExecProc( work->f9C0, &arg );
     }
 }
 
-void wolf2_ExecProcJ(Work *work)
+static void ExecProcJ( Work *work )
 {
-    GCL_ARGS args;
+    GCL_ARGS arg;
     u_long   data[5];
 
     data[0] = work->control.mov.vx;
@@ -57,60 +58,67 @@ void wolf2_ExecProcJ(Work *work)
     data[3] = work->control.rot.vy;
     data[4] = work->f6FC;
 
-    args.argc = 5;
-    args.argv = data;
+    arg.argc = 5;
+    arg.argv = data;
 
-    GCL_ForceExecProc(work->f9E4, &args);
+// clang-format off
+//  GCL_ExecProc( work->before_proc, &arg );
+    /* 値代入処理のみを行うプロックには安全 */
+    GCL_ForceExecProc( work->before_proc, &arg );
 }
 
-void wolf2_SetTileShade(TILE *tile, int shade)
+/* レーザーサイト光点部分の表示パケットの明るさを更新する */
+static  void    ShadeLight( TILE *packs, int shade )
 {
-    setRGB0(tile, shade, shade / 4, shade / 4);
+    setRGB0( packs, shade, shade / 4, shade / 4 ) ;
 }
 
-void wolf2_InitTiles(TILE *tile)
+/* レーザーサイト光点部分の表示パケットを初期化する */
+static  void    InitLight( TILE *packs )
 {
-    int i;
+    int     i ;
 
-    for (i = 2; i > 0; i--)
-    {
-        setTile(tile);
-        setRGB0(tile, 255, 63, 63);
-        setWH(tile, 2, 2);
-        tile++;
+    for ( i = 2 ; i > 0 ; -- i ) {
+        setTile( packs ) ;
+        setRGB0( packs, 255, 63, 63 ) ;
+        setWH( packs, 2, 2 ) ;
+        packs ++ ;
     }
 }
 
-void wolf2_InitTexcoords(POLY_FT4 *poly, DG_TEX *tex, int y)
+/* 表示パケットのＵＶ座標を更新する 
+    用意されたケムリ状のテクスチャのうち、
+    ??????平ラインが表示されるように設定 */
+static  void    TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
 {
-    int x;
-    int i;
+    int     i, u0, u1 ;
 
-    x = tex->off_x;
-    y = tex->off_y + (y & 0x3F);
-
-    for (i = 8; i > 0; i--)
-    {
-        setUVWH(poly, x, y, 7, 0);
-        x += 8;
-        poly++;
+    u0 = tex->off_x ;
+    v = tex->off_y + ( 63 & v ) ;
+    for ( i = MAX_PRIMS ; i > 0 ; -- i ) {
+//      u1 = u0 + 7 ;
+        u1 = u0 + 64/MAX_PRIMS-1 ;
+        setUV4( packs, u0, v, u1, v, u0, v, u1, v ) ;
+        u0 = u1 + 1 ;
+        packs ++ ;
     }
 }
 
-void wolf2_InitTexpacks(POLY_FT4 *poly, DG_TEX *tex)
+/* 表示パケットを初期化する */
+static  void    InitPacks( POLY_FT4 *packs, DG_TEX *tex )
 {
-    int i;
+    int     i ;
 
-    for (i = 8; i > 0; i--)
-    {
-        setPolyFT4(poly);
-        setSemiTrans(poly, 1);
-        setRGB0(poly, 20, 20, 20);
-        poly->tpage = tex->tpage;
-        poly->clut = tex->clut;
-        poly++;
+    for ( i = 8 ; i > 0 ; -- i ) {
+        setPolyFT4( packs ) ;
+        setSemiTrans( packs, 1 ) ;
+        setRGB0( packs, 20, 20, 20 ) ;
+        packs->tpage = tex->tpage ;
+        packs->clut = tex->clut ;
+        packs ++ ;
     }
 }
+// clang-format on
 
 int wolf2_GetSvecs(char *opt, SVECTOR *out)
 {
@@ -284,15 +292,15 @@ void wolf2_Act(Work *work)
     }
 
     yoff = work->f7DC += work->f7D8;
-    wolf2_InitTexcoords(work->lsight_prim->packs[0], work->lsight_tex, yoff);
-    wolf2_InitTexcoords(work->lsight_prim->packs[1], work->lsight_tex, yoff);
+    TextPacks(work->lsight_prim->packs[0], work->lsight_tex, yoff);
+    TextPacks(work->lsight_prim->packs[1], work->lsight_tex, yoff);
 
     shade = work->body.objs->objs[4].screen.m[2][1] / 16;
     shade = MAX(shade, 1);
     shade = MIN(shade, 255);
 
-    wolf2_SetTileShade(work->f7E0->packs[0], shade);
-    wolf2_SetTileShade(work->f7E0->packs[1], shade);
+    ShadeLight(work->f7E0->packs[0], shade);
+    ShadeLight(work->f7E0->packs[1], shade);
 
     if (work->fA28 == 1 && GM_Vitality != 0 && GM_GameOverTimer == 0)
     {
@@ -521,11 +529,11 @@ int wolf2_GetResources2(Work *work, int name, int where)
     opt = GCL_GetOption('j');
     if (opt)
     {
-        work->f9E4 = GCL_StrToInt(opt);
+        work->before_proc = GCL_StrToInt(opt);
     }
     else
     {
-        work->f9E4 = -1;
+        work->before_proc = -1;
     }
 
     opt = GCL_GetOption('r');
@@ -625,8 +633,8 @@ int wolf2_GetResources2(Work *work, int name, int where)
         return -1;
     }
 
-    wolf2_InitTexpacks(prim->packs[0], tex);
-    wolf2_InitTexpacks(prim->packs[1], tex);
+    InitPacks(prim->packs[0], tex);
+    InitPacks(prim->packs[1], tex);
 
     for (i = 16; i > 0; i--)
     {
@@ -643,8 +651,8 @@ int wolf2_GetResources2(Work *work, int name, int where)
         return -1;
     }
 
-    wolf2_InitTiles(prim->packs[0]);
-    wolf2_InitTiles(prim->packs[1]);
+    InitLight(prim->packs[0]);
+    InitLight(prim->packs[1]);
 
     prim->raise = 100;
     DG_VisiblePrim(prim);
@@ -673,7 +681,7 @@ int wolf2_GetResources2(Work *work, int name, int where)
     if (work->fA68 != 0)
     {
         work->f9C0 = -1;
-        work->f9E4 = -1;
+        work->before_proc = -1;
         work->f9C8 = -1;
         work->fA4C = -1;
         work->f9E0 = -1;
@@ -704,13 +712,13 @@ void wolf2_Die(Work *work)
 
     if (work->f9BC == 1 && work->f9C4 == work->f9BC)
     {
-        wolf2_ExecProcC(work);
+        ExecProcC(work);
         return;
     }
 
-    if (work->f9E4 != -1)
+    if (work->before_proc != -1)
     {
-        wolf2_ExecProcJ(work);
+        ExecProcJ(work);
     }
 }
 

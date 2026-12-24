@@ -3,7 +3,7 @@
  * Computer : PlayStation
  * OS       : PlayStation
  * Compiler : psyq
- * Module   :
+ * Module   : メタルギアREX
  */
 
 /******************************************************************************
@@ -140,7 +140,8 @@ static void s17a_800E085C(SVECTOR *from, SVECTOR *to, MATRIX *mat);
  * publics
  */
 
-void s17a_800DD910(LPMGREXACT lpAct)
+void s17a_800DD910(
+    LPMGREXACT lpAct)
 {
     MATRIX          mat;
     SVECTOR         pos;
@@ -154,10 +155,8 @@ void s17a_800DD910(LPMGREXACT lpAct)
     int             ahp;
     SVECTOR        *tbl;
 
-    if (lpAct->field_1960 == 0)
-    {
+    if(lpAct->field_1960 == 0)
         return;
-    }
 
     hp = lpAct->field_1A38;
     dmg = lpAct->field_1A34;
@@ -791,7 +790,7 @@ int s17a_800DE7B4(SVECTOR *pos, int angle, SVECTOR *mov, int rot)
     int           i;
     int           result;
 
-    s = (MGRexScratch *)SCRPAD_ADDR;
+    s = (MGRexScratch*)SCRPAD_ADDR;
     s->mtx = DG_ZeroMatrix;
     s->mtx.t[0] = pos->vx;
     s->mtx.t[2] = pos->vz;
@@ -1645,7 +1644,7 @@ int s17a_800DFAE8(LPMGREXACT lpAct)
     }
 
     obj = &lpAct->objWaist.objs->objs[9];
-    s = (SCRATCH *)getScratchAddr(0);
+    s = (SCRATCH*)getScratchAddr(0);
     s->v1.vx = (lpAct->field_1A68.vx - obj->world.t[0]) >> 2;
     s->v1.vy = (lpAct->field_1A68.vy - obj->world.t[1]) >> 2;
     s->v1.vz = (lpAct->field_1A68.vz - obj->world.t[2]) >> 2;
@@ -1799,7 +1798,7 @@ int s17a_800DFF74(LPMGREXACT lpAct)
         GM_SeSetMode(&from, 0xC4, GM_SEMODE_BOMB);
         NewBulletEx(0x520, &mat, 2, 1, 0,
                     lpAct->field_0614, lpAct->field_0618,
-                    lpAct->field_061C, lpAct->field_0620);
+                    lpAct->nBulletLength, lpAct->field_0620);
 
         lpAct->field_1A64--;
 
@@ -1877,10 +1876,10 @@ int s17a_800E0328(LPMGREXACT lpAct)
         }
     }
 
-    if (lpAct->field_1A64 == 0x6E || lpAct->field_1A64 == 0x64 ||
-        lpAct->field_1A64 == 0x50 || lpAct->field_1A64 == 0x3C)
+    if ((lpAct->field_1A64 == 0x6E) || (lpAct->field_1A64 == 0x64) ||
+        (lpAct->field_1A64 == 0x50) || (lpAct->field_1A64 == 0x3C))
     {
-        if (lpAct->field_1A60 == 1)
+        if(lpAct->field_1A60 == 1)
         {
             rotp = &s17a_800C530C;
             mtx = &lpAct->objLeftLeg.objs->objs[1].world;
@@ -1893,28 +1892,24 @@ int s17a_800E0328(LPMGREXACT lpAct)
             off = s17a_800C5334 + lpAct->field_197C;
         }
 
-        if (lpAct->field_1A64 == 0x6E)
+        if(lpAct->field_1A64 == 0x6E)
         {
-            if (lpAct->field_1A60 == 1)
+            if(lpAct->field_1A60 == 1)
             {
-                if (lpAct->field_1970 < 3)
+                if(lpAct->field_1970 < 3)
                 {
                     obj = &lpAct->objLeftHatch;
-                    GM_FreeObject((OBJECT *)obj);
+                    GM_FreeObject((OBJECT*)obj);
                     GM_InitObjectNoRots(obj,
                                         GV_StrCode("l_hatch2") + lpAct->field_1970,
                                         0x15D, 0);
-                    GM_ConfigObjectLight((OBJECT *)obj, lpAct->light);
-                    GM_ConfigObjectRoot((OBJECT *)obj, &lpAct->objLeftLeg, 1);
+                    GM_ConfigObjectLight((OBJECT*)obj, lpAct->light);
+                    GM_ConfigObjectRoot((OBJECT*)obj, &lpAct->objLeftLeg, 1);
                     rot = *rotp;
-                    if (lpAct->field_1970 != 0)
-                    {
+                    if(lpAct->field_1970 != 0)
                         rot.vy = 0x190;
-                    }
                     else
-                    {
                         rot.vy = -0x190;
-                    }
                     RotMatrix_gte(&rot, &mat);
                     DG_SetPos(mtx);
                     DG_MovePos(off);
@@ -1926,24 +1921,20 @@ int s17a_800E0328(LPMGREXACT lpAct)
             }
             else
             {
-                if (lpAct->field_1974 < 3)
+                if(lpAct->field_1974 < 3)
                 {
                     obj = &lpAct->objRightHatch;
-                    GM_FreeObject((OBJECT *)obj);
+                    GM_FreeObject((OBJECT*)obj);
                     GM_InitObjectNoRots(obj,
                                         GV_StrCode("l_hatch2") + lpAct->field_1974,
                                         0x15D, 0);
-                    GM_ConfigObjectLight((OBJECT *)obj, lpAct->light);
-                    GM_ConfigObjectRoot((OBJECT *)obj, &lpAct->objRightLeg, 1);
+                    GM_ConfigObjectLight((OBJECT*)obj, lpAct->light);
+                    GM_ConfigObjectRoot((OBJECT*)obj, &lpAct->objRightLeg, 1);
                     rot = *rotp;
-                    if (lpAct->field_1974 != 0)
-                    {
+                    if(lpAct->field_1974 != 0)
                         rot.vy = -0x190;
-                    }
                     else
-                    {
                         rot.vy = 0x190;
-                    }
                     RotMatrix_gte(&rot, &mat);
                     DG_SetPos(mtx);
                     DG_MovePos(off);
@@ -1975,7 +1966,7 @@ int s17a_800E0710(LPMGREXACT lpAct)
     DG_OBJ *obj;
     int power;
 
-    if (lpAct->field_1950 == 0 && lpAct->field_1960 == 1)
+    if(lpAct->field_1950 == 0 && lpAct->field_1960 == 1)
     {
         lpAct->field_06FC = 2;
         lpAct->field_1948->class = TARGET_PUSH;
@@ -1984,28 +1975,24 @@ int s17a_800E0710(LPMGREXACT lpAct)
         return -1;
     }
 
-    if (lpAct->field_1A60 == 0)
-    {
+    if(lpAct->field_1A60 == 0)
         lpAct->field_1A60 = 1;
-    }
 
     lpAct->field_1A64--;
 
     obj = &lpAct->objLeftLeg.objs->objs[8];
-    DG_COPY_VEC(&pos, (VECTOR *)obj->world.t);
+    DG_COPY_VEC(&pos, (VECTOR*)obj->world.t);
     GM_MoveTarget(&lpAct->target1, &pos);
 
     obj = &lpAct->objRightLeg.objs->objs[8];
-    DG_COPY_VEC(&pos, (VECTOR *)obj->world.t);
+    DG_COPY_VEC(&pos, (VECTOR*)obj->world.t);
     GM_MoveTarget(&lpAct->target2, &pos);
 
     power = GM_PowerTarget(&lpAct->target1);
     power += GM_PowerTarget(&lpAct->target2);
 
-    if (power != 0 && GM_GameOverTimer == 0 && !sna_ration_available_8004FB4C())
-    {
+    if(power != 0 && GM_GameOverTimer == 0 && !sna_ration_available_8004FB4C())
         lpAct->field_1A64 = -1;
-    }
 
     return 0;
 }

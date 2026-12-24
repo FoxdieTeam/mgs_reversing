@@ -300,7 +300,7 @@ static void Act(JiraiWork *work)
     }
 
     if (
-#ifdef VR_EXE
+#ifdef VRDISC
         (GM_GameStatus & (STATE_PADRELEASE | STATE_DEMO))
 #else
         (GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO | STATE_DEMO))
@@ -343,7 +343,7 @@ static void Act(JiraiWork *work)
 
         sub_800790E8();
 
-#ifdef VR_EXE
+#ifdef VRDISC
         work->field_154 = 1;
 #endif
 
@@ -410,7 +410,7 @@ skip:                                           \
 
 static void Die(JiraiWork *work)
 {
-#ifdef VR_EXE
+#ifdef VRDISC
     if (work->field_154)
 #endif
     {

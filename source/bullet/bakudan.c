@@ -44,7 +44,7 @@ static void Act(BakudanWork *work)
     GV_PAD *pad;
     MATRIX *world;
     TARGET *target;
-#ifdef VR_EXE
+#ifdef VRDISC
     int cond;
 #endif
     // if invalid game status, destroy the actor
@@ -88,7 +88,7 @@ static void Act(BakudanWork *work)
     GM_ActObject2((OBJECT *)&work->kmd);
     DG_GetLightMatrix(&control->mov, work->light_mtx);
 
-#ifdef VR_EXE
+#ifdef VRDISC
     // VR executable for some reason assigns the result
     // of the condition below to a temporary variable!?
     cond = 0;
@@ -100,7 +100,7 @@ static void Act(BakudanWork *work)
          !(GM_PlayerStatus & PLAYER_PAD_OFF) &&    /* and pad input isn't disabled */
          !(GM_ItemTypes[GM_Item + 1] & 2)) ||      /* and the player hasn't equipped an incompatible item */
         dword_8009F434)
-#ifdef VR_EXE
+#ifdef VRDISC
     {
         cond = 1;
     }
@@ -280,7 +280,7 @@ void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int unused, void *da
         work->detonator_frames_count = 0;
         work->detonator_btn_pressed = 0;
     }
-#ifdef VR_EXE
+#ifdef VRDISC
     if (time_last_press_8009F430 > GV_Time)
     {
         time_last_press_8009F430 = 0;

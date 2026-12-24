@@ -5,7 +5,7 @@
 
 #if defined(INTEGRAL)
 #define SONY_CODE       "SLPM-86247"
-#ifdef VR_EXE
+#ifdef VRDISC
 #define DISC1_SONY_CODE "SLPM_862.49"
 #else
 #define DISC1_SONY_CODE "SLPM_862.47"

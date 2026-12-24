@@ -68,7 +68,7 @@ void* NewSnowStorm(int nName, int nMap)
     LPSNOWSTORMACT lpAct;
     SVECTOR        svectPos;
     SVECTOR        svectRotate;
-    char*          lpstrParam;
+    char*          lpOption;
 
     if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SNOWSTORMACT))) == NULL)
         return NULL;
@@ -83,43 +83,43 @@ void* NewSnowStorm(int nName, int nMap)
 
     if(GCL_GetOption('a'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vx = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vy = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vz = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vx = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vy = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vz = GCL_StrToInt(lpstrParam);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vz = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('e'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->nDivisor = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->nSStormRaise = GCL_StrToInt(lpstrParam);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nDivisor = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nSStormRaise = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('p'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vx = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vy = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vz = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vx = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vy = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vz = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
         {
             svectPos.vx = 0;
             svectPos.vy = 0;
             svectPos.vz = 0;
             DG_SetPos2(&svectPos, &svectRotate);
-            svectPos.vz = GCL_StrToInt(lpstrParam) / 3;
+            svectPos.vz = GCL_StrToInt(lpOption) / 3;
             DG_PutVector(&svectPos, &svectPos, 1);
             lpAct->svectPos.vx = svectPos.vx;
             lpAct->svectPos.vy = svectPos.vy;

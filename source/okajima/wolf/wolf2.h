@@ -112,7 +112,7 @@ typedef struct _Work {
     int            f9D8;
     int            f9DC;
     int            f9E0;
-    int            f9E4;
+    int            before_proc;
     int            f9E8;
     int            f9EC;
     int            f9F0;

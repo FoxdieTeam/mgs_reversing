@@ -13,6 +13,7 @@
 #include "memcard/memcard.h"
 #include "mts.h"
 #include "taskid.h"
+#include "main/mgs.h"   // for MGS_MemoryCardName
 
 /*---------------------------------------------------------------------------*/
 // gp
@@ -36,8 +37,6 @@ int          SECTION(".sbss") dword_800ABB8C;
 int          SECTION(".sbss") dword_800ABB90;
 int          SECTION(".sbss") dword_800ABB94;
 /*---------------------------------------------------------------------------*/
-
-extern char *MGS_MemoryCardName; /* in mgs.c */
 
 int clutsAndIcons_8009E774[6][40] = {
     {

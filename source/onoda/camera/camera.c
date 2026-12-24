@@ -13,6 +13,7 @@
 #include "memcard/memcard.h"
 #include "menu/menuman.h"
 #include "menu/radio.h"
+#include "main/mgs.h"   // for MGS_MemoryCardName
 
 /*---------------------------------------------------------------------------*/
 
@@ -84,8 +85,6 @@ typedef struct _PHOTO {
     char title[64];
     char data[188];
 } PHOTO;
-
-extern char *MGS_MemoryCardName; /* in mgs.c */
 
 /*---------------------------------------------------------------------------*/
 

@@ -37,7 +37,7 @@ typedef struct JiraiWork
     SVECTOR        field_144_vec;
     int            map;
     int            field_150;
-#ifdef VR_EXE
+#ifdef VRDISC
     int            field_154;
 #endif
 } JiraiWork;

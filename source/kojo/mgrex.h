@@ -37,11 +37,11 @@ typedef struct tagMGREXACT
     TARGET  target1;
     TARGET  target2;
     CONTROL sub_ctrl0;
-    TARGET *sub_target0;
+    TARGET* sub_target0;
     CONTROL sub_ctrl1;
-    TARGET *sub_target1;
+    TARGET* sub_target1;
     CONTROL sub_ctrl2;
-    TARGET *sub_target2;
+    TARGET* sub_target2;
 
     int            field_05AC;
     int            field_05B0;
@@ -54,9 +54,9 @@ typedef struct tagMGREXACT
     int            field_05CC;
     int            field_05D0;
     int            field_05D4;
-    int            field_05D8;
-    int            field_05DC;
-    int            field_05E0;
+    int            nDecayBulletLength;
+    int            nDecayLaserLength;
+    int            nDecayATMLength;
     int            field_05E4;
     int            field_05E8;
     int            field_05EC;
@@ -71,7 +71,7 @@ typedef struct tagMGREXACT
     int            field_0610;
     int            field_0614;
     int            field_0618;
-    int            field_061C;
+    int            nBulletLength;
     int            field_0620;
     int            field_0624;
     int            field_0628;
@@ -82,7 +82,7 @@ typedef struct tagMGREXACT
     int            field_063C;
     int            field_0640;
     int            field_0644;
-    int            field_0648;
+    int            nLaserLength;
     int            field_064C;
     int            field_0650;
     int            field_0654;
@@ -95,9 +95,9 @@ typedef struct tagMGREXACT
     int            field_0670;
     int            field_0674;
     int            field_0678;
-    int            field_067C;
+    int            nATMLength;
     int            field_0680;
-    SVECTOR       *field_0684;
+    SVECTOR*       field_0684;
     SVECTOR        field_0688;
     SVECTOR        field_0690;
     SVECTOR        field_0698;
@@ -138,12 +138,12 @@ typedef struct tagMGREXACT
     char           pad_0780[0x14];
     SVECTOR        field_0794;
     char           pad_079C[0x10];
-    int            field_07AC;
-    int            field_07B0;
-    int            field_07B4;
-    int            field_07B8;
-    int            field_07BC;
-    int            field_07C0;
+    int            nWeaponMinLength;
+    int            nWeaponMaxLength;
+    int            nWeaponMeanLength;
+    int            nWeaponDecayMinLength;
+    int            nWeaponDecayMaxLength;
+    int            nWeaponDecayMeanLength;
     int            field_07C4;
 
     MOTION_CONTROL waistMCtrl;
@@ -174,8 +174,8 @@ typedef struct tagMGREXACT
     OBJECT_NO_ROTS objLeftHatch;
     OBJECT_NO_ROTS objRightHatch;
     MATRIX         liqLight[2];
-    TARGET        *field_1948;
-    TARGET        *field_194C;
+    TARGET*        field_1948;
+    TARGET*        field_194C;
     int            field_1950;
     int            field_1954;
     int            field_1958;
@@ -196,7 +196,7 @@ typedef struct tagMGREXACT
     SVECTOR        field_199C;
     SVECTOR        svectRailGunJointAngle;
     CONTROL        control2;
-    DG_OBJ        *field_1A28;
+    DG_OBJ*        field_1A28;
     SVECTOR        field_1A2C;
     int            field_1A34;
     int            field_1A38;
@@ -213,11 +213,11 @@ typedef struct tagMGREXACT
     SVECTOR        field_1A68;
     int            field_1A70;
     int            field_1A74;
-    void          *lpLaser;
+    void*          lpLaser;
     char           pad_1A7C[32];
     int            field_1A9C;
-    HZD_SEG       *lpBodySegments;
-    HZD_SEG       *lpFootSegments;
+    HZD_SEG*       lpBodySegments;
+    HZD_SEG*       lpFootSegments;
     int            field_1AA8;
     int            pad_1AAC;
     MENU_BAR_CONF  life_conf;

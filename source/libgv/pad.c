@@ -25,7 +25,7 @@ STATIC int SECTION(".sbss") dword_800AB954;
 u_long SECTION(".sbss") GV_DemoPadStatus;
 u_long SECTION(".sbss") GV_DemoPadAnalog;
 
-#ifdef VR_EXE
+#ifdef VRDISC
 static void sub_800165B0( MTS_PAD *pad )
 {
     u_short status;
@@ -178,7 +178,7 @@ void GV_UpdatePadSystem( void )
             // int local_gamestatus = GM_GameStatus & 0x40000000;
             if (GM_GameStatus & STATE_PADDEMO)
             {
-            #ifndef VR_EXE
+            #ifndef VRDISC
                 data.flag = MTS_PAD_DIGITAL;
             #else
                 if (chan == 2)

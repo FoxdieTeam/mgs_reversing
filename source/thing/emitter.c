@@ -7,8 +7,7 @@
 
 /*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT   actor;
     DG_PRIM *prim;
     SVECTOR  vecs[8];
@@ -29,14 +28,14 @@ static void ShadePacks( POLY_FT4 *packs, int n_packs, DG_TEX *unused, char shade
         setPolyFT4( packs );
         setSemiTrans( packs, 1 );
         setRGB0( packs, shade, shade, shade );
-        DG_SetPacketTexture4( packs, tex ) ;
+        DG_SetPacketTexture4( packs, tex );
         packs++;
     }
 }
 
 static void Die( Work *work )
 {
-    GM_FreePrim( work->prim ) ;
+    GM_FreePrim( work->prim );
 }
 
 static int GetVecs( char *param, SVECTOR *out )
@@ -45,13 +44,9 @@ static int GetVecs( char *param, SVECTOR *out )
     char *res;
 
     count = 0;
-    while ( 1 )
-    {
+    while ( 1 ){
         res = GCL_NextStr();
-        if ( res == NULL )
-        {
-            break;
-        }
+        if ( res == NULL ) break;
 
         GCL_StrToSV( res, (short *)out );
 
@@ -74,18 +69,12 @@ static int GetResources( Work *work, int map, int count )
 
     work->prim = GM_MakePrim( DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, count, work->vecs, &rect_800C3320 );
     prim = work->prim;
-    if ( prim == NULL )
-    {
-        return -1;
-    }
+    if ( prim == NULL ) return -1;
 
     prim->raise = n;
 
     tex = DG_GetTexture( GV_StrCode( "sfex0236" ) );
-    if ( tex == NULL )
-    {
-        return -1;
-    }
+    if ( tex == NULL ) return -1;
 
     ShadePacks( prim->packs[0], count, tex, 64 );
     ShadePacks( prim->packs[1], count, tex, 72 );
@@ -101,17 +90,13 @@ void *NewEmitter( int name, int where, int argc, char **argv )
     int   count;
 
     work = GV_NewActor( GV_ACTOR_USER, sizeof( Work ) );
-    if (work != NULL)
-    {
+    if ( work != NULL ){
         GV_SetNamedActor( &( work->actor ), NULL, Die, "emitter.c" );
-
         count = GetVecs( GCL_GetOption( 'p' ), work->vecs );
-        if ( GetResources( work, where, count ) < 0 )
-        {
+        if ( GetResources( work, where, count ) < 0 ){
             GV_DestroyActor( &( work->actor ) );
             return NULL;
         }
     }
-
     return (void *)work;
 }
