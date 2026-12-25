@@ -10,6 +10,10 @@
 
 /*---------------------------------------------------------------------------*/
 
+struct _LiquidWork;
+
+typedef void (*ACTION)(struct _LiquidWork *, int);
+
 typedef struct _LiquidWork {
     GV_ACT         actor;          // 0x000
     CONTROL        control;        // 0x020
@@ -27,11 +31,12 @@ typedef struct _LiquidWork {
     int            field_90C;      // 0x90C
     int            field_910;      // 0x910
     int            field_914;      // 0x914
-    SVECTOR        field_918;      // 0x918
+    int            field_918;      // 0x918
+    int            field_91C;      // 0x91C
     SVECTOR        field_920;      // 0x920
     TARGET        *field_928;      // 0x928
-    int            field_92C;      // 0x92C
-    int            field_930;      // 0x930
+    ACTION         field_92C;      // 0x92C
+    ACTION         field_930;      // 0x930
     int            field_934;      // 0x934
     int            field_938;      // 0x938
     int            field_93C;      // 0x93C
@@ -78,8 +83,7 @@ typedef struct _LiquidWork {
     int            vox[19];        // 0x9EC
     GV_ACT        *shadow;         // 0xA38
     u_char         damage[8];      // 0xA3C  punch, kick, through, punch, kick, okiagari, fumituke, tackle
-    int            field_A44;      // 0xA44
-    int            field_A48;      // 0xA48
+    SVECTOR        field_A44;      // 0xA44
 } LiquidWork;                      // 0xA4C
 
 /*---------------------------------------------------------------------------*/
