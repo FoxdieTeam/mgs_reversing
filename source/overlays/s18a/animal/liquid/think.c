@@ -14,9 +14,6 @@
 extern void *NewCountdown(int time, int proc);
 extern void SetCountdownTime(int time);
 
-int s18a_liq_act_800CCA20(int area, int dir);
-void s18a_liq_act_800CCE24(Work *work, int type);
-
 static ROUTE s18a_dword_800C339C[4] = {
     {{{3125, 12000, 750}, {-125, 12000, 500}}},
     {{{3125, 12000, -750}, {-125, 12000, -500}}},
@@ -38,8 +35,8 @@ static ROUTE s18a_dword_800C341C[4] = {
 static int s18a_dword_800C345C = 0;
 static int s18a_dword_800C3460 = 0;
 static int s18a_dword_800C3464 = 0;
-int s18a_dword_800C3468[4] = {14, 15, 6, 5};
-int s18a_dword_800C3478[2] = {6, 2};
+static int s18a_dword_800C3468[4] = {14, 15, 6, 5};
+static int s18a_dword_800C3478[2] = {6, 2};
 static int s18a_dword_800C3480 = 0;
 static int s18a_dword_800C3484 = 0;
 static int s18a_dword_800C3488 = 0;
@@ -51,12 +48,12 @@ static int s18a_dword_800C349C = 0;
 
 /*---------------------------------------------------------------------------*/
 
-void s18a_liq_act_800CC800(Work *work)
+static void s18a_liq_act_800CC800(Work *work)
 {
     work->target_pos = GM_PlayerPosition;
 }
 
-void s18a_liq_act_800CC830(Work *work)
+static void s18a_liq_act_800CC830(Work *work)
 {
     work->target_pos.vx = work->route->points[work->route_point].vx;
     work->target_pos.vy = work->route->points[work->route_point].vy;
@@ -64,12 +61,12 @@ void s18a_liq_act_800CC830(Work *work)
     printf(",x:%d y:%d z:%d \n", work->target_pos.vx, work->target_pos.vy, work->target_pos.vz);
 }
 
-void s18a_liq_act_800CC8B0(Work *work, int a, int b)
+static void s18a_liq_act_800CC8B0(Work *work, int a, int b)
 {
     work->target_pos = s18a_dword_800C341C[a].points[b];
 }
 
-int s18a_liq_act_800CC8F0(Work *work, int range)
+static int s18a_liq_act_800CC8F0(Work *work, int range)
 {
     SVECTOR vec;
     int     dx, dz;
@@ -88,7 +85,7 @@ int s18a_liq_act_800CC8F0(Work *work, int range)
     return 0;
 }
 
-int s18a_liq_act_800CC96C(SVECTOR *pos)
+static int s18a_liq_act_800CC96C(SVECTOR *pos)
 {
     int ret;
 
@@ -113,7 +110,7 @@ int s18a_liq_act_800CC96C(SVECTOR *pos)
     return ret;
 }
 
-int s18a_liq_act_800CC9E4(SVECTOR *pos)
+static int s18a_liq_act_800CC9E4(SVECTOR *pos)
 {
     int z;
     int ret;
@@ -136,16 +133,69 @@ int s18a_liq_act_800CC9E4(SVECTOR *pos)
     return ret;
 }
 
-const char s18a_dword_800E3058[] = {0x0, 0x0, 0x0, 0x0};
-const int s18a_dword_800E305C = 0x800CCA4C;
-const int s18a_dword_800E3060 = 0x800CCA58;
-const int s18a_dword_800E3064 = 0x800CCA64;
-const int s18a_dword_800E3068 = 0x800CCA6C;
-const int s18a_dword_800E306C = 0x800CCA7C;
+static int s18a_liq_act_800CCA20(int area, int dir)
+{
+    int ret;
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCA20.s")
+    ret = 0;
+    switch (area)
+    {
+    case 0:
+        if (dir > 512 && dir < 2560)
+        {
+            ret = 1;
+        }
+        else
+        {
+            ret = 0;
+        }
+        break;
+    case 1:
+        if (dir > 1536 && dir < 3584)
+        {
+            ret = 1;
+        }
+        else
+        {
+            ret = 0;
+        }
+        break;
+    case 2:
+        if (dir > 1536 && dir < 3584)
+        {
+            ret = 0;
+        }
+        else
+        {
+            ret = 1;
+        }
+        break;
+    case 3:
+        if (dir > 512 && dir < 2560)
+        {
+            ret = 0;
+        }
+        else
+        {
+            ret = 1;
+        }
+        break;
+    case 4:
+        if (dir < 2048)
+        {
+            ret = 1;
+        }
+        else
+        {
+            ret = 0;
+        }
+        break;
+    }
 
-int s18a_liq_act_800CCA88(int area, int dir)
+    return ret;
+}
+
+static int s18a_liq_act_800CCA88(int area, int dir)
 {
     int ret;
 
@@ -173,7 +223,7 @@ int s18a_liq_act_800CCA88(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCAE0(int area, int dir)
+static int s18a_liq_act_800CCAE0(int area, int dir)
 {
     int ret;
 
@@ -201,7 +251,7 @@ int s18a_liq_act_800CCAE0(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCB38(int area, int dir)
+static int s18a_liq_act_800CCB38(int area, int dir)
 {
     int ret;
 
@@ -229,7 +279,7 @@ int s18a_liq_act_800CCB38(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCB90(int area, int dir)
+static int s18a_liq_act_800CCB90(int area, int dir)
 {
     int ret;
 
@@ -257,7 +307,7 @@ int s18a_liq_act_800CCB90(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCBE8(int area, int dir)
+static int s18a_liq_act_800CCBE8(int area, int dir)
 {
     int ret;
 
@@ -270,7 +320,7 @@ int s18a_liq_act_800CCBE8(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCC0C(Work *work)
+static int s18a_liq_act_800CCC0C(Work *work)
 {
     int liquid_area;
     int player_area;
@@ -302,7 +352,7 @@ int s18a_liq_act_800CCC0C(Work *work)
     return ret;
 }
 
-ROUTE *s18a_liq_act_800CCCE0(int index, SVECTOR *pos)
+static ROUTE *s18a_liq_act_800CCCE0(int index, SVECTOR *pos)
 {
     ROUTE *a;
     ROUTE *b;
@@ -320,7 +370,7 @@ ROUTE *s18a_liq_act_800CCCE0(int index, SVECTOR *pos)
     return b;
 }
 
-int s18a_liq_act_800CCD5C(SVECTOR *pos)
+static int s18a_liq_act_800CCD5C(SVECTOR *pos)
 {
     int xmax, zmax;
 
@@ -342,7 +392,7 @@ int s18a_liq_act_800CCD5C(SVECTOR *pos)
     return pos->vz > zmax;
 }
 
-void s18a_liq_act_800CCDA8(void)
+static void s18a_liq_act_800CCDA8(void)
 {
     s18a_dword_800C345C = 0;
     s18a_dword_800C3460 = 0;
@@ -354,7 +404,7 @@ void s18a_liq_act_800CCDA8(void)
     s18a_dword_800C3490 = 0;
 }
 
-void s18a_liq_act_800CCDEC(int vox)
+static void s18a_liq_act_800CCDEC(int vox)
 {
     if (GM_StreamStatus() == -1)
     {
@@ -362,12 +412,40 @@ void s18a_liq_act_800CCDEC(int vox)
     }
 }
 
-const char s18a_aVoxchouhatud_800E30E8[] = " vox chouhatu =%d \n";
-const char s18a_aVoxsaiskud_800E30FC[] = " vox saisku  =%d \n";
+static void s18a_liq_act_800CCE24(Work *work, int type)
+{
+    switch (type)
+    {
+    case 0:
+        printf(" vox chouhatu =%d \n", s18a_dword_800C345C);
+        if (work->field_9BC == 0)
+        {
+            s18a_liq_act_800CCDEC(work->vox[s18a_dword_800C3468[s18a_dword_800C345C]]);
+        }
+        s18a_dword_800C345C++;
+        if (s18a_dword_800C345C > 3)
+        {
+            s18a_dword_800C345C = 0;
+        }
+        break;
+    case 1:
+        printf(" vox saisku  =%d \n", s18a_dword_800C3460);
+        if (work->field_9BC == 0)
+        {
+            s18a_liq_act_800CCDEC(work->vox[s18a_dword_800C3478[s18a_dword_800C3460]]);
+        }
+        s18a_dword_800C3460++;
+        if (s18a_dword_800C3460 > 1)
+        {
+            s18a_dword_800C3460 = 0;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCE24.s")
-
-void s18a_liq_act_800CCF48(Work *work)
+static void s18a_liq_act_800CCF48(Work *work)
 {
     int time;
     int rnd;
@@ -494,7 +572,7 @@ void s18a_liq_act_800CCF48(Work *work)
     s18a_dword_800C3480++;
 }
 
-void s18a_liq_act_800CD2D8(Work *work)
+static void s18a_liq_act_800CD2D8(Work *work)
 {
     int time;
     int rnd;
@@ -561,7 +639,7 @@ void s18a_liq_act_800CD2D8(Work *work)
     s18a_dword_800C3480++;
 }
 
-int s18a_liq_act_800CD4AC(Work *work)
+static int s18a_liq_act_800CD4AC(Work *work)
 {
     int mode;
 
@@ -585,7 +663,7 @@ int s18a_liq_act_800CD4AC(Work *work)
     return 0;
 }
 
-int s18a_liq_act_800CD504(Work *work)
+static int s18a_liq_act_800CD504(Work *work)
 {
     if (work->damage_mode == 3 || work->damage_mode == 4 || work->damage_mode == 36)
     {
@@ -597,7 +675,7 @@ int s18a_liq_act_800CD504(Work *work)
     return 0;
 }
 
-int s18a_liq_act_800CD544(Work *work)
+static int s18a_liq_act_800CD544(Work *work)
 {
     int mode;
 
@@ -621,7 +699,7 @@ int s18a_liq_act_800CD544(Work *work)
     return 0;
 }
 
-void s18a_liq_act_800CD59C(Work *work)
+static void s18a_liq_act_800CD59C(Work *work)
 {
     s18a_liq_act_800CCDA8();
 
@@ -648,7 +726,7 @@ void s18a_liq_act_800CD59C(Work *work)
     work->count3 = 0;
 }
 
-void s18a_liq_act_800CD62C(Work *work)
+static void s18a_liq_act_800CD62C(Work *work)
 {
     work->command = 6;
     GM_GameStatus |= STATE_PADRELEASE;
@@ -675,7 +753,7 @@ void s18a_liq_act_800CD62C(Work *work)
     }
 }
 
-void s18a_liq_act_800CD6D0(Work *work)
+static void s18a_liq_act_800CD6D0(Work *work)
 {
     if (work->count3 == 0)
     {
@@ -700,7 +778,7 @@ void s18a_liq_act_800CD6D0(Work *work)
     }
 }
 
-void s18a_liq_act_800CD758(Work *work)
+static void s18a_liq_act_800CD758(Work *work)
 {
     work->command = 6;
     work->dir = work->player_dir;
@@ -722,7 +800,7 @@ void s18a_liq_act_800CD758(Work *work)
     }
 }
 
-void s18a_liq_act_800CD7F4(Work *work)
+static void s18a_liq_act_800CD7F4(Work *work)
 {
     work->command = 6;
     work->dir = work->player_dir;
@@ -753,7 +831,7 @@ void s18a_liq_act_800CD7F4(Work *work)
     }
 }
 
-void s18a_liq_act_800CD8B4(Work *work)
+static void s18a_liq_act_800CD8B4(Work *work)
 {
     work->dir = work->player_dir;
 
@@ -792,7 +870,7 @@ void s18a_liq_act_800CD8B4(Work *work)
     }
 }
 
-void s18a_liq_act_800CD98C(Work *work)
+static void s18a_liq_act_800CD98C(Work *work)
 {
     work->command = 6;
     work->dir = work->player_dir;
@@ -817,7 +895,7 @@ void s18a_liq_act_800CD98C(Work *work)
     }
 }
 
-void s18a_liq_act_800CDA40(Work *work)
+static void s18a_liq_act_800CDA40(Work *work)
 {
     work->command = 3;
     GM_GameStatus |= STATE_PADRELEASE;
@@ -840,7 +918,7 @@ void s18a_liq_act_800CDA40(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CDAF8(Work *work)
+static void s18a_liq_act_800CDAF8(Work *work)
 {
     work->command = 3;
     work->dir = work->player_dir;
@@ -870,7 +948,7 @@ void s18a_liq_act_800CDAF8(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CDBB8(Work *work)
+static void s18a_liq_act_800CDBB8(Work *work)
 {
     GM_GameStatus |= STATE_PADRELEASE;
 
@@ -891,7 +969,7 @@ void s18a_liq_act_800CDBB8(Work *work)
     }
 }
 
-void s18a_liq_act_800CDC40(Work *work)
+static void s18a_liq_act_800CDC40(Work *work)
 {
     int dist;
 
@@ -933,7 +1011,7 @@ void s18a_liq_act_800CDC40(Work *work)
     }
 }
 
-void s18a_liq_act_800CDCD4(Work *work)
+static void s18a_liq_act_800CDCD4(Work *work)
 {
     work->command = 5;
     work->dir = work->player_dir;
@@ -950,7 +1028,7 @@ void s18a_liq_act_800CDCD4(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CDD28(Work *work)
+static void s18a_liq_act_800CDD28(Work *work)
 {
     work->command = 5;
     work->dir = work->player_dir;
@@ -968,7 +1046,7 @@ void s18a_liq_act_800CDD28(Work *work)
     }
 }
 
-void s18a_liq_act_800CDD68(Work *work)
+static void s18a_liq_act_800CDD68(Work *work)
 {
     work->command = 5;
     work->dir = work->player_dir;
@@ -992,7 +1070,7 @@ void s18a_liq_act_800CDD68(Work *work)
     }
 }
 
-void s18a_liq_act_800CDDE0(Work *work)
+static void s18a_liq_act_800CDDE0(Work *work)
 {
     work->command = 3;
     work->dir = work->player_dir;
@@ -1044,7 +1122,7 @@ void s18a_liq_act_800CDDE0(Work *work)
     }
 }
 
-void s18a_liq_act_800CDEFC(Work *work)
+static void s18a_liq_act_800CDEFC(Work *work)
 {
     work->command = 8;
     work->dir = work->player_dir;
@@ -1083,7 +1161,7 @@ void s18a_liq_act_800CDEFC(Work *work)
     }
 }
 
-void s18a_liq_act_800CDFCC(Work *work)
+static void s18a_liq_act_800CDFCC(Work *work)
 {
     int limit;
 
@@ -1133,7 +1211,7 @@ void s18a_liq_act_800CDFCC(Work *work)
     }
 }
 
-void s18a_liq_act_800CE0F8(Work *work)
+static void s18a_liq_act_800CE0F8(Work *work)
 {
     work->command = 3;
     work->dir = work->player_dir;
@@ -1151,7 +1229,7 @@ void s18a_liq_act_800CE0F8(Work *work)
     }
 }
 
-void s18a_liq_act_800CE170(Work *work)
+static void s18a_liq_act_800CE170(Work *work)
 {
     int time;
 
@@ -1246,7 +1324,7 @@ void s18a_liq_act_800CE170(Work *work)
     }
 }
 
-void s18a_liq_act_800CE314(Work *work)
+static void s18a_liq_act_800CE314(Work *work)
 {
     work->command = 5;
     work->dir = work->player_dir;
@@ -1298,7 +1376,7 @@ void s18a_liq_act_800CE314(Work *work)
     }
 }
 
-void s18a_liq_act_800CE3F8(Work *work)
+static void s18a_liq_act_800CE3F8(Work *work)
 {
     work->command = 5;
     work->dir = work->player_dir;
@@ -1347,7 +1425,7 @@ void s18a_liq_act_800CE3F8(Work *work)
     }
 }
 
-void s18a_liq_act_800CE4CC(Work *work)
+static void s18a_liq_act_800CE4CC(Work *work)
 {
     work->command = 8;
 
@@ -1370,7 +1448,7 @@ void s18a_liq_act_800CE4CC(Work *work)
     }
 }
 
-void s18a_liq_act_800CE530(Work *work)
+static void s18a_liq_act_800CE530(Work *work)
 {
     work->command = 8;
 
@@ -1387,7 +1465,7 @@ void s18a_liq_act_800CE530(Work *work)
     }
 }
 
-void s18a_liq_act_800CE584(Work *work)
+static void s18a_liq_act_800CE584(Work *work)
 {
     if (work->count3 == 0)
     {
@@ -1419,7 +1497,7 @@ void s18a_liq_act_800CE584(Work *work)
     }
 }
 
-void s18a_liq_act_800CE634(Work *work)
+static void s18a_liq_act_800CE634(Work *work)
 {
     if (work->actend != 0)
     {
@@ -1435,7 +1513,7 @@ void s18a_liq_act_800CE634(Work *work)
     }
 }
 
-void s18a_liq_act_800CE674(Work *work)
+static void s18a_liq_act_800CE674(Work *work)
 {
     if (work->actend != 0)
     {
@@ -1451,7 +1529,7 @@ void s18a_liq_act_800CE674(Work *work)
     }
 }
 
-void s18a_liq_act_800CE6B4(Work *work)
+static void s18a_liq_act_800CE6B4(Work *work)
 {
     if (work->count3 == 0 && work->proc_e >= 0)
     {
@@ -1462,7 +1540,7 @@ void s18a_liq_act_800CE6B4(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CE710(Work *work)
+static void s18a_liq_act_800CE710(Work *work)
 {
     s18a_liq_act_800CC800(work);
 
@@ -1479,7 +1557,7 @@ void s18a_liq_act_800CE710(Work *work)
     }
 }
 
-void s18a_liq_act_800CE770(Work *work)
+static void s18a_liq_act_800CE770(Work *work)
 {
     int area;
     SVECTOR *mov;
@@ -1531,7 +1609,7 @@ void s18a_liq_act_800CE770(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CE858(Work *work)
+static void s18a_liq_act_800CE858(Work *work)
 {
     int area;
 
@@ -1567,7 +1645,7 @@ void s18a_liq_act_800CE858(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CE93C(Work *work)
+static void s18a_liq_act_800CE93C(Work *work)
 {
     work->dir = work->player_dir;
 
@@ -1583,7 +1661,7 @@ void s18a_liq_act_800CE93C(Work *work)
     }
 }
 
-void s18a_liq_act_800CE97C(Work *work)
+static void s18a_liq_act_800CE97C(Work *work)
 {
     if (GM_PlayerAction == 2 || GM_PlayerAction == 5 || GM_PlayerAction == 8 || !(GM_PlayerStatus & PLAYER_ACT_ONLY))
     {
@@ -1608,7 +1686,7 @@ void s18a_liq_act_800CE97C(Work *work)
     }
 }
 
-void s18a_liq_act_800CEA0C(Work *work)
+static void s18a_liq_act_800CEA0C(Work *work)
 {
     int      area;
     SVECTOR *mov;
@@ -1651,7 +1729,7 @@ void s18a_liq_act_800CEA0C(Work *work)
     work->count3++;
 }
 
-void s18a_liq_act_800CEAEC(Work *work)
+static void s18a_liq_act_800CEAEC(Work *work)
 {
     if (work->count3 >= 7 || !(GM_PlayerStatus & PLAYER_ATTACK))
     {
@@ -1674,7 +1752,7 @@ void s18a_liq_act_800CEAEC(Work *work)
     }
 }
 
-void s18a_liq_act_800CEB78(Work *work)
+static void s18a_liq_act_800CEB78(Work *work)
 {
     work->command = 14;
     work->dir = work->player_dir;
@@ -1692,7 +1770,7 @@ void s18a_liq_act_800CEB78(Work *work)
     }
 }
 
-void s18a_liq_act_800CEBC4(Work *work)
+static void s18a_liq_act_800CEBC4(Work *work)
 {
     int n;
     int limit;
@@ -1776,7 +1854,7 @@ void s18a_liq_act_800CEBC4(Work *work)
     }
 }
 
-void s18a_liq_act_800CED40(Work *work)
+static void s18a_liq_act_800CED40(Work *work)
 {
     if (work->actend != 0)
     {
@@ -1791,7 +1869,7 @@ void s18a_liq_act_800CED40(Work *work)
     }
 }
 
-void s18a_liq_act_800CED80(Work *work)
+static void s18a_liq_act_800CED80(Work *work)
 {
     if (work->count3 >= 11)
     {
@@ -1807,7 +1885,7 @@ void s18a_liq_act_800CED80(Work *work)
     }
 }
 
-void s18a_liq_act_800CEDCC(Work *work)
+static void s18a_liq_act_800CEDCC(Work *work)
 {
     if (work->actend != 0)
     {
@@ -1822,7 +1900,7 @@ void s18a_liq_act_800CEDCC(Work *work)
     }
 }
 
-void s18a_liq_act_800CEE0C(Work *work)
+static void s18a_liq_act_800CEE0C(Work *work)
 {
     if (work->count3 >= 11)
     {
@@ -1838,7 +1916,7 @@ void s18a_liq_act_800CEE0C(Work *work)
     }
 }
 
-void s18a_liq_act_800CEE58(Work *work)
+static void s18a_liq_act_800CEE58(Work *work)
 {
     work->command = 12;
     work->dir = work->player_dir;
@@ -1863,7 +1941,7 @@ void s18a_liq_act_800CEE58(Work *work)
     }
 }
 
-void s18a_liq_act_800CEEBC(Work *work)
+static void s18a_liq_act_800CEEBC(Work *work)
 {
     work->command = 12;
     work->dir = work->player_dir;
@@ -1882,7 +1960,7 @@ void s18a_liq_act_800CEEBC(Work *work)
     }
 }
 
-void s18a_liq_act_800CEF30(Work *work)
+static void s18a_liq_act_800CEF30(Work *work)
 {
     work->command = 12;
     work->dir = work->player_dir;
@@ -1899,7 +1977,7 @@ void s18a_liq_act_800CEF30(Work *work)
     }
 }
 
-void s18a_liq_act_800CEF70(Work *work)
+static void s18a_liq_act_800CEF70(Work *work)
 {
     work->command = 12;
     work->dir = work->player_dir;
@@ -1925,7 +2003,7 @@ void s18a_liq_act_800CEF70(Work *work)
     }
 }
 
-void s18a_liq_act_800CEFE4(Work *work)
+static void s18a_liq_act_800CEFE4(Work *work)
 {
     work->dir = work->player_dir;
 
@@ -1967,7 +2045,7 @@ void s18a_liq_act_800CEFE4(Work *work)
     }
 }
 
-void s18a_liq_act_800CF090(Work *work)
+static void s18a_liq_act_800CF090(Work *work)
 {
     work->command = 13;
     work->dir = work->player_dir;
@@ -1985,7 +2063,7 @@ void s18a_liq_act_800CF090(Work *work)
     }
 }
 
-void s18a_liq_act_800CF0EC(Work *work)
+static void s18a_liq_act_800CF0EC(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2002,7 +2080,7 @@ void s18a_liq_act_800CF0EC(Work *work)
     }
 }
 
-void s18a_liq_act_800CF138(Work *work)
+static void s18a_liq_act_800CF138(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2019,7 +2097,7 @@ void s18a_liq_act_800CF138(Work *work)
     }
 }
 
-void s18a_liq_act_800CF184(Work *work)
+static void s18a_liq_act_800CF184(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2035,7 +2113,7 @@ void s18a_liq_act_800CF184(Work *work)
     }
 }
 
-void s18a_liq_act_800CF1CC(Work *work)
+static void s18a_liq_act_800CF1CC(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2051,7 +2129,7 @@ void s18a_liq_act_800CF1CC(Work *work)
     }
 }
 
-void s18a_liq_act_800CF214(Work *work)
+static void s18a_liq_act_800CF214(Work *work)
 {
     int hard;
 
@@ -2107,7 +2185,7 @@ void s18a_liq_act_800CF214(Work *work)
     }
 }
 
-void s18a_liq_act_800CF338(Work *work)
+static void s18a_liq_act_800CF338(Work *work)
 {
     if (work->actend != 0 || work->count3 >= 61)
     {
@@ -2128,7 +2206,7 @@ void s18a_liq_act_800CF338(Work *work)
     }
 }
 
-void s18a_liq_act_800CF3B0(Work *work)
+static void s18a_liq_act_800CF3B0(Work *work)
 {
     if (work->actend != 0 || work->count3 >= 61)
     {
@@ -2161,7 +2239,7 @@ void s18a_liq_act_800CF3B0(Work *work)
     }
 }
 
-void s18a_liq_act_800CF470(Work *work)
+static void s18a_liq_act_800CF470(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2178,7 +2256,7 @@ void s18a_liq_act_800CF470(Work *work)
     }
 }
 
-void s18a_liq_act_800CF4BC(Work *work)
+static void s18a_liq_act_800CF4BC(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2195,7 +2273,7 @@ void s18a_liq_act_800CF4BC(Work *work)
     }
 }
 
-void s18a_liq_act_800CF508(Work *work)
+static void s18a_liq_act_800CF508(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2212,7 +2290,7 @@ void s18a_liq_act_800CF508(Work *work)
     }
 }
 
-void s18a_liq_act_800CF554(Work *work)
+static void s18a_liq_act_800CF554(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2238,7 +2316,7 @@ void s18a_liq_act_800CF554(Work *work)
     }
 }
 
-void s18a_liq_act_800CF5DC(Work *work)
+static void s18a_liq_act_800CF5DC(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2255,7 +2333,7 @@ void s18a_liq_act_800CF5DC(Work *work)
     }
 }
 
-void s18a_liq_act_800CF628(Work *work)
+static void s18a_liq_act_800CF628(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2272,7 +2350,7 @@ void s18a_liq_act_800CF628(Work *work)
     }
 }
 
-void s18a_liq_act_800CF684(Work *work)
+static void s18a_liq_act_800CF684(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2289,7 +2367,7 @@ void s18a_liq_act_800CF684(Work *work)
     }
 }
 
-void s18a_liq_act_800CF6E0(Work *work)
+static void s18a_liq_act_800CF6E0(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2306,7 +2384,7 @@ void s18a_liq_act_800CF6E0(Work *work)
     }
 }
 
-void s18a_liq_act_800CF72C(Work *work)
+static void s18a_liq_act_800CF72C(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2323,7 +2401,7 @@ void s18a_liq_act_800CF72C(Work *work)
     }
 }
 
-void s18a_liq_act_800CF778(Work *work)
+static void s18a_liq_act_800CF778(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2348,7 +2426,7 @@ void s18a_liq_act_800CF778(Work *work)
     }
 }
 
-void s18a_liq_act_800CF7E4(Work *work)
+static void s18a_liq_act_800CF7E4(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2364,7 +2442,7 @@ void s18a_liq_act_800CF7E4(Work *work)
     }
 }
 
-void s18a_liq_act_800CF838(Work *work)
+static void s18a_liq_act_800CF838(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2381,7 +2459,7 @@ void s18a_liq_act_800CF838(Work *work)
     }
 }
 
-void s18a_liq_act_800CF884(Work *work)
+static void s18a_liq_act_800CF884(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2406,7 +2484,7 @@ void s18a_liq_act_800CF884(Work *work)
     }
 }
 
-void s18a_liq_act_800CF8F0(Work *work)
+static void s18a_liq_act_800CF8F0(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2423,7 +2501,7 @@ void s18a_liq_act_800CF8F0(Work *work)
     }
 }
 
-void s18a_liq_act_800CF94C(Work *work)
+static void s18a_liq_act_800CF94C(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2440,7 +2518,7 @@ void s18a_liq_act_800CF94C(Work *work)
     }
 }
 
-void s18a_liq_act_800CF998(Work *work)
+static void s18a_liq_act_800CF998(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2457,7 +2535,7 @@ void s18a_liq_act_800CF998(Work *work)
     }
 }
 
-void s18a_liq_act_800CF9E4(Work *work)
+static void s18a_liq_act_800CF9E4(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2482,7 +2560,7 @@ void s18a_liq_act_800CF9E4(Work *work)
     }
 }
 
-void s18a_liq_act_800CFA50(Work *work)
+static void s18a_liq_act_800CFA50(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2498,7 +2576,7 @@ void s18a_liq_act_800CFA50(Work *work)
     }
 }
 
-void s18a_liq_act_800CFA90(Work *work)
+static void s18a_liq_act_800CFA90(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2515,7 +2593,7 @@ void s18a_liq_act_800CFA90(Work *work)
     }
 }
 
-void s18a_liq_act_800CFAEC(Work *work)
+static void s18a_liq_act_800CFAEC(Work *work)
 {
     if (work->count3 > 0 && work->actend != 0)
     {
@@ -2532,7 +2610,7 @@ void s18a_liq_act_800CFAEC(Work *work)
     }
 }
 
-void s18a_liq_act_800CFB48(Work *work)
+static void s18a_liq_act_800CFB48(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2549,7 +2627,7 @@ void s18a_liq_act_800CFB48(Work *work)
     }
 }
 
-void s18a_liq_act_800CFB94(Work *work)
+static void s18a_liq_act_800CFB94(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2566,7 +2644,7 @@ void s18a_liq_act_800CFB94(Work *work)
     }
 }
 
-void s18a_liq_act_800CFBE0(Work *work)
+static void s18a_liq_act_800CFBE0(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2582,7 +2660,7 @@ void s18a_liq_act_800CFBE0(Work *work)
     }
 }
 
-void s18a_liq_act_800CFC24(Work *work)
+static void s18a_liq_act_800CFC24(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2599,7 +2677,7 @@ void s18a_liq_act_800CFC24(Work *work)
     }
 }
 
-void s18a_liq_act_800CFC70(Work *work)
+static void s18a_liq_act_800CFC70(Work *work)
 {
     if (work->actend != 0)
     {
@@ -2616,7 +2694,7 @@ void s18a_liq_act_800CFC70(Work *work)
     }
 }
 
-void s18a_liq_act_800CFCB4(Work *work)
+static void s18a_liq_act_800CFCB4(Work *work)
 {
     int time;
 
@@ -2653,7 +2731,7 @@ void s18a_liq_act_800CFCB4(Work *work)
     }
 }
 
-void s18a_liq_act_800CFD54(Work *work)
+static void s18a_liq_act_800CFD54(Work *work)
 {
     if (work->count3 >= 4)
     {
@@ -2674,7 +2752,7 @@ void s18a_liq_act_800CFD54(Work *work)
     }
 }
 
-void s18a_liq_act_800CFDDC(Work *work)
+static void s18a_liq_act_800CFDDC(Work *work)
 {
     switch (work->think3)
     {
@@ -2705,7 +2783,7 @@ void s18a_liq_act_800CFDDC(Work *work)
     }
 }
 
-void s18a_liq_act_800CFE9C(Work *work)
+static void s18a_liq_act_800CFE9C(Work *work)
 {
     switch (work->think3)
     {
@@ -2721,7 +2799,7 @@ void s18a_liq_act_800CFE9C(Work *work)
     }
 }
 
-void s18a_liq_act_800CFF18(Work *work)
+static void s18a_liq_act_800CFF18(Work *work)
 {
     if (work->think3 == 3)
     {
@@ -2729,7 +2807,7 @@ void s18a_liq_act_800CFF18(Work *work)
     }
 }
 
-void s18a_liq_act_800CFF48(Work *work)
+static void s18a_liq_act_800CFF48(Work *work)
 {
     switch (work->think3)
     {
@@ -2748,7 +2826,7 @@ void s18a_liq_act_800CFF48(Work *work)
     }
 }
 
-void s18a_liq_act_800CFFB8(Work *work)
+static void s18a_liq_act_800CFFB8(Work *work)
 {
     switch (work->think3)
     {
@@ -2767,7 +2845,7 @@ void s18a_liq_act_800CFFB8(Work *work)
     }
 }
 
-void s18a_liq_act_800D0028(Work *work)
+static void s18a_liq_act_800D0028(Work *work)
 {
     switch (work->think3)
     {
@@ -2789,7 +2867,7 @@ void s18a_liq_act_800D0028(Work *work)
     }
 }
 
-void s18a_liq_act_800D00C4(Work *work)
+static void s18a_liq_act_800D00C4(Work *work)
 {
     switch (work->think3)
     {
@@ -2802,7 +2880,7 @@ void s18a_liq_act_800D00C4(Work *work)
     }
 }
 
-void s18a_liq_act_800D0114(Work *work)
+static void s18a_liq_act_800D0114(Work *work)
 {
     switch (work->think3)
     {
@@ -2815,7 +2893,7 @@ void s18a_liq_act_800D0114(Work *work)
     }
 }
 
-void s18a_liq_act_800D0164(Work *work)
+static void s18a_liq_act_800D0164(Work *work)
 {
     switch (work->think3)
     {
@@ -2828,7 +2906,7 @@ void s18a_liq_act_800D0164(Work *work)
     }
 }
 
-void s18a_liq_act_800D01B4(Work *work)
+static void s18a_liq_act_800D01B4(Work *work)
 {
     if (work->think3 == 13)
     {
@@ -2836,7 +2914,7 @@ void s18a_liq_act_800D01B4(Work *work)
     }
 }
 
-void s18a_liq_act_800D01E4(Work *work)
+static void s18a_liq_act_800D01E4(Work *work)
 {
     switch (work->think3)
     {
@@ -2855,7 +2933,7 @@ void s18a_liq_act_800D01E4(Work *work)
     }
 }
 
-void s18a_liq_act_800D0254(Work *work)
+static void s18a_liq_act_800D0254(Work *work)
 {
     switch (work->think3)
     {
@@ -2876,7 +2954,7 @@ void s18a_liq_act_800D0254(Work *work)
     }
 }
 
-void s18a_liq_act_800D02DC(Work *work)
+static void s18a_liq_act_800D02DC(Work *work)
 {
     switch (work->think3)
     {
@@ -2895,7 +2973,7 @@ void s18a_liq_act_800D02DC(Work *work)
     }
 }
 
-void s18a_liq_act_800D034C(Work *work)
+static void s18a_liq_act_800D034C(Work *work)
 {
     switch (work->think3)
     {
@@ -2911,7 +2989,7 @@ void s18a_liq_act_800D034C(Work *work)
     }
 }
 
-void s18a_liq_act_800D03C0(Work *work)
+static void s18a_liq_act_800D03C0(Work *work)
 {
     switch (work->think3)
     {
@@ -2927,7 +3005,7 @@ void s18a_liq_act_800D03C0(Work *work)
     }
 }
 
-void s18a_liq_act_800D0434(Work *work)
+static void s18a_liq_act_800D0434(Work *work)
 {
     switch (work->think3)
     {
@@ -2955,7 +3033,7 @@ void s18a_liq_act_800D0434(Work *work)
     }
 }
 
-void s18a_liq_act_800D04E8(Work *work)
+static void s18a_liq_act_800D04E8(Work *work)
 {
     switch (work->think3)
     {
@@ -2983,7 +3061,7 @@ void s18a_liq_act_800D04E8(Work *work)
     }
 }
 
-void s18a_liq_act_800D059C(Work *work)
+static void s18a_liq_act_800D059C(Work *work)
 {
     switch (work->think3)
     {
@@ -3002,7 +3080,7 @@ void s18a_liq_act_800D059C(Work *work)
     }
 }
 
-void s18a_liq_act_800D060C(Work *work)
+static void s18a_liq_act_800D060C(Work *work)
 {
     if (work->think3 == 29)
     {
@@ -3010,7 +3088,7 @@ void s18a_liq_act_800D060C(Work *work)
     }
 }
 
-void s18a_liq_act_800D063C(Work *work)
+static void s18a_liq_act_800D063C(Work *work)
 {
     if (work->think3 == 29)
     {
@@ -3018,7 +3096,7 @@ void s18a_liq_act_800D063C(Work *work)
     }
 }
 
-void s18a_liq_act_800D066C(Work *work)
+static void s18a_liq_act_800D066C(Work *work)
 {
     if (work->think3 == 29)
     {
@@ -3026,7 +3104,7 @@ void s18a_liq_act_800D066C(Work *work)
     }
 }
 
-void s18a_liq_act_800D069C(Work *work)
+static void s18a_liq_act_800D069C(Work *work)
 {
     switch (work->think3)
     {
@@ -3039,7 +3117,7 @@ void s18a_liq_act_800D069C(Work *work)
     }
 }
 
-void s18a_liq_act_800D06EC(Work *work)
+static void s18a_liq_act_800D06EC(Work *work)
 {
     switch (work->think3)
     {
@@ -3082,7 +3160,7 @@ void s18a_liq_act_800D06EC(Work *work)
     }
 }
 
-void s18a_liq_act_800D07F0(Work *work)
+static void s18a_liq_act_800D07F0(Work *work)
 {
     switch (work->think3)
     {
@@ -3125,7 +3203,7 @@ void s18a_liq_act_800D07F0(Work *work)
     }
 }
 
-void s18a_liq_act_800D08F4(Work *work)
+static void s18a_liq_act_800D08F4(Work *work)
 {
     switch (work->think3)
     {
@@ -3168,7 +3246,7 @@ void s18a_liq_act_800D08F4(Work *work)
     }
 }
 
-void s18a_liq_act_800D09F8(Work *work)
+static void s18a_liq_act_800D09F8(Work *work)
 {
     switch (work->think2)
     {
@@ -3187,7 +3265,7 @@ void s18a_liq_act_800D09F8(Work *work)
     }
 }
 
-void s18a_liq_act_800D0A8C(Work *work)
+static void s18a_liq_act_800D0A8C(Work *work)
 {
     switch (work->think2)
     {
@@ -3209,7 +3287,7 @@ void s18a_liq_act_800D0A8C(Work *work)
     }
 }
 
-void s18a_liq_act_800D0B1C(Work *work)
+static void s18a_liq_act_800D0B1C(Work *work)
 {
     switch (work->think2)
     {
@@ -3236,7 +3314,7 @@ void s18a_liq_act_800D0B1C(Work *work)
     s18a_liq_act_800CCF48(work);
 }
 
-void s18a_liq_act_800D0BD0(Work *work)
+static void s18a_liq_act_800D0BD0(Work *work)
 {
     switch (work->think2)
     {
@@ -3261,7 +3339,7 @@ void s18a_liq_act_800D0BD0(Work *work)
     }
 }
 
-void s18a_liq_act_800D0C74(Work *work)
+static void s18a_liq_act_800D0C74(Work *work)
 {
     switch (work->think2)
     {
