@@ -2415,13 +2415,13 @@ void s18a_liq_act_800CBB50(Work *work, int time)
 
     if (time == 0)
     {
-        control->mov = work->field_A44;
+        control->mov = work->saved_pos;
         printf("pos0 %d %d %d \n", work->control.mov.vx, control->mov.vy, control->mov.vz);
 
-        work->field_914 = s18a_liq_act_800C722C(&control->mov, &work->control.turn.vy);
-        printf(" climb type = %d \n", work->field_914);
+        work->climb_type = s18a_liq_act_800C722C(&control->mov, &work->control.turn.vy);
+        printf(" climb type = %d \n", work->climb_type);
 
-        switch (work->field_914)
+        switch (work->climb_type)
         {
         case 2:
         case 5:
@@ -2443,7 +2443,7 @@ void s18a_liq_act_800CBB50(Work *work, int time)
         work->field_910 = control->levels[0];
 
         seg_flag = 16;
-        if (work->field_914 & 1)
+        if (work->climb_type & 1)
         {
             seg_flag = 32;
         }
@@ -2470,7 +2470,7 @@ void s18a_liq_act_800CBB50(Work *work, int time)
 
     if (time == 26)
     {
-        switch (work->field_914)
+        switch (work->climb_type)
         {
         case 2:
         case 5:
@@ -2490,7 +2490,7 @@ void s18a_liq_act_800CBB50(Work *work, int time)
     }
     else if (time == 58)
     {
-        switch (work->field_914)
+        switch (work->climb_type)
         {
         case 2:
         case 5:
@@ -2528,7 +2528,7 @@ void s18a_liq_act_800CBB50(Work *work, int time)
         control->step.vz = 0;
     }
 
-    if ((work->field_914 == 2 || work->field_914 == 6) && time > base + 30 && time < base + 50)
+    if ((work->climb_type == 2 || work->climb_type == 6) && time > base + 30 && time < base + 50)
     {
         work->field_910 += 16;
     }
