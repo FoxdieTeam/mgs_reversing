@@ -1,0 +1,39 @@
+#pragma INCLUDE_ASM_REMAP("asm/overlays/d18a/d18a_snake18_", "asm/overlays/s18a/s18a_snake18_", 0xA878)
+
+#define SNAKE18_TEXT(addr) ((addr) + 0xA878)
+
+#define d18a_snake18_800CDD4C s18a_snake18_800D85C4
+#define d18a_snake18_800CDE8C s18a_snake18_800D8704
+#define d18a_snake18_800CDFC8 s18a_snake18_800D8840
+#define d18a_snake18_800CE09C s18a_snake18_800D8914
+#define d18a_snake18_800CE210 s18a_snake18_800D8A88
+#define d18a_snake18_800CF03C s18a_snake18_800D98B4
+#define d18a_snake18_800CF744 s18a_snake18_800D9FBC
+#define d18a_snake18_800CF850 s18a_snake18_800DA0C8
+#define d18a_snake18_800CF990 s18a_snake18_800DA208
+#define d18a_snake18_800CFB04 s18a_snake18_800DA37C
+#define d18a_snake18_800CFD18 s18a_snake18_800DA590
+#define d18a_snake18_800D01D8 s18a_snake18_800DAA50
+#define d18a_snake18_800D0E3C s18a_snake18_800DB6B4
+#define d18a_snake18_800D1424 s18a_snake18_800DBC9C
+#define d18a_snake18_800D24CC s18a_snake18_800DCD44
+#define d18a_snake18_800D26E4 s18a_snake18_800DCF5C
+#define d18a_snake18_800D2A80 s18a_snake18_800DD2F8
+#define d18a_snake18_800D3774 s18a_snake18_800DDFEC
+#define d18a_snake18_800D4388 s18a_snake18_800DEC00
+#define d18a_snake18_800D49FC s18a_snake18_800DF274
+
+#define d18a_dword_800C36C8 s18a_dword_800C38D4
+#define d18a_dword_800C37E0 s18a_dword_800C39EC
+#define d18a_dword_800C37E4 s18a_dword_800C39F0
+#define d18a_dword_800C37F8 s18a_dword_800C3A04
+#define d18a_dword_800C383C s18a_dword_800C3A48
+#define d18a_dword_800C3850 s18a_dword_800C3A5C
+#define d18a_dword_800C3858 s18a_dword_800C3A64
+#define d18a_dword_800C3860 s18a_dword_800C3A6C
+#define d18a_dword_800C3864 s18a_dword_800C3A70
+#define d18a_dword_800C3868 s18a_dword_800C3A74
+#define d18a_dword_800C3878 s18a_dword_800C3A84
+#define d18a_dword_800C3A28 s18a_dword_800C3C34
+
+#include "overlays/d18a/animal/snake18/snake18.c"

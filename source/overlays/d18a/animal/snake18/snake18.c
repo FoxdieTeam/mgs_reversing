@@ -136,6 +136,10 @@ typedef struct WeaponCreateEntry {
     void *mStateFn;
 } WeaponCreateEntry;
 
+#ifndef SNAKE18_TEXT
+#define SNAKE18_TEXT(addr) (addr)
+#endif
+
 extern int bakudan_count_8009F42C;
 
 extern int               d18a_dword_800C37E4[];
@@ -1109,14 +1113,14 @@ int d18a_snake18_800CC288(SVECTOR *pos, short *out)
     }
 }
 
-const int d18a_dword_800DA628 = 0x800CC3F8;
-const int d18a_dword_800DA62C = 0x800CC3F8;
-const int d18a_dword_800DA630 = 0x800CC3F0;
-const int d18a_dword_800DA634 = 0x800CC3F8;
-const int d18a_dword_800DA638 = 0x800CC400;
-const int d18a_dword_800DA63C = 0x800CC3F0;
-const int d18a_dword_800DA640 = 0x800CC3F0;
-const int d18a_dword_800DA644 = 0x800CC3F0;
+const int d18a_dword_800DA628 = SNAKE18_TEXT(0x800CC3F8);
+const int d18a_dword_800DA62C = SNAKE18_TEXT(0x800CC3F8);
+const int d18a_dword_800DA630 = SNAKE18_TEXT(0x800CC3F0);
+const int d18a_dword_800DA634 = SNAKE18_TEXT(0x800CC3F8);
+const int d18a_dword_800DA638 = SNAKE18_TEXT(0x800CC400);
+const int d18a_dword_800DA63C = SNAKE18_TEXT(0x800CC3F0);
+const int d18a_dword_800DA640 = SNAKE18_TEXT(0x800CC3F0);
+const int d18a_dword_800DA644 = SNAKE18_TEXT(0x800CC3F0);
 
 #pragma INCLUDE_ASM("asm/overlays/d18a/d18a_snake18_800CC3C8.s")
 
