@@ -7,7 +7,7 @@ CHARA _StageCharacterEntries[] = {
     CHARA_ASIOTOKUN,    /* chara 足音君 */
     CHARA_FADEIO,       /* chara フェードイン・アウト */
     CHARA_CINEMA,       /* chara シネマスクリーン */
-    { 0x7bf2, (NEWCHARA *)0x800c6948 }, //  CHARA_LIQUID,       /* chara リキッド */
+    CHARA_LIQUID,       /* chara リキッド */
     CHARA_DEMODOLL,     /* chara デモ人形 */
     CHARA_SNAKE18,      /* chara スネーク１８ */
     CHARA_WALL,         /* chara 障害物 */

@@ -1,3 +1,5 @@
+#include "liquid.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -289,25 +291,6 @@ const int s18a_dword_800E318C = 0x800CFE8C;
 const int s18a_dword_800E3190 = 0x800CFE8C;
 const int s18a_dword_800E3194 = 0x800CFE84;
 
-typedef struct _LiquidWork
-{
-    char pad0[0x950];
-    int  field_950;
-    int  field_954;
-    char pad958[0x4];
-    int  field_95C;
-    int  field_960;
-    int  field_964;
-    int  field_968;
-    char pad96C[0x10];
-    int  field_97C;
-    char pad980[0x8];
-    int  field_988;
-    char pad98C[0x1C];
-    int  field_9A8;
-    char pad9AC[0xC];
-    int  field_9B8;
-} LiquidWork;
 
 extern void s18a_liq_act_800CD2D8(LiquidWork *work);
 extern int  s18a_liq_act_800CD4AC(LiquidWork *work);
@@ -1320,7 +1303,7 @@ void s18a_liq_act_800D0D28(LiquidWork *work)
         }
 
         work->field_960 = 6;
-        if (work->field_988 >= 3)
+        if (work->life >= 3)
         {
             work->field_964 = 30;
         }

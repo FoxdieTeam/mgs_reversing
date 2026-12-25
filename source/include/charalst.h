@@ -122,7 +122,7 @@
 #define CHARA_LIFEUP            { 0x711f, NewLifeUp }               // GV_StrCode("ライフ増加") takabe/life_up.c
 #define CHARA_LIFT              { 0x425f, NewLift }                 // GV_StrCode("リフト") takabe/lift.c
 #define CHARA_LIFT2             { 0x921b, ? }                       // GV_StrCode("リフト２") takabe/lift2.c (PC-ONLY)
-#define CHARA_LIQUID            { 0x7bf2, ? }                       // GV_StrCode("リキッド") animal/liquid/liquid.c
+#define CHARA_LIQUID            { 0x7bf2, NewLiquid }               // GV_StrCode("リキッド") animal/liquid/liquid.c
 #define CHARA_AB_CH             { 0xcf72, NewAbstractChange }       // onoda/abst/ab_ch.c
 #define CHARA_LOAD_DATA         { 0x53c7, NewLoadData }             // GV_StrCode("ロードデータ") menu/mload.c
 #define CHARA_M1E1              { 0x9d71, NewM1E1 }                 // kojo/m1e1.c
@@ -403,6 +403,7 @@ extern NEWCHARA NewCountdownGcl;                /* --> menu/countdwn.c          
 extern NEWCHARA NewDemoDoll;                    /* animal/doll/doll.c           */
 extern NEWCHARA NewBlackSmoke;                  /* animal/liquid/b_smoke.c      */
 extern NEWCHARA NewBombLed;                     /* animal/liquid/bombled.c      */
+extern NEWCHARA NewLiquid;                      /* animal/liquid/liquid.c       */
 extern NEWCHARA NewMeryl3;                      /* animal/meryl3/meryl3.c       */
 extern NEWCHARA NewMeryl72;                     /* animal/meryl72/meryl72.c     */
 extern NEWCHARA NewNinjaBoss;                   /* animal/ninja/ninja.c         */
