@@ -10,6 +10,8 @@
 
 /*---------------------------------------------------------------------------*/
 
+#define TARGET_FLAG (TARGET_AVAIL|TARGET_CAPTURE|TARGET_POWER|TARGET_SEEK)
+
 struct _LiquidWork;
 
 typedef void (*ACTION)(struct _LiquidWork *, int);
@@ -85,6 +87,46 @@ typedef struct _LiquidWork {
 
 /*---------------------------------------------------------------------------*/
 
+static inline void SetAction(LiquidWork *work, int action, int interp)
+{
+    extern short ActionTable[];
+
+    work->field_93C = action;
+    GM_ConfigObjectAction(&work->body, ActionTable[action], 0, interp);
+}
+
+static inline void SetAction2(LiquidWork *work, int action, int interp, u_long mask)
+{
+    extern short ActionTable[];
+
+    GM_ConfigObjectOverride(&work->body, ActionTable[action], 0, interp, mask);
+}
+
+static inline void SetMode(LiquidWork *work, ACTION action)
+{
+    work->field_92C = action;
+    work->field_934 = 0;
+    work->control.turn.vx = work->control.turn.vz = 0;
+    GM_ConfigMotionAdjust(&work->body, NULL);
+}
+
+static inline void SetModeNoAdjust(LiquidWork *work, ACTION action)
+{
+    work->field_92C = action;
+    work->field_934 = 0;
+    work->control.turn.vx = work->control.turn.vz = 0;
+}
+
+static inline void UnsetMode(LiquidWork *work)
+{
+    SetAction2(work, 0, 4, 0);
+    work->field_930 = NULL;
+    work->field_938 = 0;
+    work->control.turn.vx = work->control.turn.vz = 0;
+}
+
+/*---------------------------------------------------------------------------*/
+
 /* liquid.c */
 void *NewLiquid(int name, int where);
 void LIQUID_SetCameraMode(int mode);
@@ -92,9 +134,19 @@ void LIQUID_InitCamera(LiquidWork *work);
 void LIQUID_InitTarget(LiquidWork *work);
 int  LIQUID_InitObject(LiquidWork *work, int name, int where);
 
-/* liq_act.c */
+/* action.c */
+void s18a_liq_act_800CC2A0(LiquidWork *work);
+
+/* put.c */
+void s18a_liq_act_800CC488(LiquidWork *work, int unit);
 int  s18a_liq_act_800CC660(LiquidWork *work, int index);
+void s18a_liq_act_800CC6DC(LiquidWork *work);
+
+/* liq_act.c */
 void s18a_liq_act_800CC7BC(LiquidWork *work);
+
+/* think.c */
+void s18a_liq_act_800D0D28(LiquidWork *work);
 
 /* other actors */
 void *NewBombLed(SVECTOR *pos);

@@ -2242,7 +2242,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
     include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\liquid.obj", overlay
     include "{{OBJ_DIR}}\overlays\s18a\menu\countdwn.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\action.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\put.obj", overlay
     include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\liq_act.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\think.obj", overlay
     include "{{OBJ_DIR}}\takabe\cineutil.obj", overlay
     include "{{OBJ_DIR}}\animal\liquid\b_smoke.obj", overlay
     include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay

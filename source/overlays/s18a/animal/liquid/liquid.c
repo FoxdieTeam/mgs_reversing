@@ -23,8 +23,6 @@
 
 #define RADAR_ATR   (RADAR_VISIBLE|RADAR_SIGHT)
 
-#define TARGET_FLAG (TARGET_AVAIL|TARGET_CAPTURE|TARGET_POWER|TARGET_SEEK)
-
 /*---------------------------------------------------------------------------*/
 
 static MENU_BAR_CONF Lifebar = {
