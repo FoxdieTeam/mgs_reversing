@@ -11,7 +11,7 @@
 #include "anime/animconv/anime.h"
 #include "strcode.h"
 
-static SVECTOR stru_800BDF90;
+SVECTOR SECTION(".bss") stru_800BDF90;
 
 /*---------------------------------------------------------------------------*/
 

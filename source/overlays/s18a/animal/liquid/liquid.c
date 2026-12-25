@@ -54,85 +54,57 @@ const char s18a_aBswitch_800E2D60[] = "b_switch";
 const char s18a_aLiquidc_800E2D6C[] = "liquid.c";
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5108.s")
-void s18a_liquid_800C5108();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5170.s")
-void s18a_liquid_800C5170();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C51F0.s")
-void s18a_liquid_800C51F0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5200.s")
-void s18a_liquid_800C5200();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C521C.s")
-void s18a_liquid_800C521C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C526C.s")
-void s18a_liquid_800C526C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5350.s")
-void s18a_liquid_800C5350();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C54F4.s")
-void s18a_liquid_800C54F4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5698.s")
-void s18a_liquid_800C5698();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5700.s")
-void s18a_liquid_800C5700();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5880.s")
-void s18a_liquid_800C5880();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C59B0.s")
-void s18a_liquid_800C59B0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5A34.s")
-void s18a_liquid_800C5A34();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5AEC.s")
-void s18a_liquid_800C5AEC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5BCC.s")
-void s18a_liquid_800C5BCC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5C4C.s")
-void s18a_liquid_800C5C4C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5E20.s")
-void s18a_liquid_800C5E20();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C5F18.s")
-void s18a_liquid_800C5F18();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6204.s")
-void s18a_liquid_800C6204();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C62A4.s")
-void s18a_liquid_800C62A4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6348.s")
-void s18a_liquid_800C6348();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C63A0.s")
-void s18a_liquid_800C63A0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6414.s")
-void s18a_liquid_800C6414();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C646C.s")
-void s18a_liquid_800C646C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C65DC.s")
-void s18a_liquid_800C65DC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C67A0.s")
-void s18a_liquid_800C67A0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6808.s")
-void s18a_liquid_800C6808();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6948.s")
-void s18a_liquid_800C6948();

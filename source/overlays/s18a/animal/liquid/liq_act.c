@@ -288,701 +288,1070 @@ const int s18a_dword_800E3188 = 0x800CFE8C;
 const int s18a_dword_800E318C = 0x800CFE8C;
 const int s18a_dword_800E3190 = 0x800CFE8C;
 const int s18a_dword_800E3194 = 0x800CFE84;
-const char s18a_dword_800E3198[] = {0x0, 0x0, 0x0, 0x0};
-const int s18a_dword_800E319C = 0x800D04A8;
-const int s18a_dword_800E31A0 = 0x800D04B8;
-const int s18a_dword_800E31A4 = 0x800D0488;
-const int s18a_dword_800E31A8 = 0x800D0498;
-const int s18a_dword_800E31AC = 0x800D0478;
-const char s18a_dword_800E31B0[] = {0x0, 0x0, 0x0, 0x0};
-const int s18a_dword_800E31B4 = 0x800D054C;
-const int s18a_dword_800E31B8 = 0x800D053C;
-const int s18a_dword_800E31BC = 0x800D055C;
-const int s18a_dword_800E31C0 = 0x800D056C;
-const int s18a_dword_800E31C4 = 0x800D0574;
-const int s18a_dword_800E31C8 = 0x800D0574;
-const int s18a_dword_800E31CC = 0x800D0574;
-const int s18a_dword_800E31D0 = 0x800D0574;
-const int s18a_dword_800E31D4 = 0x800D0574;
-const int s18a_dword_800E31D8 = 0x800D0574;
-const int s18a_dword_800E31DC = 0x800D0574;
-const int s18a_dword_800E31E0 = 0x800D0574;
-const int s18a_dword_800E31E4 = 0x800D0574;
-const int s18a_dword_800E31E8 = 0x800D0574;
-const int s18a_dword_800E31EC = 0x800D0574;
-const int s18a_dword_800E31F0 = 0x800D0574;
-const int s18a_dword_800E31F4 = 0x800D0574;
-const int s18a_dword_800E31F8 = 0x800D0574;
-const int s18a_dword_800E31FC = 0x800D0574;
-const int s18a_dword_800E3200 = 0x800D0574;
-const int s18a_dword_800E3204 = 0x800D0574;
-const int s18a_dword_800E3208 = 0x800D0574;
-const int s18a_dword_800E320C = 0x800D0574;
-const int s18a_dword_800E3210 = 0x800D0574;
-const int s18a_dword_800E3214 = 0x800D0574;
-const int s18a_dword_800E3218 = 0x800D052C;
-const int s18a_dword_800E321C = 0x800D0740;
-const int s18a_dword_800E3220 = 0x800D07C8;
-const int s18a_dword_800E3224 = 0x800D0730;
-const int s18a_dword_800E3228 = 0x800D07C8;
-const int s18a_dword_800E322C = 0x800D07C0;
-const int s18a_dword_800E3230 = 0x800D0750;
-const int s18a_dword_800E3234 = 0x800D07C8;
-const int s18a_dword_800E3238 = 0x800D0760;
-const int s18a_dword_800E323C = 0x800D0770;
-const int s18a_dword_800E3240 = 0x800D0780;
-const int s18a_dword_800E3244 = 0x800D0790;
-const int s18a_dword_800E3248 = 0x800D07B0;
-const int s18a_dword_800E324C = 0x800D07A0;
-const char s18a_dword_800E3250[] = {0x0, 0x0, 0x0, 0x0};
-const int s18a_dword_800E3254 = 0x800D0844;
-const int s18a_dword_800E3258 = 0x800D08CC;
-const int s18a_dword_800E325C = 0x800D0834;
-const int s18a_dword_800E3260 = 0x800D08CC;
-const int s18a_dword_800E3264 = 0x800D08B4;
-const int s18a_dword_800E3268 = 0x800D08CC;
-const int s18a_dword_800E326C = 0x800D08CC;
-const int s18a_dword_800E3270 = 0x800D0874;
-const int s18a_dword_800E3274 = 0x800D0884;
-const int s18a_dword_800E3278 = 0x800D0854;
-const int s18a_dword_800E327C = 0x800D0864;
-const int s18a_dword_800E3280 = 0x800D08A4;
-const int s18a_dword_800E3284 = 0x800D0894;
-const int s18a_dword_800E3288 = 0x800D08C4;
-const int s18a_dword_800E328C = 0x800D0938;
-const int s18a_dword_800E3290 = 0x800D09D0;
-const int s18a_dword_800E3294 = 0x800D09C8;
-const int s18a_dword_800E3298 = 0x800D0948;
-const int s18a_dword_800E329C = 0x800D0958;
-const int s18a_dword_800E32A0 = 0x800D0988;
-const int s18a_dword_800E32A4 = 0x800D0998;
-const int s18a_dword_800E32A8 = 0x800D0968;
-const int s18a_dword_800E32AC = 0x800D0978;
-const int s18a_dword_800E32B0 = 0x800D09A8;
-const int s18a_dword_800E32B4 = 0x800D09D0;
-const int s18a_dword_800E32B8 = 0x800D09D0;
-const int s18a_dword_800E32BC = 0x800D09D0;
-const int s18a_dword_800E32C0 = 0x800D09D0;
-const int s18a_dword_800E32C4 = 0x800D09B8;
-const char s18a_dword_800E32C8[] = {0x0, 0x0, 0x0, 0x0};
-const int s18a_dword_800E32CC = 0x800D0AC4;
-const int s18a_dword_800E32D0 = 0x800D0AD4;
-const int s18a_dword_800E32D4 = 0x800D0AE4;
-const int s18a_dword_800E32D8 = 0x800D0AF4;
-const int s18a_dword_800E32DC = 0x800D0B0C;
-const int s18a_dword_800E32E0 = 0x800D0B04;
-const int s18a_dword_800E32E4 = 0x800D0B60;
-const int s18a_dword_800E32E8 = 0x800D0B80;
-const int s18a_dword_800E32EC = 0x800D0B70;
-const int s18a_dword_800E32F0 = 0x800D0BA0;
-const int s18a_dword_800E32F4 = 0x800D0B90;
-const int s18a_dword_800E32F8 = 0x800D0BB0;
-const int s18a_dword_800E32FC = 0x800D0C0C;
-const int s18a_dword_800E3300 = 0x800D0C1C;
-const int s18a_dword_800E3304 = 0x800D0C2C;
-const int s18a_dword_800E3308 = 0x800D0C4C;
-const int s18a_dword_800E330C = 0x800D0C3C;
-const int s18a_dword_800E3310 = 0x800D0C5C;
-const int s18a_dword_800E3314 = 0x800D0CB8;
-const int s18a_dword_800E3318 = 0x800D0CC8;
-const int s18a_dword_800E331C = 0x800D0CD8;
-const int s18a_dword_800E3320 = 0x800D0CF8;
-const int s18a_dword_800E3324 = 0x800D0CE8;
-const int s18a_dword_800E3328 = 0x800D0D08;
-const int s18a_dword_800E332C = 0x800D0DD8;
-const int s18a_dword_800E3330 = 0x800D0DE8;
-const int s18a_dword_800E3334 = 0x800D0DF8;
-const int s18a_dword_800E3338 = 0x800D0E08;
-const int s18a_dword_800E333C = 0x800D0E18;
+
+typedef struct _LiquidWork
+{
+    char pad0[0x950];
+    int  field_950;
+    int  field_954;
+    char pad958[0x4];
+    int  field_95C;
+    int  field_960;
+    int  field_964;
+    int  field_968;
+    char pad96C[0x10];
+    int  field_97C;
+    char pad980[0x8];
+    int  field_988;
+    char pad98C[0x1C];
+    int  field_9A8;
+    char pad9AC[0xC];
+    int  field_9B8;
+} LiquidWork;
+
+extern void s18a_liq_act_800CD2D8(LiquidWork *work);
+extern int  s18a_liq_act_800CD4AC(LiquidWork *work);
+extern int  s18a_liq_act_800CD504(LiquidWork *work);
+extern int  s18a_liq_act_800CD544(LiquidWork *work);
+extern void s18a_liq_act_800CCF48(LiquidWork *work);
+extern void s18a_liq_act_800CDAF8(LiquidWork *work);
+extern void s18a_liq_act_800CDBB8(LiquidWork *work);
+extern void s18a_liq_act_800CDC40(LiquidWork *work);
+extern void s18a_liq_act_800CDCD4(LiquidWork *work);
+extern void s18a_liq_act_800CDD28(LiquidWork *work);
+extern void s18a_liq_act_800CDD68(LiquidWork *work);
+extern void s18a_liq_act_800CDDE0(LiquidWork *work);
+extern void s18a_liq_act_800CDEFC(LiquidWork *work);
+extern void s18a_liq_act_800CDFCC(LiquidWork *work);
+extern void s18a_liq_act_800CE0F8(LiquidWork *work);
+extern void s18a_liq_act_800CE170(LiquidWork *work);
+extern void s18a_liq_act_800CE314(LiquidWork *work);
+extern void s18a_liq_act_800CE3F8(LiquidWork *work);
+extern void s18a_liq_act_800CE4CC(LiquidWork *work);
+extern void s18a_liq_act_800CE530(LiquidWork *work);
+extern void s18a_liq_act_800CE584(LiquidWork *work);
+extern void s18a_liq_act_800CE634(LiquidWork *work);
+extern void s18a_liq_act_800CE674(LiquidWork *work);
+extern void s18a_liq_act_800CE6B4(LiquidWork *work);
+extern void s18a_liq_act_800CE710(LiquidWork *work);
+extern void s18a_liq_act_800CE770(LiquidWork *work);
+extern void s18a_liq_act_800CE858(LiquidWork *work);
+extern void s18a_liq_act_800CE93C(LiquidWork *work);
+extern void s18a_liq_act_800CE97C(LiquidWork *work);
+extern void s18a_liq_act_800CEA0C(LiquidWork *work);
+extern void s18a_liq_act_800CEAEC(LiquidWork *work);
+extern void s18a_liq_act_800CEB78(LiquidWork *work);
+extern void s18a_liq_act_800CEBC4(LiquidWork *work);
+extern void s18a_liq_act_800CED40(LiquidWork *work);
+extern void s18a_liq_act_800CED80(LiquidWork *work);
+extern void s18a_liq_act_800CEDCC(LiquidWork *work);
+extern void s18a_liq_act_800CEE0C(LiquidWork *work);
+extern void s18a_liq_act_800CEE58(LiquidWork *work);
+extern void s18a_liq_act_800CEEBC(LiquidWork *work);
+extern void s18a_liq_act_800CEF30(LiquidWork *work);
+extern void s18a_liq_act_800CEF70(LiquidWork *work);
+extern void s18a_liq_act_800CEFE4(LiquidWork *work);
+extern void s18a_liq_act_800CF090(LiquidWork *work);
+extern void s18a_liq_act_800CF0EC(LiquidWork *work);
+extern void s18a_liq_act_800CF138(LiquidWork *work);
+extern void s18a_liq_act_800CF184(LiquidWork *work);
+extern void s18a_liq_act_800CF1CC(LiquidWork *work);
+extern void s18a_liq_act_800CF214(LiquidWork *work);
+extern void s18a_liq_act_800CF338(LiquidWork *work);
+extern void s18a_liq_act_800CF3B0(LiquidWork *work);
+extern void s18a_liq_act_800CF470(LiquidWork *work);
+extern void s18a_liq_act_800CF4BC(LiquidWork *work);
+extern void s18a_liq_act_800CF508(LiquidWork *work);
+extern void s18a_liq_act_800CF554(LiquidWork *work);
+extern void s18a_liq_act_800CF5DC(LiquidWork *work);
+extern void s18a_liq_act_800CF628(LiquidWork *work);
+extern void s18a_liq_act_800CF684(LiquidWork *work);
+extern void s18a_liq_act_800CF6E0(LiquidWork *work);
+extern void s18a_liq_act_800CF72C(LiquidWork *work);
+extern void s18a_liq_act_800CF778(LiquidWork *work);
+extern void s18a_liq_act_800CF7E4(LiquidWork *work);
+extern void s18a_liq_act_800CF838(LiquidWork *work);
+extern void s18a_liq_act_800CF884(LiquidWork *work);
+extern void s18a_liq_act_800CF8F0(LiquidWork *work);
+extern void s18a_liq_act_800CF94C(LiquidWork *work);
+extern void s18a_liq_act_800CF998(LiquidWork *work);
+extern void s18a_liq_act_800CF9E4(LiquidWork *work);
+extern void s18a_liq_act_800CFA50(LiquidWork *work);
+extern void s18a_liq_act_800CFA90(LiquidWork *work);
+extern void s18a_liq_act_800CFAEC(LiquidWork *work);
+extern void s18a_liq_act_800CFB48(LiquidWork *work);
+extern void s18a_liq_act_800CFB94(LiquidWork *work);
+extern void s18a_liq_act_800CFBE0(LiquidWork *work);
+extern void s18a_liq_act_800CFC24(LiquidWork *work);
+extern void s18a_liq_act_800CFC70(LiquidWork *work);
+extern void s18a_liq_act_800CFCB4(LiquidWork *work);
+extern void s18a_liq_act_800CFD54(LiquidWork *work);
+extern void s18a_liq_act_800CFDDC(LiquidWork *work);
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C722C.s")
-void s18a_liq_act_800C722C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C736C.s")
-void s18a_liq_act_800C736C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7584.s")
-void s18a_liq_act_800C7584();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7684.s")
-void s18a_liq_act_800C7684();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7878.s")
-void s18a_liq_act_800C7878();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7904.s")
-void s18a_liq_act_800C7904();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7A18.s")
-void s18a_liq_act_800C7A18();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7A68.s")
-void s18a_liq_act_800C7A68();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C80B8.s")
-void s18a_liq_act_800C80B8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8210.s")
-void s18a_liq_act_800C8210();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C82A4.s")
-void s18a_liq_act_800C82A4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C839C.s")
-void s18a_liq_act_800C839C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C84B8.s")
-void s18a_liq_act_800C84B8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8558.s")
-void s18a_liq_act_800C8558();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C863C.s")
-void s18a_liq_act_800C863C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8754.s")
-void s18a_liq_act_800C8754();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C886C.s")
-void s18a_liq_act_800C886C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8990.s")
-void s18a_liq_act_800C8990();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8A8C.s")
-void s18a_liq_act_800C8A8C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8BB0.s")
-void s18a_liq_act_800C8BB0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8CD4.s")
-void s18a_liq_act_800C8CD4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8DC4.s")
-void s18a_liq_act_800C8DC4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C8EBC.s")
-void s18a_liq_act_800C8EBC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9044.s")
-void s18a_liq_act_800C9044();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C91D4.s")
-void s18a_liq_act_800C91D4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9384.s")
-void s18a_liq_act_800C9384();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9534.s")
-void s18a_liq_act_800C9534();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C966C.s")
-void s18a_liq_act_800C966C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C97AC.s")
-void s18a_liq_act_800C97AC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C990C.s")
-void s18a_liq_act_800C990C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9A0C.s")
-void s18a_liq_act_800C9A0C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9B20.s")
-void s18a_liq_act_800C9B20();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C9C2C.s")
-void s18a_liq_act_800C9C2C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CA1A4.s")
-void s18a_liq_act_800CA1A4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CA3B4.s")
-void s18a_liq_act_800CA3B4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CA440.s")
-void s18a_liq_act_800CA440();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CA6E0.s")
-void s18a_liq_act_800CA6E0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CA9FC.s")
-void s18a_liq_act_800CA9FC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CAD88.s")
-void s18a_liq_act_800CAD88();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB114.s")
-void s18a_liq_act_800CB114();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB310.s")
-void s18a_liq_act_800CB310();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB418.s")
-void s18a_liq_act_800CB418();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB56C.s")
-void s18a_liq_act_800CB56C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB640.s")
-void s18a_liq_act_800CB640();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB780.s")
-void s18a_liq_act_800CB780();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB8AC.s")
-void s18a_liq_act_800CB8AC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CB9D0.s")
-void s18a_liq_act_800CB9D0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CBB50.s")
-void s18a_liq_act_800CBB50();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CBF38.s")
-void s18a_liq_act_800CBF38();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC0F0.s")
-void s18a_liq_act_800CC0F0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC1F0.s")
-void s18a_liq_act_800CC1F0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC278.s")
-void s18a_liq_act_800CC278();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC2A0.s")
-void s18a_liq_act_800CC2A0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC488.s")
-void s18a_liq_act_800CC488();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC4F0.s")
-void s18a_liq_act_800CC4F0();
 
 void s18a_liq_act_800CC56C(void)
 {
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC574.s")
-void s18a_liq_act_800CC574();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC660.s")
-void s18a_liq_act_800CC660();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC6A8.s")
-void s18a_liq_act_800CC6A8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC6DC.s")
-void s18a_liq_act_800CC6DC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC73C.s")
-void s18a_liq_act_800CC73C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC76C.s")
-void s18a_liq_act_800CC76C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC7BC.s")
-void s18a_liq_act_800CC7BC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC800.s")
-void s18a_liq_act_800CC800();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC830.s")
-void s18a_liq_act_800CC830();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC8B0.s")
-void s18a_liq_act_800CC8B0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC8F0.s")
-void s18a_liq_act_800CC8F0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC96C.s")
-void s18a_liq_act_800CC96C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC9E4.s")
-void s18a_liq_act_800CC9E4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCA20.s")
-void s18a_liq_act_800CCA20();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCA88.s")
-void s18a_liq_act_800CCA88();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCAE0.s")
-void s18a_liq_act_800CCAE0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCB38.s")
-void s18a_liq_act_800CCB38();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCB90.s")
-void s18a_liq_act_800CCB90();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCBE8.s")
-void s18a_liq_act_800CCBE8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCC0C.s")
-void s18a_liq_act_800CCC0C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCCE0.s")
-void s18a_liq_act_800CCCE0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCD5C.s")
-void s18a_liq_act_800CCD5C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCDA8.s")
-void s18a_liq_act_800CCDA8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCDEC.s")
-void s18a_liq_act_800CCDEC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCE24.s")
-void s18a_liq_act_800CCE24();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCF48.s")
-void s18a_liq_act_800CCF48();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD2D8.s")
-void s18a_liq_act_800CD2D8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD4AC.s")
-void s18a_liq_act_800CD4AC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD504.s")
-void s18a_liq_act_800CD504();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD544.s")
-void s18a_liq_act_800CD544();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD59C.s")
-void s18a_liq_act_800CD59C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD62C.s")
-void s18a_liq_act_800CD62C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD6D0.s")
-void s18a_liq_act_800CD6D0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD758.s")
-void s18a_liq_act_800CD758();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD7F4.s")
-void s18a_liq_act_800CD7F4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD8B4.s")
-void s18a_liq_act_800CD8B4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CD98C.s")
-void s18a_liq_act_800CD98C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDA40.s")
-void s18a_liq_act_800CDA40();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDAF8.s")
-void s18a_liq_act_800CDAF8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDBB8.s")
-void s18a_liq_act_800CDBB8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDC40.s")
-void s18a_liq_act_800CDC40();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDCD4.s")
-void s18a_liq_act_800CDCD4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDD28.s")
-void s18a_liq_act_800CDD28();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDD68.s")
-void s18a_liq_act_800CDD68();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDDE0.s")
-void s18a_liq_act_800CDDE0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDEFC.s")
-void s18a_liq_act_800CDEFC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CDFCC.s")
-void s18a_liq_act_800CDFCC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE0F8.s")
-void s18a_liq_act_800CE0F8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE170.s")
-void s18a_liq_act_800CE170();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE314.s")
-void s18a_liq_act_800CE314();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE3F8.s")
-void s18a_liq_act_800CE3F8();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE4CC.s")
-void s18a_liq_act_800CE4CC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE530.s")
-void s18a_liq_act_800CE530();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE584.s")
-void s18a_liq_act_800CE584();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE634.s")
-void s18a_liq_act_800CE634();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE674.s")
-void s18a_liq_act_800CE674();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE6B4.s")
-void s18a_liq_act_800CE6B4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE710.s")
-void s18a_liq_act_800CE710();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE770.s")
-void s18a_liq_act_800CE770();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE858.s")
-void s18a_liq_act_800CE858();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE93C.s")
-void s18a_liq_act_800CE93C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CE97C.s")
-void s18a_liq_act_800CE97C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEA0C.s")
-void s18a_liq_act_800CEA0C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEAEC.s")
-void s18a_liq_act_800CEAEC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEB78.s")
-void s18a_liq_act_800CEB78();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEBC4.s")
-void s18a_liq_act_800CEBC4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CED40.s")
-void s18a_liq_act_800CED40();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CED80.s")
-void s18a_liq_act_800CED80();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEDCC.s")
-void s18a_liq_act_800CEDCC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEE0C.s")
-void s18a_liq_act_800CEE0C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEE58.s")
-void s18a_liq_act_800CEE58();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEEBC.s")
-void s18a_liq_act_800CEEBC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEF30.s")
-void s18a_liq_act_800CEF30();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEF70.s")
-void s18a_liq_act_800CEF70();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CEFE4.s")
-void s18a_liq_act_800CEFE4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF090.s")
-void s18a_liq_act_800CF090();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF0EC.s")
-void s18a_liq_act_800CF0EC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF138.s")
-void s18a_liq_act_800CF138();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF184.s")
-void s18a_liq_act_800CF184();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF1CC.s")
-void s18a_liq_act_800CF1CC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF214.s")
-void s18a_liq_act_800CF214();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF338.s")
-void s18a_liq_act_800CF338();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF3B0.s")
-void s18a_liq_act_800CF3B0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF470.s")
-void s18a_liq_act_800CF470();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF4BC.s")
-void s18a_liq_act_800CF4BC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF508.s")
-void s18a_liq_act_800CF508();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF554.s")
-void s18a_liq_act_800CF554();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF5DC.s")
-void s18a_liq_act_800CF5DC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF628.s")
-void s18a_liq_act_800CF628();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF684.s")
-void s18a_liq_act_800CF684();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF6E0.s")
-void s18a_liq_act_800CF6E0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF72C.s")
-void s18a_liq_act_800CF72C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF778.s")
-void s18a_liq_act_800CF778();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF7E4.s")
-void s18a_liq_act_800CF7E4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF838.s")
-void s18a_liq_act_800CF838();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF884.s")
-void s18a_liq_act_800CF884();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF8F0.s")
-void s18a_liq_act_800CF8F0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF94C.s")
-void s18a_liq_act_800CF94C();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF998.s")
-void s18a_liq_act_800CF998();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CF9E4.s")
-void s18a_liq_act_800CF9E4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFA50.s")
-void s18a_liq_act_800CFA50();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFA90.s")
-void s18a_liq_act_800CFA90();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFAEC.s")
-void s18a_liq_act_800CFAEC();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFB48.s")
-void s18a_liq_act_800CFB48();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFB94.s")
-void s18a_liq_act_800CFB94();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFBE0.s")
-void s18a_liq_act_800CFBE0();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFC24.s")
-void s18a_liq_act_800CFC24();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFC70.s")
-void s18a_liq_act_800CFC70();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFCB4.s")
-void s18a_liq_act_800CFCB4();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFD54.s")
-void s18a_liq_act_800CFD54();
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFDDC.s")
-void s18a_liq_act_800CFDDC();
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFE9C.s")
-void s18a_liq_act_800CFE9C();
+void s18a_liq_act_800CFE9C(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 1:
+        s18a_liq_act_800CDAF8(work);
+        break;
+    case 2:
+        s18a_liq_act_800CDBB8(work);
+        break;
+    case 3:
+        s18a_liq_act_800CDC40(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFF18.s")
-void s18a_liq_act_800CFF18();
+void s18a_liq_act_800CFF18(LiquidWork *work)
+{
+    if (work->field_964 == 3)
+    {
+        s18a_liq_act_800CDCD4(work);
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFF48.s")
-void s18a_liq_act_800CFF48();
+void s18a_liq_act_800CFF48(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 2:
+        s18a_liq_act_800CDD28(work);
+        break;
+    case 3:
+        s18a_liq_act_800CDD68(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CFFB8.s")
-void s18a_liq_act_800CFFB8();
+    if (s18a_liq_act_800CD4AC(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0028.s")
-void s18a_liq_act_800D0028();
+void s18a_liq_act_800CFFB8(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 3:
+        s18a_liq_act_800CDDE0(work);
+        break;
+    case 7:
+        s18a_liq_act_800CDEFC(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D00C4.s")
-void s18a_liq_act_800D00C4();
+    if (s18a_liq_act_800CD504(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0114.s")
-void s18a_liq_act_800D0114();
+void s18a_liq_act_800D0028(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 3:
+        s18a_liq_act_800CDFCC(work);
+        break;
+    case 2:
+        s18a_liq_act_800CE0F8(work);
+        break;
+    case 16:
+        s18a_liq_act_800CE530(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0164.s")
-void s18a_liq_act_800D0164();
+    if (s18a_liq_act_800CD544(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D01B4.s")
-void s18a_liq_act_800D01B4();
+void s18a_liq_act_800D00C4(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 30:
+        s18a_liq_act_800CE634(work);
+        break;
+    case 31:
+        s18a_liq_act_800CE6B4(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D01E4.s")
-void s18a_liq_act_800D01E4();
+void s18a_liq_act_800D0114(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 30:
+        s18a_liq_act_800CE674(work);
+        break;
+    case 31:
+        s18a_liq_act_800CE6B4(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0254.s")
-void s18a_liq_act_800D0254();
+void s18a_liq_act_800D0164(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 30:
+        s18a_liq_act_800CE674(work);
+        break;
+    case 31:
+        s18a_liq_act_800CE6B4(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D02DC.s")
-void s18a_liq_act_800D02DC();
+void s18a_liq_act_800D01B4(LiquidWork *work)
+{
+    if (work->field_964 == 13)
+    {
+        s18a_liq_act_800CE710(work);
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D034C.s")
-void s18a_liq_act_800D034C();
+void s18a_liq_act_800D01E4(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 14:
+        s18a_liq_act_800CE770(work);
+        break;
+    case 15:
+        s18a_liq_act_800CFCB4(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D03C0.s")
-void s18a_liq_act_800D03C0();
+    if (s18a_liq_act_800CD4AC(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0434.s")
-void s18a_liq_act_800D0434();
+void s18a_liq_act_800D0254(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 14:
+        s18a_liq_act_800CE858(work);
+        break;
+    case 17:
+        s18a_liq_act_800CE93C(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D04E8.s")
-void s18a_liq_act_800D04E8();
+    if (work->field_9B8 == 3 || work->field_9B8 == 36)
+    {
+        work->field_960 = 4;
+        work->field_964 = 29;
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D059C.s")
-void s18a_liq_act_800D059C();
+void s18a_liq_act_800D02DC(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 14:
+        s18a_liq_act_800CEA0C(work);
+        break;
+    case 17:
+        s18a_liq_act_800CE97C(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D060C.s")
-void s18a_liq_act_800D060C();
+    if (s18a_liq_act_800CD544(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D063C.s")
-void s18a_liq_act_800D063C();
+void s18a_liq_act_800D034C(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 10:
+        s18a_liq_act_800CEB78(work);
+        break;
+    case 8:
+        s18a_liq_act_800CEE58(work);
+        break;
+    case 9:
+        s18a_liq_act_800CF090(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D066C.s")
-void s18a_liq_act_800D066C();
+void s18a_liq_act_800D03C0(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 10:
+        s18a_liq_act_800CEB78(work);
+        break;
+    case 8:
+        s18a_liq_act_800CEEBC(work);
+        break;
+    case 9:
+        s18a_liq_act_800CF0EC(work);
+        break;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D069C.s")
-void s18a_liq_act_800D069C();
+void s18a_liq_act_800D0434(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 12:
+        s18a_liq_act_800CEBC4(work);
+        break;
+    case 10:
+        s18a_liq_act_800CED40(work);
+        break;
+    case 11:
+        s18a_liq_act_800CEDCC(work);
+        break;
+    case 8:
+        s18a_liq_act_800CEF30(work);
+        break;
+    case 9:
+        s18a_liq_act_800CF138(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D06EC.s")
-void s18a_liq_act_800D06EC();
+    if (s18a_liq_act_800CD4AC(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D07F0.s")
-void s18a_liq_act_800D07F0();
+void s18a_liq_act_800D04E8(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 33:
+        s18a_liq_act_800CEAEC(work);
+        break;
+    case 9:
+        s18a_liq_act_800CF184(work);
+        break;
+    case 8:
+        s18a_liq_act_800CEF70(work);
+        break;
+    case 10:
+        s18a_liq_act_800CED80(work);
+        break;
+    case 11:
+        s18a_liq_act_800CEE0C(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D08F4.s")
-void s18a_liq_act_800D08F4();
+    if (s18a_liq_act_800CD504(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D09F8.s")
-void s18a_liq_act_800D09F8();
+void s18a_liq_act_800D059C(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 8:
+        s18a_liq_act_800CEFE4(work);
+        break;
+    case 9:
+        s18a_liq_act_800CF1CC(work);
+        break;
+    }
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0A8C.s")
-void s18a_liq_act_800D0A8C();
+    if (s18a_liq_act_800CD544(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0B1C.s")
-void s18a_liq_act_800D0B1C();
+void s18a_liq_act_800D060C(LiquidWork *work)
+{
+    if (work->field_964 == 29)
+    {
+        s18a_liq_act_800CF214(work);
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0BD0.s")
-void s18a_liq_act_800D0BD0();
+void s18a_liq_act_800D063C(LiquidWork *work)
+{
+    if (work->field_964 == 29)
+    {
+        s18a_liq_act_800CF338(work);
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0C74.s")
-void s18a_liq_act_800D0C74();
+void s18a_liq_act_800D066C(LiquidWork *work)
+{
+    if (work->field_964 == 29)
+    {
+        s18a_liq_act_800CF3B0(work);
+    }
+}
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800D0D28.s")
-void s18a_liq_act_800D0D28();
+void s18a_liq_act_800D069C(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 19:
+        s18a_liq_act_800CF470(work);
+        break;
+    case 20:
+        s18a_liq_act_800CF4BC(work);
+        break;
+    }
+}
+
+void s18a_liq_act_800D06EC(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 18:
+        s18a_liq_act_800CE170(work);
+        break;
+    case 16:
+        s18a_liq_act_800CE4CC(work);
+        break;
+    case 21:
+        s18a_liq_act_800CF72C(work);
+        break;
+    case 23:
+        s18a_liq_act_800CF628(work);
+        break;
+    case 24:
+        s18a_liq_act_800CFA90(work);
+        break;
+    case 25:
+        s18a_liq_act_800CF778(work);
+        break;
+    case 26:
+        s18a_liq_act_800CF884(work);
+        break;
+    case 28:
+        s18a_liq_act_800CF9E4(work);
+        break;
+    case 27:
+        s18a_liq_act_800CFB94(work);
+        break;
+    case 20:
+        s18a_liq_act_800CF5DC(work);
+        break;
+    }
+
+    if (s18a_liq_act_800CD4AC(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
+
+void s18a_liq_act_800D07F0(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 18:
+        s18a_liq_act_800CE314(work);
+        break;
+    case 16:
+        s18a_liq_act_800CE4CC(work);
+        break;
+    case 25:
+        s18a_liq_act_800CF7E4(work);
+        break;
+    case 26:
+        s18a_liq_act_800CF8F0(work);
+        break;
+    case 23:
+        s18a_liq_act_800CF684(work);
+        break;
+    case 24:
+        s18a_liq_act_800CFAEC(work);
+        break;
+    case 28:
+        s18a_liq_act_800CF998(work);
+        break;
+    case 27:
+        s18a_liq_act_800CFBE0(work);
+        break;
+    case 20:
+        s18a_liq_act_800CF508(work);
+        break;
+    case 29:
+        s18a_liq_act_800CFD54(work);
+        break;
+    }
+
+    if (s18a_liq_act_800CD504(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
+
+void s18a_liq_act_800D08F4(LiquidWork *work)
+{
+    switch (work->field_964)
+    {
+    case 18:
+        s18a_liq_act_800CE3F8(work);
+        break;
+    case 21:
+        s18a_liq_act_800CFA50(work);
+        break;
+    case 22:
+        s18a_liq_act_800CE584(work);
+        break;
+    case 25:
+        s18a_liq_act_800CF838(work);
+        break;
+    case 26:
+        s18a_liq_act_800CF94C(work);
+        break;
+    case 23:
+        s18a_liq_act_800CF6E0(work);
+        break;
+    case 24:
+        s18a_liq_act_800CFB48(work);
+        break;
+    case 27:
+        s18a_liq_act_800CFC24(work);
+        break;
+    case 32:
+        s18a_liq_act_800CFC70(work);
+        break;
+    case 20:
+        s18a_liq_act_800CF554(work);
+        break;
+    }
+
+    if (s18a_liq_act_800CD544(work))
+    {
+        work->field_97C = 0;
+        work->field_968 = 0;
+    }
+}
+
+void s18a_liq_act_800D09F8(LiquidWork *work)
+{
+    switch (work->field_960)
+    {
+    case 0:
+        s18a_liq_act_800CFDDC(work);
+        break;
+    case 1:
+        s18a_liq_act_800CFE9C(work);
+        break;
+    case 2:
+        s18a_liq_act_800D034C(work);
+        break;
+    case 3:
+        s18a_liq_act_800D01B4(work);
+        break;
+    }
+}
+
+void s18a_liq_act_800D0A8C(LiquidWork *work)
+{
+    switch (work->field_960)
+    {
+    case 0:
+        s18a_liq_act_800CFDDC(work);
+        break;
+    case 1:
+        s18a_liq_act_800CFF18(work);
+        break;
+    case 2:
+        s18a_liq_act_800D03C0(work);
+        break;
+    case 3:
+        s18a_liq_act_800D01B4(work);
+        break;
+    case 5:
+        s18a_liq_act_800D069C(work);
+        break;
+    }
+}
+
+void s18a_liq_act_800D0B1C(LiquidWork *work)
+{
+    switch (work->field_960)
+    {
+    case 1:
+        s18a_liq_act_800CFF48(work);
+        break;
+    case 3:
+        s18a_liq_act_800D01E4(work);
+        break;
+    case 2:
+        s18a_liq_act_800D0434(work);
+        break;
+    case 5:
+        s18a_liq_act_800D06EC(work);
+        break;
+    case 4:
+        s18a_liq_act_800D060C(work);
+        break;
+    case 6:
+        s18a_liq_act_800D00C4(work);
+        break;
+    }
+
+    s18a_liq_act_800CCF48(work);
+}
+
+void s18a_liq_act_800D0BD0(LiquidWork *work)
+{
+    switch (work->field_960)
+    {
+    case 1:
+        s18a_liq_act_800CFFB8(work);
+        break;
+    case 2:
+        s18a_liq_act_800D04E8(work);
+        break;
+    case 3:
+        s18a_liq_act_800D0254(work);
+        break;
+    case 5:
+        s18a_liq_act_800D07F0(work);
+        break;
+    case 4:
+        s18a_liq_act_800D063C(work);
+        break;
+    case 6:
+        s18a_liq_act_800D0114(work);
+        break;
+    }
+}
+
+void s18a_liq_act_800D0C74(LiquidWork *work)
+{
+    switch (work->field_960)
+    {
+    case 1:
+        s18a_liq_act_800D0028(work);
+        break;
+    case 2:
+        s18a_liq_act_800D059C(work);
+        break;
+    case 3:
+        s18a_liq_act_800D02DC(work);
+        break;
+    case 5:
+        s18a_liq_act_800D08F4(work);
+        break;
+    case 4:
+        s18a_liq_act_800D066C(work);
+        break;
+    case 6:
+        s18a_liq_act_800D0164(work);
+        break;
+    }
+
+    s18a_liq_act_800CD2D8(work);
+}
+
+void s18a_liq_act_800D0D28(LiquidWork *work)
+{
+    work->field_954 = -1;
+    work->field_950 = -1;
+
+    if (work->field_9A8 != 0)
+    {
+        if ((unsigned int)(work->field_964 - 30) >= 2)
+        {
+            work->field_968 = 0;
+        }
+
+        work->field_960 = 6;
+        if (work->field_988 >= 3)
+        {
+            work->field_964 = 30;
+        }
+        else
+        {
+            work->field_964 = 31;
+        }
+        work->field_97C = 0;
+    }
+
+    if (!(GM_GameStatus & STATE_STUN))
+    {
+        switch (work->field_95C)
+        {
+        case 0:
+            s18a_liq_act_800D09F8(work);
+            break;
+        case 1:
+            s18a_liq_act_800D0A8C(work);
+            break;
+        case 2:
+            s18a_liq_act_800D0B1C(work);
+            break;
+        case 3:
+            s18a_liq_act_800D0BD0(work);
+            break;
+        case 4:
+            s18a_liq_act_800D0C74(work);
+            break;
+        }
+    }
+
+    work->field_97C++;
+}

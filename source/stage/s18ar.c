@@ -2,8 +2,8 @@
 #include "charalst.h"
 
 CHARA _StageCharacterEntries[] = {
-    { 0x6b6c, (NEWCHARA *)0x800d10e4 }, //  CHARA_BLACKSMOKE,   /* chara 黒煙 */
-    { 0x9093, (NEWCHARA *)0x800e10d4 }, //  CHARA_BLUR,         /* chara ブラー */
+    CHARA_BLACKSMOKE,   /* chara 黒煙 */
+    CHARA_BLUR,         /* chara ブラー */
     CHARA_ASIOTOKUN,    /* chara 足音君 */
     CHARA_FADEIO,       /* chara フェードイン・アウト */
     CHARA_CINEMA,       /* chara シネマスクリーン */
