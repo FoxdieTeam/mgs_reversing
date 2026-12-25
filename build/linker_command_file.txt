@@ -537,6 +537,7 @@ overlay   group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}.bin")
       OVERLAY == "s11h" or
       OVERLAY == "s15b" or
       OVERLAY == "s16b" or
+      OVERLAY == "s18a" or OVERLAY == "s18ar" or
       OVERLAY == "s20a" or OVERLAY == "s20ar" or
       OVERLAY == "title" %}
 
@@ -2232,6 +2233,42 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{PSYQ_LIB}}\libpress\LIBPRESS.OBJ", overlay
     include "{{PSYQ_LIB}}\libpress\VLC_C.OBJ", overlay
     include "{{PSYQ_LIB}}\libpress\BUILD.OBJ", overlay
+;------------------------------------------------------------------------------
+{% elif OVERLAY == "s18a" or OVERLAY == "s18ar" %}
+    include "{{OBJ_DIR}}\stage\s18a.obj", overlay
+    include "{{OBJ_DIR}}\game\cancel.obj", overlay
+    include "{{OBJ_DIR}}\chara\wake\wake.obj", overlay
+    include "{{OBJ_DIR}}\enemy\wall.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\liquid.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\menu\countdwn.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\liq_act.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cineutil.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\b_smoke.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke_ln.obj", overlay
+    include "{{OBJ_DIR}}\animal\liquid\bombled.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\rcm2.obj", overlay
+    include "{{OBJ_DIR}}\overlays\s18a\animal\liquid\lens_fl.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\doll.obj", overlay
+    include "{{OBJ_DIR}}\enemy\glight.obj", overlay
+    include "{{OBJ_DIR}}\enemy\asiato2.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\action.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\dollact.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\breath.obj", overlay
+    include "{{OBJ_DIR}}\animal\doll\think.obj", overlay
+
+    include "{{OBJ_DIR}}\overlays\s18a\overlay2.obj", overlay
+
+    include "{{OBJ_DIR}}\overlays\s18a\animal\snake18\snake18.obj", overlay
+    include "{{OBJ_DIR}}\okajima\smktrgt.obj", overlay
+    include "{{OBJ_DIR}}\anime\effect\smoke3.obj", overlay
+    include "{{OBJ_DIR}}\okajima\blur.obj", overlay
+    include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
+    include "{{OBJ_DIR}}\takabe\thing.obj", overlay
+    include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
+    include "{{OBJ_DIR}}\takabe\sepia.obj", overlay
+
+    include "{{PSYQ_LIB}}\libgpu\P26.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s19b" or OVERLAY == "s19br" %}
     include "{{OBJ_DIR}}\stage\s19b.obj", overlay

@@ -12,6 +12,13 @@ NOP_SIZE = 4
 # #pragma INCLUDE_ASM("asm/chara/snake/sna_800515BC.s");
 PRAGMA_RE = r'^#pragma\s+INCLUDE_ASM\s*\(\s*"([^"]+)"\s*\).*$'
 
+# #pragma INCLUDE_ASM_REMAP("asm/overlays/d18a/d18a_snake18_", "asm/overlays/s18a/s18a_snake18_", 0xA878)
+# rewrites every following INCLUDE_ASM path that starts with the first prefix
+# to the second prefix, adding the given delta to its address. This lets an
+# overlay wrapper file #include a partially decompiled file of another overlay
+# whose code is identical but linked at a different address.
+REMAP_RE = r'^#pragma\s+INCLUDE_ASM_REMAP\s*\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,\s*(-?(?:0x[0-9A-Fa-f]+|[0-9]+))\s*\).*$'
+
 # all on one line to keep error line numbers correct
 FUNC_FMT = r'int {}(void) {{ asm("{}"); return {}; }}'
 
@@ -26,11 +33,18 @@ def main(path, output, obj_path):
 
     processed = []
     depends = []
+    remaps = []
 
     for raw_line in lines:
         line = raw_line.strip()
         if not line.startswith('#pragma'):
             processed.append(raw_line)
+            continue
+
+        m = re.match(REMAP_RE, line)
+        if m:
+            remaps.append((m.group(1), m.group(2), int(m.group(3), 0)))
+            processed.append('\n')
             continue
 
         m = re.match(PRAGMA_RE, line)
@@ -39,6 +53,15 @@ def main(path, output, obj_path):
             continue
 
         include_path = m.group(1)
+
+        for src_prefix, dst_prefix, delta in remaps:
+            if include_path.startswith(src_prefix):
+                m = re.match(r'^([0-9A-F]{8})\.s$', include_path[len(src_prefix):])
+                if not m:
+                    print('error: INCLUDE_ASM_REMAP path should end with <ADDR>.s: ', include_path, file=sys.stderr)
+                    sys.exit(6)
+                include_path = f'{dst_prefix}{int(m.group(1), 16) + delta:08X}.s'
+                break
 
         if '\\' in include_path:
             print("error: INCLUDE_ASM paths should not use backslashes in: ", include_path, file=sys.stderr)
