@@ -59,8 +59,8 @@ short ActionTable[40] = {
     26, 30, 31, 32, 33, 34, 35, 28,
 };
 
-SVECTOR s18a_dword_800C3368 = {2500, 10000, 500};
-SVECTOR s18a_dword_800C3370 = {0, 0, -1000};
+static SVECTOR s18a_dword_800C3368 = {2500, 10000, 500};
+static SVECTOR s18a_dword_800C3370 = {0, 0, -1000};
 
 int SECTION(".bss") s18a_dword_800E3EF0;
 
@@ -2404,38 +2404,204 @@ void s18a_liq_act_800CB9D0(Work *work, int time)
     }
 }
 
-const char s18a_aPos0ddd_800E2F64[] = "pos0 %d %d %d \n";
-const char s18a_aClimbtyped_800E2F74[] = " climb type = %d \n";
-const char s18a_aErrErrErrLiquidNearErr_800E2F88[] = " Err Err Err Liquid Near Err !! \n";
-const int s18a_dword_800E2FAC = 0x800CBC1C;
-const int s18a_dword_800E2FB0 = 0x800CBC1C;
-const int s18a_dword_800E2FB4 = 0x800CBC00;
-const int s18a_dword_800E2FB8 = 0x800CBC1C;
-const int s18a_dword_800E2FBC = 0x800CBC38;
-const int s18a_dword_800E2FC0 = 0x800CBC00;
-const int s18a_dword_800E2FC4 = 0x800CBC00;
-const int s18a_dword_800E2FC8 = 0x800CBC00;
-const int s18a_dword_800E2FCC = 0x800CBD60;
-const int s18a_dword_800E2FD0 = 0x800CBD60;
-const int s18a_dword_800E2FD4 = 0x800CBD44;
-const int s18a_dword_800E2FD8 = 0x800CBD60;
-const int s18a_dword_800E2FDC = 0x800CBD7C;
-const int s18a_dword_800E2FE0 = 0x800CBD44;
-const int s18a_dword_800E2FE4 = 0x800CBD44;
-const int s18a_dword_800E2FE8 = 0x800CBD44;
-const int s18a_dword_800E2FEC = 0x800CBDFC;
-const int s18a_dword_800E2FF0 = 0x800CBDFC;
-const int s18a_dword_800E2FF4 = 0x800CBDE0;
-const int s18a_dword_800E2FF8 = 0x800CBDFC;
-const int s18a_dword_800E2FFC = 0x800CBE18;
-const int s18a_dword_800E3000 = 0x800CBDE0;
-const int s18a_dword_800E3004 = 0x800CBDE0;
-const int s18a_dword_800E3008 = 0x800CBDE0;
-const char s18a_aErrErrErrLiquidErr_800E300C[] = " Err Err Err Liquid Err !! \n";
+void s18a_liq_act_800CBB50(Work *work, int time)
+{
+    CONTROL *control;
+    SVECTOR  near[2];
+    int      seg_flag;
+    int      base;
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CBB50.s")
+    control = &work->control;
 
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CBF38.s")
+    if (time == 0)
+    {
+        control->mov = work->field_A44;
+        printf("pos0 %d %d %d \n", work->control.mov.vx, control->mov.vy, control->mov.vz);
+
+        work->field_914 = s18a_liq_act_800C722C(&control->mov, &work->control.turn.vy);
+        printf(" climb type = %d \n", work->field_914);
+
+        switch (work->field_914)
+        {
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+            SetAction(work, 26, 4);
+            break;
+        case 0:
+        case 1:
+        case 3:
+            SetAction(work, 33, 4);
+            break;
+        case 4:
+            SetAction(work, 36, 4);
+            break;
+        }
+
+        work->field_9A4 = 1;
+        work->field_910 = control->levels[0];
+
+        seg_flag = 16;
+        if (work->field_914 & 1)
+        {
+            seg_flag = 32;
+        }
+
+        if (!HZD_NearHazardCheck(control->map->hzd, &work->control.mov, 5000, 4, seg_flag))
+        {
+            printf(" Err Err Err Liquid Near Err !! \n");
+        }
+        else
+        {
+            HZD_GetNearVector(near);
+        }
+
+        control->mov.vx += near[0].vx;
+        control->mov.vy += near[0].vy;
+        control->mov.vz += near[0].vz;
+        control->step.vx = 0;
+        control->step.vz = 0;
+        GM_SeSet(&control->mov, 178);
+        return;
+    }
+
+    base = 30;
+
+    if (time == 26)
+    {
+        switch (work->field_914)
+        {
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+            SetAction(work, 27, 4);
+            break;
+        case 0:
+        case 1:
+        case 3:
+            SetAction(work, 34, 4);
+            break;
+        case 4:
+            SetAction(work, 37, 4);
+            break;
+        }
+    }
+    else if (time == 58)
+    {
+        switch (work->field_914)
+        {
+        case 2:
+        case 5:
+        case 6:
+        case 7:
+            SetAction(work, 28, 4);
+            break;
+        case 0:
+        case 1:
+        case 3:
+            SetAction(work, 35, 4);
+            break;
+        case 4:
+            SetAction(work, 38, 4);
+            break;
+        }
+        GM_SeSet(&control->mov, 179);
+    }
+
+    if (time > base + 30 && work->body.is_end)
+    {
+        work->body.height = 1100;
+        work->control.height = 1100;
+        SetAction(work, 0, 0);
+        work->actend = 1;
+        work->field_948 = 30;
+        work->field_9A4 = 0;
+        SetModeNoAdjust(work, s18a_liq_act_800C82A4);
+        return;
+    }
+
+    if (time > 26 && time < base + 28)
+    {
+        control->step.vx = 0;
+        control->step.vz = 0;
+    }
+
+    if ((work->field_914 == 2 || work->field_914 == 6) && time > base + 30 && time < base + 50)
+    {
+        work->field_910 += 16;
+    }
+}
+
+void s18a_liq_act_800CBF38(Work *work, int time)
+{
+    CONTROL *control;
+    SVECTOR  to_center;
+    SVECTOR  wall;
+    SVECTOR  point;
+    SVECTOR  rot;
+    MATRIX   mat;
+    HZD_SEG *seg;
+    int      center_dir;
+    int      dir1;
+    int      dir2;
+    int      diff;
+
+    control = &work->control;
+
+    if (time == 0)
+    {
+        SetAction(work, 39, 4);
+        work->field_9A4 = 2;
+        work->field_910 = control->levels[0];
+
+        if (HZD_OnlineHazardCheck(control->map->hzd, &s18a_dword_800C3368, &control->mov, HZD_CHK_F_SEGMENT, 4))
+        {
+            to_center.vx = s18a_dword_800C3368.vx - work->control.mov.vx;
+            to_center.vy = 0;
+            to_center.vz = s18a_dword_800C3368.vz - control->mov.vz;
+            center_dir = GV_VecDir2(&to_center);
+
+            seg = HZD_GetOnlineHazard();
+            wall.vx = seg->p2.x - seg->p1.x;
+            wall.vy = 0;
+            wall.vz = seg->p2.z - seg->p1.z;
+
+            dir1 = GV_VecDir2(&wall) + 1024;
+            dir1 &= 4095;
+            diff = GV_DiffDirAbs(dir1, center_dir);
+            dir2 = dir1 + 2024;
+            dir2 &= 4095;
+
+            if (diff < GV_DiffDirAbs(dir2, center_dir))
+            {
+                control->turn.vy = dir1;
+            }
+            else
+            {
+                control->turn.vy = dir2;
+            }
+
+            HZD_GetOnlinePoint(&point);
+            rot.vx = 0;
+            rot.vy = control->turn.vy;
+            rot.vz = 0;
+            DG_SetPos2(&point, &rot);
+            DG_MovePos(&s18a_dword_800C3370);
+            ReadRotMatrix(&mat);
+            control->mov.vx = mat.t[0];
+            control->mov.vy = mat.t[1];
+            control->mov.vz = mat.t[2];
+        }
+        else
+        {
+            printf(" Err Err Err Liquid Err !! \n");
+        }
+
+        s18a_dword_800E3EF0 = control->mov.vy;
+    }
+}
 
 void s18a_liq_act_800CC0F0(Work *work, int time)
 {
