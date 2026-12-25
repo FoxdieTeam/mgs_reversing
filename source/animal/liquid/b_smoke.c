@@ -3,10 +3,7 @@
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-#include "libgv.h"
-#include "libgcl.h"
-
-extern void AN_Smoke_800CE55C(SVECTOR *pos);
+#include "game.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -14,12 +11,16 @@ extern void AN_Smoke_800CE55C(SVECTOR *pos);
 
 typedef struct _Work
 {
-    GV_ACT        actor;
-    SVECTOR       pos[MAX_SMOKE];
-    unsigned char phase[MAX_SMOKE];
-    int           count;
-    int           timer;
+    GV_ACT  actor;
+    SVECTOR pos[MAX_SMOKE];
+    u_char  phase[MAX_SMOKE];
+    int     count;
+    int     timer;
 } Work;
+
+/*---------------------------------------------------------------------------*/
+
+extern void AN_Smoke_800CE55C(SVECTOR *pos);
 
 /*---------------------------------------------------------------------------*/
 

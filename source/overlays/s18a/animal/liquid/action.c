@@ -7,8 +7,8 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "mts.h"                  // for fprintf
-#include "chara/snake/sna_init.h"
+#include "mts.h"                    // for fprintf
+#include "chara/snake/sna_init.h"   // for sna_act_helper2_helper2_80033054
 
 /*---------------------------------------------------------------------------*/
 

@@ -7,8 +7,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "mts.h"
-#include "takabe/cineutil.h"
+#include "takabe/cineutil.h"    // for OpenCinemaScreen, CloseCinemaScreen
 
 /*---------------------------------------------------------------------------*/
 

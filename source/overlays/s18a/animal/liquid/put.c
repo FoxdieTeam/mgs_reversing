@@ -7,8 +7,8 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "anime/animconv/anime.h"
-#include "okajima/blood.h"
+#include "anime/animconv/anime.h"   // for AN_SocomFlash
+#include "okajima/blood.h"          // for NewBlood
 
 /*---------------------------------------------------------------------------*/
 

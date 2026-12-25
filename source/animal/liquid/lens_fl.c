@@ -4,11 +4,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "okajima/stngrnd.h"
-#include "takabe/fadeio.h"
-#include "strcode.h"
 
-extern SVECTOR stru_800BDF90;
+#include "okajima/stngrnd.h"    // for AN_Stn_G_Sonic, AN_Stn_G_Center
+#include "takabe/fadeio.h"      // for NewFadeInOut
 
 /*---------------------------------------------------------------------------*/
 
@@ -28,6 +26,10 @@ typedef struct _Work
     int      map;
     int      ready;
 } Work;
+
+/*---------------------------------------------------------------------------*/
+
+extern SVECTOR stru_800BDF90;
 
 /*---------------------------------------------------------------------------*/
 
