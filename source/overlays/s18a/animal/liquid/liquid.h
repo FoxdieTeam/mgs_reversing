@@ -13,6 +13,7 @@
 struct _LiquidWork;
 
 typedef void (*ACTION)(struct _LiquidWork *, int);
+typedef void (*PUTCHAR)(struct _LiquidWork *);
 
 typedef struct _LiquidWork {
     GV_ACT         actor;          // 0x000
@@ -52,17 +53,14 @@ typedef struct _LiquidWork {
     int            field_964;      // 0x964
     int            field_968;      // 0x968
     int            field_96C;      // 0x96C
-    short          field_970;      // 0x970
-    short          field_972;      // 0x972
-    short          field_974;      // 0x974
-    short          field_976;      // 0x976
+    SVECTOR        field_970;      // 0x970
     int            field_978;      // 0x978
     int            field_97C;      // 0x97C
     int            field_980;      // 0x980
     int            field_984;      // 0x984
     int            life;           // 0x988
     int            field_98C;      // 0x98C
-    int            field_990;      // 0x990
+    SVECTOR       *field_990;      // 0x990
     int            field_994;      // 0x994
     int            camera_mode;    // 0x998
     int            field_99C;      // 0x99C
@@ -75,8 +73,7 @@ typedef struct _LiquidWork {
     int            field_9B8;      // 0x9B8
     short          field_9BC;      // 0x9BC
     short          field_9BE;      // 0x9BE
-    int            field_9C0;      // 0x9C0
-    char           pad_9C4[0x9E0 - 0x9C4];
+    PUTCHAR        field_9C0[8];   // 0x9C0
     int            proc_e;         // 0x9E0
     int            proc_b;         // 0x9E4  run when the countdown expires
     int            proc_s;         // 0x9E8
@@ -96,12 +93,14 @@ void LIQUID_InitTarget(LiquidWork *work);
 int  LIQUID_InitObject(LiquidWork *work, int name, int where);
 
 /* liq_act.c */
-void s18a_liq_act_800CC660(LiquidWork *work, int index);
+int  s18a_liq_act_800CC660(LiquidWork *work, int index);
 void s18a_liq_act_800CC7BC(LiquidWork *work);
 
 /* other actors */
 void *NewBombLed(SVECTOR *pos);
 void *NewLensFlare(MATRIX *world, int time);
 int   GetCountdownTime(void);
+void  SetCountdownTime(int time);
+void *NewCountdown(int time, int proc);
 
 #endif
