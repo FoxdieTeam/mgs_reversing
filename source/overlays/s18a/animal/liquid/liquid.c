@@ -25,6 +25,7 @@
 
 /*---------------------------------------------------------------------------*/
 
+extern void *NewBombLed(SVECTOR *pos);
 extern void *NewLensFlare(MATRIX *world, int time);
 extern int GetCountdownTime(void);
 
@@ -583,7 +584,7 @@ static void Act(Work *work)
     }
 }
 
-void LIQUID_InitCamera(Work *work)
+static void InitCamera(Work *work)
 {
     s18a_dword_800E3ECC = &work->control;
     s18a_dword_800E3ED0 = &work->camera_mode;
@@ -604,7 +605,7 @@ void LIQUID_InitCamera(Work *work)
     work->camera_mode = 0;
 }
 
-void LIQUID_InitTarget(Work *work)
+static void InitTarget(Work *work)
 {
     TARGET *trg;
 
@@ -723,7 +724,7 @@ static int InitDamage(Work *work)
     return 0;
 }
 
-int LIQUID_InitObject(Work *work, int name, int where)
+static int InitObject(Work *work, int name, int where)
 {
     CONTROL *control;
     OBJECT  *body;
@@ -789,8 +790,83 @@ static void Die(Work *work)
     GV_DestroyActor(work->shadow);
 }
 
-int s18a_liquid_800C6808(Work *work, int name, int where);
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6808.s")
+static int GetResources(Work *work, int name, int where)
+{
+    SVECTOR  pos;
+    CONTROL *control;
+    char    *opt;
+
+    if (InitObject(work, name, where) < 0)
+    {
+        return -1;
+    }
+
+    control = &work->control;
+
+    work->target = GM_AllocTarget();
+    if (work->target != NULL)
+    {
+        work->target2 = GM_AllocTarget();
+        if (work->target2 != NULL)
+        {
+            InitTarget(work);
+            LIQUID_SetPutChar(work, 2);
+
+            work->hom = GM_SetHomingTarget(&work->body.objs->objs[6].world, control);
+            work->hom->flag = 0;
+
+            pos.vx = 3483;
+            pos.vy = 11810;
+            pos.vz = -4300;
+            NewBombLed(&pos);
+
+            InitCamera(work);
+
+            work->field_9BE = 0;
+            opt = GCL_GetOption('m');
+            if (opt != NULL)
+            {
+                work->field_9BE = GCL_StrToInt(opt);
+            }
+        }
+        else
+        {
+            return -1;
+        }
+    }
+    else
+    {
+        return -1;
+    }
+
+    control->mov.vx = 1000;
+    control->mov.vy = 12000;
+    control->mov.vz = 0;
+
+    work->life = 255;
+    work->time = 0;
+    work->time2 = 0;
+    work->action = NULL;
+    work->action2 = NULL;
+    work->think1 = 0;
+    work->think2 = 0;
+    work->think3 = 0;
+    work->count3 = 0;
+    work->field_948 = 0;
+    work->field_9BC = 0;
+    work->alert_time = 0;
+    work->route = NULL;
+    work->route_point = 0;
+    work->field_980 = 1;
+    work->field_984 = 0;
+    work->field_958 = 0;
+    work->field_99C = 0;
+    work->field_9A0 = 0;
+    work->field_9A4 = 0;
+    return 0;
+}
+
+/*---------------------------------------------------------------------------*/
 
 void *NewLiquid(int name, int where)
 {
@@ -826,7 +902,7 @@ void *NewLiquid(int name, int where)
             work->proc_s = -1;
         }
 
-        if (s18a_liquid_800C6808(work, name, where) < 0)
+        if (GetResources(work, name, where) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;

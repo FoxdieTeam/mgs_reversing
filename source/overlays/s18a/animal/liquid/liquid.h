@@ -134,9 +134,6 @@ static inline void UnsetMode(Work *work)
 /* liquid.c */
 void *NewLiquid(int name, int where);
 void LIQUID_SetCameraMode(int mode);
-void LIQUID_InitCamera(Work *work);
-void LIQUID_InitTarget(Work *work);
-int LIQUID_InitObject(Work *work, int name, int where);
 
 /* action.c */
 void LIQUID_Action(Work *work);
