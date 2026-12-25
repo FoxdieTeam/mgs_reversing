@@ -14,27 +14,26 @@
 extern void *NewCountdown(int time, int proc);
 extern void SetCountdownTime(int time);
 
-void s18a_liq_act_800CC830(Work *work);
 int s18a_liq_act_800CCA20(int area, int dir);
 void s18a_liq_act_800CCE24(Work *work, int type);
 
-static SVECTOR s18a_dword_800C339C[4][2] = {
-    {{3125, 12000, 750}, {-125, 12000, 500}},
-    {{3125, 12000, -750}, {-125, 12000, -500}},
-    {{1875, 12000, 750}, {5125, 12000, 500}},
-    {{1875, 12000, -750}, {5125, 12000, -500}},
+static ROUTE s18a_dword_800C339C[4] = {
+    {{{3125, 12000, 750}, {-125, 12000, 500}}},
+    {{{3125, 12000, -750}, {-125, 12000, -500}}},
+    {{{1875, 12000, 750}, {5125, 12000, 500}}},
+    {{{1875, 12000, -750}, {5125, 12000, -500}}},
 };
-static SVECTOR s18a_dword_800C33DC[4][2] = {
-    {{5125, 12000, 250}, {3125, 12000, -1000}},
-    {{5125, 12000, -250}, {3125, 12000, 1000}},
-    {{-125, 12000, 250}, {1875, 12000, -1000}},
-    {{-125, 12000, -250}, {1875, 12000, 1000}},
+static ROUTE s18a_dword_800C33DC[4] = {
+    {{{5125, 12000, 250}, {3125, 12000, -1000}}},
+    {{{5125, 12000, -250}, {3125, 12000, 1000}}},
+    {{{-125, 12000, 250}, {1875, 12000, -1000}}},
+    {{{-125, 12000, -250}, {1875, 12000, 1000}}},
 };
-static SVECTOR s18a_dword_800C341C[4][2] = {
-    {{3750, 12000, 1250}, {5250, 12000, 1000}},
-    {{3750, 12000, -750}, {5250, 12000, -1000}},
-    {{1000, 12000, 1250}, {-500, 12000, 1000}},
-    {{1000, 12000, -750}, {-500, 12000, -1000}},
+static ROUTE s18a_dword_800C341C[4] = {
+    {{{3750, 12000, 1250}, {5250, 12000, 1000}}},
+    {{{3750, 12000, -750}, {5250, 12000, -1000}}},
+    {{{1000, 12000, 1250}, {-500, 12000, 1000}}},
+    {{{1000, 12000, -750}, {-500, 12000, -1000}}},
 };
 static int s18a_dword_800C345C = 0;
 static int s18a_dword_800C3460 = 0;
@@ -57,13 +56,17 @@ void s18a_liq_act_800CC800(Work *work)
     work->target_pos = GM_PlayerPosition;
 }
 
-const char s18a_aXdydzd_800E3044[] = ",x:%d y:%d z:%d \n";
-
-#pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC830.s")
+void s18a_liq_act_800CC830(Work *work)
+{
+    work->target_pos.vx = work->route->points[work->route_point].vx;
+    work->target_pos.vy = work->route->points[work->route_point].vy;
+    work->target_pos.vz = work->route->points[work->route_point].vz;
+    printf(",x:%d y:%d z:%d \n", work->target_pos.vx, work->target_pos.vy, work->target_pos.vz);
+}
 
 void s18a_liq_act_800CC8B0(Work *work, int a, int b)
 {
-    work->target_pos = s18a_dword_800C341C[a][b];
+    work->target_pos = s18a_dword_800C341C[a].points[b];
 }
 
 int s18a_liq_act_800CC8F0(Work *work, int range)
@@ -299,17 +302,17 @@ int s18a_liq_act_800CCC0C(Work *work)
     return ret;
 }
 
-SVECTOR *s18a_liq_act_800CCCE0(int index, SVECTOR *pos)
+ROUTE *s18a_liq_act_800CCCE0(int index, SVECTOR *pos)
 {
-    SVECTOR *a;
-    SVECTOR *b;
-    int      dist;
+    ROUTE *a;
+    ROUTE *b;
+    int    dist;
 
-    a = s18a_dword_800C339C[index];
-    dist = GV_DiffVec3(a, pos);
-    b = s18a_dword_800C33DC[index];
+    a = &s18a_dword_800C339C[index];
+    dist = GV_DiffVec3(a->points, pos);
+    b = &s18a_dword_800C33DC[index];
 
-    if (dist < GV_DiffVec3(b, pos))
+    if (dist < GV_DiffVec3(b->points, pos))
     {
         return a;
     }
@@ -1497,22 +1500,22 @@ void s18a_liq_act_800CE770(Work *work)
 
         if (GM_PlayerPosition.vx & 1)
         {
-            work->field_990 = s18a_dword_800C339C[area];
+            work->route = &s18a_dword_800C339C[area];
         }
         else
         {
-            work->field_990 = s18a_dword_800C33DC[area];
+            work->route = &s18a_dword_800C33DC[area];
         }
 
-        work->field_994 = 0;
+        work->route_point = 0;
         s18a_liq_act_800CC830(work);
     }
 
     if (s18a_liq_act_800CC8F0(work, 300))
     {
-        if (work->field_994 == 0)
+        if (work->route_point == 0)
         {
-            work->field_994 = 1;
+            work->route_point = 1;
             s18a_liq_act_800CC830(work);
         }
         else
@@ -1624,16 +1627,16 @@ void s18a_liq_act_800CEA0C(Work *work)
             return;
         }
 
-        work->field_990 = s18a_liq_act_800CCCE0(area, mov);
-        work->field_994 = 0;
+        work->route = s18a_liq_act_800CCCE0(area, mov);
+        work->route_point = 0;
         s18a_liq_act_800CC830(work);
     }
 
     if (s18a_liq_act_800CC8F0(work, 300))
     {
-        if (work->field_994 == 0)
+        if (work->route_point == 0)
         {
-            work->field_994 = 1;
+            work->route_point = 1;
             s18a_liq_act_800CC830(work);
         }
         else

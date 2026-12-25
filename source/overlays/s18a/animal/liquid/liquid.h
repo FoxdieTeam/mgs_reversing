@@ -12,6 +12,10 @@
 
 #define TARGET_FLAG (TARGET_AVAIL|TARGET_CAPTURE|TARGET_POWER|TARGET_SEEK)
 
+typedef struct {
+    SVECTOR points[2];
+} ROUTE;
+
 struct _Work;
 
 typedef void (*ACTION)(struct _Work *, int);
@@ -62,8 +66,8 @@ typedef struct _Work {
     int            field_984;      // 0x984
     int            life;           // 0x988
     int            field_98C;      // 0x98C
-    SVECTOR       *field_990;      // 0x990
-    int            field_994;      // 0x994
+    ROUTE         *route;          // 0x990
+    int            route_point;    // 0x994
     int            camera_mode;    // 0x998
     int            field_99C;      // 0x99C
     int            field_9A0;      // 0x9A0
