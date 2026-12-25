@@ -12,66 +12,69 @@
 
 /*---------------------------------------------------------------------------*/
 
-void s18a_liq_act_800CC830(LiquidWork *work);
-int s18a_liq_act_800CCA20(int area, int dir);
-void s18a_liq_act_800CCE24(LiquidWork *work, int type);
+extern void *NewCountdown(int time, int proc);
+extern void SetCountdownTime(int time);
 
-SVECTOR s18a_dword_800C339C[4][2] = {
+void s18a_liq_act_800CC830(Work *work);
+int s18a_liq_act_800CCA20(int area, int dir);
+void s18a_liq_act_800CCE24(Work *work, int type);
+
+static SVECTOR s18a_dword_800C339C[4][2] = {
     {{3125, 12000, 750}, {-125, 12000, 500}},
     {{3125, 12000, -750}, {-125, 12000, -500}},
     {{1875, 12000, 750}, {5125, 12000, 500}},
     {{1875, 12000, -750}, {5125, 12000, -500}},
 };
-SVECTOR s18a_dword_800C33DC[4][2] = {
+static SVECTOR s18a_dword_800C33DC[4][2] = {
     {{5125, 12000, 250}, {3125, 12000, -1000}},
     {{5125, 12000, -250}, {3125, 12000, 1000}},
     {{-125, 12000, 250}, {1875, 12000, -1000}},
     {{-125, 12000, -250}, {1875, 12000, 1000}},
 };
-SVECTOR s18a_dword_800C341C[4][2] = {
+static SVECTOR s18a_dword_800C341C[4][2] = {
     {{3750, 12000, 1250}, {5250, 12000, 1000}},
     {{3750, 12000, -750}, {5250, 12000, -1000}},
     {{1000, 12000, 1250}, {-500, 12000, 1000}},
     {{1000, 12000, -750}, {-500, 12000, -1000}},
 };
-int s18a_dword_800C345C = 0;
-int s18a_dword_800C3460 = 0;
-int s18a_dword_800C3464 = 0;
+static int s18a_dword_800C345C = 0;
+static int s18a_dword_800C3460 = 0;
+static int s18a_dword_800C3464 = 0;
 int s18a_dword_800C3468[4] = {14, 15, 6, 5};
 int s18a_dword_800C3478[2] = {6, 2};
-int s18a_dword_800C3480 = 0;
-int s18a_dword_800C3484 = 0;
-int s18a_dword_800C3488 = 0;
-int s18a_dword_800C348C = 0;
-int s18a_dword_800C3490 = 0;
-int s18a_dword_800C3494 = 0;
-int s18a_dword_800C3498 = 0;
-int s18a_dword_800C349C = 0;
+static int s18a_dword_800C3480 = 0;
+static int s18a_dword_800C3484 = 0;
+static int s18a_dword_800C3488 = 0;
+static int s18a_dword_800C348C = 0;
+static int s18a_dword_800C3490 = 0;
+static int s18a_dword_800C3494 = 0;
+static int s18a_dword_800C3498 = 0;
+static int s18a_dword_800C349C = 0;
 
 /*---------------------------------------------------------------------------*/
 
-void s18a_liq_act_800CC800(LiquidWork *work)
+void s18a_liq_act_800CC800(Work *work)
 {
-    work->field_970 = GM_PlayerPosition;
+    work->target_pos = GM_PlayerPosition;
 }
 
 const char s18a_aXdydzd_800E3044[] = ",x:%d y:%d z:%d \n";
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CC830.s")
 
-void s18a_liq_act_800CC8B0(LiquidWork *work, int a, int b)
+void s18a_liq_act_800CC8B0(Work *work, int a, int b)
 {
-    work->field_970 = s18a_dword_800C341C[a][b];
+    work->target_pos = s18a_dword_800C341C[a][b];
 }
 
-int s18a_liq_act_800CC8F0(LiquidWork *work, int range)
+int s18a_liq_act_800CC8F0(Work *work, int range)
 {
     SVECTOR vec;
     int     dx, dz;
 
-    dx = work->field_970.vx - work->control.mov.vx;
+    dx = work->target_pos.vx - work->control.mov.vx;
     vec.vx = dx;
-    dz = work->field_970.vz - work->control.mov.vz;
+    dz = work->target_pos.vz - work->control.mov.vz;
     vec.vz = dz;
 
     if (dx > -range && dx < range && dz > -range && dz < range)
@@ -79,7 +82,7 @@ int s18a_liq_act_800CC8F0(LiquidWork *work, int range)
         return 1;
     }
 
-    work->field_954 = GV_VecDir2(&vec);
+    work->dir = GV_VecDir2(&vec);
     return 0;
 }
 
@@ -265,7 +268,7 @@ int s18a_liq_act_800CCBE8(int area, int dir)
     return ret;
 }
 
-int s18a_liq_act_800CCC0C(LiquidWork *work)
+int s18a_liq_act_800CCC0C(Work *work)
 {
     int liquid_area;
     int player_area;
@@ -278,19 +281,19 @@ int s18a_liq_act_800CCC0C(LiquidWork *work)
     switch (liquid_area)
     {
     case 0:
-        ret = s18a_liq_act_800CCA88(player_area, work->field_9AC);
+        ret = s18a_liq_act_800CCA88(player_area, work->player_dir);
         break;
     case 1:
-        ret = s18a_liq_act_800CCAE0(player_area, work->field_9AC);
+        ret = s18a_liq_act_800CCAE0(player_area, work->player_dir);
         break;
     case 2:
-        ret = s18a_liq_act_800CCB38(player_area, work->field_9AC);
+        ret = s18a_liq_act_800CCB38(player_area, work->player_dir);
         break;
     case 3:
-        ret = s18a_liq_act_800CCB90(player_area, work->field_9AC);
+        ret = s18a_liq_act_800CCB90(player_area, work->player_dir);
         break;
     case 4:
-        ret = s18a_liq_act_800CCBE8(player_area, work->field_9AC);
+        ret = s18a_liq_act_800CCBE8(player_area, work->player_dir);
         break;
     }
 
@@ -362,7 +365,7 @@ const char s18a_aVoxsaiskud_800E30FC[] = " vox saisku  =%d \n";
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CCE24.s")
 
-void s18a_liq_act_800CCF48(LiquidWork *work)
+void s18a_liq_act_800CCF48(Work *work)
 {
     int time;
     int rnd;
@@ -489,7 +492,7 @@ void s18a_liq_act_800CCF48(LiquidWork *work)
     s18a_dword_800C3480++;
 }
 
-void s18a_liq_act_800CD2D8(LiquidWork *work)
+void s18a_liq_act_800CD2D8(Work *work)
 {
     int time;
     int rnd;
@@ -556,11 +559,11 @@ void s18a_liq_act_800CD2D8(LiquidWork *work)
     s18a_dword_800C3480++;
 }
 
-int s18a_liq_act_800CD4AC(LiquidWork *work)
+int s18a_liq_act_800CD4AC(Work *work)
 {
     int mode;
 
-    mode = work->field_9B8;
+    mode = work->damage_mode;
     if (mode == 3 || mode == 4 || mode == 36)
     {
         if (mode == 4)
@@ -572,31 +575,31 @@ int s18a_liq_act_800CD4AC(LiquidWork *work)
             work->field_99C = 1;
         }
 
-        work->field_960 = 4;
-        work->field_964 = 29;
+        work->think2 = 4;
+        work->think3 = 29;
         return 1;
     }
 
     return 0;
 }
 
-int s18a_liq_act_800CD504(LiquidWork *work)
+int s18a_liq_act_800CD504(Work *work)
 {
-    if (work->field_9B8 == 3 || work->field_9B8 == 4 || work->field_9B8 == 36)
+    if (work->damage_mode == 3 || work->damage_mode == 4 || work->damage_mode == 36)
     {
-        work->field_960 = 4;
-        work->field_964 = 29;
+        work->think2 = 4;
+        work->think3 = 29;
         return 1;
     }
 
     return 0;
 }
 
-int s18a_liq_act_800CD544(LiquidWork *work)
+int s18a_liq_act_800CD544(Work *work)
 {
     int mode;
 
-    mode = work->field_9B8;
+    mode = work->damage_mode;
     if (mode == 3 || mode == 4 || mode == 36)
     {
         if (mode == 4)
@@ -608,15 +611,15 @@ int s18a_liq_act_800CD544(LiquidWork *work)
             work->field_99C = 1;
         }
 
-        work->field_960 = 4;
-        work->field_964 = 29;
+        work->think2 = 4;
+        work->think3 = 29;
         return 1;
     }
 
     return 0;
 }
 
-void s18a_liq_act_800CD59C(LiquidWork *work)
+void s18a_liq_act_800CD59C(Work *work)
 {
     s18a_liq_act_800CCDA8();
 
@@ -625,31 +628,31 @@ void s18a_liq_act_800CD59C(LiquidWork *work)
         NewCountdown(5400, -1);
         GM_AlertModeSet(4);
         LIQUID_SetCameraMode(4);
-        work->field_964 = 18;
+        work->think3 = 18;
 
         if (work->proc_s >= 0)
         {
             GCL_ExecProc(work->proc_s, NULL);
         }
 
-        work->weapon.objs->flag |= DG_FLAG_INVISIBLE;
+        DG_InvisibleObjs(work->weapon.objs);
     }
     else
     {
-        work->field_964 = 1;
+        work->think3 = 1;
     }
 
-    work->field_97C = 0;
-    work->field_968 = 0;
+    work->think_time = 0;
+    work->count3 = 0;
 }
 
-void s18a_liq_act_800CD62C(LiquidWork *work)
+void s18a_liq_act_800CD62C(Work *work)
 {
-    work->field_950 = 6;
+    work->command = 6;
     GM_GameStatus |= STATE_PADRELEASE;
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         OpenCinemaScreen(1, 60000);
         GM_VoxStream(work->vox[16], 0x40000000);
@@ -658,71 +661,71 @@ void s18a_liq_act_800CD62C(LiquidWork *work)
 
     SetCountdownTime(5400);
 
-    if (work->field_968 >= 31)
+    if (work->count3 >= 31)
     {
-        work->field_964 = 2;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 2;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CD6D0(LiquidWork *work)
+void s18a_liq_act_800CD6D0(Work *work)
 {
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
-        work->field_950 = 1;
+        work->command = 1;
     }
 
-    if (work->field_968 < 54)
+    if (work->count3 < 54)
     {
         SetCountdownTime(5400);
     }
 
-    if (work->field_968 >= 71)
+    if (work->count3 >= 71)
     {
-        work->field_950 = 6;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->command = 6;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CD758(LiquidWork *work)
+void s18a_liq_act_800CD758(Work *work)
 {
-    work->field_950 = 6;
-    work->field_954 = work->field_9AC;
+    work->command = 6;
+    work->dir = work->player_dir;
 
-    if (work->field_968 > 0 && GM_StreamStatus() == 1)
+    if (work->count3 > 0 && GM_StreamStatus() == 1)
     {
         GM_StreamPlayStart();
     }
 
-    if (work->field_968 > 100 && GM_StreamStatus() == -1)
+    if (work->count3 > 100 && GM_StreamStatus() == -1)
     {
-        work->field_964 = 4;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 4;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CD7F4(LiquidWork *work)
+void s18a_liq_act_800CD7F4(Work *work)
 {
-    work->field_950 = 6;
-    work->field_954 = work->field_9AC;
+    work->command = 6;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         if (GM_StreamStatus() == -1)
         {
@@ -731,28 +734,28 @@ void s18a_liq_act_800CD7F4(LiquidWork *work)
         LIQUID_SetCameraMode(1);
     }
 
-    if (work->field_968 == 60)
+    if (work->count3 == 60)
     {
         GM_StreamPlayStart();
     }
 
-    if (work->field_968 > 200 && GM_StreamStatus() == -1)
+    if (work->count3 > 200 && GM_StreamStatus() == -1)
     {
-        work->field_964 = 5;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 5;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CD8B4(LiquidWork *work)
+void s18a_liq_act_800CD8B4(Work *work)
 {
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         if (GM_StreamStatus() == -1)
         {
@@ -761,86 +764,86 @@ void s18a_liq_act_800CD8B4(LiquidWork *work)
         LIQUID_SetCameraMode(2);
     }
 
-    if (work->field_968 == 30)
+    if (work->count3 == 30)
     {
         GM_StreamPlayStart();
     }
 
-    if (work->field_968 < 30)
+    if (work->count3 < 30)
     {
-        work->field_950 = 6;
+        work->command = 6;
     }
     else
     {
-        work->field_950 = 2;
+        work->command = 2;
     }
 
-    if (work->field_968 > 300 && GM_StreamStatus() == -1)
+    if (work->count3 > 300 && GM_StreamStatus() == -1)
     {
-        work->field_964 = 6;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 6;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CD98C(LiquidWork *work)
+void s18a_liq_act_800CD98C(Work *work)
 {
-    work->field_950 = 6;
-    work->field_954 = work->field_9AC;
+    work->command = 6;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         LIQUID_SetCameraMode(3);
         GM_VoxStream(work->vox[0], 0x40000000);
     }
 
-    if (work->field_968 > 160 && GM_StreamStatus() == 1)
+    if (work->count3 > 160 && GM_StreamStatus() == 1)
     {
-        work->weapon.objs->flag |= DG_FLAG_INVISIBLE;
-        work->field_960 = 1;
-        work->field_964 = 1;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        DG_InvisibleObjs(work->weapon.objs);
+        work->think2 = 1;
+        work->think3 = 1;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDA40(LiquidWork *work)
+void s18a_liq_act_800CDA40(Work *work)
 {
-    work->field_950 = 3;
+    work->command = 3;
     GM_GameStatus |= STATE_PADRELEASE;
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         GM_VoxStream(work->vox[0], 0x40000000);
     }
 
-    if (work->field_968 > 60 && GM_StreamStatus() == 1)
+    if (work->count3 > 60 && GM_StreamStatus() == 1)
     {
         GM_StreamPlayStart();
-        work->field_960 = 1;
-        work->field_964 = 2;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 2;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CDAF8(LiquidWork *work)
+void s18a_liq_act_800CDAF8(Work *work)
 {
-    work->field_950 = 3;
-    work->field_954 = work->field_9AC;
+    work->command = 3;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         GM_StreamPlayStart();
         if (work->proc_s >= 0)
@@ -849,155 +852,155 @@ void s18a_liq_act_800CDAF8(LiquidWork *work)
         }
     }
 
-    if (work->field_968 == 30)
+    if (work->count3 == 30)
     {
         GM_AlertModeSet(4);
     }
 
-    if (work->field_968 > 30 && GM_StreamStatus() == -1)
+    if (work->count3 > 30 && GM_StreamStatus() == -1)
     {
         CloseCinemaScreen();
-        work->field_964 = 2;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 2;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CDBB8(LiquidWork *work)
+void s18a_liq_act_800CDBB8(Work *work)
 {
     GM_GameStatus |= STATE_PADRELEASE;
 
-    if (work->field_968 >= 16)
+    if (work->count3 >= 16)
     {
         GM_GameStatus &= ~STATE_PADRELEASE;
         LIQUID_SetCameraMode(6);
-        work->field_95C = 3;
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
-        work->field_978 = 5400;
+        work->think1 = 3;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
+        work->alert_time = 5400;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDC40(LiquidWork *work)
+void s18a_liq_act_800CDC40(Work *work)
 {
     int dist;
 
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
-    dist = work->field_9B0;
+    work->command = 5;
+    work->dir = work->player_dir;
+    dist = work->player_dist;
 
     if (dist > 8000)
     {
-        work->field_960 = 3;
-        work->field_964 = 13;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 13;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else if (dist > 3000)
     {
-        work->field_960 = 2;
-        work->field_964 = 8;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 8;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else if (dist < 1500)
     {
-        work->field_960 = 2;
-        work->field_964 = 9;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 9;
+        work->think_time = 0;
+        work->count3 = 0;
     }
-    else if (work->field_968 >= 6)
+    else if (work->count3 >= 6)
     {
-        work->field_960 = 2;
-        work->field_964 = 10;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 10;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDCD4(LiquidWork *work)
+void s18a_liq_act_800CDCD4(Work *work)
 {
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
     if (!(GM_PlayerStatus & PLAYER_DOWNED))
     {
-        work->field_960 = 2;
-        work->field_964 = 8;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 8;
+        work->think_time = 0;
+        work->count3 = 0;
         return;
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CDD28(LiquidWork *work)
+void s18a_liq_act_800CDD28(Work *work)
 {
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
-    if (work->field_968 >= 181)
+    if (work->count3 >= 181)
     {
-        work->field_964 = 3;
+        work->think3 = 3;
         work->field_980 = 0;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDD68(LiquidWork *work)
+void s18a_liq_act_800CDD68(Work *work)
 {
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
     if (GM_PlayerStatus & PLAYER_ACT_ONLY)
     {
-        work->field_968 = 0;
+        work->count3 = 0;
     }
 
-    if (work->field_968 >= 181 || work->field_9B0 < 3000)
+    if (work->count3 >= 181 || work->player_dist < 3000)
     {
-        work->field_960 = 2;
-        work->field_964 = 8;
+        work->think2 = 2;
+        work->think3 = 8;
         work->field_980 = 0;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDDE0(LiquidWork *work)
+void s18a_liq_act_800CDDE0(Work *work)
 {
-    work->field_950 = 3;
-    work->field_954 = work->field_9AC;
+    work->command = 3;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 2000)
+    if (work->player_dist < 2000)
     {
         if (work->field_99C != 0)
         {
-            work->field_964 = 7;
-            work->field_968 = 0;
+            work->think3 = 7;
+            work->count3 = 0;
             work->field_96C = 0;
             work->field_980++;
             return;
@@ -1009,157 +1012,157 @@ void s18a_liq_act_800CDDE0(LiquidWork *work)
         work->field_96C = 0;
     }
 
-    if (work->field_96C >= 16 || work->field_9B0 < 500)
+    if (work->field_96C >= 16 || work->player_dist < 500)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->count3 = 0;
         work->field_96C = 0;
         work->field_980++;
     }
-    else if (work->field_968 > 300)
+    else if (work->count3 > 300)
     {
-        work->field_960 = 2;
-        work->field_964 = 8;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 8;
+        work->count3 = 0;
         work->field_96C = 0;
         work->field_980++;
     }
     else
     {
-        if (work->field_968 > 150)
+        if (work->count3 > 150)
         {
-            if (work->field_968 == 160)
+            if (work->count3 == 160)
             {
                 s18a_liq_act_800CCE24(work, 1);
             }
-            work->field_950 = 4;
+            work->command = 4;
         }
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDEFC(LiquidWork *work)
+void s18a_liq_act_800CDEFC(Work *work)
 {
-    work->field_950 = 8;
-    work->field_954 = work->field_9AC;
+    work->command = 8;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 1000)
+    if (work->player_dist < 1000)
     {
-        work->field_960 = 2;
-        if (s18a_liq_act_800CCA20(work->field_9A0, work->field_9AC))
+        work->think2 = 2;
+        if (s18a_liq_act_800CCA20(work->field_9A0, work->player_dir))
         {
-            work->field_964 = 11;
+            work->think3 = 11;
         }
         else
         {
-            work->field_964 = 10;
+            work->think3 = 10;
         }
-        work->field_968 = 0;
+        work->count3 = 0;
     }
     else if (GM_PlayerStatus & PLAYER_ATTACK)
     {
-        work->field_960 = 2;
-        work->field_964 = 33;
-        work->field_968 = 0;
-        work->field_97C = 0;
+        work->think2 = 2;
+        work->think3 = 33;
+        work->count3 = 0;
+        work->think_time = 0;
         work->field_958 = 0;
     }
-    else if (work->field_968 > 90)
+    else if (work->count3 > 90)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CDFCC(LiquidWork *work)
+void s18a_liq_act_800CDFCC(Work *work)
 {
     int limit;
 
     limit = 15;
     if ((GM_PlayerStatus & PLAYER_ACT_ONLY) && GM_Vitality > 40)
     {
-        work->field_960 = 3;
-        work->field_964 = 17;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 17;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_958 = 0;
         return;
     }
 
-    work->field_950 = 5;
+    work->command = 5;
     printf(" a_count = %d \n", work->field_980);
 
-    if (work->field_97C > limit)
+    if (work->think_time > limit)
     {
         if (work->field_980 & 1)
         {
-            work->field_960 = 2;
-            work->field_964 = 8;
+            work->think2 = 2;
+            work->think3 = 8;
         }
         else
         {
-            work->field_960 = 5;
-            work->field_964 = 20;
+            work->think2 = 5;
+            work->think3 = 20;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_958 = 0;
         work->field_980++;
     }
-    else if (work->field_9B0 < 500)
+    else if (work->player_dist < 500)
     {
-        work->field_960 = 5;
-        work->field_964 = 22;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 22;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_958 = 0;
         work->field_980++;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE0F8(LiquidWork *work)
+void s18a_liq_act_800CE0F8(Work *work)
 {
-    work->field_950 = 3;
-    work->field_954 = work->field_9AC;
+    work->command = 3;
+    work->dir = work->player_dir;
 
     if (GM_PlayerAction == 2 || GM_PlayerAction == 5 || GM_PlayerAction == 8 || !(GM_PlayerStatus & PLAYER_ACT_ONLY))
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE170(LiquidWork *work)
+void s18a_liq_act_800CE170(Work *work)
 {
     int time;
 
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
     switch (GM_GameLevel)
     {
-    case 1:
+    case GM_LEVEL_NORMAL:
         time = 8;
         break;
-    case 2:
-    case 3:
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         time = 2;
         break;
     default:
@@ -1167,7 +1170,7 @@ void s18a_liq_act_800CE170(LiquidWork *work)
         break;
     }
 
-    if (work->field_968 == time)
+    if (work->count3 == time)
     {
         if (GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND))
         {
@@ -1181,11 +1184,11 @@ void s18a_liq_act_800CE170(LiquidWork *work)
 
     switch (GM_GameLevel)
     {
-    case 1:
+    case GM_LEVEL_NORMAL:
         time = 12;
         break;
-    case 2:
-    case 3:
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         time = 5;
         break;
     default:
@@ -1193,60 +1196,60 @@ void s18a_liq_act_800CE170(LiquidWork *work)
         break;
     }
 
-    if (work->field_968 > time)
+    if (work->count3 > time)
     {
-        if (work->field_9B0 < 2000)
+        if (work->player_dist < 2000)
         {
             if (GM_PlayerStatus & PLAYER_GROUND)
             {
-                work->field_964 = 27;
+                work->think3 = 27;
             }
             else if (s18a_dword_800C3494 != 0)
             {
-                work->field_964 = 26;
+                work->think3 = 26;
             }
-            else if (work->field_9B0 > 1000 || (work->control.mov.vy & 1))
+            else if (work->player_dist > 1000 || (work->control.mov.vy & 1))
             {
-                work->field_964 = 25;
+                work->think3 = 25;
             }
             else
             {
-                work->field_964 = 28;
+                work->think3 = 28;
             }
         }
         else if (!(GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND)))
         {
-            work->field_964 = 20;
+            work->think3 = 20;
         }
         else
         {
-            work->field_960 = 2;
-            work->field_964 = 8;
+            work->think2 = 2;
+            work->think3 = 8;
         }
 
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_980 = 0;
     }
     else if (work->field_980 >= 2 && (GM_PlayerStatus & PLAYER_ATTACK))
     {
-        work->field_964 = 16;
-        work->field_968 = 0;
-        work->field_97C = 0;
+        work->think3 = 16;
+        work->count3 = 0;
+        work->think_time = 0;
         work->field_958 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE314(LiquidWork *work)
+void s18a_liq_act_800CE314(Work *work)
 {
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 10)
+    if (work->count3 == 10)
     {
         if (GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND))
         {
@@ -1258,47 +1261,47 @@ void s18a_liq_act_800CE314(LiquidWork *work)
         }
     }
 
-    if (work->field_968 >= 16)
+    if (work->count3 >= 16)
     {
         if (GM_PlayerStatus & PLAYER_GROUND)
         {
-            work->field_964 = 27;
+            work->think3 = 27;
         }
         else if (s18a_dword_800C3498 != 0)
         {
-            work->field_964 = 26;
+            work->think3 = 26;
         }
-        else if (work->field_9B0 > 1000)
+        else if (work->player_dist > 1000)
         {
-            work->field_964 = 25;
+            work->think3 = 25;
         }
         else
         {
-            work->field_964 = 28;
+            work->think3 = 28;
         }
 
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else if (GM_PlayerStatus & PLAYER_ATTACK)
     {
-        work->field_964 = 16;
-        work->field_968 = 0;
-        work->field_97C = 0;
+        work->think3 = 16;
+        work->count3 = 0;
+        work->think_time = 0;
         work->field_958 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE3F8(LiquidWork *work)
+void s18a_liq_act_800CE3F8(Work *work)
 {
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
-    if (work->field_968 == 3)
+    if (work->count3 == 3)
     {
         if (GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND))
         {
@@ -1310,186 +1313,186 @@ void s18a_liq_act_800CE3F8(LiquidWork *work)
         }
     }
 
-    if (work->field_968 >= 9)
+    if (work->count3 >= 9)
     {
-        if (work->field_9B0 < 2000)
+        if (work->player_dist < 2000)
         {
             if (GM_PlayerStatus & PLAYER_GROUND)
             {
-                work->field_964 = 27;
+                work->think3 = 27;
             }
             else if (s18a_dword_800C349C != 0)
             {
-                work->field_964 = 26;
+                work->think3 = 26;
             }
             else
             {
-                work->field_964 = 22;
+                work->think3 = 22;
             }
         }
         else if (!(GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND)))
         {
-            work->field_964 = 20;
+            work->think3 = 20;
         }
 
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_980 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE4CC(LiquidWork *work)
+void s18a_liq_act_800CE4CC(Work *work)
 {
-    work->field_950 = 8;
+    work->command = 8;
 
     if (!(GM_PlayerStatus & PLAYER_ATTACK))
     {
-        work->field_968++;
+        work->count3++;
     }
 
-    if (work->field_968 > 4)
+    if (work->count3 > 4)
     {
-        if (work->field_9B0 > 1000)
+        if (work->player_dist > 1000)
         {
-            work->field_964 = 25;
+            work->think3 = 25;
         }
         else
         {
-            work->field_964 = 28;
+            work->think3 = 28;
         }
-        work->field_968 = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800CE530(LiquidWork *work)
+void s18a_liq_act_800CE530(Work *work)
 {
-    work->field_950 = 8;
+    work->command = 8;
 
     if (!(GM_PlayerStatus & PLAYER_ATTACK))
     {
-        work->field_968++;
+        work->count3++;
     }
 
-    if (work->field_968 > 4)
+    if (work->count3 > 4)
     {
-        work->field_960 = 5;
-        work->field_964 = 18;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 18;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800CE584(LiquidWork *work)
+void s18a_liq_act_800CE584(Work *work)
 {
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
-        work->field_950 = 25;
-        work->control.rot.vy = work->field_9AC;
-        work->field_968++;
+        work->command = 25;
+        work->control.rot.vy = work->player_dir;
+        work->count3++;
     }
-    else if (work->field_940 != 0 && work->field_968 >= 11)
+    else if (work->actend != 0 && work->count3 >= 11)
     {
         if ((GM_PlayerStatus & PLAYER_ACT_ONLY) && GM_Vitality >= 41)
         {
-            work->field_960 = 3;
-            work->field_964 = 17;
+            work->think2 = 3;
+            work->think3 = 17;
         }
         else
         {
-            work->field_960 = 3;
-            work->field_964 = 14;
+            work->think2 = 3;
+            work->think3 = 14;
         }
 
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_958 = 0;
     }
     else
     {
-        work->field_950 = 25;
-        work->field_968++;
+        work->command = 25;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE634(LiquidWork *work)
+void s18a_liq_act_800CE634(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 28;
-        work->field_968++;
+        work->command = 28;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE674(LiquidWork *work)
+void s18a_liq_act_800CE674(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 28;
-        work->field_968++;
+        work->command = 28;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE6B4(LiquidWork *work)
+void s18a_liq_act_800CE6B4(Work *work)
 {
-    if (work->field_968 == 0 && work->proc_e >= 0)
+    if (work->count3 == 0 && work->proc_e >= 0)
     {
         GCL_ExecProc(work->proc_e, NULL);
     }
 
-    work->field_950 = 29;
-    work->field_968++;
+    work->command = 29;
+    work->count3++;
 }
 
-void s18a_liq_act_800CE710(LiquidWork *work)
+void s18a_liq_act_800CE710(Work *work)
 {
     s18a_liq_act_800CC800(work);
 
     if (s18a_liq_act_800CC8F0(work, 2000))
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE770(LiquidWork *work)
+void s18a_liq_act_800CE770(Work *work)
 {
     int area;
     SVECTOR *mov;
 
     mov = &work->control.mov;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         area = s18a_liq_act_800CC96C(mov);
         if (area < 0)
         {
-            work->field_960 = 1;
-            work->field_964 = 3;
-            work->field_97C = 0;
-            work->field_968 = 0;
+            work->think2 = 1;
+            work->think3 = 3;
+            work->think_time = 0;
+            work->count3 = 0;
             return;
         }
 
@@ -1515,22 +1518,22 @@ void s18a_liq_act_800CE770(LiquidWork *work)
         }
         else
         {
-            work->field_960 = 1;
-            work->field_964 = 3;
-            work->field_97C = 0;
-            work->field_968 = 0;
+            work->think2 = 1;
+            work->think3 = 3;
+            work->think_time = 0;
+            work->count3 = 0;
             return;
         }
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CE858(LiquidWork *work)
+void s18a_liq_act_800CE858(Work *work)
 {
     int area;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         area = s18a_liq_act_800CCC0C(work);
 
@@ -1549,76 +1552,76 @@ void s18a_liq_act_800CE858(LiquidWork *work)
 
     if (work->control.mov.vz >= 2251)
     {
-        work->field_954 = 2048;
+        work->dir = 2048;
     }
     else if (s18a_liq_act_800CC8F0(work, 300))
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->count3 = 0;
         return;
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CE93C(LiquidWork *work)
+void s18a_liq_act_800CE93C(Work *work)
 {
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 1000)
+    if (work->player_dist < 1000)
     {
-        work->field_960 = 5;
-        work->field_964 = 27;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 27;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CE97C(LiquidWork *work)
+void s18a_liq_act_800CE97C(Work *work)
 {
     if (GM_PlayerAction == 2 || GM_PlayerAction == 5 || GM_PlayerAction == 8 || !(GM_PlayerStatus & PLAYER_ACT_ONLY))
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
         return;
     }
 
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 1300)
+    if (work->player_dist < 1300)
     {
-        work->field_960 = 5;
-        work->field_964 = 27;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 27;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEA0C(LiquidWork *work)
+void s18a_liq_act_800CEA0C(Work *work)
 {
     int      area;
     SVECTOR *mov;
 
     mov = &work->control.mov;
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         area = s18a_liq_act_800CC96C(mov);
         printf(" area = %d\n", area);
         if (area < 0)
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
-            work->field_968 = 0;
+            work->think2 = 2;
+            work->think3 = 9;
+            work->count3 = 0;
             return;
         }
 
@@ -1636,91 +1639,91 @@ void s18a_liq_act_800CEA0C(LiquidWork *work)
         }
         else
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
-            work->field_968 = 0;
+            work->think2 = 2;
+            work->think3 = 9;
+            work->count3 = 0;
             return;
         }
     }
 
-    work->field_968++;
+    work->count3++;
 }
 
-void s18a_liq_act_800CEAEC(LiquidWork *work)
+void s18a_liq_act_800CEAEC(Work *work)
 {
-    if (work->field_968 >= 7 || !(GM_PlayerStatus & PLAYER_ATTACK))
+    if (work->count3 >= 7 || !(GM_PlayerStatus & PLAYER_ATTACK))
     {
-        work->field_960 = 2;
-        if (s18a_liq_act_800CCA20(work->field_9A0, work->field_9AC))
+        work->think2 = 2;
+        if (s18a_liq_act_800CCA20(work->field_9A0, work->player_dir))
         {
-            work->field_964 = 11;
+            work->think3 = 11;
         }
         else
         {
-            work->field_964 = 10;
+            work->think3 = 10;
         }
-        work->field_968 = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 9;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 9;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEB78(LiquidWork *work)
+void s18a_liq_act_800CEB78(Work *work)
 {
-    work->field_950 = 14;
-    work->field_954 = work->field_9AC;
+    work->command = 14;
+    work->dir = work->player_dir;
 
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEBC4(LiquidWork *work)
+void s18a_liq_act_800CEBC4(Work *work)
 {
     int n;
     int limit;
 
     switch (GM_GameLevel)
     {
-    case 2:
-    case 3:
-        work->field_950 = 7;
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
+        work->command = 7;
         break;
     default:
-        work->field_950 = 5;
+        work->command = 5;
         break;
     }
 
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
     if (GM_PlayerStatus & PLAYER_ACT_ONLY)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
         return;
     }
 
-    if (work->field_968 == 0)
+    if (work->count3 == 0)
     {
         switch (GM_GameLevel)
         {
-        case 1:
-        case 2:
-        case 3:
+        case GM_LEVEL_NORMAL:
+        case GM_LEVEL_HARD:
+        case GM_LEVEL_EXTREME:
             n = work->field_980 + 2;
             break;
         default:
@@ -1730,21 +1733,21 @@ void s18a_liq_act_800CEBC4(LiquidWork *work)
 
         if (work->control.mov.vy % n > 0 || n > 2)
         {
-            work->field_960 = 5;
-            work->field_964 = 18;
-            work->field_97C = 0;
-            work->field_968 = 0;
+            work->think2 = 5;
+            work->think3 = 18;
+            work->think_time = 0;
+            work->count3 = 0;
             return;
         }
     }
 
     switch (GM_GameLevel)
     {
-    case 1:
+    case GM_LEVEL_NORMAL:
         limit = 3;
         break;
-    case 2:
-    case 3:
+    case GM_LEVEL_HARD:
+    case GM_LEVEL_EXTREME:
         limit = 1;
         break;
     default:
@@ -1752,319 +1755,319 @@ void s18a_liq_act_800CEBC4(LiquidWork *work)
         break;
     }
 
-    if (work->field_968 > limit)
+    if (work->count3 > limit)
     {
         if (GM_PlayerPosition.vy & 1)
         {
-            work->field_964 = 10;
+            work->think3 = 10;
         }
         else
         {
-            work->field_964 = 11;
+            work->think3 = 11;
         }
-        work->field_968 = 0;
+        work->count3 = 0;
         work->field_980++;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CED40(LiquidWork *work)
+void s18a_liq_act_800CED40(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_964 = 12;
-        work->field_968 = 0;
+        work->think3 = 12;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 14;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 14;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CED80(LiquidWork *work)
+void s18a_liq_act_800CED80(Work *work)
 {
-    if (work->field_968 >= 11)
+    if (work->count3 >= 11)
     {
-        work->field_960 = 5;
-        work->field_964 = 25;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 25;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 10;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 10;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEDCC(LiquidWork *work)
+void s18a_liq_act_800CEDCC(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_964 = 12;
-        work->field_968 = 0;
+        work->think3 = 12;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 15;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 15;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEE0C(LiquidWork *work)
+void s18a_liq_act_800CEE0C(Work *work)
 {
-    if (work->field_968 >= 11)
+    if (work->count3 >= 11)
     {
-        work->field_960 = 5;
-        work->field_964 = 25;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 25;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 11;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 11;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEE58(LiquidWork *work)
+void s18a_liq_act_800CEE58(Work *work)
 {
-    work->field_950 = 12;
-    work->field_954 = work->field_9AC;
+    work->command = 12;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 3000)
+    if (work->player_dist < 3000)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
-    else if (work->field_9B0 > 8000)
+    else if (work->player_dist > 8000)
     {
-        work->field_960 = 3;
-        work->field_964 = 13;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 13;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEEBC(LiquidWork *work)
+void s18a_liq_act_800CEEBC(Work *work)
 {
-    work->field_950 = 12;
-    work->field_954 = work->field_9AC;
+    work->command = 12;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 2000)
+    if (work->player_dist < 2000)
     {
         printf("go tekken 1");
-        work->field_960 = 5;
-        work->field_964 = 19;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 19;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEF30(LiquidWork *work)
+void s18a_liq_act_800CEF30(Work *work)
 {
-    work->field_950 = 12;
-    work->field_954 = work->field_9AC;
+    work->command = 12;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 2000)
+    if (work->player_dist < 2000)
     {
-        work->field_964 = 12;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 12;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEF70(LiquidWork *work)
+void s18a_liq_act_800CEF70(Work *work)
 {
-    work->field_950 = 12;
-    work->field_954 = work->field_9AC;
+    work->command = 12;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 1500)
+    if (work->player_dist < 1500)
     {
         if (GV_Time & 1)
         {
-            work->field_960 = 3;
-            work->field_964 = 14;
+            work->think2 = 3;
+            work->think3 = 14;
         }
         else
         {
-            work->field_960 = 5;
-            work->field_964 = 18;
+            work->think2 = 5;
+            work->think3 = 18;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CEFE4(LiquidWork *work)
+void s18a_liq_act_800CEFE4(Work *work)
 {
-    work->field_954 = work->field_9AC;
+    work->dir = work->player_dir;
 
-    if (work->field_9B0 < 6000)
+    if (work->player_dist < 6000)
     {
-        work->field_950 = 12;
+        work->command = 12;
     }
 
     if (GM_PlayerStatus & (PLAYER_SQUAT | PLAYER_GROUND))
     {
-        if (work->field_9B0 < 1500)
+        if (work->player_dist < 1500)
         {
-            work->field_960 = 5;
-            work->field_964 = 27;
-            work->field_97C = 0;
-            work->field_968 = 0;
+            work->think2 = 5;
+            work->think3 = 27;
+            work->think_time = 0;
+            work->count3 = 0;
             return;
         }
     }
-    else if (work->field_9B0 < 1500)
+    else if (work->player_dist < 1500)
     {
-        work->field_960 = 5;
-        work->field_964 = 21;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 21;
+        work->think_time = 0;
+        work->count3 = 0;
         return;
     }
 
-    if (work->field_968 > 600)
+    if (work->count3 > 600)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF090(LiquidWork *work)
+void s18a_liq_act_800CF090(Work *work)
 {
-    work->field_950 = 13;
-    work->field_954 = work->field_9AC;
+    work->command = 13;
+    work->dir = work->player_dir;
 
-    if (work->field_940 != 0 && work->field_9B0 > 3000)
+    if (work->actend != 0 && work->player_dist > 3000)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF0EC(LiquidWork *work)
+void s18a_liq_act_800CF0EC(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 5;
-        work->field_964 = 20;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 5;
+        work->think3 = 20;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 13;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 13;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF138(LiquidWork *work)
+void s18a_liq_act_800CF138(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 13;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 13;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF184(LiquidWork *work)
+void s18a_liq_act_800CF184(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 13;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 13;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF1CC(LiquidWork *work)
+void s18a_liq_act_800CF1CC(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 13;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 13;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF214(LiquidWork *work)
+void s18a_liq_act_800CF214(Work *work)
 {
     int hard;
 
-    if (work->field_940 != 0 || work->field_968 >= 61)
+    if (work->actend != 0 || work->count3 >= 61)
     {
         printf("phase2 life = %d \n", work->life);
         if (work->life < 64)
         {
-            work->field_95C = 4;
-            work->field_960 = 1;
-            work->field_964 = 3;
+            work->think1 = 4;
+            work->think2 = 1;
+            work->think3 = 3;
         }
         else
         {
             switch (GM_GameLevel)
             {
-            case 2:
-            case 3:
+            case GM_LEVEL_HARD:
+            case GM_LEVEL_EXTREME:
                 hard = 1;
                 break;
             default:
@@ -2074,560 +2077,560 @@ void s18a_liq_act_800CF214(LiquidWork *work)
 
             if (work->field_99C == 1 || hard)
             {
-                work->field_960 = 5;
-                work->field_964 = 28;
+                work->think2 = 5;
+                work->think3 = 28;
             }
             else if (s18a_liq_act_800CCD5C(&work->control.mov))
             {
-                work->field_960 = 3;
-                work->field_964 = 14;
+                work->think2 = 3;
+                work->think3 = 14;
             }
             else
             {
-                work->field_960 = 2;
-                work->field_964 = 9;
+                work->think2 = 2;
+                work->think3 = 9;
             }
         }
         work->field_99C = 0;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        if (work->field_9B8 == 4)
+        if (work->damage_mode == 4)
         {
             work->field_99C = 0;
         }
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF338(LiquidWork *work)
+void s18a_liq_act_800CF338(Work *work)
 {
-    if (work->field_940 != 0 || work->field_968 >= 61)
+    if (work->actend != 0 || work->count3 >= 61)
     {
         s18a_dword_800C3490++;
         if (work->life < 180)
         {
             s18a_dword_800C3480 = 0;
-            work->field_95C = 2;
+            work->think1 = 2;
         }
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF3B0(LiquidWork *work)
+void s18a_liq_act_800CF3B0(Work *work)
 {
-    if (work->field_940 != 0 || work->field_968 >= 61)
+    if (work->actend != 0 || work->count3 >= 61)
     {
         if (work->field_99C == 1)
         {
-            work->field_960 = 5;
-            work->field_964 = 22;
+            work->think2 = 5;
+            work->think3 = 22;
         }
         else if (s18a_liq_act_800CCD5C(&work->control.mov))
         {
-            work->field_960 = 3;
-            work->field_964 = 14;
+            work->think2 = 3;
+            work->think3 = 14;
         }
         else
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
+            work->think2 = 2;
+            work->think3 = 9;
         }
         work->field_99C = 0;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        if (work->field_9B8 == 4)
+        if (work->damage_mode == 4)
         {
             work->field_99C = 0;
         }
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF470(LiquidWork *work)
+void s18a_liq_act_800CF470(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 13;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 13;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 22;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 22;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF4BC(LiquidWork *work)
+void s18a_liq_act_800CF4BC(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 23;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 23;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF508(LiquidWork *work)
+void s18a_liq_act_800CF508(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 23;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 23;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF554(LiquidWork *work)
+void s18a_liq_act_800CF554(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
         if ((GM_PlayerStatus & PLAYER_ACT_ONLY) && GM_Vitality >= 41)
         {
-            work->field_960 = 3;
-            work->field_964 = 17;
+            work->think2 = 3;
+            work->think3 = 17;
         }
         else
         {
-            work->field_960 = 3;
-            work->field_964 = 14;
+            work->think2 = 3;
+            work->think3 = 14;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
         work->field_958 = 0;
     }
     else
     {
-        work->field_950 = 23;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 23;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF5DC(LiquidWork *work)
+void s18a_liq_act_800CF5DC(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 23;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 23;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF628(LiquidWork *work)
+void s18a_liq_act_800CF628(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 26;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 26;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF684(LiquidWork *work)
+void s18a_liq_act_800CF684(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 26;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 26;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF6E0(LiquidWork *work)
+void s18a_liq_act_800CF6E0(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 26;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 26;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF72C(LiquidWork *work)
+void s18a_liq_act_800CF72C(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 15;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 15;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 24;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 24;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF778(LiquidWork *work)
+void s18a_liq_act_800CF778(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        if (work->field_9B0 < 1000)
+        if (work->player_dist < 1000)
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
+            work->think2 = 2;
+            work->think3 = 9;
         }
         else
         {
-            work->field_960 = 3;
-            work->field_964 = 15;
+            work->think2 = 3;
+            work->think3 = 15;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 20;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 20;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF7E4(LiquidWork *work)
+void s18a_liq_act_800CF7E4(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_964 = 29;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 29;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 20;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 20;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF838(LiquidWork *work)
+void s18a_liq_act_800CF838(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 20;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 20;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF884(LiquidWork *work)
+void s18a_liq_act_800CF884(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        if (work->field_9B0 < 1000)
+        if (work->player_dist < 1000)
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
+            work->think2 = 2;
+            work->think3 = 9;
         }
         else
         {
-            work->field_960 = 3;
-            work->field_964 = 15;
+            work->think2 = 3;
+            work->think3 = 15;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 19;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 19;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF8F0(LiquidWork *work)
+void s18a_liq_act_800CF8F0(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 19;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 19;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF94C(LiquidWork *work)
+void s18a_liq_act_800CF94C(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 3;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 3;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 19;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 19;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF998(LiquidWork *work)
+void s18a_liq_act_800CF998(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 18;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 18;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CF9E4(LiquidWork *work)
+void s18a_liq_act_800CF9E4(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        if (work->field_9B0 < 1000)
+        if (work->player_dist < 1000)
         {
-            work->field_960 = 2;
-            work->field_964 = 9;
+            work->think2 = 2;
+            work->think3 = 9;
         }
         else
         {
-            work->field_960 = 3;
-            work->field_964 = 15;
+            work->think2 = 3;
+            work->think3 = 15;
         }
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 18;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 18;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFA50(LiquidWork *work)
+void s18a_liq_act_800CFA50(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 20;
-        work->field_968++;
+        work->command = 20;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFA90(LiquidWork *work)
+void s18a_liq_act_800CFA90(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 27;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 27;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFAEC(LiquidWork *work)
+void s18a_liq_act_800CFAEC(Work *work)
 {
-    if (work->field_968 > 0 && work->field_940 != 0)
+    if (work->count3 > 0 && work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 27;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 27;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFB48(LiquidWork *work)
+void s18a_liq_act_800CFB48(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 27;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 27;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFB94(LiquidWork *work)
+void s18a_liq_act_800CFB94(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 21;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 21;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFBE0(LiquidWork *work)
+void s18a_liq_act_800CFBE0(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_964 = 29;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think3 = 29;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 21;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 21;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFC24(LiquidWork *work)
+void s18a_liq_act_800CFC24(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_960 = 1;
-        work->field_964 = 2;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 1;
+        work->think3 = 2;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 21;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 21;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFC70(LiquidWork *work)
+void s18a_liq_act_800CFC70(Work *work)
 {
-    if (work->field_940 != 0)
+    if (work->actend != 0)
     {
-        work->field_95C = 3;
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think1 = 3;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 30;
-        work->field_968++;
+        work->command = 30;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFCB4(LiquidWork *work)
+void s18a_liq_act_800CFCB4(Work *work)
 {
     int time;
 
-    work->field_950 = 5;
-    work->field_954 = work->field_9AC;
+    work->command = 5;
+    work->dir = work->player_dir;
 
     switch (GM_GameLevel)
     {
-    case 1:
+    case GM_LEVEL_NORMAL:
         time = 10;
         break;
-    case 2:
+    case GM_LEVEL_HARD:
         time = 5;
         break;
-    case 3:
-        work->field_950 = 7;
+    case GM_LEVEL_EXTREME:
+        work->command = 7;
         time = 2;
         break;
     default:
@@ -2635,43 +2638,43 @@ void s18a_liq_act_800CFCB4(LiquidWork *work)
         break;
     }
 
-    if (work->field_968 > time)
+    if (work->count3 > time)
     {
-        work->field_960 = 2;
-        work->field_964 = 8;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 2;
+        work->think3 = 8;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_968++;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFD54(LiquidWork *work)
+void s18a_liq_act_800CFD54(Work *work)
 {
-    if (work->field_968 >= 4)
+    if (work->count3 >= 4)
     {
         if (GM_PlayerStatus & (PLAYER_ACT_ONLY | PLAYER_DAMAGED))
         {
             s18a_liq_act_800CCE24(work, 0);
         }
-        work->field_960 = 3;
-        work->field_964 = 14;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 3;
+        work->think3 = 14;
+        work->think_time = 0;
+        work->count3 = 0;
     }
     else
     {
-        work->field_950 = 3;
-        work->field_954 = work->field_9AC;
-        work->field_968++;
+        work->command = 3;
+        work->dir = work->player_dir;
+        work->count3++;
     }
 }
 
-void s18a_liq_act_800CFDDC(LiquidWork *work)
+void s18a_liq_act_800CFDDC(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 0:
         s18a_liq_act_800CD59C(work);
@@ -2700,9 +2703,9 @@ void s18a_liq_act_800CFDDC(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800CFE9C(LiquidWork *work)
+void s18a_liq_act_800CFE9C(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 1:
         s18a_liq_act_800CDAF8(work);
@@ -2716,17 +2719,17 @@ void s18a_liq_act_800CFE9C(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800CFF18(LiquidWork *work)
+void s18a_liq_act_800CFF18(Work *work)
 {
-    if (work->field_964 == 3)
+    if (work->think3 == 3)
     {
         s18a_liq_act_800CDCD4(work);
     }
 }
 
-void s18a_liq_act_800CFF48(LiquidWork *work)
+void s18a_liq_act_800CFF48(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 2:
         s18a_liq_act_800CDD28(work);
@@ -2738,14 +2741,14 @@ void s18a_liq_act_800CFF48(LiquidWork *work)
 
     if (s18a_liq_act_800CD4AC(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800CFFB8(LiquidWork *work)
+void s18a_liq_act_800CFFB8(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 3:
         s18a_liq_act_800CDDE0(work);
@@ -2757,14 +2760,14 @@ void s18a_liq_act_800CFFB8(LiquidWork *work)
 
     if (s18a_liq_act_800CD504(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D0028(LiquidWork *work)
+void s18a_liq_act_800D0028(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 3:
         s18a_liq_act_800CDFCC(work);
@@ -2779,14 +2782,14 @@ void s18a_liq_act_800D0028(LiquidWork *work)
 
     if (s18a_liq_act_800CD544(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D00C4(LiquidWork *work)
+void s18a_liq_act_800D00C4(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 30:
         s18a_liq_act_800CE634(work);
@@ -2797,9 +2800,9 @@ void s18a_liq_act_800D00C4(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0114(LiquidWork *work)
+void s18a_liq_act_800D0114(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 30:
         s18a_liq_act_800CE674(work);
@@ -2810,9 +2813,9 @@ void s18a_liq_act_800D0114(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0164(LiquidWork *work)
+void s18a_liq_act_800D0164(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 30:
         s18a_liq_act_800CE674(work);
@@ -2823,17 +2826,17 @@ void s18a_liq_act_800D0164(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D01B4(LiquidWork *work)
+void s18a_liq_act_800D01B4(Work *work)
 {
-    if (work->field_964 == 13)
+    if (work->think3 == 13)
     {
         s18a_liq_act_800CE710(work);
     }
 }
 
-void s18a_liq_act_800D01E4(LiquidWork *work)
+void s18a_liq_act_800D01E4(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 14:
         s18a_liq_act_800CE770(work);
@@ -2845,14 +2848,14 @@ void s18a_liq_act_800D01E4(LiquidWork *work)
 
     if (s18a_liq_act_800CD4AC(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D0254(LiquidWork *work)
+void s18a_liq_act_800D0254(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 14:
         s18a_liq_act_800CE858(work);
@@ -2862,18 +2865,18 @@ void s18a_liq_act_800D0254(LiquidWork *work)
         break;
     }
 
-    if (work->field_9B8 == 3 || work->field_9B8 == 36)
+    if (work->damage_mode == 3 || work->damage_mode == 36)
     {
-        work->field_960 = 4;
-        work->field_964 = 29;
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think2 = 4;
+        work->think3 = 29;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D02DC(LiquidWork *work)
+void s18a_liq_act_800D02DC(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 14:
         s18a_liq_act_800CEA0C(work);
@@ -2885,14 +2888,14 @@ void s18a_liq_act_800D02DC(LiquidWork *work)
 
     if (s18a_liq_act_800CD544(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D034C(LiquidWork *work)
+void s18a_liq_act_800D034C(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 10:
         s18a_liq_act_800CEB78(work);
@@ -2906,9 +2909,9 @@ void s18a_liq_act_800D034C(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D03C0(LiquidWork *work)
+void s18a_liq_act_800D03C0(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 10:
         s18a_liq_act_800CEB78(work);
@@ -2922,9 +2925,9 @@ void s18a_liq_act_800D03C0(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0434(LiquidWork *work)
+void s18a_liq_act_800D0434(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 12:
         s18a_liq_act_800CEBC4(work);
@@ -2945,14 +2948,14 @@ void s18a_liq_act_800D0434(LiquidWork *work)
 
     if (s18a_liq_act_800CD4AC(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D04E8(LiquidWork *work)
+void s18a_liq_act_800D04E8(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 33:
         s18a_liq_act_800CEAEC(work);
@@ -2973,14 +2976,14 @@ void s18a_liq_act_800D04E8(LiquidWork *work)
 
     if (s18a_liq_act_800CD504(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D059C(LiquidWork *work)
+void s18a_liq_act_800D059C(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 8:
         s18a_liq_act_800CEFE4(work);
@@ -2992,38 +2995,38 @@ void s18a_liq_act_800D059C(LiquidWork *work)
 
     if (s18a_liq_act_800CD544(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D060C(LiquidWork *work)
+void s18a_liq_act_800D060C(Work *work)
 {
-    if (work->field_964 == 29)
+    if (work->think3 == 29)
     {
         s18a_liq_act_800CF214(work);
     }
 }
 
-void s18a_liq_act_800D063C(LiquidWork *work)
+void s18a_liq_act_800D063C(Work *work)
 {
-    if (work->field_964 == 29)
+    if (work->think3 == 29)
     {
         s18a_liq_act_800CF338(work);
     }
 }
 
-void s18a_liq_act_800D066C(LiquidWork *work)
+void s18a_liq_act_800D066C(Work *work)
 {
-    if (work->field_964 == 29)
+    if (work->think3 == 29)
     {
         s18a_liq_act_800CF3B0(work);
     }
 }
 
-void s18a_liq_act_800D069C(LiquidWork *work)
+void s18a_liq_act_800D069C(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 19:
         s18a_liq_act_800CF470(work);
@@ -3034,9 +3037,9 @@ void s18a_liq_act_800D069C(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D06EC(LiquidWork *work)
+void s18a_liq_act_800D06EC(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 18:
         s18a_liq_act_800CE170(work);
@@ -3072,14 +3075,14 @@ void s18a_liq_act_800D06EC(LiquidWork *work)
 
     if (s18a_liq_act_800CD4AC(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D07F0(LiquidWork *work)
+void s18a_liq_act_800D07F0(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 18:
         s18a_liq_act_800CE314(work);
@@ -3115,14 +3118,14 @@ void s18a_liq_act_800D07F0(LiquidWork *work)
 
     if (s18a_liq_act_800CD504(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D08F4(LiquidWork *work)
+void s18a_liq_act_800D08F4(Work *work)
 {
-    switch (work->field_964)
+    switch (work->think3)
     {
     case 18:
         s18a_liq_act_800CE3F8(work);
@@ -3158,14 +3161,14 @@ void s18a_liq_act_800D08F4(LiquidWork *work)
 
     if (s18a_liq_act_800CD544(work))
     {
-        work->field_97C = 0;
-        work->field_968 = 0;
+        work->think_time = 0;
+        work->count3 = 0;
     }
 }
 
-void s18a_liq_act_800D09F8(LiquidWork *work)
+void s18a_liq_act_800D09F8(Work *work)
 {
-    switch (work->field_960)
+    switch (work->think2)
     {
     case 0:
         s18a_liq_act_800CFDDC(work);
@@ -3182,9 +3185,9 @@ void s18a_liq_act_800D09F8(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0A8C(LiquidWork *work)
+void s18a_liq_act_800D0A8C(Work *work)
 {
-    switch (work->field_960)
+    switch (work->think2)
     {
     case 0:
         s18a_liq_act_800CFDDC(work);
@@ -3204,9 +3207,9 @@ void s18a_liq_act_800D0A8C(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0B1C(LiquidWork *work)
+void s18a_liq_act_800D0B1C(Work *work)
 {
-    switch (work->field_960)
+    switch (work->think2)
     {
     case 1:
         s18a_liq_act_800CFF48(work);
@@ -3231,9 +3234,9 @@ void s18a_liq_act_800D0B1C(LiquidWork *work)
     s18a_liq_act_800CCF48(work);
 }
 
-void s18a_liq_act_800D0BD0(LiquidWork *work)
+void s18a_liq_act_800D0BD0(Work *work)
 {
-    switch (work->field_960)
+    switch (work->think2)
     {
     case 1:
         s18a_liq_act_800CFFB8(work);
@@ -3256,9 +3259,9 @@ void s18a_liq_act_800D0BD0(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800D0C74(LiquidWork *work)
+void s18a_liq_act_800D0C74(Work *work)
 {
-    switch (work->field_960)
+    switch (work->think2)
     {
     case 1:
         s18a_liq_act_800D0028(work);
@@ -3283,33 +3286,33 @@ void s18a_liq_act_800D0C74(LiquidWork *work)
     s18a_liq_act_800CD2D8(work);
 }
 
-void s18a_liq_act_800D0D28(LiquidWork *work)
+void LiquidThink(Work *work)
 {
-    work->field_954 = -1;
-    work->field_950 = -1;
+    work->dir = -1;
+    work->command = -1;
 
     if (work->field_9A8 != 0)
     {
-        if ((unsigned int)(work->field_964 - 30) >= 2)
+        if ((u_int)(work->think3 - 30) >= 2)
         {
-            work->field_968 = 0;
+            work->count3 = 0;
         }
 
-        work->field_960 = 6;
+        work->think2 = 6;
         if (work->life >= 3)
         {
-            work->field_964 = 30;
+            work->think3 = 30;
         }
         else
         {
-            work->field_964 = 31;
+            work->think3 = 31;
         }
-        work->field_97C = 0;
+        work->think_time = 0;
     }
 
     if (!(GM_GameStatus & STATE_STUN))
     {
-        switch (work->field_95C)
+        switch (work->think1)
         {
         case 0:
             s18a_liq_act_800D09F8(work);
@@ -3329,5 +3332,5 @@ void s18a_liq_act_800D0D28(LiquidWork *work)
         }
     }
 
-    work->field_97C++;
+    work->think_time++;
 }

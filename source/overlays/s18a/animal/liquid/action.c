@@ -12,46 +12,44 @@
 
 /*---------------------------------------------------------------------------*/
 
-int s18a_liq_act_800C7684(LiquidWork *work);
-void s18a_liq_act_800C839C(LiquidWork *work, int time);
-void s18a_liq_act_800C84B8(LiquidWork *work, int time);
-void s18a_liq_act_800C8558(LiquidWork *work, int time);
-void s18a_liq_act_800C863C(LiquidWork *work, int time);
-void s18a_liq_act_800C8754(LiquidWork *work, int time);
-void s18a_liq_act_800C886C(LiquidWork *work, int time);
-void s18a_liq_act_800C8990(LiquidWork *work, int time);
-void s18a_liq_act_800C8A8C(LiquidWork *work, int time);
-void s18a_liq_act_800C8BB0(LiquidWork *work, int time);
-void s18a_liq_act_800C8CD4(LiquidWork *work, int time);
-void s18a_liq_act_800C8DC4(LiquidWork *work, int time);
-void s18a_liq_act_800C8EBC(LiquidWork *work, int time);
-void s18a_liq_act_800C9044(LiquidWork *work, int time);
-void s18a_liq_act_800C91D4(LiquidWork *work, int time);
-void s18a_liq_act_800C9384(LiquidWork *work, int time);
-void s18a_liq_act_800C9534(LiquidWork *work, int time);
-void s18a_liq_act_800C966C(LiquidWork *work, int time);
-void s18a_liq_act_800C97AC(LiquidWork *work, int time);
-void s18a_liq_act_800C990C(LiquidWork *work, int time);
-void s18a_liq_act_800C9A0C(LiquidWork *work, int time);
-void s18a_liq_act_800C9B20(LiquidWork *work, int time);
-void s18a_liq_act_800C9C2C(LiquidWork *work, int time);
-void s18a_liq_act_800CA1A4(LiquidWork *work, int time);
-void s18a_liq_act_800CA3B4(LiquidWork *work, int time);
-void s18a_liq_act_800CA440(LiquidWork *work, int time);
-void s18a_liq_act_800CA6E0(LiquidWork *work, int time);
-void s18a_liq_act_800CA9FC(LiquidWork *work, int time);
-void s18a_liq_act_800CAD88(LiquidWork *work, int time);
-void s18a_liq_act_800CB114(LiquidWork *work, int time);
-void s18a_liq_act_800CB310(LiquidWork *work, int time);
-void s18a_liq_act_800CB418(LiquidWork *work, int time);
-void s18a_liq_act_800CB56C(LiquidWork *work, int time);
-void s18a_liq_act_800CB640(LiquidWork *work, int time);
-void s18a_liq_act_800CB780(LiquidWork *work, int time);
-void s18a_liq_act_800CB8AC(LiquidWork *work, int time);
-void s18a_liq_act_800CB9D0(LiquidWork *work, int time);
-void s18a_liq_act_800CC0F0(LiquidWork *work, int time);
-
-int s18a_dword_800C3314 = 0x01433201;
+int s18a_liq_act_800C7684(Work *work);
+void s18a_liq_act_800C839C(Work *work, int time);
+void s18a_liq_act_800C84B8(Work *work, int time);
+void s18a_liq_act_800C8558(Work *work, int time);
+void s18a_liq_act_800C863C(Work *work, int time);
+void s18a_liq_act_800C8754(Work *work, int time);
+void s18a_liq_act_800C886C(Work *work, int time);
+void s18a_liq_act_800C8990(Work *work, int time);
+void s18a_liq_act_800C8A8C(Work *work, int time);
+void s18a_liq_act_800C8BB0(Work *work, int time);
+void s18a_liq_act_800C8CD4(Work *work, int time);
+void s18a_liq_act_800C8DC4(Work *work, int time);
+void s18a_liq_act_800C8EBC(Work *work, int time);
+void s18a_liq_act_800C9044(Work *work, int time);
+void s18a_liq_act_800C91D4(Work *work, int time);
+void s18a_liq_act_800C9384(Work *work, int time);
+void s18a_liq_act_800C9534(Work *work, int time);
+void s18a_liq_act_800C966C(Work *work, int time);
+void s18a_liq_act_800C97AC(Work *work, int time);
+void s18a_liq_act_800C990C(Work *work, int time);
+void s18a_liq_act_800C9A0C(Work *work, int time);
+void s18a_liq_act_800C9B20(Work *work, int time);
+void s18a_liq_act_800C9C2C(Work *work, int time);
+void s18a_liq_act_800CA1A4(Work *work, int time);
+void s18a_liq_act_800CA3B4(Work *work, int time);
+void s18a_liq_act_800CA440(Work *work, int time);
+void s18a_liq_act_800CA6E0(Work *work, int time);
+void s18a_liq_act_800CA9FC(Work *work, int time);
+void s18a_liq_act_800CAD88(Work *work, int time);
+void s18a_liq_act_800CB114(Work *work, int time);
+void s18a_liq_act_800CB310(Work *work, int time);
+void s18a_liq_act_800CB418(Work *work, int time);
+void s18a_liq_act_800CB56C(Work *work, int time);
+void s18a_liq_act_800CB640(Work *work, int time);
+void s18a_liq_act_800CB780(Work *work, int time);
+void s18a_liq_act_800CB8AC(Work *work, int time);
+void s18a_liq_act_800CB9D0(Work *work, int time);
+void s18a_liq_act_800CC0F0(Work *work, int time);
 
 short ActionTable[40] = {
     0, 0, 1, 2, 37, 2, 36, 38,
@@ -61,10 +59,8 @@ short ActionTable[40] = {
     26, 30, 31, 32, 33, 34, 35, 28,
 };
 
-int s18a_dword_800C3368 = 0x271009C4;
-int s18a_dword_800C336C = 0x000001F4;
-int s18a_dword_800C3370 = 0x00000000;
-int s18a_dword_800C3374 = 0x0000FC18;
+SVECTOR s18a_dword_800C3368 = {2500, 10000, 500};
+SVECTOR s18a_dword_800C3370 = {0, 0, -1000};
 
 int SECTION(".bss") s18a_dword_800E3EF0;
 
@@ -75,64 +71,64 @@ int s18a_liq_act_800C722C(SVECTOR *pos, short *out)
     int vz = pos->vz;
     int vx = pos->vx;
 
-    if (vz >= 0x128F)
+    if (vz >= 4751)
     {
         printf("climb area  0 \n");
-        *out = 0x800;
+        *out = 2048;
         return 0;
     }
-    if (vz < -0x4E2)
+    if (vz < -1250)
     {
         printf("climb area  4 \n");
-        *out = 0xFE8;
+        *out = 4072;
         return 4;
     }
-    if (vx < -0x2EE)
+    if (vx < -750)
     {
         printf("climb area  3 \n");
-        *out = 0x400;
+        *out = 1024;
         return 3;
     }
-    if (vx < 0x4E2)
+    if (vx < 1250)
     {
         printf("climb area  2 \n");
-        *out = 0x6D2;
+        *out = 1746;
         return 2;
     }
-    if (vx < 0x9C4)
+    if (vx < 2500)
     {
         printf("climb area  1 \n");
-        *out = 0x480;
+        *out = 1152;
         return 1;
     }
-    if (vx < 0xCB2)
+    if (vx < 3250)
     {
         printf("climb area  7 \n");
-        *out = 0xB42;
+        *out = 2882;
         return 7;
     }
-    else if (vx < 0x157C)
+    else if (vx < 5500)
     {
         printf("climb area  6 \n");
-        *out = 0x911;
+        *out = 2321;
         return 6;
     }
     else
     {
         printf("climb area  5 \n");
-        *out = 0xBE8;
+        *out = 3048;
         return 5;
     }
 }
 
-int s18a_liq_act_800C736C(LiquidWork *work)
+int s18a_liq_act_800C736C(Work *work)
 {
-    if (work->field_950 == 0)
+    if (work->command == 0)
     {
         return 0;
     }
 
-    switch (work->field_950)
+    switch (work->command)
     {
     case 1:
         SetModeNoAdjust(work, s18a_liq_act_800C84B8);
@@ -223,7 +219,7 @@ int s18a_liq_act_800C736C(LiquidWork *work)
     return 0;
 }
 
-int s18a_liq_act_800C7584(LiquidWork *work)
+int s18a_liq_act_800C7584(Work *work)
 {
     TARGET *target = work->target;
 
@@ -261,7 +257,7 @@ const char s18a_aPosddd_800E2EA0[] = "pos%d %d %d \n";
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800C7684.s")
 
-int s18a_liq_act_800C7878(LiquidWork *work)
+int s18a_liq_act_800C7878(Work *work)
 {
     TARGET *target = work->target;
 
@@ -281,7 +277,7 @@ int s18a_liq_act_800C7878(LiquidWork *work)
     return 0;
 }
 
-int s18a_liq_act_800C7904(LiquidWork *work)
+int s18a_liq_act_800C7904(Work *work)
 {
     TARGET *target = work->target;
 
@@ -320,7 +316,7 @@ int s18a_liq_act_800C7904(LiquidWork *work)
     return 0;
 }
 
-int s18a_liq_act_800C7A18(LiquidWork *work)
+int s18a_liq_act_800C7A18(Work *work)
 {
     if (s18a_liq_act_800C7584(work) == 0 && s18a_liq_act_800C7878(work) == 0)
     {
@@ -330,7 +326,7 @@ int s18a_liq_act_800C7A18(LiquidWork *work)
     return 1;
 }
 
-int s18a_liq_act_800C7A68(LiquidWork *work, int mode)
+int s18a_liq_act_800C7A68(Work *work, int mode)
 {
     SVECTOR  vec;
     SVECTOR  pos1 = {-200, 1000, 600};
@@ -432,7 +428,7 @@ int s18a_liq_act_800C7A68(LiquidWork *work, int mode)
     return GM_PowerTarget(target);
 }
 
-int s18a_liq_act_800C80B8(LiquidWork *work, int mode)
+int s18a_liq_act_800C80B8(Work *work, int mode)
 {
     SVECTOR size1 = {400, 200, 400};
     SVECTOR pos1 = {0, 1000, 500};
@@ -463,32 +459,32 @@ int s18a_liq_act_800C80B8(LiquidWork *work, int mode)
     return work->field_928 != NULL;
 }
 
-void s18a_liq_act_800C8210(LiquidWork *work)
+void s18a_liq_act_800C8210(Work *work)
 {
     int trans;
     int near;
 
     trans = GM_PlayerBody->objs->objs[6].world.t[1] - work->body.objs->objs[6].world.t[1];
-    trans = (ratan2(work->field_9B0, trans) & 0xFFF) - 0x400;
+    trans = (ratan2(work->player_dist, trans) & 4095) - 1024;
 
-    if (trans > 0x200)
+    if (trans > 512)
     {
-        trans = 0x200;
+        trans = 512;
     }
-    else if (trans < -0x200)
+    else if (trans < -512)
     {
-        trans = -0x200;
+        trans = -512;
     }
 
     work->adjust[6].vx = trans;
-    near = GV_DiffDirS(work->control.rot.vy, work->field_9AC);
-    if ((near + 0x1FF) < 0x3FFu)
+    near = GV_DiffDirS(work->control.rot.vy, work->player_dir);
+    if ((near + 511) < 1023u)
     {
         work->adjust[6].vy = near;
     }
 }
 
-void s18a_liq_act_800C82A4(LiquidWork *work, int time)
+void s18a_liq_act_800C82A4(Work *work, int time)
 {
     if (time == 0)
     {
@@ -514,7 +510,7 @@ void s18a_liq_act_800C82A4(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_954 >= 0)
+    if (work->dir >= 0)
     {
         SetModeNoAdjust(work, s18a_liq_act_800C839C);
     }
@@ -522,10 +518,10 @@ void s18a_liq_act_800C82A4(LiquidWork *work, int time)
     work->target->class |= TARGET_FLAG;
 }
 
-void s18a_liq_act_800C839C(LiquidWork *work, int time)
+void s18a_liq_act_800C839C(Work *work, int time)
 {
     CONTROL *control = &work->control;
-    int      dir = work->field_954;
+    int      dir = work->dir;
 
     if (time == 0)
     {
@@ -556,7 +552,7 @@ void s18a_liq_act_800C839C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C84B8(LiquidWork *work, int time)
+void s18a_liq_act_800C84B8(Work *work, int time)
 {
     if (time == 0)
     {
@@ -570,7 +566,7 @@ void s18a_liq_act_800C84B8(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C8990);
     }
     else
@@ -579,7 +575,7 @@ void s18a_liq_act_800C84B8(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8558(LiquidWork *work, int time)
+void s18a_liq_act_800C8558(Work *work, int time)
 {
     if (time == 0)
     {
@@ -592,7 +588,7 @@ void s18a_liq_act_800C8558(LiquidWork *work, int time)
         SetAction(work, 4, 4);
     }
 
-    if (work->field_950 != 2)
+    if (work->command != 2)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -605,7 +601,7 @@ void s18a_liq_act_800C8558(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C863C(LiquidWork *work, int time)
+void s18a_liq_act_800C863C(Work *work, int time)
 {
     if (time == 0)
     {
@@ -620,12 +616,12 @@ void s18a_liq_act_800C863C(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_954 >= 0)
+    if (work->dir >= 0)
     {
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
-    if (work->field_950 != 3)
+    if (work->command != 3)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -642,7 +638,7 @@ void s18a_liq_act_800C863C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8754(LiquidWork *work, int time)
+void s18a_liq_act_800C8754(Work *work, int time)
 {
     if (time == 0)
     {
@@ -657,12 +653,12 @@ void s18a_liq_act_800C8754(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_954 >= 0)
+    if (work->dir >= 0)
     {
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
-    if (work->field_950 != 4)
+    if (work->command != 4)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -679,7 +675,7 @@ void s18a_liq_act_800C8754(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C886C(LiquidWork *work, int time)
+void s18a_liq_act_800C886C(Work *work, int time)
 {
     if (time == 0)
     {
@@ -694,12 +690,12 @@ void s18a_liq_act_800C886C(LiquidWork *work, int time)
         return;
     }
 
-    if (GV_DiffDirAbs(work->control.rot.vy, work->field_9AC) >= 1024)
+    if (GV_DiffDirAbs(work->control.rot.vy, work->player_dir) >= 1024)
     {
-        work->control.turn.vy = work->field_9AC;
+        work->control.turn.vy = work->player_dir;
     }
 
-    if (work->field_950 != 5)
+    if (work->command != 5)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -716,7 +712,7 @@ void s18a_liq_act_800C886C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8990(LiquidWork *work, int time)
+void s18a_liq_act_800C8990(Work *work, int time)
 {
     if (time == 0)
     {
@@ -729,9 +725,9 @@ void s18a_liq_act_800C8990(LiquidWork *work, int time)
         return;
     }
 
-    work->control.turn.vy = work->field_9AC;
+    work->control.turn.vy = work->player_dir;
 
-    if (work->field_950 != 6)
+    if (work->command != 6)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -748,7 +744,7 @@ void s18a_liq_act_800C8990(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8A8C(LiquidWork *work, int time)
+void s18a_liq_act_800C8A8C(Work *work, int time)
 {
     if (time == 0)
     {
@@ -763,12 +759,12 @@ void s18a_liq_act_800C8A8C(LiquidWork *work, int time)
         return;
     }
 
-    if (GV_DiffDirAbs(work->control.rot.vy, work->field_9AC) >= 1024)
+    if (GV_DiffDirAbs(work->control.rot.vy, work->player_dir) >= 1024)
     {
-        work->control.turn.vy = work->field_9AC;
+        work->control.turn.vy = work->player_dir;
     }
 
-    if (work->field_950 != 7)
+    if (work->command != 7)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -785,7 +781,7 @@ void s18a_liq_act_800C8A8C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8BB0(LiquidWork *work, int time)
+void s18a_liq_act_800C8BB0(Work *work, int time)
 {
     if (time == 0)
     {
@@ -800,12 +796,12 @@ void s18a_liq_act_800C8BB0(LiquidWork *work, int time)
         return;
     }
 
-    if (GV_DiffDirAbs(work->control.rot.vy, work->field_9AC) >= 1024)
+    if (GV_DiffDirAbs(work->control.rot.vy, work->player_dir) >= 1024)
     {
-        work->control.turn.vy = work->field_9AC;
+        work->control.turn.vy = work->player_dir;
     }
 
-    if (work->field_950 != 8)
+    if (work->command != 8)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -822,14 +818,14 @@ void s18a_liq_act_800C8BB0(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8CD4(LiquidWork *work, int time)
+void s18a_liq_act_800C8CD4(Work *work, int time)
 {
     CONTROL *control = &work->control;
 
     if (time == 0)
     {
         SetAction(work, 10, 4);
-        control->turn.vy = work->field_954;
+        control->turn.vy = work->dir;
         GM_ConfigMotionAdjust(&work->body, work->adjust);
     }
 
@@ -840,7 +836,7 @@ void s18a_liq_act_800C8CD4(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_950 != 12 || time >= 11)
+    if (work->command != 12 || time >= 11)
     {
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
@@ -850,7 +846,7 @@ void s18a_liq_act_800C8CD4(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8DC4(LiquidWork *work, int time)
+void s18a_liq_act_800C8DC4(Work *work, int time)
 {
     if (time == 0)
     {
@@ -865,14 +861,14 @@ void s18a_liq_act_800C8DC4(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_954 >= 0)
+    if (work->dir >= 0)
     {
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
-    if (work->body.is_end || work->field_950 != 13)
+    if (work->body.is_end || work->command != 13)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -881,7 +877,7 @@ void s18a_liq_act_800C8DC4(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C8EBC(LiquidWork *work, int time)
+void s18a_liq_act_800C8EBC(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      speed;
@@ -896,7 +892,7 @@ void s18a_liq_act_800C8EBC(LiquidWork *work, int time)
         SetAction(work, 12, 4);
     }
 
-    control->rot.vy = control->turn.vy = work->field_9AC;
+    control->rot.vy = control->turn.vy = work->player_dir;
 
     s18a_liq_act_800C8210(work);
 
@@ -907,9 +903,9 @@ void s18a_liq_act_800C8EBC(LiquidWork *work, int time)
 
     if (time >= 29)
     {
-        if (work->field_950 == 14)
+        if (work->command == 14)
         {
-            work->field_940 = 1;
+            work->actend = 1;
         }
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
@@ -918,14 +914,14 @@ void s18a_liq_act_800C8EBC(LiquidWork *work, int time)
         if (work->m_ctrl.info1.frame < 8)
         {
             speed = 12;
-            control->step.vx += (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz += (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx += (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz += (rcos(work->player_dir) * speed) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800C9044(LiquidWork *work, int time)
+void s18a_liq_act_800C9044(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      speed;
@@ -940,7 +936,7 @@ void s18a_liq_act_800C9044(LiquidWork *work, int time)
         SetAction(work, 13, 4);
     }
 
-    control->rot.vy = control->turn.vy = work->field_9AC;
+    control->rot.vy = control->turn.vy = work->player_dir;
 
     s18a_liq_act_800C8210(work);
 
@@ -949,11 +945,11 @@ void s18a_liq_act_800C9044(LiquidWork *work, int time)
         return;
     }
 
-    if (time >= 29 || work->field_950 != 15)
+    if (time >= 29 || work->command != 15)
     {
-        if (work->field_950 == 15)
+        if (work->command == 15)
         {
-            work->field_940 = 1;
+            work->actend = 1;
         }
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
@@ -962,14 +958,14 @@ void s18a_liq_act_800C9044(LiquidWork *work, int time)
         if (work->m_ctrl.info1.frame < 8)
         {
             speed = 12;
-            control->step.vx += (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz += (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx += (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz += (rcos(work->player_dir) * speed) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800C91D4(LiquidWork *work, int time)
+void s18a_liq_act_800C91D4(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      dir;
@@ -980,7 +976,7 @@ void s18a_liq_act_800C91D4(LiquidWork *work, int time)
         SetAction(work, 12, 4);
     }
 
-    control->rot.vy = control->turn.vy = work->field_9AC;
+    control->rot.vy = control->turn.vy = work->player_dir;
 
     s18a_liq_act_800C8210(work);
 
@@ -989,7 +985,7 @@ void s18a_liq_act_800C91D4(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_950 != 10)
+    if (work->command != 10)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -1003,18 +999,18 @@ void s18a_liq_act_800C91D4(LiquidWork *work, int time)
     else if (work->m_ctrl.info1.frame < 8)
     {
         speed = 64;
-        control->step.vx += (rsin(work->field_9AC) * speed) / 4096;
-        control->step.vz += (rcos(work->field_9AC) * speed) / 4096;
+        control->step.vx += (rsin(work->player_dir) * speed) / 4096;
+        control->step.vz += (rcos(work->player_dir) * speed) / 4096;
 
-        dir = work->field_9AC - 1024;
-        dir &= 0xFFF;
+        dir = work->player_dir - 1024;
+        dir &= 4095;
         speed = 48;
         control->step.vx += (rsin(dir) * speed) / 4096;
         control->step.vz += (rcos(dir) * speed) / 4096;
     }
 }
 
-void s18a_liq_act_800C9384(LiquidWork *work, int time)
+void s18a_liq_act_800C9384(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      dir;
@@ -1025,7 +1021,7 @@ void s18a_liq_act_800C9384(LiquidWork *work, int time)
         SetAction(work, 13, 4);
     }
 
-    control->rot.vy = control->turn.vy = work->field_9AC;
+    control->rot.vy = control->turn.vy = work->player_dir;
 
     s18a_liq_act_800C8210(work);
 
@@ -1034,7 +1030,7 @@ void s18a_liq_act_800C9384(LiquidWork *work, int time)
         return;
     }
 
-    if (work->field_950 != 11)
+    if (work->command != 11)
     {
         if (s18a_liq_act_800C736C(work))
         {
@@ -1048,18 +1044,18 @@ void s18a_liq_act_800C9384(LiquidWork *work, int time)
     else if (work->m_ctrl.info1.frame < 8)
     {
         speed = 64;
-        control->step.vx += (rsin(work->field_9AC) * speed) / 4096;
-        control->step.vz += (rcos(work->field_9AC) * speed) / 4096;
+        control->step.vx += (rsin(work->player_dir) * speed) / 4096;
+        control->step.vz += (rcos(work->player_dir) * speed) / 4096;
 
-        dir = work->field_9AC + 1024;
-        dir &= 0xFFF;
+        dir = work->player_dir + 1024;
+        dir &= 4095;
         speed = 48;
         control->step.vx += (rsin(dir) * speed) / 4096;
         control->step.vz += (rcos(dir) * speed) / 4096;
     }
 }
 
-void s18a_liq_act_800C9534(LiquidWork *work, int time)
+void s18a_liq_act_800C9534(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      speed;
@@ -1067,7 +1063,7 @@ void s18a_liq_act_800C9534(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 14, 4);
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
     if (time == 3)
@@ -1082,7 +1078,7 @@ void s18a_liq_act_800C9534(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1090,14 +1086,14 @@ void s18a_liq_act_800C9534(LiquidWork *work, int time)
         if (time < 4)
         {
             speed = 128;
-            control->step.vx = (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz = (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx = (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz = (rcos(work->player_dir) * speed) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800C966C(LiquidWork *work, int time)
+void s18a_liq_act_800C966C(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      speed;
@@ -1105,7 +1101,7 @@ void s18a_liq_act_800C966C(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 15, 4);
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
     if (time == 7)
@@ -1120,7 +1116,7 @@ void s18a_liq_act_800C966C(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1128,14 +1124,14 @@ void s18a_liq_act_800C966C(LiquidWork *work, int time)
         if (time < 8)
         {
             speed = 24;
-            control->step.vx = (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz = (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx = (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz = (rcos(work->player_dir) * speed) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800C97AC(LiquidWork *work, int time)
+void s18a_liq_act_800C97AC(Work *work, int time)
 {
     int      hit;
     CONTROL *control;
@@ -1145,7 +1141,7 @@ void s18a_liq_act_800C97AC(LiquidWork *work, int time)
 
     if (time == 0)
     {
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
         SetAction(work, 15, 0);
     }
 
@@ -1178,7 +1174,7 @@ void s18a_liq_act_800C97AC(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1187,7 +1183,7 @@ void s18a_liq_act_800C97AC(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C990C(LiquidWork *work, int time)
+void s18a_liq_act_800C990C(Work *work, int time)
 {
     int hit;
 
@@ -1196,7 +1192,7 @@ void s18a_liq_act_800C990C(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 16, 4);
-        work->control.turn.vy = work->field_9AC;
+        work->control.turn.vy = work->player_dir;
     }
 
     if (time == 4)
@@ -1217,21 +1213,21 @@ void s18a_liq_act_800C990C(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
 
     work->target->class |= TARGET_FLAG;
 }
 
-void s18a_liq_act_800C9A0C(LiquidWork *work, int time)
+void s18a_liq_act_800C9A0C(Work *work, int time)
 {
     CONTROL *control = &work->control;
 
     if (time == 0)
     {
         SetAction(work, 17, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 10)
@@ -1251,7 +1247,7 @@ void s18a_liq_act_800C9A0C(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1261,17 +1257,17 @@ void s18a_liq_act_800C9A0C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C9B20(LiquidWork *work, int time)
+void s18a_liq_act_800C9B20(Work *work, int time)
 {
     if (time == 0)
     {
         SetAction(work, 18, 4);
-        work->control.turn.vy = work->field_954;
+        work->control.turn.vy = work->dir;
     }
 
     if (time == 12)
     {
-        if (GM_PlayerStatus & 4)
+        if (GM_PlayerStatus & PLAYER_ACT_ONLY)
         {
             s18a_liq_act_800C7A68(work, 8);
         }
@@ -1289,7 +1285,7 @@ void s18a_liq_act_800C9B20(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1298,7 +1294,7 @@ void s18a_liq_act_800C9B20(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
+void s18a_liq_act_800C9C2C(Work *work, int time)
 {
     int      speed;
     int      hit;
@@ -1312,7 +1308,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 14, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 3)
@@ -1324,7 +1320,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 12)
     {
         SetAction(work, 15, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 19)
@@ -1336,7 +1332,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 30)
     {
         SetAction(work, 14, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 33)
@@ -1348,7 +1344,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 40)
     {
         SetAction(work, 17, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 52)
@@ -1360,7 +1356,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 65)
     {
         SetAction(work, 14, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 68)
@@ -1372,7 +1368,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 76)
     {
         SetAction(work, 16, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 80)
@@ -1384,7 +1380,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 86)
     {
         SetAction(work, 17, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 98)
@@ -1396,7 +1392,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 110)
     {
         SetAction(work, 16, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 114)
@@ -1408,7 +1404,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 120)
     {
         SetAction(work, 14, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 123)
@@ -1420,7 +1416,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
     if (time == 143)
     {
         SetAction(work, 17, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 155)
@@ -1431,7 +1427,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
 
     frame = work->m_ctrl.info1.frame;
 
-    switch (work->field_93C)
+    switch (work->motion)
     {
     case 14:
         if (frame < 4)
@@ -1461,7 +1457,7 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
 
     if (hit)
     {
-        work->field_934 = 156;
+        work->time = 156;
     }
 
     if (work->body.is_end)
@@ -1476,18 +1472,18 @@ void s18a_liq_act_800C9C2C(LiquidWork *work, int time)
 
     if (time == 190)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
     {
-        control->step.vx = (speed * rsin(work->field_9AC)) / 4096;
-        control->step.vz = (speed * rcos(work->field_9AC)) / 4096;
+        control->step.vx = (speed * rsin(work->player_dir)) / 4096;
+        control->step.vz = (speed * rcos(work->player_dir)) / 4096;
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
+void s18a_liq_act_800CA1A4(Work *work, int time)
 {
     CONTROL *control;
     int      hit;
@@ -1505,12 +1501,12 @@ void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 29, 8);
-        GM_SeSetMode(&control->mov, 132, 1);
+        GM_SeSetMode(&control->mov, 132, GM_SEMODE_BOMB);
     }
 
     if (time < 15)
     {
-        work->control.turn.vy = work->field_9AC;
+        work->control.turn.vy = work->player_dir;
     }
 
     base = 15;
@@ -1540,7 +1536,7 @@ void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
     if (hit > 0)
     {
         GM_SeSet(&work->control.mov, 181);
-        work->field_934 = base + 15;
+        work->time = base + 15;
     }
 
     if (time > base + 4 && time < base + 15)
@@ -1549,7 +1545,7 @@ void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
         {
             if (GV_DiffDirAbs(control->rot.vy, GV_VecDir2(&control->vecs[i])) < 512)
             {
-                work->field_934 = base + 15;
+                work->time = base + 15;
                 break;
             }
         }
@@ -1557,7 +1553,7 @@ void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
 
     if (time > base + 61)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -1566,7 +1562,7 @@ void s18a_liq_act_800CA1A4(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CA3B4(LiquidWork *work, int time)
+void s18a_liq_act_800CA3B4(Work *work, int time)
 {
     if (time == 0)
     {
@@ -1576,12 +1572,12 @@ void s18a_liq_act_800CA3B4(LiquidWork *work, int time)
 
     if (!s18a_liq_act_800C7684(work) && work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
 }
 
-void s18a_liq_act_800CA440(LiquidWork *work, int time)
+void s18a_liq_act_800CA440(Work *work, int time)
 {
     int      speed;
     int      frame;
@@ -1593,7 +1589,7 @@ void s18a_liq_act_800CA440(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 15, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 7)
@@ -1605,7 +1601,7 @@ void s18a_liq_act_800CA440(LiquidWork *work, int time)
     if (time == 12)
     {
         SetAction(work, 14, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 17)
@@ -1617,7 +1613,7 @@ void s18a_liq_act_800CA440(LiquidWork *work, int time)
     if (time == 21)
     {
         SetAction(work, 16, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 25)
@@ -1628,7 +1624,7 @@ void s18a_liq_act_800CA440(LiquidWork *work, int time)
 
     frame = work->m_ctrl.info1.frame;
 
-    switch (work->field_93C)
+    switch (work->motion)
     {
     case 14:
         speed = 4;
@@ -1667,18 +1663,18 @@ void s18a_liq_act_800CA440(LiquidWork *work, int time)
 
     if (time == 40)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
     {
-        control->step.vx = (speed * rsin(work->field_9AC)) / 4096;
-        control->step.vz = (speed * rcos(work->field_9AC)) / 4096;
+        control->step.vx = (speed * rsin(work->player_dir)) / 4096;
+        control->step.vz = (speed * rcos(work->player_dir)) / 4096;
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
+void s18a_liq_act_800CA6E0(Work *work, int time)
 {
     int      speed;
     int      hit;
@@ -1692,7 +1688,7 @@ void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
 
     if (time == 0)
     {
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
         SetAction(work, 15, 0);
     }
 
@@ -1733,8 +1729,8 @@ void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
 
     if (hit)
     {
-        control->rot.vy = work->field_9AC;
-        control->turn.vy = work->field_9AC;
+        control->rot.vy = work->player_dir;
+        control->turn.vy = work->player_dir;
         if (time <= base)
         {
             GM_SeSet(&control->mov, 52);
@@ -1747,7 +1743,7 @@ void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
 
     frame = work->m_ctrl.info1.frame;
 
-    switch (work->field_93C)
+    switch (work->motion)
     {
     case 14:
         speed = 4;
@@ -1788,12 +1784,12 @@ void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
 
     if (time == 36)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
     {
-        if (work->field_93C != 10)
+        if (work->motion != 10)
         {
             control->step.vx = (speed * rsin(control->rot.vy)) / 4096;
             control->step.vz = (speed * rcos(control->rot.vy)) / 4096;
@@ -1802,7 +1798,7 @@ void s18a_liq_act_800CA6E0(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CA9FC(LiquidWork *work, int time)
+void s18a_liq_act_800CA9FC(Work *work, int time)
 {
     int      speed;
     CONTROL *control;
@@ -1830,30 +1826,30 @@ void s18a_liq_act_800CA9FC(LiquidWork *work, int time)
     if (time < 28)
     {
         speed = 24;
-        control->rot.vy = control->turn.vy = work->field_9AC;
+        control->rot.vy = control->turn.vy = work->player_dir;
     }
 
     if (time == 28)
     {
         SetAction(work, 15, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 46)
     {
         SetAction(work, base, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 57)
     {
         SetAction(work, 16, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     frame = work->m_ctrl.info1.frame;
 
-    switch (work->field_93C)
+    switch (work->motion)
     {
     case 14:
         speed = 4;
@@ -1887,7 +1883,7 @@ void s18a_liq_act_800CA9FC(LiquidWork *work, int time)
 
     if (hit)
     {
-        work->field_934 = 70;
+        work->time = 70;
     }
 
     if (s18a_liq_act_800C7684(work) || s18a_liq_act_800C7A18(work))
@@ -1897,32 +1893,32 @@ void s18a_liq_act_800CA9FC(LiquidWork *work, int time)
 
     if (time == 75)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
     {
         if (time < 28)
         {
-            control->step.vx += (speed * rsin(work->field_9AC)) / 4096;
-            control->step.vz += (speed * rcos(work->field_9AC)) / 4096;
+            control->step.vx += (speed * rsin(work->player_dir)) / 4096;
+            control->step.vz += (speed * rcos(work->player_dir)) / 4096;
 
-            dir = work->field_9AC - 1024;
+            dir = work->player_dir - 1024;
             speed = 48;
-            dir &= 0xFFF;
+            dir &= 4095;
             control->step.vx += (rsin(dir) * speed) / 4096;
             control->step.vz += (rcos(dir) * speed) / 4096;
         }
         else
         {
-            control->step.vx = (speed * rsin(work->field_9AC)) / 4096;
-            control->step.vz = (speed * rcos(work->field_9AC)) / 4096;
+            control->step.vx = (speed * rsin(work->player_dir)) / 4096;
+            control->step.vz = (speed * rcos(work->player_dir)) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800CAD88(LiquidWork *work, int time)
+void s18a_liq_act_800CAD88(Work *work, int time)
 {
     int      speed;
     CONTROL *control;
@@ -1950,30 +1946,30 @@ void s18a_liq_act_800CAD88(LiquidWork *work, int time)
     if (time < 28)
     {
         speed = 24;
-        control->rot.vy = control->turn.vy = work->field_9AC;
+        control->rot.vy = control->turn.vy = work->player_dir;
     }
 
     if (time == 28)
     {
         SetAction(work, 15, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 46)
     {
         SetAction(work, base, 0);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     if (time == 57)
     {
         SetAction(work, 16, 4);
-        control->turn.vy = work->field_9AC;
+        control->turn.vy = work->player_dir;
     }
 
     frame = work->m_ctrl.info1.frame;
 
-    switch (work->field_93C)
+    switch (work->motion)
     {
     case 14:
         speed = 4;
@@ -2007,7 +2003,7 @@ void s18a_liq_act_800CAD88(LiquidWork *work, int time)
 
     if (hit)
     {
-        work->field_934 = 70;
+        work->time = 70;
     }
 
     if (s18a_liq_act_800C7684(work) || s18a_liq_act_800C7A18(work))
@@ -2017,32 +2013,32 @@ void s18a_liq_act_800CAD88(LiquidWork *work, int time)
 
     if (time == 75)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
     {
         if (time < 28)
         {
-            control->step.vx += (speed * rsin(work->field_9AC)) / 4096;
-            control->step.vz += (speed * rcos(work->field_9AC)) / 4096;
+            control->step.vx += (speed * rsin(work->player_dir)) / 4096;
+            control->step.vz += (speed * rcos(work->player_dir)) / 4096;
 
-            dir = work->field_9AC + 1024;
+            dir = work->player_dir + 1024;
             speed = 48;
-            dir &= 0xFFF;
+            dir &= 4095;
             control->step.vx += (rsin(dir) * speed) / 4096;
             control->step.vz += (rcos(dir) * speed) / 4096;
         }
         else
         {
-            control->step.vx = (speed * rsin(work->field_9AC)) / 4096;
-            control->step.vz = (speed * rcos(work->field_9AC)) / 4096;
+            control->step.vx = (speed * rsin(work->player_dir)) / 4096;
+            control->step.vz = (speed * rcos(work->player_dir)) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800CB114(LiquidWork *work, int time)
+void s18a_liq_act_800CB114(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      dir;
@@ -2060,7 +2056,7 @@ void s18a_liq_act_800CB114(LiquidWork *work, int time)
         }
     }
 
-    control->rot.vy = control->turn.vy = work->field_9AC;
+    control->rot.vy = control->turn.vy = work->player_dir;
 
     s18a_liq_act_800C8210(work);
 
@@ -2078,18 +2074,18 @@ void s18a_liq_act_800CB114(LiquidWork *work, int time)
         if (work->m_ctrl.info1.frame < 8)
         {
             speed = 24;
-            control->step.vx += (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz += (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx += (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz += (rcos(work->player_dir) * speed) / 4096;
 
-            if (work->field_93C == 12)
+            if (work->motion == 12)
             {
-                dir = work->field_9AC - 1024;
+                dir = work->player_dir - 1024;
             }
             else
             {
-                dir = work->field_9AC + 1024;
+                dir = work->player_dir + 1024;
             }
-            dir &= 0xFFF;
+            dir &= 4095;
 
             speed = 64;
             if (work->m_ctrl.info1.frame < 2)
@@ -2104,7 +2100,7 @@ void s18a_liq_act_800CB114(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CB310(LiquidWork *work, int time)
+void s18a_liq_act_800CB310(Work *work, int time)
 {
     CONTROL *control = &work->control;
 
@@ -2119,8 +2115,8 @@ void s18a_liq_act_800CB310(LiquidWork *work, int time)
         }
 
         GM_SeSet(&control->mov, 52);
-        GM_SeSetMode(&control->mov, 135, 1);
-        s18a_liq_act_800CC488(work, 6);
+        GM_SeSetMode(&control->mov, 135, GM_SEMODE_BOMB);
+        LIQUID_PutBlood(work, 6);
     }
 
     if (s18a_liq_act_800C7684(work) || s18a_liq_act_800C7584(work))
@@ -2130,7 +2126,7 @@ void s18a_liq_act_800CB310(LiquidWork *work, int time)
 
     if (time >= 11)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
         work->field_948 = 30;
     }
@@ -2140,7 +2136,7 @@ void s18a_liq_act_800CB310(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CB418(LiquidWork *work, int time)
+void s18a_liq_act_800CB418(Work *work, int time)
 {
     CONTROL *control;
     int      speed;
@@ -2163,13 +2159,13 @@ void s18a_liq_act_800CB418(LiquidWork *work, int time)
         }
 
         GM_SeSet(&control->mov, 53);
-        GM_SeSetMode(&control->mov, 134, 1);
-        s18a_liq_act_800CC488(work, 6);
+        GM_SeSetMode(&control->mov, 134, GM_SEMODE_BOMB);
+        LIQUID_PutBlood(work, 6);
     }
 
     if (time >= 11)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
         work->field_948 = 30;
     }
@@ -2178,14 +2174,14 @@ void s18a_liq_act_800CB418(LiquidWork *work, int time)
         if (time < 3)
         {
             speed = -256;
-            control->step.vx = (rsin(work->field_9AC) * speed) / 4096;
-            control->step.vz = (rcos(work->field_9AC) * speed) / 4096;
+            control->step.vx = (rsin(work->player_dir) * speed) / 4096;
+            control->step.vz = (rcos(work->player_dir) * speed) / 4096;
         }
         work->target->class |= TARGET_FLAG;
     }
 }
 
-void s18a_liq_act_800CB56C(LiquidWork *work, int time)
+void s18a_liq_act_800CB56C(Work *work, int time)
 {
     CONTROL *control = &work->control;
 
@@ -2195,11 +2191,11 @@ void s18a_liq_act_800CB56C(LiquidWork *work, int time)
         GM_SeSet(&control->mov, 57);
     }
 
-    work->field_90C = -1000;
+    work->gravity = -1000;
 
-    if (!s18a_liq_act_800C7684(work) && work->field_950 != 9)
+    if (!s18a_liq_act_800C7684(work) && work->command != 9)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         if (s18a_liq_act_800C736C(work))
         {
             UnsetMode(work);
@@ -2211,7 +2207,7 @@ void s18a_liq_act_800CB56C(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CB640(LiquidWork *work, int time)
+void s18a_liq_act_800CB640(Work *work, int time)
 {
     CONTROL *control;
 
@@ -2233,8 +2229,8 @@ void s18a_liq_act_800CB640(LiquidWork *work, int time)
         }
 
         GM_SeSet(&control->mov, 53);
-        GM_SeSetMode(&control->mov, 134, 1);
-        control->rot.vy = control->turn.vy = work->field_9AC;
+        GM_SeSetMode(&control->mov, 134, GM_SEMODE_BOMB);
+        control->rot.vy = control->turn.vy = work->player_dir;
     }
 
     work->field_944 = 1;
@@ -2247,7 +2243,7 @@ void s18a_liq_act_800CB640(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800CB780);
     }
     else
@@ -2257,14 +2253,14 @@ void s18a_liq_act_800CB640(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CB780(LiquidWork *work, int time)
+void s18a_liq_act_800CB780(Work *work, int time)
 {
     if (time == 0)
     {
         SetAction(work, 22, 4);
         if (work->life > 30)
         {
-            work->field_934 = 30;
+            work->time = 30;
         }
     }
 
@@ -2297,12 +2293,12 @@ void s18a_liq_act_800CB780(LiquidWork *work, int time)
 
     if ((255 - work->life) / 25 < time)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800CB8AC);
     }
 }
 
-void s18a_liq_act_800CB8AC(LiquidWork *work, int time)
+void s18a_liq_act_800CB8AC(Work *work, int time)
 {
     CONTROL *control;
     int      hit;
@@ -2337,17 +2333,17 @@ void s18a_liq_act_800CB8AC(LiquidWork *work, int time)
 
     if (time == 41)
     {
-        GM_SeSetMode(&control->mov, 161, 0);
+        GM_SeSetMode(&control->mov, 161, GM_SEMODE_NORMAL);
     }
 
     if (time == 43)
     {
-        GM_SeSetMode(&control->mov, 160, 0);
+        GM_SeSetMode(&control->mov, 160, GM_SEMODE_NORMAL);
     }
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else if (time < 32)
@@ -2356,7 +2352,7 @@ void s18a_liq_act_800CB8AC(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CB9D0(LiquidWork *work, int time)
+void s18a_liq_act_800CB9D0(Work *work, int time)
 {
     CONTROL *control = &work->control;
     int      dir;
@@ -2364,7 +2360,7 @@ void s18a_liq_act_800CB9D0(LiquidWork *work, int time)
     if (time == 0)
     {
         SetAction(work, 24, 4);
-        GM_SeSetMode(&control->mov, 134, 1);
+        GM_SeSetMode(&control->mov, 134, GM_SEMODE_BOMB);
 
         work->life -= work->damage[2];
         if (work->life < 0)
@@ -2381,12 +2377,12 @@ void s18a_liq_act_800CB9D0(LiquidWork *work, int time)
     if (time == 21)
     {
         GM_SeSet(&work->control.mov, 177);
-        GM_SeSetMode(&work->control.mov, 135, 1);
+        GM_SeSetMode(&work->control.mov, 135, GM_SEMODE_BOMB);
     }
 
     if (time == 59)
     {
-        dir = (control->rot.vy + 0x800) & 0xFFF;
+        dir = (control->rot.vy + 2048) & 4095;
         control->rot.vy = dir;
         control->turn.vy = dir;
         SetAction(work, 3, 0);
@@ -2394,7 +2390,7 @@ void s18a_liq_act_800CB9D0(LiquidWork *work, int time)
 
     if (time >= 61)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -2441,14 +2437,14 @@ const char s18a_aErrErrErrLiquidErr_800E300C[] = " Err Err Err Liquid Err !! \n"
 
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liq_act_800CBF38.s")
 
-void s18a_liq_act_800CC0F0(LiquidWork *work, int time)
+void s18a_liq_act_800CC0F0(Work *work, int time)
 {
     if (time == 0)
     {
         SetAction(work, 25, 4);
         work->control.turn = GM_PlayerControl->rot;
         s18a_liq_act_800C80B8(work, 1);
-        GM_SeSetMode(&work->control.mov, 135, 1);
+        GM_SeSetMode(&work->control.mov, 135, GM_SEMODE_BOMB);
     }
 
     if (s18a_liq_act_800C7A18(work))
@@ -2463,7 +2459,7 @@ void s18a_liq_act_800CC0F0(LiquidWork *work, int time)
 
     if (work->body.is_end)
     {
-        work->field_940 = 1;
+        work->actend = 1;
         SetModeNoAdjust(work, s18a_liq_act_800C82A4);
     }
     else
@@ -2472,7 +2468,7 @@ void s18a_liq_act_800CC0F0(LiquidWork *work, int time)
     }
 }
 
-void s18a_liq_act_800CC1F0(LiquidWork *work)
+void s18a_liq_act_800CC1F0(Work *work)
 {
     if (work->field_948 > 0)
     {
@@ -2496,12 +2492,12 @@ void s18a_liq_act_800CC1F0(LiquidWork *work)
     }
 }
 
-void s18a_liq_act_800CC278(LiquidWork *work)
+void s18a_liq_act_800CC278(Work *work)
 {
     sna_act_helper2_helper2_80033054(work->control.name, &work->adjust[5]);
 }
 
-void s18a_liq_act_800CC2A0(LiquidWork *work)
+void LIQUID_Action(Work *work)
 {
     CONTROL *control;
     OBJECT  *body;
@@ -2520,29 +2516,29 @@ void s18a_liq_act_800CC2A0(LiquidWork *work)
     }
 
     control = &work->control;
-    action = work->field_92C;
-    time = work->field_934;
+    action = work->action;
+    time = work->time;
     body = &work->body;
 
-    work->field_940 = 0;
+    work->actend = 0;
     work->field_944 = 0;
     work->field_9A8 = 0;
 
-    work->field_934 = time + 1;
+    work->time = time + 1;
 
     if (action == NULL)
     {
         action = s18a_liq_act_800C82A4;
-        work->field_92C = action;
+        work->action = action;
     }
 
     action(work, time);
 
-    action = work->field_930;
+    action = work->action2;
     if (action != NULL)
     {
-        time = work->field_938;
-        work->field_938 = time + 1;
+        time = work->time2;
+        work->time2 = time + 1;
         action(work, time);
     }
 
@@ -2561,15 +2557,15 @@ void s18a_liq_act_800CC2A0(LiquidWork *work)
     else if (work->field_9A4 == 2)
     {
         control->r_sphere = -2;
-        work->field_90C -= 4;
-        control->step.vy = work->field_90C;
+        work->gravity -= 4;
+        control->step.vy = work->gravity;
         control->mov.vy += control->step.vy;
     }
     else if (work->field_9A4 == 3)
     {
         control->r_sphere = -2;
-        work->field_90C -= 1;
-        control->step.vy = work->field_90C;
+        work->gravity -= 1;
+        control->step.vy = work->gravity;
         control->mov.vy += control->step.vy;
     }
     else if (work->field_944 != 0)
@@ -2583,12 +2579,12 @@ void s18a_liq_act_800CC2A0(LiquidWork *work)
 
     if (work->field_9A4 == 0)
     {
-        if (work->field_90C < 0 && control->grounded != 0)
+        if (work->gravity < 0 && control->grounded != 0)
         {
-            work->field_90C = 0;
+            work->gravity = 0;
         }
 
-        work->field_90C -= 16;
-        control->step.vy = work->field_90C;
+        work->gravity -= 16;
+        control->step.vy = work->gravity;
     }
 }

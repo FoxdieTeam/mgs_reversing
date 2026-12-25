@@ -12,12 +12,12 @@
 
 #define TARGET_FLAG (TARGET_AVAIL|TARGET_CAPTURE|TARGET_POWER|TARGET_SEEK)
 
-struct _LiquidWork;
+struct _Work;
 
-typedef void (*ACTION)(struct _LiquidWork *, int);
-typedef void (*PUTCHAR)(struct _LiquidWork *);
+typedef void (*ACTION)(struct _Work *, int);
+typedef void (*PUTCHAR)(struct _Work *);
 
-typedef struct _LiquidWork {
+typedef struct _Work {
     GV_ACT         actor;          // 0x000
     CONTROL        control;        // 0x020
     OBJECT         body;           // 0x09C
@@ -31,33 +31,33 @@ typedef struct _LiquidWork {
     TARGET        *target;         // 0x8BC
     TARGET        *target2;        // 0x8C0
     TARGET         punch;          // 0x8C4
-    int            field_90C;      // 0x90C
+    int            gravity;      // 0x90C
     int            field_910;      // 0x910
     int            field_914;      // 0x914
     int            field_918;      // 0x918
     int            field_91C;      // 0x91C
     SVECTOR        field_920;      // 0x920
     TARGET        *field_928;      // 0x928
-    ACTION         field_92C;      // 0x92C
-    ACTION         field_930;      // 0x930
-    int            field_934;      // 0x934
-    int            field_938;      // 0x938
-    int            field_93C;      // 0x93C
-    int            field_940;      // 0x940
+    ACTION         action;      // 0x92C
+    ACTION         action2;      // 0x930
+    int            time;      // 0x934
+    int            time2;      // 0x938
+    int            motion;      // 0x93C
+    int            actend;      // 0x940
     int            field_944;      // 0x944
     int            field_948;      // 0x948
     HOMING        *hom;            // 0x94C
-    int            field_950;      // 0x950
-    int            field_954;      // 0x954
+    int            command;      // 0x950
+    int            dir;      // 0x954
     int            field_958;      // 0x958
-    int            field_95C;      // 0x95C
-    int            field_960;      // 0x960
-    int            field_964;      // 0x964
-    int            field_968;      // 0x968
+    int            think1;      // 0x95C
+    int            think2;      // 0x960
+    int            think3;      // 0x964
+    int            count3;      // 0x968
     int            field_96C;      // 0x96C
-    SVECTOR        field_970;      // 0x970
-    int            field_978;      // 0x978
-    int            field_97C;      // 0x97C
+    SVECTOR        target_pos;      // 0x970
+    int            alert_time;      // 0x978
+    int            think_time;      // 0x97C
     int            field_980;      // 0x980
     int            field_984;      // 0x984
     int            life;           // 0x988
@@ -69,59 +69,59 @@ typedef struct _LiquidWork {
     int            field_9A0;      // 0x9A0
     int            field_9A4;      // 0x9A4
     int            field_9A8;      // 0x9A8
-    int            field_9AC;      // 0x9AC
-    int            field_9B0;      // 0x9B0
+    int            player_dir;      // 0x9AC
+    int            player_dist;      // 0x9B0
     int            field_9B4;      // 0x9B4
-    int            field_9B8;      // 0x9B8
+    int            damage_mode;      // 0x9B8
     short          field_9BC;      // 0x9BC
     short          field_9BE;      // 0x9BE
-    PUTCHAR        field_9C0[8];   // 0x9C0
+    PUTCHAR        putchars[8];   // 0x9C0
     int            proc_e;         // 0x9E0
-    int            proc_b;         // 0x9E4  run when the countdown expires
+    int            proc_b;         // 0x9E4
     int            proc_s;         // 0x9E8
     int            vox[19];        // 0x9EC
     GV_ACT        *shadow;         // 0xA38
-    u_char         damage[8];      // 0xA3C  punch, kick, through, punch, kick, okiagari, fumituke, tackle
+    u_char         damage[8];      // 0xA3C
     SVECTOR        field_A44;      // 0xA44
-} LiquidWork;                      // 0xA4C
+} Work;                      // 0xA4C
 
 /*---------------------------------------------------------------------------*/
 
-static inline void SetAction(LiquidWork *work, int action, int interp)
+static inline void SetAction(Work *work, int action, int interp)
 {
     extern short ActionTable[];
 
-    work->field_93C = action;
+    work->motion = action;
     GM_ConfigObjectAction(&work->body, ActionTable[action], 0, interp);
 }
 
-static inline void SetAction2(LiquidWork *work, int action, int interp, u_long mask)
+static inline void SetAction2(Work *work, int action, int interp, u_long mask)
 {
     extern short ActionTable[];
 
     GM_ConfigObjectOverride(&work->body, ActionTable[action], 0, interp, mask);
 }
 
-static inline void SetMode(LiquidWork *work, ACTION action)
+static inline void SetMode(Work *work, ACTION action)
 {
-    work->field_92C = action;
-    work->field_934 = 0;
+    work->action = action;
+    work->time = 0;
     work->control.turn.vx = work->control.turn.vz = 0;
     GM_ConfigMotionAdjust(&work->body, NULL);
 }
 
-static inline void SetModeNoAdjust(LiquidWork *work, ACTION action)
+static inline void SetModeNoAdjust(Work *work, ACTION action)
 {
-    work->field_92C = action;
-    work->field_934 = 0;
+    work->action = action;
+    work->time = 0;
     work->control.turn.vx = work->control.turn.vz = 0;
 }
 
-static inline void UnsetMode(LiquidWork *work)
+static inline void UnsetMode(Work *work)
 {
     SetAction2(work, 0, 4, 0);
-    work->field_930 = NULL;
-    work->field_938 = 0;
+    work->action2 = NULL;
+    work->time2 = 0;
     work->control.turn.vx = work->control.turn.vz = 0;
 }
 
@@ -130,29 +130,22 @@ static inline void UnsetMode(LiquidWork *work)
 /* liquid.c */
 void *NewLiquid(int name, int where);
 void LIQUID_SetCameraMode(int mode);
-void LIQUID_InitCamera(LiquidWork *work);
-void LIQUID_InitTarget(LiquidWork *work);
-int  LIQUID_InitObject(LiquidWork *work, int name, int where);
+void LIQUID_InitCamera(Work *work);
+void LIQUID_InitTarget(Work *work);
+int LIQUID_InitObject(Work *work, int name, int where);
 
 /* action.c */
-void s18a_liq_act_800CC2A0(LiquidWork *work);
+void LIQUID_Action(Work *work);
 
 /* put.c */
-void s18a_liq_act_800CC488(LiquidWork *work, int unit);
-int  s18a_liq_act_800CC660(LiquidWork *work, int index);
-void s18a_liq_act_800CC6DC(LiquidWork *work);
+void LIQUID_PutBlood(Work *work, int unit);
+int LIQUID_SetPutChar(Work *work, int index);
+void LIQUID_ExecPutChars(Work *work);
 
 /* liq_act.c */
-void s18a_liq_act_800CC7BC(LiquidWork *work);
+void LiquidActionMain(Work *work);
 
 /* think.c */
-void s18a_liq_act_800D0D28(LiquidWork *work);
+void LiquidThink(Work *work);
 
-/* other actors */
-void *NewBombLed(SVECTOR *pos);
-void *NewLensFlare(MATRIX *world, int time);
-int   GetCountdownTime(void);
-void  SetCountdownTime(int time);
-void *NewCountdown(int time, int proc);
-
-#endif
+#endif /* _LIQUID_H_ */

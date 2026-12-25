@@ -25,6 +25,9 @@
 
 /*---------------------------------------------------------------------------*/
 
+extern void *NewLensFlare(MATRIX *world, int time);
+extern int GetCountdownTime(void);
+
 static MENU_BAR_CONF Lifebar = {
     "LIQUID",
     {16, 111, 159},
@@ -39,7 +42,7 @@ static SVECTOR TargetForce = {0, 0, -1000};
 
 CONTROL    *SECTION(".bss") s18a_dword_800E3ECC;
 int        *SECTION(".bss") s18a_dword_800E3ED0;
-LiquidWork *SECTION(".bss") s18a_dword_800E3ED4;
+Work *SECTION(".bss") s18a_dword_800E3ED4;
 int         SECTION(".bss") s18a_dword_800E3ED8;
 int         SECTION(".bss") s18a_dword_800E3EDC;
 
@@ -250,7 +253,7 @@ static void s18a_liquid_800C5880(void)
     NearRange3(&target, &GM_PlayerPosition);
     GV_NearExp4V(&GM_Camera.target, &target, 3);
 
-    track = s18a_dword_800E3ED4->field_9B0 + 4000;
+    track = s18a_dword_800E3ED4->player_dist + 4000;
     if (track > 8000)
     {
         track = 8000;
@@ -281,7 +284,7 @@ static void s18a_liquid_800C59B0(void)
 {
     if (s18a_dword_800E3ED8 == 0)
     {
-        GM_Camera.rotate.vy = s18a_dword_800E3ED4->field_9AC;
+        GM_Camera.rotate.vy = s18a_dword_800E3ED4->player_dir;
     }
 
     GM_GameStatus |= STATE_PADRELEASE;
@@ -392,7 +395,7 @@ static void s18a_liquid_800C5C4C(void)
     {
         area = GetClimbArea(&GM_PlayerPosition);
         GM_Camera.target = GM_PlayerPosition;
-        GM_Camera.rotate.vy = (s18a_dword_800E3ED4->field_9AC - 2048) & 0xFFF;
+        GM_Camera.rotate.vy = (s18a_dword_800E3ED4->player_dir - 2048) & 4095;
         GM_Camera.rotate.vx = 240;
         GM_Camera.track = 5000;
 
@@ -483,7 +486,7 @@ static void s18a_liquid_800C5E20(void)
     }
 }
 
-static void Act(LiquidWork *work)
+static void Act(Work *work)
 {
     CONTROL *control;
     MATRIX   world;
@@ -495,17 +498,17 @@ static void Act(LiquidWork *work)
     GM_ActObject2(&work->body);
     DG_GetLightMatrix(&control->mov, work->light);
 
-    s18a_liq_act_800CC7BC(work);
+    LiquidActionMain(work);
 
     GM_MoveTarget(work->target, &control->mov);
     GM_MoveTarget(work->target2, &control->mov);
 
-    if (--work->field_978 < 0)
+    if (--work->alert_time < 0)
     {
-        work->field_978 = 0;
+        work->alert_time = 0;
     }
 
-    alert = (work->field_978 + 29) / 30;
+    alert = (work->alert_time + 29) / 30;
     if (alert > 256)
     {
         alert = 256;
@@ -521,11 +524,11 @@ static void Act(LiquidWork *work)
         LifePrev--;
     }
 
-    if (work->field_95C != 0)
+    if (work->think1 != 0)
     {
         MENU_DrawBar2(28, LifePrev * 3, work->life * 3, 768, &Lifebar);
 
-        if (work->field_95C != 0 && work->field_9BC == 0 && GetCountdownTime() == 0)
+        if (work->think1 != 0 && work->field_9BC == 0 && GetCountdownTime() == 0)
         {
             work->field_9BC = 1;
 
@@ -580,7 +583,7 @@ static void Act(LiquidWork *work)
     }
 }
 
-void LIQUID_InitCamera(LiquidWork *work)
+void LIQUID_InitCamera(Work *work)
 {
     s18a_dword_800E3ECC = &work->control;
     s18a_dword_800E3ED0 = &work->camera_mode;
@@ -601,15 +604,15 @@ void LIQUID_InitCamera(LiquidWork *work)
     work->camera_mode = 0;
 }
 
-void LIQUID_InitTarget(LiquidWork *work)
+void LIQUID_InitTarget(Work *work)
 {
     TARGET *trg;
 
     trg = work->target;
-    GM_SetTarget(trg, TARGET_FLAG, 2, &TargetSize);
+    GM_SetTarget(trg, TARGET_FLAG, ENEMY_SIDE, &TargetSize);
     GM_SetPowerTarget(trg, 1, -1, 255, 255, &TargetForce);
     GM_SetCaptureTarget(trg, -1, 255, NULL, NULL);
-    GM_SetTarget(work->target2, TARGET_PUSH, 0, &TargetSize);
+    GM_SetTarget(work->target2, TARGET_PUSH, NO_SIDE, &TargetSize);
 }
 
 static int GetInts(char *opt, int *out)
@@ -627,7 +630,7 @@ static int GetInts(char *opt, int *out)
     return count;
 }
 
-static int InitVoice(LiquidWork *work)
+static int InitVoice(Work *work)
 {
     char *opt;
 
@@ -664,7 +667,7 @@ static int GetChars(char *opt, char *out)
     return count;
 }
 
-static int InitDamage(LiquidWork *work)
+static int InitDamage(Work *work)
 {
     char *opt;
 
@@ -720,7 +723,7 @@ static int InitDamage(LiquidWork *work)
     return 0;
 }
 
-int LIQUID_InitObject(LiquidWork *work, int name, int where)
+int LIQUID_InitObject(Work *work, int name, int where)
 {
     CONTROL *control;
     OBJECT  *body;
@@ -775,7 +778,7 @@ int LIQUID_InitObject(LiquidWork *work, int name, int where)
     return 0;
 }
 
-static void Die(LiquidWork *work)
+static void Die(Work *work)
 {
     GM_ResetHomingTarget(work->hom);
     GM_FreeControl(&work->control);
@@ -786,17 +789,17 @@ static void Die(LiquidWork *work)
     GV_DestroyActor(work->shadow);
 }
 
-int s18a_liquid_800C6808(LiquidWork *work, int name, int where);
+int s18a_liquid_800C6808(Work *work, int name, int where);
 #pragma INCLUDE_ASM("asm/overlays/s18a/s18a_liquid_800C6808.s")
 
 void *NewLiquid(int name, int where)
 {
-    LiquidWork *work;
+    Work *work;
 
-    work = GV_NewActor(GV_ACTOR_PREV, sizeof(LiquidWork));
+    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(work, Act, Die, "liquid.c");
+        GV_SetNamedActor(&work->actor, Act, Die, "liquid.c");
 
         if (GCL_GetOption('e'))
         {
@@ -825,7 +828,7 @@ void *NewLiquid(int name, int where)
 
         if (s18a_liquid_800C6808(work, name, where) < 0)
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor(&work->actor);
             return NULL;
         }
     }

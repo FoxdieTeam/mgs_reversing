@@ -9,7 +9,7 @@
 
 /*---------------------------------------------------------------------------*/
 
-void s18a_liq_act_800CC73C(LiquidWork *work)
+static void CheckDamage(Work *work)
 {
     TARGET *target;
     int     damaged;
@@ -17,30 +17,30 @@ void s18a_liq_act_800CC73C(LiquidWork *work)
     target = work->target;
     damaged = target->damaged;
 
-    work->field_9B8 = 0;
+    work->damage_mode = 0;
 
     if (damaged & (TARGET_POWER | TARGET_CAPTURE))
     {
-        work->field_9B8 = target->a_mode;
+        work->damage_mode = target->a_mode;
     }
 }
 
-void s18a_liq_act_800CC76C(LiquidWork *work)
+static void CheckPlayer(Work *work)
 {
     SVECTOR diff;
 
     GV_SubVec3(&GM_PlayerPosition, &work->control.mov, &diff);
     diff.vy = 0;
 
-    work->field_9AC = GV_VecDir2(&diff);
-    work->field_9B0 = GV_VecLen3(&diff);
+    work->player_dir = GV_VecDir2(&diff);
+    work->player_dist = GV_VecLen3(&diff);
 }
 
-void s18a_liq_act_800CC7BC(LiquidWork *work)
+void LiquidActionMain(Work *work)
 {
-    s18a_liq_act_800CC76C(work);
-    s18a_liq_act_800CC73C(work);
-    s18a_liq_act_800D0D28(work);
-    s18a_liq_act_800CC2A0(work);
-    s18a_liq_act_800CC6DC(work);
+    CheckPlayer(work);
+    CheckDamage(work);
+    LiquidThink(work);
+    LIQUID_Action(work);
+    LIQUID_ExecPutChars(work);
 }
