@@ -1066,14 +1066,14 @@ int d18a_snake18_800CB908(Snake18Work *work, PUNCH *arg1)
     SVECTOR sp18;
     int     mode;
 
-    GM_SetTarget(t, 4, work->side, &arg1->size);
+    GM_SetTarget(t, TARGET_POWER, work->side, &arg1->size);
     DG_RotVector(&arg1->field_10, &sp18, 1);
 
     mode = arg1->faint;
     if (mode == 1)
-        GM_SetPowerTarget(t, 3, 3, arg1->life, mode, &sp18);
+        GM_SetPowerTarget(t, POWER_CONST, 3, arg1->life, mode, &sp18);
     else
-        GM_SetPowerTarget(t, 3, 4, arg1->life, mode, &sp18);
+        GM_SetPowerTarget(t, POWER_CONST, 4, arg1->life, mode, &sp18);
 
     DG_PutVector(&arg1->field_0, &sp18, 1);
     GM_MoveTarget(t, &sp18);
@@ -1100,7 +1100,7 @@ int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *punch)
     TARGET *t;
 
     target = &work->attack;
-    GM_SetTarget(target, 0x40, work->side, &punch->size);
+    GM_SetTarget(target, TARGET_C4, work->side, &punch->size);
     GM_SetCaptureTarget(target, punch->life, 0, &work->f840, &work->f848);
     DG_PutVector(&punch->field_0, &vec, 1);
     GM_MoveTarget(target, &vec);
@@ -1659,7 +1659,7 @@ void d18a_snake18_800CC6CC(Snake18Work *work)
             }
             break;
 
-        case HASH_DESTROY:
+        case 0xa7de: // GV_StrCode("destroy")
             GV_DestroyActor(work);
             break;
 
@@ -6322,8 +6322,8 @@ static int InitTarget(Snake18Work *work)
         return -1;
     }
 
-    GM_SetTarget(target, 0x9F, work->side, &d18a_dword_800C3A28);
-    GM_SetPowerTarget(target, 1, -1, GM_Vitality, 0, &DG_ZeroVector);
+    GM_SetTarget(target, (TARGET_AVAIL | TARGET_FLAG), work->side, &d18a_dword_800C3A28);
+    GM_SetPowerTarget(target, POWER_DECREASE, -1, GM_Vitality, 0, &DG_ZeroVector);
     GM_SetCaptureTarget(target, 0, 0, &work->f840, &work->f848);
     return 0;
 }
