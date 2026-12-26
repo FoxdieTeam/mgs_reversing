@@ -11,7 +11,7 @@ typedef struct _PSYOBJ {
     CONTROL *control;
 } PSYOBJ;
 
-extern SVECTOR s07b_dword_800E5BE0;
+extern SVECTOR psyco_pos;
 
 PSYOBJ *PSYOBJ_FindObject( int name );
 void PSYOBJ_Init( void );

@@ -67,7 +67,7 @@ void sna_8004E260(SnaInitWork *work, int a2, int interp, int a4)
 }
 
 // extern inline (?)
-int GM_CheckPlayerStatusFlag(int flag) // Status()
+int Status(int flag) // Status()
 {
     return (GM_PlayerStatus & flag) != 0;
 }

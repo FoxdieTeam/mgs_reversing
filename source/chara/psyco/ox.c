@@ -77,7 +77,7 @@ static void InitTurn( Work *work )
 {
     SVECTOR diff;
 
-    GV_SubVec3( &GM_PlayerPosition, &s07b_dword_800E5BE0, &diff );
+    GV_SubVec3( &GM_PlayerPosition, &psyco_pos, &diff );
     work->turn = GV_VecDir2( &diff );
 }
 
@@ -88,7 +88,7 @@ static void InitTarget( Work *work, int i )
 
     ReadRotMatrix( &mat );
 
-    pos = s07b_dword_800E5BE0;
+    pos = psyco_pos;
     pos.vy = 0;
 
     rot.vx = rot.vz = 0;

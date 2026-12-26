@@ -62,13 +62,13 @@ static int SECTION(".bss") s17a_800E5E58;
  * functions
  */
 
-static void s17a_800DA9DC(LPMGREXACT lpAct);
-static void s17a_800DB210(LPMGREXACT lpAct);
-static void s17a_800DB268(LPMGREXACT lpAct);
-static void s17a_800DB478(LPMGREXACT lpAct);
-static void s17a_800DB63C(LPMGREXACT lpAct);
-static void s17a_800DB728(LPMGREXACT lpAct);
-static void s17a_800DB854(LPMGREXACT lpAct);
+static void Behave1(LPMGREXACT lpAct);
+static void Behave3(LPMGREXACT lpAct);
+static void Behave2(LPMGREXACT lpAct);
+static void Behave4(LPMGREXACT lpAct);
+static void Behave0(LPMGREXACT lpAct);
+static void Behave5(LPMGREXACT lpAct);
+static void Behave6(LPMGREXACT lpAct);
 static void s17a_800DB85C(LPMGREXACT lpAct);
 static void s17a_800DBC24(LPMGREXACT lpAct);
 
@@ -131,25 +131,25 @@ void MGRexAct(
     switch(lpAct->nBehaveMode)
     {
     case 0:
-        s17a_800DB63C(lpAct);
+        Behave0(lpAct);
         break;
     case 1:
-        s17a_800DA9DC(lpAct);
+        Behave1(lpAct);
         break;
     case 2:
-        s17a_800DB268(lpAct);
+        Behave2(lpAct);
         break;
     case 3:
-        s17a_800DB210(lpAct);
+        Behave3(lpAct);
         break;
     case 4:
-        s17a_800DB478(lpAct);
+        Behave4(lpAct);
         break;
     case 5:
-        s17a_800DB728(lpAct);
+        Behave5(lpAct);
         break;
     case 6:
-        s17a_800DB854(lpAct);
+        Behave6(lpAct);
         break;
     case 7:
         break;
@@ -303,7 +303,7 @@ void MGRexDie(
  * statics
  */
 
-static void s17a_800DA9DC(
+static void Behave1(
     LPMGREXACT lpAct)
 {
     SVECTOR pos;
@@ -402,35 +402,35 @@ static void s17a_800DA9DC(
         break;
     }
 
-    if((lpAct->field_0720 == 0) && (lpAct->field_05BC > 0) && (lpAct->sub_target0 == NULL))
+    if((lpAct->field_0720 == 0) && (lpAct->field_05BC > 0) && (lpAct->targetRadar == NULL))
     {
-        lpAct->sub_target0 = GM_AllocTarget();
-        GM_SetTarget(lpAct->sub_target0, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C5204);
-        GM_SetPowerTarget(lpAct->sub_target0, POWER_DECREASE, -1, lpAct->field_05BC, 0, &DG_ZeroVector);
-        GM_InitControl(&lpAct->sub_ctrl0, lpAct->nName, lpAct->nMap);
-        GM_ConfigControlAttribute(&lpAct->sub_ctrl0, 1);
+        lpAct->targetRadar = GM_AllocTarget();
+        GM_SetTarget(lpAct->targetRadar, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C5204);
+        GM_SetPowerTarget(lpAct->targetRadar, POWER_DECREASE, -1, lpAct->field_05BC, 0, &DG_ZeroVector);
+        GM_InitControl(&lpAct->radarControl, lpAct->nName, lpAct->nMap);
+        GM_ConfigControlAttribute(&lpAct->radarControl, 1);
     }
-    if((lpAct->field_0720 == 0) && (lpAct->field_05BC <= 0) && (lpAct->sub_target0 == NULL) &&
-        (lpAct->field_05C4 > 0) && (lpAct->sub_target1 == NULL))
+    if((lpAct->field_0720 == 0) && (lpAct->field_05BC <= 0) && (lpAct->targetRadar == NULL) &&
+        (lpAct->field_05C4 > 0) && (lpAct->targetCockpit2 == NULL))
     {
-        lpAct->sub_target1 = GM_AllocTarget();
-        GM_SetTarget(lpAct->sub_target1, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C520C);
-        GM_SetPowerTarget(lpAct->sub_target1, POWER_DECREASE, -1, lpAct->field_05C4, 0,
+        lpAct->targetCockpit2 = GM_AllocTarget();
+        GM_SetTarget(lpAct->targetCockpit2, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C520C);
+        GM_SetPowerTarget(lpAct->targetCockpit2, POWER_DECREASE, -1, lpAct->field_05C4, 0,
                           &DG_ZeroVector);
-        GM_InitControl(&lpAct->sub_ctrl1, lpAct->nName, lpAct->nMap);
-        GM_ConfigControlAttribute(&lpAct->sub_ctrl1, 1);
+        GM_InitControl(&lpAct->cockpit2Control, lpAct->nName, lpAct->nMap);
+        GM_ConfigControlAttribute(&lpAct->cockpit2Control, 1);
     }
 
-    if(lpAct->sub_target0 != NULL)
+    if(lpAct->targetRadar != NULL)
     {
         DG_SetPos(&lpAct->objWaist.objs->objs[6].world);
         DG_PutVector(&s17a_800C5214, &pos, 1);
-        GM_MoveTarget(lpAct->sub_target0, &pos);
-        lpAct->sub_ctrl0.mov = pos;
+        GM_MoveTarget(lpAct->targetRadar, &pos);
+        lpAct->radarControl.mov = pos;
 
-        if(lpAct->sub_target0->damaged)
+        if(lpAct->targetRadar->damaged)
         {
-            lpAct->sub_target0->damaged = 0;
+            lpAct->targetRadar->damaged = 0;
             lpAct->field_076C = lpAct->field_05C0;
             s17a_800E3BA8(lpAct, 2);
             lpAct->field_1A2C = GM_PlayerControl->mov;
@@ -440,26 +440,26 @@ static void s17a_800DA9DC(
                               &s17a_800C521C, 1, 0x5A);
         }
 
-        lpAct->field_05BC = lpAct->sub_target0->vital;
+        lpAct->field_05BC = lpAct->targetRadar->vital;
         lpAct->nLifeNow = lpAct->field_05BC;
         if(lpAct->nLifeNow < 0)
             lpAct->nLifeNow = 0;
 
         if(lpAct->field_05BC <= 0)
         {
-            GM_FreeControl(&lpAct->sub_ctrl0);
-            GM_FreeTarget(lpAct->sub_target0);
-            lpAct->sub_target0 = NULL;
+            GM_FreeControl(&lpAct->radarControl);
+            GM_FreeTarget(lpAct->targetRadar);
+            lpAct->targetRadar = NULL;
             GM_FreeObject((OBJECT*)&lpAct->objRadar);
             GM_InitObjectNoRots(&lpAct->objRadar, GV_StrCode("radar_f2"),
                                 0x15D, 0);
             GM_ConfigObjectLight((OBJECT*)&lpAct->objRadar, lpAct->light);
             GM_ConfigObjectRoot((OBJECT*)&lpAct->objRadar, &lpAct->objWaist, 6);
-            if(lpAct->sub_target2 != NULL)
+            if(lpAct->targetUnused != NULL)
             {
-                GM_FreeControl(&lpAct->sub_ctrl2);
-                GM_FreeTarget(lpAct->sub_target2);
-                lpAct->sub_target2 = NULL;
+                GM_FreeControl(&lpAct->unusedControl);
+                GM_FreeTarget(lpAct->targetUnused);
+                lpAct->targetUnused = NULL;
             }
             lpAct->field_0720 = 2;
         }
@@ -467,25 +467,25 @@ static void s17a_800DA9DC(
         {
             if(lpAct->field_1968 != 0)
             {
-                lpAct->sub_target0->class = TARGET_AVAIL;
+                lpAct->targetRadar->class = TARGET_AVAIL;
                 lpAct->field_1968--;
             }
             else
-                lpAct->sub_target0->class = TARGET_POWER | TARGET_SEEK;
+                lpAct->targetRadar->class = TARGET_POWER | TARGET_SEEK;
         }
     }
 
-    if(lpAct->sub_target1 != NULL)
+    if(lpAct->targetCockpit2 != NULL)
     {
         pos.vx = lpAct->objCockpit2.objs->objs[1].world.t[0];
         pos.vy = lpAct->objCockpit2.objs->objs[1].world.t[1];
         pos.vz = lpAct->objCockpit2.objs->objs[1].world.t[2];
-        GM_MoveTarget(lpAct->sub_target1, &pos);
-        lpAct->sub_ctrl1.mov = pos;
+        GM_MoveTarget(lpAct->targetCockpit2, &pos);
+        lpAct->cockpit2Control.mov = pos;
 
-        if(lpAct->sub_target1->damaged)
+        if(lpAct->targetCockpit2->damaged)
         {
-            lpAct->sub_target1->damaged = 0;
+            lpAct->targetCockpit2->damaged = 0;
             lpAct->field_0770 = lpAct->field_05C8;
             s17a_800E3BA8(lpAct, 2);
             lpAct->field_1A2C = GM_PlayerControl->mov;
@@ -496,21 +496,21 @@ static void s17a_800DA9DC(
                               0x5A);
         }
 
-        lpAct->field_05C4 = lpAct->sub_target1->vital;
+        lpAct->field_05C4 = lpAct->targetCockpit2->vital;
         lpAct->nLifeNow = lpAct->field_05C4;
         if(lpAct->nLifeNow < 0)
             lpAct->nLifeNow = 0;
 
         if(lpAct->field_05C4 <= 0)
         {
-            GM_FreeControl(&lpAct->sub_ctrl1);
-            GM_FreeTarget(lpAct->sub_target1);
-            lpAct->sub_target1 = NULL;
-            if(lpAct->sub_target2 != NULL)
+            GM_FreeControl(&lpAct->cockpit2Control);
+            GM_FreeTarget(lpAct->targetCockpit2);
+            lpAct->targetCockpit2 = NULL;
+            if(lpAct->targetUnused != NULL)
             {
-                GM_FreeControl(&lpAct->sub_ctrl2);
-                GM_FreeTarget(lpAct->sub_target2);
-                lpAct->sub_target2 = NULL;
+                GM_FreeControl(&lpAct->unusedControl);
+                GM_FreeTarget(lpAct->targetUnused);
+                lpAct->targetUnused = NULL;
             }
             lpAct->field_0720 = 1;
         }
@@ -518,11 +518,11 @@ static void s17a_800DA9DC(
         {
             if(lpAct->field_1968 != 0)
             {
-                lpAct->sub_target1->class = TARGET_AVAIL;
+                lpAct->targetCockpit2->class = TARGET_AVAIL;
                 lpAct->field_1968--;
             }
             else
-                lpAct->sub_target1->class = TARGET_POWER | TARGET_SEEK;
+                lpAct->targetCockpit2->class = TARGET_POWER | TARGET_SEEK;
         }
     }
 
@@ -541,22 +541,22 @@ static void s17a_800DA9DC(
     }
 }
 
-static void s17a_800DB210(
+static void Behave3(
     LPMGREXACT lpAct)
 {
     if(lpAct->nTime < 5)
         lpAct->field_1A2C = GM_PlayerPosition;
 
-    s17a_800DA9DC(lpAct);
+    Behave1(lpAct);
 }
 
-static void s17a_800DB268(
+static void Behave2(
     LPMGREXACT lpAct)
 {
     lpAct->field_0724 = -1;
 
     if(lpAct->field_1960 != 0)
-        s17a_800DEBB4(lpAct, 2, 0);
+        MGRexSetMode(lpAct, 2, 0);
 
     lpAct->field_198C.vx = GV_NearExp8(lpAct->field_198C.vx, GV_RandS(0x80));
     lpAct->field_198C.vy = GV_NearExp8(lpAct->field_198C.vy, GV_RandS(0x80));
@@ -570,7 +570,7 @@ static void s17a_800DB268(
     {
         if(GM_GameOverTimer != 0)
         {
-            s17a_800DEBB4(lpAct, 0, 0);
+            MGRexSetMode(lpAct, 0, 0);
         }
         else
         {
@@ -586,13 +586,13 @@ static void s17a_800DB268(
     }
 }
 
-static void s17a_800DB478(
+static void Behave4(
     LPMGREXACT lpAct)
 {
     lpAct->field_0724 = -1;
 
     if(lpAct->field_1960 != 0)
-        s17a_800DEBB4(lpAct, 0xB, 0);
+        MGRexSetMode(lpAct, 0xB, 0);
 
     MENU_DrawBar2(28, 1500 * lpAct->nLifeOld / lpAct->life_total,
                   1500 * lpAct->nLifeNow / lpAct->life_total, 1500,
@@ -602,7 +602,7 @@ static void s17a_800DB478(
     {
         if(GM_GameOverTimer != 0)
         {
-            s17a_800DEBB4(lpAct, 0, 0);
+            MGRexSetMode(lpAct, 0, 0);
         }
         else
         {
@@ -619,7 +619,7 @@ static void s17a_800DB478(
     }
 }
 
-static void s17a_800DB63C(
+static void Behave0(
     LPMGREXACT lpAct)
 {
     SVECTOR vec;
@@ -632,7 +632,7 @@ static void s17a_800DB63C(
 
     if(lpAct->nTime == 180)
     {
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
     }
     else if(lpAct->nTime == 270)
     {
@@ -644,35 +644,35 @@ static void s17a_800DB63C(
         GM_SeSetMode(&lpAct->control.mov, 179, GM_SEMODE_BOMB);
 }
 
-static void s17a_800DB728(
+static void Behave5(
     LPMGREXACT lpAct)
 {
     SVECTOR  vec;
     GV_MSG  *msg;
     int      count;
 
-    if(lpAct->sub_target1 == NULL)
+    if(lpAct->targetCockpit2 == NULL)
     {
-        lpAct->sub_target1 = GM_AllocTarget();
+        lpAct->targetCockpit2 = GM_AllocTarget();
         vec.vx = 0x190;
         vec.vy = 0x258;
         vec.vz = 0x190;
-        GM_SetTarget(lpAct->sub_target1, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &vec);
-        GM_SetPowerTarget(lpAct->sub_target1, POWER_DECREASE, -1, lpAct->field_05C4, 0,
+        GM_SetTarget(lpAct->targetCockpit2, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &vec);
+        GM_SetPowerTarget(lpAct->targetCockpit2, POWER_DECREASE, -1, lpAct->field_05C4, 0,
                           &DG_ZeroVector);
     }
 
     vec.vx = lpAct->objCockpit2.objs->objs[1].world.t[0];
     vec.vy = lpAct->objCockpit2.objs->objs[1].world.t[1];
     vec.vz = lpAct->objCockpit2.objs->objs[1].world.t[2];
-    GM_MoveTarget(lpAct->sub_target1, &vec);
+    GM_MoveTarget(lpAct->targetCockpit2, &vec);
 
     count = GV_ReceiveMessage(lpAct->nName, &msg);
     for(; count > 0; count--)
     {
         if(msg->message[0] == HASH_KILL)
         {
-            GM_FreeTarget(lpAct->sub_target1);
+            GM_FreeTarget(lpAct->targetCockpit2);
             GV_DestroyActor(&lpAct->actor);
             break;
         }
@@ -680,7 +680,7 @@ static void s17a_800DB728(
     }
 }
 
-static void s17a_800DB854(
+static void Behave6(
     LPMGREXACT lpAct)
 {
     /* do nothing */
@@ -689,107 +689,121 @@ static void s17a_800DB854(
 static void s17a_800DB85C(
     LPMGREXACT lpAct)
 {
-    SVECTOR  vec;
-    SVECTOR  vec2;
-    MATRIX  *mat;
-    DG_OBJ  *pos;
-    int      flags;
-    int      se;
-    int      snd;
+    SVECTOR svect1;
+    SVECTOR svect2;
+    int nFlag, nSoundId;
+    MATRIX *lpWorld;
+    DG_OBJ *lpObj;
+    BOOL bPlaySound;
 
-    flags = lpAct->field_1ACC;
-    mat = &lpAct->objLeftLeg.objs->objs[8].world;
+    nFlag = lpAct->field_1ACC;
+    lpWorld = &lpAct->objLeftLeg.objs->objs[8].world;
 
-    if(flags & 1)
+    if(nFlag & 0x1)
     {
-        if(mat->t[1] >= 0x2EF)
-            lpAct->field_1ACC &= ~1;
+        if(lpWorld->t[1] > 750)
+        {
+            lpAct->field_1ACC &= ~0x1;
+        }
     }
-    else if(mat->t[1] < 0x2EF)
+    else if(lpWorld->t[1] <= 750)
     {
-        lpAct->field_1ACC |= 1;
-        vec.vx = mat->t[0];
-        vec.vy = mat->t[1];
-        vec.vz = mat->t[2];
+        lpAct->field_1ACC |= 0x1;
+        DG_COPY_VEC(&svect1, (VECTOR*)lpWorld->t);
+
         if(lpAct->field_1950 == 7 || lpAct->field_1950 == 9)
-            se = 0xC0;
+        {
+            nSoundId = 192;
+        }
         else
-            se = 0xB8;
-        GM_SeSetMode(&vec, se, GM_SEMODE_BOMB);
-        vec.vy = -0x7D00;
-        GM_SetNoise(0xFF, 0x10, &vec);
+        {
+            nSoundId = 184;
+        }
+
+        GM_SeSetMode(&svect1, nSoundId, GM_SEMODE_BOMB);
+        svect1.vy = -32000;
+        GM_SetNoise(255, 16, &svect1);
     }
 
-    mat = &lpAct->objRightLeg.objs->objs[8].world;
-    if(flags & 2)
+    lpWorld = &lpAct->objRightLeg.objs->objs[8].world;
+
+    if(nFlag & 0x2)
     {
-        if(mat->t[1] >= 0x2EF)
-            lpAct->field_1ACC &= ~2;
+        if(lpWorld->t[1] > 750)
+        {
+            lpAct->field_1ACC &= ~0x2;
+        }
     }
-    else if(mat->t[1] < 0x2EF)
+    else if(lpWorld->t[1] <= 750)
     {
-        lpAct->field_1ACC |= 2;
-        vec2.vx = mat->t[0];
-        vec2.vy = mat->t[1];
-        vec2.vz = mat->t[2];
+        lpAct->field_1ACC |= 0x2;
+        DG_COPY_VEC(&svect2, (VECTOR*)lpWorld->t);
+
         if(lpAct->field_1950 == 8 || lpAct->field_1950 == 9)
-            se = 0xC0;
+        {
+            nSoundId = 192;
+        }
         else
-            se = 0xB8;
-        GM_SeSetMode(&vec2, se, GM_SEMODE_BOMB);
-        vec2.vy = -0x7D00;
-        GM_SetNoise(0xFF, 0x10, &vec2);
+        {
+            nSoundId = 184;
+        }
+
+        GM_SeSetMode(&svect2, nSoundId, GM_SEMODE_BOMB);
+        svect2.vy = -32000;
+        GM_SetNoise(255, 16, &svect2);
     }
 
-    pos = NULL;
-    snd = 0;
-    if(lpAct->objLeftLeg.action2 == 0x2D)
+    lpObj = NULL;
+    bPlaySound = FALSE;
+
+    if(lpAct->objLeftLeg.action2 == 45)
     {
         if(lpAct->objLeftLeg.m_ctrl->info2.frame == 0)
         {
-            snd = 1;
-            pos = &lpAct->objLeftLeg.objs->objs[12];
+            bPlaySound = TRUE;
+            lpObj = &lpAct->objLeftLeg.objs->objs[12];
         }
+
         if(lpAct->objLeftLeg.m_ctrl->info2.frame == 5)
         {
-            snd = 1;
-            pos = &lpAct->objLeftLeg.objs->objs[10];
+            bPlaySound = TRUE;
+            lpObj = &lpAct->objLeftLeg.objs->objs[10];
         }
     }
-    if(lpAct->objRightLeg.action2 == 0x2E)
+
+    if(lpAct->objRightLeg.action2 == 46)
     {
         if(lpAct->objRightLeg.m_ctrl->info2.frame == 0)
         {
-            snd = 1;
-            pos = &lpAct->objRightLeg.objs->objs[12];
+            bPlaySound = TRUE;
+            lpObj = &lpAct->objRightLeg.objs->objs[12];
         }
+
         if(lpAct->objRightLeg.m_ctrl->info2.frame == 5)
         {
-            snd = 1;
-            pos = &lpAct->objRightLeg.objs->objs[10];
+            bPlaySound = TRUE;
+            lpObj = &lpAct->objRightLeg.objs->objs[10];
         }
     }
-    if(snd)
+
+    if(bPlaySound)
     {
-        vec.vx = pos->world.t[0];
-        vec.vy = pos->world.t[1];
-        vec.vz = pos->world.t[2];
-        GM_SeSetMode(&vec, 0xC6, GM_SEMODE_BOMB);
+        DG_COPY_VEC(&svect1, (VECTOR*)lpObj->world.t);
+        GM_SeSetMode(&svect1, 198, GM_SEMODE_BOMB);
     }
 
     if(lpAct->nBehaveMode < 3)
     {
-        if((lpAct->field_1ACC & 4) && lpAct->field_1980 != 2)
+        if((lpAct->field_1ACC & 0x4) && lpAct->field_1980 != 2)
         {
-            lpAct->field_1ACC &= ~4;
+            lpAct->field_1ACC &= ~0x4;
             s17a_800C522C += GV_PassageTime;
-            if(s17a_800C522C >= 6)
+
+            if(s17a_800C522C > 5)
             {
-                vec.vx = lpAct->objWaist.objs->objs[6].world.t[0];
-                vec.vy = lpAct->objWaist.objs->objs[6].world.t[1];
-                vec.vz = lpAct->objWaist.objs->objs[6].world.t[2];
+                DG_COPY_VEC(&svect1, (VECTOR *)lpAct->objWaist.objs->objs[6].world.t);
                 s17a_800C522C = 0;
-                GM_SeSetMode(&vec, 0xC7, GM_SEMODE_BOMB);
+                GM_SeSetMode(&svect1, 199, GM_SEMODE_BOMB);
             }
         }
     }
@@ -798,109 +812,110 @@ static void s17a_800DB85C(
 static void s17a_800DBC24(
     LPMGREXACT lpAct)
 {
-    MATRIX mtx;
-    MATRIX mat;
+    MATRIX world;
+    MATRIX rot;
 
-    if(lpAct->objWaist.action == 0x30)
+    if(lpAct->objWaist.action == 48 && lpAct->objWaist.m_ctrl->info1.frame == 59)
     {
-        if(lpAct->objWaist.m_ctrl->info1.frame == 0x3B)
-        {
-            NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 30);
-            NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 30);
-        }
-    }
-    if(lpAct->objWaist.action == 0xC)
-    {
-        if(lpAct->objWaist.m_ctrl->info1.frame == 0x12)
-        {
-            NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 8);
-            NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 8);
-        }
-    }
-    if(lpAct->objWaist.action == 9)
-    {
-        if(lpAct->objWaist.m_ctrl->info1.frame == 0x18)
-        {
-            NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 10);
-            NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world,
-                        &s17a_800C5230, &s17a_800C5238, 10);
-        }
+        NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 30);
+        NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 30);
     }
 
-    if (lpAct->objLeftLeg.action == 0xD)
+    if(lpAct->objWaist.action == 12 && lpAct->objWaist.m_ctrl->info1.frame == 18)
     {
-        if (lpAct->objLeftLeg.m_ctrl->info1.frame >= 0x19)
+        NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 8);
+        NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 8);
+    }
+
+    if(lpAct->objWaist.action == 9 && lpAct->objWaist.m_ctrl->info1.frame == 24)
+    {
+        NewMGSmoke2(&lpAct->objLeftLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 10);
+        NewMGSmoke2(&lpAct->objRightLeg.objs->objs[7].world, &s17a_800C5230, &s17a_800C5238, 10);
+    }
+
+    if (lpAct->objLeftLeg.action == 13)
+    {
+        if (lpAct->objLeftLeg.m_ctrl->info1.frame > 24)
         {
             s17a_800E5E58 = (s17a_800E5E58 + 1) & 1;
+
             if(s17a_800E5E58 == 1)
+            {
                 DG_SetPos(&lpAct->objLeftLeg.objs->objs[10].world);
+            }
             else
+            {
                 DG_SetPos(&lpAct->objLeftLeg.objs->objs[12].world);
+            }
+
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0xC8, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-200, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
         }
-        if(lpAct->field_1A64 == 0x19)
+
+        if(lpAct->field_1A64 == 25)
         {
             DG_SetPos(&lpAct->objLeftLeg.objs->objs[10].world);
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0x320, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-800, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
 
             DG_SetPos(&lpAct->objLeftLeg.objs->objs[12].world);
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0x320, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-800, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
         }
     }
 
-    if(lpAct->objRightLeg.action == 0xE)
+    if(lpAct->objRightLeg.action == 14)
     {
-        if(lpAct->objRightLeg.m_ctrl->info1.frame >= 0x19)
+        if(lpAct->objRightLeg.m_ctrl->info1.frame > 24)
         {
             s17a_800E5E58 = (s17a_800E5E58 + 1) & 1;
+
             if(s17a_800E5E58 != 0)
+            {
                 DG_SetPos(&lpAct->objRightLeg.objs->objs[10].world);
+            }
             else
+            {
                 DG_SetPos(&lpAct->objRightLeg.objs->objs[12].world);
+            }
+
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0xC8, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-200, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
         }
-        if(lpAct->field_1A64 == 0x19)
+
+        if(lpAct->field_1A64 == 25)
         {
             DG_SetPos(&lpAct->objRightLeg.objs->objs[10].world);
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0x320, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-800, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
 
             DG_SetPos(&lpAct->objRightLeg.objs->objs[12].world);
             DG_MovePos(&s17a_800C5240);
-            ReadRotMatrix(&mtx);
-            mat = DG_ZeroMatrix;
-            RotMatrixX(-0x320, &mat);
-            MulMatrix(&mtx, &mat);
-            NewSpark2Laser(&mtx);
+            ReadRotMatrix(&world);
+            rot = DG_ZeroMatrix;
+            RotMatrixX(-800, &rot);
+            MulMatrix(&world, &rot);
+            NewSpark2Laser(&world);
         }
     }
 }
