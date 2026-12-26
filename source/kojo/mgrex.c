@@ -464,12 +464,12 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     size.vy = lpAct->nSizeZ + 500;
     size.vz = lpAct->nSizeZ;
 
-    GM_SetTarget(&lpAct->target1, TARGET_AVAIL, NO_SIDE, &size);
-    GM_SetTarget(&lpAct->target2, TARGET_AVAIL, NO_SIDE, &size);
-    GM_SetPowerTarget(&lpAct->target1, POWER_DECREASE, -1, lpAct->field_05E4, 0, &DG_ZeroVector);
-    GM_SetPowerTarget(&lpAct->target2, POWER_DECREASE, -1, lpAct->field_05E4, 0, &DG_ZeroVector);
-    lpAct->target1.weapon = WP_Max;
-    lpAct->target2.weapon = WP_Max;
+    GM_SetTarget(&lpAct->targetLeftLeg, TARGET_AVAIL, NO_SIDE, &size);
+    GM_SetTarget(&lpAct->targetRightLeg, TARGET_AVAIL, NO_SIDE, &size);
+    GM_SetPowerTarget(&lpAct->targetLeftLeg, POWER_DECREASE, -1, lpAct->field_05E4, 0, &DG_ZeroVector);
+    GM_SetPowerTarget(&lpAct->targetRightLeg, POWER_DECREASE, -1, lpAct->field_05E4, 0, &DG_ZeroVector);
+    lpAct->targetLeftLeg.weapon = WP_Max;
+    lpAct->targetRightLeg.weapon = WP_Max;
 
     size.vy = lpAct->nSizeZ * 2;
     lpAct->field_1948 = GM_AllocTarget();
@@ -518,9 +518,9 @@ void *NewMGRex(int name, int where, int argc, char **argv)
 
     if(lpAct->nBehaveMode == 0)
     {
-        lpAct->field_1960 = 1;
-        lpAct->field_1954 = -1;
-        s17a_800DEBB4(lpAct, 12, 0);
+        lpAct->field_1960 = TRUE;
+        lpAct->nMode = -1;
+        MGRexSetMode(lpAct, 12, 0);
         GM_ConfigObjectAction(&lpAct->objWaist, 47, 0, 0);
         GM_ConfigObjectAction(&lpAct->objLeftLeg, 47, 0, 0);
         GM_ConfigObjectAction(&lpAct->objRightLeg, 47, 0, 0);
@@ -528,7 +528,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     }
     else if(lpAct->nBehaveMode == 3)
     {
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
         GM_ConfigObjectAction(&lpAct->objWaist, 0, 0, 0);
         GM_ConfigObjectAction(&lpAct->objLeftLeg, 0, 0, 0);
         GM_ConfigObjectAction(&lpAct->objRightLeg, 0, 0, 0);
@@ -537,9 +537,9 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     }
     else
     {
-        lpAct->field_1960 = 1;
-        lpAct->field_1954 = -1;
-        s17a_800DEBB4(lpAct, 13, 0);
+        lpAct->field_1960 = TRUE;
+        lpAct->nMode = -1;
+        MGRexSetMode(lpAct, 13, 0);
         GM_ConfigObjectAction(&lpAct->objWaist, 49, 0, 0);
         GM_ConfigObjectAction(&lpAct->objLeftLeg, 49, 0, 0);
         GM_ConfigObjectAction(&lpAct->objRightLeg, 49, 0, 0);

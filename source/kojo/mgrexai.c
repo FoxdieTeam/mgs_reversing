@@ -544,31 +544,32 @@ static void SetSearchDirection( LPMGREXACT lpAct )
         ry = ratan2( vec.vx, vec.vz ) & 4095;
         rx = ratan2( -vec.vy, SquareRoot0( sq.vx + sq.vz ) ) & 4095;
 
-        if ( rx >= 0x801 )
+        if ( rx > 2048 )
         {
-            rx -= 0x1000;
-        }
-        if ( ry >= 0x801 )
-        {
-            ry -= 0x1000;
+            rx -= 4096;
         }
 
-        if ( ry < -0x12C )
+        if ( ry > 2048 )
         {
-            ry = -0x12C;
+            ry -= 4096;
         }
-        else if ( ry > 0x12C )
+
+        if ( ry < -300 )
         {
-            ry = 0x12C;
+            ry = -300;
+        }
+        else if ( ry > 300 )
+        {
+            ry = 300;
         }
 
         if ( rx < 0 )
         {
             rx = 0;
         }
-        else if ( rx > 0x96 )
+        else if ( rx > 150 )
         {
-            rx = 0x96;
+            rx = 150;
         }
 
         lpAct->field_199C.vx = NearSpeedP( lpAct->field_199C.vx, rx, 30 );
@@ -596,7 +597,7 @@ static void s17a_800E4A58( LPMGREXACT lpAct, SVECTOR *pos )
     best = 0x7FFFFFFF;
 
     tbl = s17a_800C56E4;
-    for ( i = 0; i < 0xE; i++, tbl++ )
+    for ( i = 0; i < 14; i++, tbl++ )
     {
         d = ( vx - tbl->vx ) >> 2;
         dist = d * d;

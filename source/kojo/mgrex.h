@@ -34,14 +34,14 @@ typedef struct tagMGREXACT
     int     unused1;
     char    pad394[4];
     int     nSizeZ;
-    TARGET  target1;
-    TARGET  target2;
-    CONTROL sub_ctrl0;
-    TARGET* sub_target0;
-    CONTROL sub_ctrl1;
-    TARGET* sub_target1;
-    CONTROL sub_ctrl2;
-    TARGET* sub_target2;
+    TARGET  targetLeftLeg;
+    TARGET  targetRightLeg;
+    CONTROL radarControl;
+    TARGET* targetRadar;
+    CONTROL cockpit2Control;
+    TARGET* targetCockpit2;
+    CONTROL unusedControl;
+    TARGET* targetUnused;
 
     int            field_05AC;
     int            field_05B0;
@@ -119,7 +119,7 @@ typedef struct tagMGREXACT
     int            field_06FC;
     int            field_0700;
     int            pad_0704[2];
-    int            field_070C;
+    int            nCurrentAction;
     int            field_0710;
     char           pad_0714[0xC];
     int            field_0720;
@@ -177,10 +177,10 @@ typedef struct tagMGREXACT
     TARGET*        field_1948;
     TARGET*        field_194C;
     int            field_1950;
-    int            field_1954;
-    int            field_1958;
+    int            nMode;
+    int            nAction;
     int            field_195C;
-    int            field_1960;
+    BOOL           field_1960;
     int            nTime;
     int            field_1968;
     int            nBehaveMode;
@@ -241,7 +241,7 @@ extern void MGRexDie(LPMGREXACT lpAct);
 /* mgrexatk.c */
 extern void s17a_800DD910(LPMGREXACT lpAct);
 extern int s17a_800DE900( SVECTOR *base, VECTOR *vec, SVECTOR *out, int len );
-extern int s17a_800DEBB4(LPMGREXACT lpAct, int action, int arg);
+extern int MGRexSetMode(LPMGREXACT lpAct, int nMode, int nAction);
 extern int s17a_800DE8CC(LPMGREXACT lpAct, SVECTOR *mov, int rot);
 extern int s17a_800DECE4(LPMGREXACT lpAct);
 extern int s17a_800DF3E8(LPMGREXACT lpAct);

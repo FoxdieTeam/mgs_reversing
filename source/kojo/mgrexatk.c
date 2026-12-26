@@ -155,7 +155,7 @@ void s17a_800DD910(
     int             ahp;
     SVECTOR        *tbl;
 
-    if(lpAct->field_1960 == 0)
+    if(!lpAct->field_1960)
         return;
 
     hp = lpAct->field_1A38;
@@ -236,21 +236,21 @@ void s17a_800DD910(
 
         if (s17a_800DE8CC(lpAct, tbl, tbl->pad) == 0 || dmg >= 0x4269)
         {
-            s17a_800DEBB4(lpAct, 3, anim);
+            MGRexSetMode(lpAct, 3, anim);
             return;
         }
 
         if (hp >= 0x401 && s17a_800C52B8 == 0 &&
             s17a_800DE8CC(lpAct, (tbl = &s17a_800C5248[11]), tbl->pad) == 0)
         {
-            s17a_800DEBB4(lpAct, 3, 0x1F);
+            MGRexSetMode(lpAct, 3, 0x1F);
             s17a_800C52B8 = 1;
             return;
         }
         if (hp < 0x400 && s17a_800C52B8 == 0 &&
             s17a_800DE8CC(lpAct, (tbl = &s17a_800C5248[5]), tbl->pad) == 0)
         {
-            s17a_800DEBB4(lpAct, 3, 0x19);
+            MGRexSetMode(lpAct, 3, 0x19);
             s17a_800C52B8 = 1;
             return;
         }
@@ -258,15 +258,15 @@ void s17a_800DD910(
 
         if (s17a_800DE8CC(lpAct, &s17a_800C5248[12], 0) == 0)
         {
-            s17a_800DEBB4(lpAct, 1, 0);
+            MGRexSetMode(lpAct, 1, 0);
             return;
         }
         if (lpAct->field_1950 == 2)
         {
-            s17a_800DEBB4(lpAct, 1, 0);
+            MGRexSetMode(lpAct, 1, 0);
             return;
         }
-        s17a_800DEBB4(lpAct, 2, 0);
+        MGRexSetMode(lpAct, 2, 0);
     }
     else if (dmg < 0x2710 && (lpAct->field_1980 != 1 || lpAct->field_1950 != 1))
     {
@@ -280,7 +280,7 @@ void s17a_800DD910(
 
         if (s17a_800DE8CC(lpAct, &s17a_800C5248[13], 0) == 0)
         {
-            s17a_800DEBB4(lpAct, 2, 0);
+            MGRexSetMode(lpAct, 2, 0);
             return;
         }
 
@@ -324,20 +324,20 @@ void s17a_800DD910(
 
         if (fwd_hit)
         {
-            s17a_800DEBB4(lpAct, 3, 0x16);
+            MGRexSetMode(lpAct, 3, 0x16);
             return;
         }
         if (nr)
         {
-            s17a_800DEBB4(lpAct, 3, 0x1C);
+            MGRexSetMode(lpAct, 3, 0x1C);
             return;
         }
         if (lpAct->field_1950 == 1)
         {
-            s17a_800DEBB4(lpAct, 2, 0);
+            MGRexSetMode(lpAct, 2, 0);
             return;
         }
-        s17a_800DEBB4(lpAct, 1, 0);
+        MGRexSetMode(lpAct, 1, 0);
     }
     else if (dmg >= 0x61A9)
     {
@@ -346,7 +346,7 @@ void s17a_800DD910(
 
         if (s17a_800DE8CC(lpAct, &s17a_800C5248[12], 0) == 0)
         {
-            s17a_800DEBB4(lpAct, 1, 0);
+            MGRexSetMode(lpAct, 1, 0);
             return;
         }
 
@@ -374,15 +374,15 @@ void s17a_800DD910(
 
         if (b < a)
         {
-            s17a_800DEBB4(lpAct, 3, 0x16);
+            MGRexSetMode(lpAct, 3, 0x16);
             return;
         }
-        s17a_800DEBB4(lpAct, 3, 0x1C);
+        MGRexSetMode(lpAct, 3, 0x1C);
     }
     else
     {
         lpAct->field_1A58 = 0;
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
     }
 }
 
@@ -397,14 +397,14 @@ void s17a_800DDFC4(LPMGREXACT lpAct)
 
     t = 0;
 
-    if (lpAct->field_1960 == 0)
+    if (!lpAct->field_1960)
     {
         return;
     }
 
     if (lpAct->field_1950 != 0)
     {
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
         return;
     }
 
@@ -488,12 +488,12 @@ void s17a_800DDFC4(LPMGREXACT lpAct)
 
     if (lpAct->field_0724 == 3 || lpAct->field_0724 == 7)
     {
-        s17a_800DEBB4(lpAct, 1, 0);
+        MGRexSetMode(lpAct, 1, 0);
         return;
     }
     if (lpAct->field_0724 == 4 || lpAct->field_0724 == 8)
     {
-        s17a_800DEBB4(lpAct, 2, 0);
+        MGRexSetMode(lpAct, 2, 0);
         return;
     }
     if (lpAct->field_0724 != 1 && lpAct->field_0724 != 2 && lpAct->field_0724 != 5 &&
@@ -529,62 +529,62 @@ void s17a_800DDFC4(LPMGREXACT lpAct)
 
     if (d >= 0x239)
     {
-        s17a_800DEBB4(lpAct, 3, 0x19);
+        MGRexSetMode(lpAct, 3, 0x19);
         return;
     }
     if (d >= 0x1C8)
     {
-        s17a_800DEBB4(lpAct, 3, 0x18);
+        MGRexSetMode(lpAct, 3, 0x18);
         return;
     }
     if (d >= 0x156)
     {
-        s17a_800DEBB4(lpAct, 3, 0x17);
+        MGRexSetMode(lpAct, 3, 0x17);
         return;
     }
     if (d >= 0xE4)
     {
-        s17a_800DEBB4(lpAct, 3, 0x16);
+        MGRexSetMode(lpAct, 3, 0x16);
         return;
     }
     if (d >= 0xAB)
     {
-        s17a_800DEBB4(lpAct, 3, 0x15);
+        MGRexSetMode(lpAct, 3, 0x15);
         return;
     }
     if (d >= 0x72)
     {
-        s17a_800DEBB4(lpAct, 3, 0x14);
+        MGRexSetMode(lpAct, 3, 0x14);
         return;
     }
     if (d < -0x238)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1F);
+        MGRexSetMode(lpAct, 3, 0x1F);
         return;
     }
     if (d < -0x1C7)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1E);
+        MGRexSetMode(lpAct, 3, 0x1E);
         return;
     }
     if (d < -0x155)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1D);
+        MGRexSetMode(lpAct, 3, 0x1D);
         return;
     }
     if (d < -0xE3)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1C);
+        MGRexSetMode(lpAct, 3, 0x1C);
         return;
     }
     if (d < -0xAA)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1B);
+        MGRexSetMode(lpAct, 3, 0x1B);
         return;
     }
     if (d < -0x71)
     {
-        s17a_800DEBB4(lpAct, 3, 0x1A);
+        MGRexSetMode(lpAct, 3, 0x1A);
         return;
     }
 
@@ -609,7 +609,7 @@ void s17a_800DDFC4(LPMGREXACT lpAct)
         lpAct->field_0724 = -1;
     }
 
-    s17a_800DEBB4(lpAct, 0, 0);
+    MGRexSetMode(lpAct, 0, 0);
 }
 
 void s17a_800DE43C(LPMGREXACT lpAct)
@@ -623,7 +623,7 @@ void s17a_800DE43C(LPMGREXACT lpAct)
 
     t = 0;
 
-    if (lpAct->field_1960 == 0)
+    if (!lpAct->field_1960)
     {
         return;
     }
@@ -708,12 +708,12 @@ void s17a_800DE43C(LPMGREXACT lpAct)
 
     if (lpAct->field_0724 == 3 || lpAct->field_0724 == 7)
     {
-        s17a_800DEBB4(lpAct, 0xA, 0);
+        MGRexSetMode(lpAct, 0xA, 0);
         return;
     }
     if (lpAct->field_0724 == 4 || lpAct->field_0724 == 8)
     {
-        s17a_800DEBB4(lpAct, 0xB, 0);
+        MGRexSetMode(lpAct, 0xB, 0);
         return;
     }
     if (lpAct->field_0724 != 1 && lpAct->field_0724 != 2 && lpAct->field_0724 != 5 &&
@@ -750,12 +750,12 @@ void s17a_800DE43C(LPMGREXACT lpAct)
 
     if (d >= 0x72)
     {
-        s17a_800DEBB4(lpAct, 3, 0x2A);
+        MGRexSetMode(lpAct, 3, 0x2A);
         return;
     }
     if (d < -0x71)
     {
-        s17a_800DEBB4(lpAct, 3, 0x2B);
+        MGRexSetMode(lpAct, 3, 0x2B);
         return;
     }
 
@@ -780,7 +780,7 @@ void s17a_800DE43C(LPMGREXACT lpAct)
         lpAct->field_0724 = -1;
     }
 
-    s17a_800DEBB4(lpAct, 0, 0);
+    MGRexSetMode(lpAct, 0, 0);
 }
 
 int s17a_800DE7B4(SVECTOR *pos, int angle, SVECTOR *mov, int rot)
@@ -887,27 +887,27 @@ int s17a_800DE900(SVECTOR *base, VECTOR *vec, SVECTOR *out, int len)
     return len;
 }
 
-int s17a_800DEBB4(LPMGREXACT lpAct, int action, int arg)
+int MGRexSetMode(LPMGREXACT lpAct, int nMode, int nAction)
 {
-    if (lpAct->field_1960 == 1 && lpAct->field_1954 != action)
+    if (lpAct->field_1960 == TRUE && lpAct->nMode != nMode)
     {
-        lpAct->field_1954 = action;
-        lpAct->field_1958 = arg;
-        lpAct->field_1960 = 0;
+        lpAct->nMode = nMode;
+        lpAct->nAction = nAction;
+        lpAct->field_1960 = FALSE;
         return 1;
     }
 
     return 0;
 }
 
-void s17a_800DEBEC(LPMGREXACT lpAct, int action, int arg)
+void MGRexSetAction(LPMGREXACT lpAct, int nAction, int nInterp)
 {
-    if (lpAct->objWaist.action != action)
+    if (lpAct->objWaist.action != nAction)
     {
-        lpAct->field_070C = action;
-        GM_ConfigObjectAction(&lpAct->objWaist, action, 0, arg);
-        GM_ConfigObjectAction(&lpAct->objLeftLeg, action, 0, arg);
-        GM_ConfigObjectAction(&lpAct->objRightLeg, action, 0, arg);
+        lpAct->nCurrentAction = nAction;
+        GM_ConfigObjectAction(&lpAct->objWaist, nAction, 0, nInterp);
+        GM_ConfigObjectAction(&lpAct->objLeftLeg, nAction, 0, nInterp);
+        GM_ConfigObjectAction(&lpAct->objRightLeg, nAction, 0, nInterp);
     }
 }
 
@@ -934,7 +934,7 @@ void s17a_800DECA8(LPMGREXACT lpAct)
 
 int s17a_800DECE4(LPMGREXACT lpAct)
 {
-    int arg = 2;
+    int nInterp = 2;
 
     if (lpAct->objWaist.action != 0 && lpAct->objWaist.action != 0x2F && lpAct->objWaist.action != 0x31)
     {
@@ -961,90 +961,91 @@ int s17a_800DECE4(LPMGREXACT lpAct)
     switch (lpAct->field_1950)
     {
     case 0:
-        s17a_800DEBEC(lpAct, 0, arg);
-        if (lpAct->field_1954 != 0)
+        MGRexSetAction(lpAct, 0, nInterp);
+
+        if (lpAct->nMode != 0)
         {
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1950 = lpAct->nMode;
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
+            lpAct->field_1960 = FALSE;
         }
         else
         {
             lpAct->field_195C = 1;
-            lpAct->field_1960 = 1;
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 1:
-        if (lpAct->field_1954 != 1)
+        if (lpAct->nMode != 1)
         {
             if (lpAct->objWaist.action == 1 || lpAct->objWaist.action == 2)
             {
-                s17a_800DEBEC(lpAct, 5, arg);
+                MGRexSetAction(lpAct, 5, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
             else
             {
-                s17a_800DEBEC(lpAct, 4, arg);
+                MGRexSetAction(lpAct, 4, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 1, arg);
+            MGRexSetAction(lpAct, 1, nInterp);
             lpAct->field_195C = 1;
-            lpAct->field_1960 = 1;
+            lpAct->field_1960 = TRUE;
         }
         else
         {
             if (lpAct->objWaist.action == 1 || lpAct->objWaist.action == 2)
             {
-                s17a_800DEBEC(lpAct, 3, arg);
+                MGRexSetAction(lpAct, 3, nInterp);
             }
             else
             {
-                s17a_800DEBEC(lpAct, 2, arg);
+                MGRexSetAction(lpAct, 2, nInterp);
             }
         }
         break;
 
     case 2:
-        if (lpAct->field_1954 != 2)
+        if (lpAct->nMode != 2)
         {
             if (lpAct->objWaist.action == 0xF || lpAct->objWaist.action == 0x11)
             {
-                s17a_800DEBEC(lpAct, 0x12, arg);
+                MGRexSetAction(lpAct, 0x12, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
             else
             {
-                s17a_800DEBEC(lpAct, 0x13, arg);
+                MGRexSetAction(lpAct, 0x13, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0xF, arg);
+            MGRexSetAction(lpAct, 0xF, nInterp);
             lpAct->field_195C = 1;
-            lpAct->field_1960 = 1;
+            lpAct->field_1960 = TRUE;
         }
         else
         {
             if (lpAct->objWaist.action == 0xF || lpAct->objWaist.action == 0x11)
             {
-                s17a_800DEBEC(lpAct, 0x10, 0);
+                MGRexSetAction(lpAct, 0x10, 0);
             }
             else
             {
-                s17a_800DEBEC(lpAct, 0x11, 0);
+                MGRexSetAction(lpAct, 0x11, 0);
             }
         }
         break;
@@ -1052,10 +1053,10 @@ int s17a_800DECE4(LPMGREXACT lpAct)
     case 3:
         if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, lpAct->field_1958, arg);
+            MGRexSetAction(lpAct, lpAct->nAction, nInterp);
             GM_SeSetMode(&lpAct->control.mov, 0xBC, GM_SEMODE_BOMB);
             lpAct->field_195C = 1;
-            lpAct->field_1960 = 0;
+            lpAct->field_1960 = FALSE;
         }
         else
         {
@@ -1077,148 +1078,148 @@ int s17a_800DECE4(LPMGREXACT lpAct)
             {
                 lpAct->control.turn.vy -= 0x1000;
             }
-            s17a_800DEBEC(lpAct, 0, 0);
-            lpAct->field_1954 = 0;
+            MGRexSetAction(lpAct, 0, 0);
+            lpAct->nMode = 0;
             lpAct->field_1950 = 0;
             lpAct->field_195C = 0;
         }
         break;
 
     case 4:
-        if (lpAct->field_1954 != 4)
+        if (lpAct->nMode != 4)
         {
-            s17a_800DEBEC(lpAct, 9, arg);
+            MGRexSetAction(lpAct, 9, nInterp);
             GM_SeSetMode(&lpAct->control.mov, 0xBF, GM_SEMODE_BOMB);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 6, arg);
+            MGRexSetAction(lpAct, 6, nInterp);
             GM_SeSetMode(&lpAct->control.mov, 0xBD, GM_SEMODE_BOMB);
             lpAct->field_195C = 1;
         }
         else
         {
-            s17a_800DEBEC(lpAct, 8, arg);
-            lpAct->field_1960 = 1;
+            MGRexSetAction(lpAct, 8, nInterp);
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 5:
-        if (lpAct->field_1954 != 5)
+        if (lpAct->nMode != 5)
         {
-            s17a_800DEBEC(lpAct, 0xC, arg);
+            MGRexSetAction(lpAct, 0xC, nInterp);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0xA, arg);
+            MGRexSetAction(lpAct, 0xA, nInterp);
             lpAct->field_195C = 1;
         }
         else
         {
-            s17a_800DEBEC(lpAct, 0xB, arg);
-            lpAct->field_1960 = 1;
+            MGRexSetAction(lpAct, 0xB, nInterp);
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 6:
-        if (lpAct->field_1954 != 6)
+        if (lpAct->nMode != 6)
         {
-            s17a_800DEBEC(lpAct, 0, arg);
+            MGRexSetAction(lpAct, 0, nInterp);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0, arg);
+            MGRexSetAction(lpAct, 0, nInterp);
             lpAct->field_195C = 1;
         }
         else
         {
-            s17a_800DEBEC(lpAct, 0, arg);
-            lpAct->field_1960 = 1;
+            MGRexSetAction(lpAct, 0, nInterp);
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 7:
-        if (lpAct->field_1954 != 7)
+        if (lpAct->nMode != 7)
         {
             s17a_800DECA8(lpAct);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0xD, arg);
+            MGRexSetAction(lpAct, 0xD, nInterp);
             lpAct->field_195C = 1;
         }
         else
         {
             s17a_800DEC6C(lpAct);
-            lpAct->field_1960 = 1;
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 8:
-        if (lpAct->field_1954 != 8)
+        if (lpAct->nMode != 8)
         {
             s17a_800DECA8(lpAct);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0xE, arg);
+            MGRexSetAction(lpAct, 0xE, nInterp);
             lpAct->field_195C = 1;
         }
         else
         {
             s17a_800DEC6C(lpAct);
-            lpAct->field_1960 = 1;
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 9:
         if (lpAct->field_195C != 1)
         {
-            s17a_800DEBEC(lpAct, 0x2C, arg);
+            MGRexSetAction(lpAct, 0x2C, nInterp);
             lpAct->field_195C = 1;
-            lpAct->field_1960 = 0;
-            lpAct->field_1954 = 0;
+            lpAct->field_1960 = FALSE;
+            lpAct->nMode = 0;
         }
         else
         {
-            s17a_800DEBEC(lpAct, 0, arg);
+            MGRexSetAction(lpAct, 0, nInterp);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         break;
 
     case 10:
-        if (lpAct->field_1954 != 0xA)
+        if (lpAct->nMode != 0xA)
         {
-            if (lpAct->objWaist.action == 0x20 || lpAct->objWaist.action == 0x21)
+            if (lpAct->objWaist.action == 32 || lpAct->objWaist.action == 33)
             {
-                s17a_800DEBEC(lpAct, 0x24, arg);
+                MGRexSetAction(lpAct, 0x24, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
             else
             {
-                s17a_800DEBEC(lpAct, 0x23, arg);
+                MGRexSetAction(lpAct, 0x23, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
         }
         else
@@ -1226,40 +1227,40 @@ int s17a_800DECE4(LPMGREXACT lpAct)
             GM_SeSetMode(&lpAct->control.mov, 0xB4, GM_SEMODE_BOMB);
             if (lpAct->field_195C != 1)
             {
-                s17a_800DEBEC(lpAct, 0x20, arg);
+                MGRexSetAction(lpAct, 0x20, nInterp);
                 lpAct->field_195C = 1;
-                lpAct->field_1960 = 1;
+                lpAct->field_1960 = TRUE;
             }
             else
             {
                 if (lpAct->objWaist.action == 0x20 || lpAct->objWaist.action == 0x21)
                 {
-                    s17a_800DEBEC(lpAct, 0x22, arg);
+                    MGRexSetAction(lpAct, 0x22, nInterp);
                 }
                 else
                 {
-                    s17a_800DEBEC(lpAct, 0x21, arg);
+                    MGRexSetAction(lpAct, 0x21, nInterp);
                 }
             }
         }
         break;
 
     case 11:
-        if (lpAct->field_1954 != 0xB)
+        if (lpAct->nMode != 0xB)
         {
             if (lpAct->objWaist.action == 0x25 || lpAct->objWaist.action == 0x27)
             {
-                s17a_800DEBEC(lpAct, 0x28, arg);
+                MGRexSetAction(lpAct, 0x28, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
             else
             {
-                s17a_800DEBEC(lpAct, 0x29, arg);
+                MGRexSetAction(lpAct, 0x29, nInterp);
                 lpAct->field_195C = 0;
-                lpAct->field_1960 = 0;
-                lpAct->field_1950 = lpAct->field_1954;
+                lpAct->field_1960 = FALSE;
+                lpAct->field_1950 = lpAct->nMode;
             }
         }
         else
@@ -1267,32 +1268,32 @@ int s17a_800DECE4(LPMGREXACT lpAct)
             GM_SeSetMode(&lpAct->control.mov, 0xB4, GM_SEMODE_BOMB);
             if (lpAct->field_195C != 1)
             {
-                s17a_800DEBEC(lpAct, 0x25, arg);
+                MGRexSetAction(lpAct, 0x25, nInterp);
                 lpAct->field_195C = 1;
-                lpAct->field_1960 = 1;
+                lpAct->field_1960 = TRUE;
             }
             else
             {
                 if (lpAct->objWaist.action == 0x25 || lpAct->objWaist.action == 0x27)
                 {
-                    s17a_800DEBEC(lpAct, 0x26, 0);
+                    MGRexSetAction(lpAct, 0x26, 0);
                 }
                 else
                 {
-                    s17a_800DEBEC(lpAct, 0x27, 0);
+                    MGRexSetAction(lpAct, 0x27, 0);
                 }
             }
         }
         break;
 
     case 12:
-        if (lpAct->field_1954 != 0xC)
+        if (lpAct->nMode != 12)
         {
-            s17a_800DEBEC(lpAct, 0x30, arg);
-            GM_SeSetMode(&lpAct->control.mov, 0xBF, GM_SEMODE_BOMB);
+            MGRexSetAction(lpAct, 48, nInterp);
+            GM_SeSetMode(&lpAct->control.mov, 191, GM_SEMODE_BOMB);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else
         {
@@ -1300,19 +1301,20 @@ int s17a_800DECE4(LPMGREXACT lpAct)
             {
                 lpAct->field_195C = 1;
             }
-            s17a_800DEBEC(lpAct, 0x2F, 0);
-            lpAct->field_1960 = 1;
+
+            MGRexSetAction(lpAct, 47, 0);
+            lpAct->field_1960 = TRUE;
         }
         break;
 
     case 13:
-        if (lpAct->field_1954 != 0xD)
+        if (lpAct->nMode != 0xD)
         {
-            s17a_800DEBEC(lpAct, 0, arg);
+            MGRexSetAction(lpAct, 0, nInterp);
             GM_SeSetMode(&lpAct->control.mov, 0xBF, GM_SEMODE_BOMB);
             lpAct->field_195C = 0;
-            lpAct->field_1960 = 0;
-            lpAct->field_1950 = lpAct->field_1954;
+            lpAct->field_1960 = FALSE;
+            lpAct->field_1950 = lpAct->nMode;
         }
         else
         {
@@ -1320,8 +1322,8 @@ int s17a_800DECE4(LPMGREXACT lpAct)
             {
                 lpAct->field_195C = 1;
             }
-            s17a_800DEBEC(lpAct, 0x31, 0);
-            lpAct->field_1960 = 1;
+            MGRexSetAction(lpAct, 0x31, 0);
+            lpAct->field_1960 = TRUE;
         }
         break;
     }
@@ -1374,11 +1376,11 @@ int s17a_800DF3E8(LPMGREXACT lpAct)
     {
         if (d0 < d1)
         {
-            s17a_800DEBB4(lpAct, 7, 0);
+            MGRexSetMode(lpAct, 7, 0);
         }
         else
         {
-            s17a_800DEBB4(lpAct, 8, 0);
+            MGRexSetMode(lpAct, 8, 0);
         }
         lpAct->field_1A64 = 0x1A;
         lpAct->field_0700 = 4;
@@ -1392,7 +1394,7 @@ int s17a_800DF3E8(LPMGREXACT lpAct)
         y = lpAct->field_1A38;
         if (lpAct->field_1A34 > 3000 && lpAct->field_1A34 < 15000 && ABS(y) < 113)
         {
-            s17a_800DEBB4(lpAct, 5, 0);
+            MGRexSetMode(lpAct, 5, 0);
             lpAct->field_1A60 = 0;
             lpAct->field_1A64 = (GM_GameLevel <= 0) ? 0x28 : 0x19;
             lpAct->field_0700 = 2;
@@ -1406,7 +1408,7 @@ int s17a_800DF3E8(LPMGREXACT lpAct)
         y = lpAct->field_1A38;
         if (lpAct->field_1A34 > 13000 && lpAct->field_1A34 < 20000 && ABS(y) < 113)
         {
-            s17a_800DEBB4(lpAct, 6, 0);
+            MGRexSetMode(lpAct, 6, 0);
             lpAct->field_0700 = 1;
             lpAct->field_1A64 = lpAct->field_05F0 << 1;
             lpAct->field_1A60 = 0;
@@ -1424,7 +1426,7 @@ int s17a_800DF3E8(LPMGREXACT lpAct)
     y = lpAct->field_1A38;
     if ( lpAct->field_1A34 > 15000 && lpAct->field_1A34 < 25000 && ABS(y) < 227)
     {
-        s17a_800DEBB4(lpAct, 4, 0);
+        MGRexSetMode(lpAct, 4, 0);
         lpAct->field_1A64 = 0x78;
         lpAct->field_1A60 = 0;
         lpAct->field_0700 = 3;
@@ -1449,7 +1451,7 @@ int s17a_800DF720(LPMGREXACT lpAct)
     if (lpAct->field_1A64 == 0)
     {
         lpAct->field_06FC = 2;
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
         return -1;
     }
 
@@ -1469,19 +1471,19 @@ int s17a_800DF720(LPMGREXACT lpAct)
         }
 
         lpAct->field_06FC = 2;
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
         return -1;
     }
 
     if (lpAct->field_1950 == 7)
     {
         obj = &lpAct->objLeftLeg.objs->objs[8];
-        target = &lpAct->target1;
+        target = &lpAct->targetLeftLeg;
     }
     else
     {
         obj = &lpAct->objRightLeg.objs->objs[8];
-        target = &lpAct->target2;
+        target = &lpAct->targetRightLeg;
     }
 
     if (lpAct->field_1A60 == 0)
@@ -1971,7 +1973,7 @@ int s17a_800E0710(LPMGREXACT lpAct)
         lpAct->field_06FC = 2;
         lpAct->field_1948->class = TARGET_PUSH;
         lpAct->field_194C->class = TARGET_PUSH;
-        s17a_800DEBB4(lpAct, 0, 0);
+        MGRexSetMode(lpAct, 0, 0);
         return -1;
     }
 
@@ -1982,14 +1984,14 @@ int s17a_800E0710(LPMGREXACT lpAct)
 
     obj = &lpAct->objLeftLeg.objs->objs[8];
     DG_COPY_VEC(&pos, (VECTOR*)obj->world.t);
-    GM_MoveTarget(&lpAct->target1, &pos);
+    GM_MoveTarget(&lpAct->targetLeftLeg, &pos);
 
     obj = &lpAct->objRightLeg.objs->objs[8];
     DG_COPY_VEC(&pos, (VECTOR*)obj->world.t);
-    GM_MoveTarget(&lpAct->target2, &pos);
+    GM_MoveTarget(&lpAct->targetRightLeg, &pos);
 
-    power = GM_PowerTarget(&lpAct->target1);
-    power += GM_PowerTarget(&lpAct->target2);
+    power = GM_PowerTarget(&lpAct->targetLeftLeg);
+    power += GM_PowerTarget(&lpAct->targetRightLeg);
 
     if(power != 0 && GM_GameOverTimer == 0 && !sna_ration_available_8004FB4C())
         lpAct->field_1A64 = -1;
