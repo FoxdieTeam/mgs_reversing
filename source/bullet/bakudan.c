@@ -104,6 +104,7 @@ static void Act(BakudanWork *work)
     {
         cond = 1;
     }
+
     if (cond)
 #endif
     {
@@ -116,6 +117,7 @@ static void Act(BakudanWork *work)
 
         time_last_press_8009F430 = GV_Time;
     }
+
     // keep track of the consecutive frames the circle button is pressed
     if (work->detonator_btn_pressed)
     {
