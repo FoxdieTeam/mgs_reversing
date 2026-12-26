@@ -531,13 +531,13 @@ Individual overlay progress:
             <td><b>s18a</b></td>
             <td>133 KB</td>
             <td>Supply Route (vs. Liquid)</td>
-            <td>❌ Work not started</td>
+            <td>🚧 Work in progress</td>
         </tr>
         <tr>
             <td><b>s18ar</b></td>
             <td>133 KB</td>
             <td>Supply Route (vs. Liquid) (RED)</td>
-            <td>❌ Work not started</td>
+            <td>🚧 Work in progress</td>
         </tr>
         <tr>
             <td><b>s19a</b></td>
