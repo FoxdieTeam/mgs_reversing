@@ -660,7 +660,7 @@ static void JpegcamProcessInput(Work *work)
         work->field_5C_ang.vx = vx;
     }
 
-    if (status & (PAD_LEFT | PAD_DOWN | PAD_RIGHT | PAD_UP))
+    if (status & (PAD_UDLR))
     {
         vx = work->field_5C_ang.vx;
         vy = work->field_5C_ang.vy;
