@@ -18,6 +18,7 @@
 #define HASH_LEAVE              0xd5cc // GV_StrCode( "出る" )
 #define HASH_LEAVE2             0x1a19 // GV_StrCode( "leave" )
 #define HASH_KILL               0x3223 // GV_StrCode( "kill" )
+#define HASH_HIDDEN             0x73d2 // GV_StrCode( "hidden" )
 #define HASH_OFF                0xc927 // GV_StrCode( "off" )
 #define HASH_OFF2               0x006b // GV_StrCode( "ＯＦＦ" )
 #define HASH_ON                 0x0e4e // GV_StrCode( "on" )
