@@ -24,18 +24,18 @@ typedef struct RubiRes
     char field_1[9];
 } RubiRes;
 
-STATIC char    *gFontBegin = NULL;
-STATIC char    *gFontEnd = NULL;
-STATIC int      rubi_display_flag = TRUE;
-STATIC RubiRes *gRubiRes_800AB6B4 = NULL;
-STATIC int      dword_800AB6B8 = 0;
-STATIC int      font_color = 0;
-STATIC int      r_flag = 0;
-STATIC int      rubi_flag = 0;
+STATIC unsigned int *hantable = NULL;
+STATIC char *handata = NULL;
+STATIC int rubi_display_flag = TRUE;
+STATIC RubiRes *rubitop = NULL;
+STATIC int put_Tdot_flag = 0;
+STATIC int font_color = 0;
+STATIC int r_flag = 0;
+STATIC int rubi_flag = 0;
 
 // Menu-related?
 
-char *SECTION(".sbss") dword_800ABB28;
+char *SECTION(".sbss") fonttop;
 int   SECTION(".sbss") rubi_left_x;
 int   SECTION(".sbss") rubi_left_y;
 int   SECTION(".sbss") rubi_orikaeshi_xmax;
@@ -67,7 +67,6 @@ char *zendata[] = {NULL, NULL, NULL, NULL};
         ( m ) += 2;                              \
     }
 
-
 #define SKIPNEXTCHAR( m ) \
     if ( *( m ) < 0x80 )  \
     {                     \
@@ -80,32 +79,28 @@ char *zendata[] = {NULL, NULL, NULL, NULL};
 
 #define GETCODE( code ) ( ( code ) & ~( TOP_KINSOKU_MASK | BACK_KINSOKU_MASK ) )
 
-void font_load(void)
+void font_load( void )
 {
-    char *temp_a1;
-    char *ptr;
+    char *top, *table;
 
-    // Load 'font.res' file:
-    dword_800ABB28 = GV_GetCache(GV_CacheID(HASH_font, 'r'));
-
-    if (dword_800ABB28)
+    fonttop = GV_GetCache( GV_CacheID( HASH_font, 'r' ) );
+    if ( fonttop != NULL )
     {
-        // Load 'rubi.res' file:
-        gRubiRes_800AB6B4 = (RubiRes *)GV_GetCache(GV_CacheID(HASH_rubi, 'r'));
+        rubitop = GV_GetCache( GV_CacheID( HASH_rubi, 'r' ) );
 
-        temp_a1 = dword_800ABB28;
-        LSTORE((temp_a1[0] << 24) | (temp_a1[1] << 16) | (temp_a1[2] << 8) | temp_a1[3], temp_a1);
+        top = fonttop;
+        LSTORE( ( top[ 0 ] << 24 ) | ( top[ 1 ] << 16 ) | ( top[ 2 ] << 8 ) | top[ 3 ], top );
 
-        temp_a1 = dword_800ABB28;
-        LSTORE((temp_a1[4] << 24) | (temp_a1[5] << 16) | (temp_a1[6] << 8) | temp_a1[7], temp_a1 + 4);
+        top = fonttop;
+        LSTORE( ( top[ 4 ] << 24 ) | ( top[ 5 ] << 16 ) | ( top[ 6 ] << 8 ) | top[ 7 ], top + 4 );
 
-        gFontBegin = temp_a1 + 8;
-        gFontEnd = temp_a1 + LLOAD(temp_a1 + 0);
-        zendata[0] = temp_a1 + LLOAD(temp_a1 + 4);
+        hantable = (unsigned int *)( top + 8 );
+        handata = top + LLOAD( top + 0 );
+        zendata[ 0 ] = top + LLOAD( top + 4 );
 
-        for (ptr = temp_a1 + 8; ptr < gFontEnd; ptr += 4)
+        for ( table = top + 8; table < handata; table += 4 )
         {
-            LSTORE((ptr[0] << 24) | (ptr[1] << 16) | (ptr[2] << 8) | ptr[3], ptr);
+            LSTORE( ( table[ 0 ] << 24 ) | ( table[ 1 ] << 16 ) | ( table[ 2 ] << 8 ) | table[ 3 ], table );
         }
     }
 }
@@ -271,443 +266,424 @@ void *font_get_buffer_ptr(KCB *kcb)
     return kcb->cbuffer;
 }
 
-static int get_zen_font_data(int code)
+static int get_zen_fonttop( int code )
 {
+    int pos;
     int new_var2;
-    int var_v0;
-    int temp_v0;
     int temp_a0;
 
-    // Clear flags from code
-    code &= ~0x6000;
+    code = GETCODE( code );
 
-    if (code < 0x8200)
+    if ( code < 0x8200 )
     {
-        var_v0 = code - 0x8101;
+        pos = code - 0x8101 + FONT_HIRA_TOP;
     }
-    else if (code < 0x8300)
+    else if ( code < 0x8300 )
     {
-        var_v0 = code - 0x81ae;
+        pos = code - 0x8201 + FONT_KATA_TOP;
     }
-    else if (code < 0x9600)
+    else if ( code < 0x9600 )
     {
-        var_v0 = (code - 0x8F71 - (code / 256)) + 0xA9;
+        pos = code - 0x9001 + 0x9001 / 256 - code / 256;
+        pos = pos + FONT_KIGOU_TOP;
     }
-    else if (code < 0x9A00)
+    else if ( code < 0x9A00 )
     {
-        var_v0 = ((code - 0x956B) - (code / 256)) | 0x1000;
+        pos = code - 0x9601 + 0x9601 / 256 - code / 256;
+        pos = pos | 4096;
     }
     else
     {
-        temp_v0 = (code - 0x9a00) / 512;
-        temp_a0 = (code - 0x9A00) - (temp_v0 * 512);
-        new_var2 = temp_v0 + 2;
-        var_v0 = (temp_a0 - 1 - (temp_a0 / 256)) | (new_var2 * 4096);
+        int type;
+
+        type = FONT_TYPE( code );
+        temp_a0 = code - 0x9A00 - type*512;
+        new_var2 = type + 2;
+        pos = ( temp_a0 - 1 - ( temp_a0 / 256 ) ) | ( new_var2 * 4096 );
     }
 
-    return var_v0 + 1;
+    return pos + 1;
 }
 
-static unsigned int get_hantable(int a1)
+static unsigned int get_hantable( int code )
 {
-    if (a1 > 0)
+    if ( code > 0 )
     {
-        if (a1 > 128)
+        if ( code > 0x80 )
         {
-            a1 -= 34;
+            code -= ( 0xa1 - 0x7f );
         }
 
-        a1 -= 32;
+        code -= 0x20;
     }
 
-    return LLOAD(&gFontBegin[4 * a1]);
+    return hantable[ code ];
 }
 
-static void put_zenkaku_4bpp(char *buffer, int x, int y, int width, char *glyph)
+static inline unsigned char *get_han_top( unsigned int hancode )
+{
+    return handata + ( hancode & 0x00FFFFFF );
+}
+
+static inline int get_han_width( unsigned int hancode )
+{
+    return ( hancode >> 24 ) & 0xF;
+}
+
+static inline int get_han_offset( unsigned int hancode )
+{
+    return ( hancode >> 28 ) & 0xF;
+}
+
+#define CONV2TO4HI( c ) ( unsigned char )((((int)(c)&0xc0)>>6)|(((int)(c)&0x30)))
+#define CONV2TO4LO( c ) ( unsigned char )((((int)(c)&0x0c)>>2)|(((int)(c)&0x03)<<4))
+
+static inline void put_Tdot( unsigned char *vtop, int x, int y, int row, int color )
+{
+    unsigned char data;
+
+    data = 0x33 | color;
+    *( vtop + x / 2 + y * row ) |= data;
+    *( vtop + x / 2 + ( y + 1 ) * row ) |= data;
+}
+
+static void put_zenkaku_4bpp( char *vram, int x, int y, int row, char *glyph )
 {
     unsigned int i;
-    int          j;
-    int          temp_a1;
-    char        *temp_v1;
-    int          var_a2;
-    int          var_t5;
-    int          var_v1;
-    unsigned int var_v0;
-    char        *temp_a0;
-    char        *temp_v1_2;
-    char        *var_a1;
-    char        *var_t1;
-    unsigned int temp_t3;
-    char         temp_v0;
-    char         var_t4;
-    int          new_var;
-    int          new_var2;
+    unsigned int color;
+    unsigned char *p;
 
-    temp_v0 = font_color;
-    temp_t3 = (temp_v0 << 6) | (temp_v0 << 2);
+    color = (unsigned char)font_color << 6 | (unsigned char)font_color << 2;
 
-    if (dword_800AB6B8 != 0)
+    if ( put_Tdot_flag != 0 )
     {
-        var_v1 = y - 4;
+        int ytop;
 
-        if (rubi_display_flag == FALSE)
-        {
-            var_v1 = y - 2;
-        }
-
-        temp_v1 = buffer + ((x + 5) / 2);
-        temp_a0 = temp_v1 + ((var_v1 - 1) * width);
-        temp_a1 = temp_t3 | 0x33;
-        *temp_a0 |= temp_a1;
-        temp_v1_2 = temp_v1 + (var_v1 * width);
-        *temp_v1_2 |= temp_a1;
+        ytop = ( rubi_display_flag ) ? ( y - 4 ) : ( y - 2 );
+        put_Tdot( vram, x + 5, ytop - 1, row, color );
     }
 
-    var_a1 = glyph;
-    buffer = buffer + (x / 2) + ((++y) * width);
+    y++;
+    vram = vram + ( x / 2 ) + ( y * row );
 
-    if (!(x & 1))
+    p = glyph;
+    if ( x % 2 == 0 )
     {
-        if (var_a1 == NULL)
+        if ( glyph == NULL )
         {
-            for (i = 0; i < 12; i++)
+            for ( i = 0; i < FONT_SIZE_H; i++ )
             {
-                *buffer++ = temp_t3;
-                *buffer++ = temp_t3;
-                *buffer++ = temp_t3;
-                *buffer++ = temp_t3;
-                *buffer++ = temp_t3;
-                *buffer++ = temp_t3;
-                buffer += width - 6;
-            }
-
-            return;
-        }
-
-        for (i = 0; i < 12; i++)
-        {
-            *buffer++ = temp_t3 | ((*var_a1 >> 6) | (*var_a1 & 0x30));
-            *buffer++ = temp_t3 | (((*var_a1 & 0xC) >> 2) | ((*var_a1 & 3) * 16));
-            var_a1++;
-
-            *buffer++ = temp_t3 | ((*var_a1 >> 6) | (*var_a1 & 0x30));
-            *buffer++ = temp_t3 | (((*var_a1 & 0xC) >> 2) | ((*var_a1 & 3) * 0x10));
-            var_a1++;
-
-            *buffer++ = temp_t3 | ((*var_a1 >> 6) | (*var_a1 & 0x30));
-            *buffer = temp_t3 | (((*var_a1 & 0xC) >> 2) | ((*var_a1 & 3) * 0x10));
-            var_a1++;
-
-            buffer = (buffer + width) - 5;
-        }
-
-        return;
-    }
-
-    if (var_a1 == NULL)
-    {
-        for (i = 0; i < 12; i++)
-        {
-            *buffer++ = (*buffer & 0xF) | (temp_t3 & 0xF0);
-            *buffer++ = temp_t3;
-            *buffer++ = temp_t3;
-            *buffer++ = temp_t3;
-            *buffer++ = temp_t3;
-            *buffer++ = temp_t3;
-            *buffer = (*buffer & 0xF0) | (temp_t3 & 0xF);
-            buffer += width - 6;
-        }
-
-        return;
-    }
-
-    var_t5 = 4;
-    new_var2 = (font_color & 0xff) << 2;
-    var_t4 = *var_a1;
-
-    for (i = 0; i < 12; i++)
-    {
-        var_a2 = (1 - (x % 2)) * 4;
-        var_t1 = buffer;
-        temp_t3 = new_var2;
-
-        for (j = 0; j < 12; j++)
-        {
-            var_v0 = var_t4;
-            var_v0 >>= 6;
-            new_var = temp_t3 | var_v0;
-
-            if (--var_t5 == 0)
-            {
-                var_a1++;
-                var_t4 = *var_a1;
-                var_t5 = 4;
-            }
-            else
-            {
-                var_t4 <<= 2;
-            }
-
-            *var_t1 |= (new_var & 0xFF) << (4 - var_a2);
-
-            if (var_a2 == 0)
-            {
-                var_t1++;
-                var_a2 = 4;
-            }
-            else
-            {
-                var_a2 = 0;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                vram += row - FONT_SIZE_W / 2;
             }
         }
-
-        buffer += width;
-    }
-}
-
-// Observations about the font.res file used by the font library:
-// Big Endian in memory, byte swapped at runtime in font_load().
-// The file begins with an 8-byte 'header' that has two 32-bit words.
-// Bytes 0-3 is the size of 'Table 1' which describes the ASCII glyphs. (96 entries for font.res)
-// Bytes 4-7 is the offset for the font loaded to index 0. (offset 2306 for font.res)
-//
-// Following this there is a table of 32-bit words, the size is determined by bytes 0-3.
-// The first table appears to have the following layout from reading the code.
-//
-// Table 1 entry:
-// +----------------------+-------------+------------------------+
-// | 31:28 Y-Offset (0-2) | 27:24 Width | 23:0 Index into table2 |
-// +----------------------+-------------+------------------------+
-// This table seems to only be used for the ASCII range.
-//
-// The glyphs used for the ASCII range are 12 pixels tall with a width specified by bits 27:24.
-// Each pixel in memory is 2 bits. It is combined with a 2-bit color index in the font buffer.
-// The pixel can then be drawn using a 16 entry LUT on the GPU side.
-static int put_hankaku_4bpp(char *buffer, int x, int y, int width, unsigned char code)
-{
-    char *location, *location2, *location3, *location4, *locationIter;
-    char *font_location;
-
-    unsigned int   glyph, glyph3;
-    char           glyph2;
-    int            glyph4, glyph5, glyph6;
-    unsigned short glyph7, glyph8;
-
-    int shift, shift2;
-    int i, j, y2, counter, result, loops;
-
-    location = buffer + x / 2 + y * width;
-
-    if (code > 0 && code < 0xFF)
-    {
-        glyph = get_hantable(code);
-        font_location = gFontEnd + (glyph & 0xFFFFFF);
-        result = (glyph >> 24) & 0xF;
-        loops = 12;
-
-        if (dword_800AB6B8)
+        else
         {
-            shift = (result + 1) / 2 - 1;
-
-            if (rubi_display_flag)
+            for (i = 0; i < FONT_SIZE_H; i++)
             {
-                y2 = y - 4;
-            }
-            else
-            {
-                y2 = y - 2;
-            }
+                *vram++ = color | CONV2TO4HI( *p );
+                *vram++ = color | CONV2TO4LO( *p );
+                p++;
 
-            glyph2 = font_color;
+                *vram++ = color | CONV2TO4HI( *p );
+                *vram++ = color | CONV2TO4LO( *p );
+                p++;
 
-            location3 = buffer + (x + shift) / 2;
-            location2 = location3 + (y2 - 1) * width;
+                *vram++ = color | CONV2TO4HI( *p );
+                *vram++ = color | CONV2TO4LO( *p );
+                p++;
 
-            glyph3 = (glyph2 << 2) | (glyph2 << 6);
-            glyph3 |= 0x33;
-
-            *location2 |= glyph3;
-
-            location4 = location3 + y2 * width;
-
-            *location4 |= glyph3;
-        }
-
-        counter = 4;
-
-        glyph5 = *font_location++;
-
-        location = location + width * (glyph >> 28);
-        locationIter = location;
-
-        glyph8 = (font_color & 0xFF) << 2;
-
-        for (i = 0; i < loops; location += width, locationIter = location, i++)
-        {
-            shift2 = (1 - x % 2) * 4;
-
-            for (j = 0; j < result; j++)
-            {
-                glyph7 = (glyph5 & 0xFF) >> 6;
-
-                if (--counter == 0)
-                {
-                    // Next 4 pixels are in next char.
-                    glyph5 = *font_location++;
-                    counter = 4;
-                }
-                else
-                {
-                    // Advance to next pixel
-                    glyph5 <<= 2;
-                }
-
-                *locationIter |= ((glyph8 | glyph7) & 0xFF) << (4 - shift2);
-
-                if (shift2 == 0)
-                {
-                    locationIter++;
-                    shift2 = 4;
-                }
-                else
-                {
-                    shift2 = 0;
-                }
+                vram += row - FONT_SIZE_W / 2;
             }
         }
     }
     else
     {
-        if (code)
+        if ( p == NULL )
+        {
+            for (i = 0; i < FONT_SIZE_H; i++)
+            {
+                *vram++ = (*vram & 0xF) | (color & 0xF0);
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram++ = color;
+                *vram = (*vram & 0xF0) | (color & 0xF);
+
+                vram += row - FONT_SIZE_W / 2;
+            }
+        }
+        else
+        {
+            int j, cn, cp;
+            unsigned char d;
+            unsigned char *v;
+
+            color = (unsigned char)font_color << 2;
+            cn = 4;
+            d = *p;
+
+            for ( i = 0; i < FONT_SIZE_H; i++ )
+            {
+                cp = ( 1 - x % 2 ) * 4;
+                v = vram;
+
+                for ( j = 0; j < FONT_SIZE_H; j++ )
+                {
+                    unsigned char data;
+
+                    data = color | d >> 6;
+                    if ( --cn == 0 )
+                    {
+                        d = *( ++p );
+                        cn = 4;
+                    }
+                    else
+                    {
+                        d = d << 2;
+                    }
+
+                    *v |= data << ( 4 - cp );
+
+                    if ( cp == 0 )
+                    {
+                        v++;
+                        cp = 4;
+                    }
+                    else
+                    {
+                        cp = 0;
+                    }
+                }
+
+                vram += row;
+            }
+        }
+    }
+}
+
+static int put_hankaku_4bpp( char *vtop, int x, int y, int row, unsigned char code )
+{
+    unsigned char *vram, *v;
+    unsigned char *p, d;
+    unsigned char color;
+    unsigned int han;
+    int i, j, width, height;
+    int cn, cp;
+
+    vram = vtop + x / 2 + y * row;
+
+    if ( code > 0 && code < 0xff )
+    {
+        han = get_hantable( code );
+        p = get_han_top( han );
+        width = get_han_width( han );
+        height = FONT_SIZE_H;
+
+        if ( put_Tdot_flag != 0 )
+        {
+            int w, ytop;
+
+            w = ( width + 1 ) / 2 - 1;
+            ytop = ( rubi_display_flag ) ? ( y - 4 ) : ( y - 2 );
+            put_Tdot( vtop, x + w, ytop - 1, row, (unsigned char)font_color << 2 | (unsigned char)font_color << 6 );
+        }
+
+        vram += row * get_han_offset( han );
+        v = vram;
+
+        cn = 4;
+        d = *( p++ );
+        color = (unsigned char)font_color << 2;
+
+        for ( i = 0; i < height; i++ )
+        {
+            cp = ( 1 - x % 2 ) * 4;
+
+            for ( j = 0; j < width; j++ )
+            {
+                unsigned char data;
+
+                data = (unsigned char)d >> 6;
+
+                if ( --cn == 0 )
+                {
+                    d = *( p++ );
+                    cn = 4;
+                }
+                else
+                {
+                    d = d << 2;
+                }
+
+                *v |= ( color | data ) << ( 4 - cp );
+
+                if ( cp == 0 )
+                {
+                    v++;
+                    cp = 4;
+                }
+                else
+                {
+                    cp = 0;
+                }
+            }
+
+            v = ( vram += row );
+        }
+    }
+    else
+    {
+        if ( code == 0 )
+        {
+            int xx, w;
+            unsigned char cc;
+
+            cc = 0x33 | (unsigned char)font_color << 6 | (unsigned char)font_color << 2;
+            w = FONT_LINE_LEN;
+            xx = x % 2;
+            vram += row * ( ( FONT_SIZE_H / 2 ) - 1 );
+
+            if ( xx > 0 )
+            {
+                w = xx + 16;
+                *vram++ |= cc >> ( xx * 4 );
+            }
+
+            for ( ; w > 1; w -= 2 )
+            {
+                *vram |= cc;
+                vram++;
+            }
+
+            if ( w > 0 )
+            {
+                xx = ( 2 - w ) * 4;
+                *vram |= cc << ( 4 - xx );
+            }
+
+            width = FONT_LINE_LEN;
+        }
+        else
         {
             return 0;
         }
-
-        y2 = 18;
-        shift = x % 2;
-
-        glyph6 = font_color & 0xFF;
-
-        location = location + width * 5;
-
-        glyph4 = glyph6 << 6 | (0x33 | glyph6 << 2);
-
-        if (shift > 0)
-        {
-            y2 = shift + 16;
-            *location++ |= (glyph4 & 0xFF) >> (shift * 4);
-        }
-
-        while (y2 >= 2)
-        {
-            y2 -= 2;
-            *location++ |= glyph4;
-        }
-
-        if (y2 > 0)
-        {
-            shift = (2 - y2) * 4;
-            *location |= (glyph4 & 0xFF) << (4 - shift);
-        }
-
-        result = 18;
     }
-    return result;
+
+    return width;
 }
 
-static unsigned int font_get_glyph_width(int a1)
+static unsigned int get_font_width( int code )
 {
-    if (a1 == 0x8000)
+    int han;
+
+    if ( code == 0x8000 )
     {
         return 0;
     }
 
-    if ( IS_HANKAKU( a1 ) )
+    if ( IS_HANKAKU( code ) )
     {
-        if ((a1 != 0x8023) && ((a1 < 0x8010) || (a1 >= 0x8020)))
+        if ( ( code != SP_COMMAND ) && ( (code < 0x8010) || (code > 0x801F) ) )
         {
-            return (get_hantable(a1 & 0xFF) >> 24) & 0xF;
+            han = get_hantable( code & 0xFF );
+            return get_han_width( han );
         }
     }
 
-    return 12;
+    return FONT_SIZE_W;
 }
 
-void font_set_rubi_display_mode(int flag)
+void font_set_rubi_display_mode( int flag )
 {
     rubi_display_flag = flag;
 }
 
-static void set_rubi_left_pos(int xmax, int x, int y)
+static void set_rubi_left_pos( int xmax, int x, int y )
 {
     rubi_left_x = x;
     rubi_left_y = y;
     rubi_orikaeshi_xmax = xmax;
 }
 
-static void set_rubi_orikaeshi(int xmax)
+static void set_rubi_orikaeshi( int xmax )
 {
     rubi_orikaeshi_xmax = xmax;
 }
 
-#define ASCII_TO_RUBI(c) (c + 0x8000)
-
-static int get_rubi_char_index(int c)
+static int get_rubi_char_index( int code )
 {
-    if ( IS_HANKAKU( c ) )
+    if ( IS_HANKAKU( code ) )
     {
-        if (c >= ASCII_TO_RUBI('0') && c <= ASCII_TO_RUBI('9'))
+        if ( code >= CODE( '0' ) && code <= CODE( '9' ) )
         {
-            return c - 0x7fdf;
+            return code - 0x7FDF;
         }
-        if (c >= ASCII_TO_RUBI('A') && c <= ASCII_TO_RUBI('Z'))
+
+        if ( code >= CODE( 'A' ) && code <= CODE( 'Z' ) )
         {
-            return c - 0x7fe6;
+            return code - 0x7FE6;
         }
-        if (c >= ASCII_TO_RUBI('-') && c <= ASCII_TO_RUBI('.'))
+
+        if ( code >= CODE( '-' ) && code <= CODE( '.' ) )
         {
-            return c - 0x7fb8;
+            return code - 0x7FB8;
         }
-        if (c == ASCII_TO_RUBI(127)) // del
+
+        if ( code == CODE( '\x7f' ) ) // DEL
         {
             return 0x76;
         }
-        if (c == ASCII_TO_RUBI('-'))
+
+        if ( code == CODE( '-' ) )
         {
             return 0x75;
         }
-        if (c == ASCII_TO_RUBI(' '))
+
+        if ( code == CODE( ' ' ) )
         {
             return 0;
         }
     }
     else
     {
-        if (c >= 0x8201 && c <= 0x824D) // Katakana character ('ァ' ... 'ロ')
+        if ( code >= 0x8201 && code <= 0x824D ) // Katakana character ( 'ァ' ... 'ロ' )
         {
-            return c - 0x8200;
+            return code - 0x8200;
         }
-        if (c == 0x824f) // 'ヲ'
+
+        if ( code == 0x824F ) // 'ワ'
         {
-            return 0x4e;
+            return 0x4E;
         }
-        if (c == 0x8252)
+
+        if ( code == 0x8252 ) // 'ヲ'
         {
-            return 0x4f;
+            return 0x4F;
         }
-        if (c == 0x8253) // 'ン'
+
+        if ( code == 0x8253 ) // 'ン'
         {
             return 0x50;
         }
-        if (c == 0x9006)
+
+        if ( code == 0x9006 ) // 'ー'
         {
             return 0x75;
         }
-        if (c == 0x9001) // '　'
+
+        if ( code == 0x9001 ) // '　'
         {
             return 0;
         }
     }
+
     return -1;
 }
 
@@ -717,7 +693,7 @@ static int get_rubi_width( int *count, const char *string )
     const char *m;
     int         n, w;
 
-    res = gRubiRes_800AB6B4;
+    res = rubitop;
 
     w = 0;
     n = 0;
@@ -766,7 +742,7 @@ static int put_rubi(char *buffer, int x, int y, int width, int arg4)
     char        *buffer_iter1, *rubiRes_iter, *rubiResPtr, *buffer_iter2;
 
     i = 0;
-    rubiRes = &gRubiRes_800AB6B4[arg4];
+    rubiRes = &rubitop[arg4];
     rubiResPtr = &rubiRes->field_0;
     rubiField0 = *rubiResPtr;
 
@@ -971,13 +947,13 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
     char *ptr;
 
     // Return if font.res hasn't been loaded
-    if (!dword_800ABB28)
+    if ( fonttop == NULL )
     {
         return 0;
     }
 
     counter1 = 0;
-    dword_800AB6B8 = 0;
+    put_Tdot_flag = 0;
     buf_width = kcb->width;
     font_buffer = kcb->buffer;
     height = kcb->height;
@@ -1106,7 +1082,7 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
                 m += 2;
                 if (kcb->l_skip >= 3)
                 {
-                    dword_800AB6B8 = 1;
+                    put_Tdot_flag = 1;
                 }
 
                 r_flag = 1;
@@ -1164,7 +1140,7 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
                 SKIPNEXTCHAR(m);
             }
 
-            dword_800AB6B8 = 0;
+            put_Tdot_flag = 0;
             r_flag = 0;
             dx = 0;
             goto block_155;
@@ -1260,7 +1236,7 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
         }
         else
         {
-            idx1 = get_zen_font_data(next_mdata);
+            idx1 = get_zen_fonttop(next_mdata);
             if (idx1 > 0)
             {
                 ptr = zendata[idx1 >> 12] + ((idx1 & 0xFFF) - 1) * 36;
@@ -1280,7 +1256,7 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
         PEEK_CHAR(next_mdata, m);
         next_code = next_mdata & character_mask;
 
-        next_width = font_get_glyph_width(next_code);
+        next_width = get_font_width(next_code);
         if ( next_width > 0
              && ( x + dx + next_width + kcb->c_skip - 1 ) >= buf_width )
         {
@@ -1313,7 +1289,7 @@ long font_draw_string(KCB *kcb, long xtop, long ytop, const char *string, long c
                             }
                             else
                             {
-                                idx1 = get_zen_font_data(next_mdata);
+                                idx1 = get_zen_fonttop(next_mdata);
                                 if (idx1 > 0)
                                 {
                                     ptr = zendata[idx1 >> 12] + ((idx1 & 0xFFF) - 1) * 36;
@@ -1392,35 +1368,36 @@ OVER:
     return 0x80000000 | (m - string);
 }
 
-void font_clear(KCB *kcb)
+void font_clear( KCB *kcb )
 {
-    int *font_buffer;
-    int  i;
+    int *data;
+    int i;
 
-    if (!(kcb->flag & FONT_CLEAN))
+    if ( !(kcb->flag & FONT_CLEAN) )
     {
-        font_buffer = kcb->buffer;
-        i = (unsigned int)(kcb->row * kcb->height) / 4;
-        for (; i > 0; i--)
+        data = kcb->buffer;
+
+        for ( i = (unsigned int)( kcb->row * kcb->height ) / 4; i > 0; i-- )
         {
-            *font_buffer++ = 0;
+            *data++ = 0;
         }
+
         kcb->flag |= FONT_CLEAN;
     }
 }
 
-void font_update(KCB *kcb)
+void font_update( KCB *kcb )
 {
-    LoadImage(&kcb->rect, kcb->buffer);
+    LoadImage( &kcb->rect, kcb->buffer );
 }
 
-void font_clut_update(KCB *kcb)
+void font_clut_update( KCB *kcb )
 {
-    LoadImage(&kcb->crect, kcb->cbuffer);
+    LoadImage( &kcb->crect, kcb->cbuffer );
 }
 
-void font_print_string(KCB *kcb, const char *string)
+void font_print_string( KCB *kcb, const char *string )
 {
-    font_clear(kcb);
-    font_draw_string(kcb, 0, kcb->l_skip, string, kcb->color);
+    font_clear( kcb );
+    font_draw_string( kcb, 0, kcb->l_skip, string, kcb->color );
 }
