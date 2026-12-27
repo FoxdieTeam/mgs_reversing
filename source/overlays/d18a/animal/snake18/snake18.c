@@ -6338,12 +6338,12 @@ static int GetResources( Snake18Work *work, int name, int where )
 
     if ( name == GV_StrCode( "スネーク" ) )
     {
-        work->side = HZD_SEG_NO_COLLIDE;
+        work->side = PLAYER_SIDE;
         work->pad = &GV_PadData[ 0 ];
     }
     else
     {
-        work->side = HZD_SEG_NO_NAVIGATE;
+        work->side = ENEMY_SIDE;
         work->pad = &GV_PadData[ 1 ];
     }
 
