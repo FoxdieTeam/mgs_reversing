@@ -5,6 +5,7 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "takabe/object.h"
 #include "bullet/bakudan.h"
 #include "bullet/jirai.h"
 
@@ -65,11 +66,6 @@ typedef struct RasenUnk_800D2C84
 RasenUnk_800D2C84 SECTION(".bss") rasen_800D2C84;
 
 unsigned short SECTION(".bss") Rasen_Maps[4];
-
-void Takabe_FreeObjs(DG_OBJS *objs);
-void Takabe_RefreshObjectPacks(DG_OBJS *objs);
-void Takabe_ReshadeModel(DG_OBJS *objs, DG_LITS *lit);
-void Takabe_FreeDuplicateMemory();
 
 extern int             bakudan_count_8009F42C;
 extern HITTABLE        GM_C4Datas[C4_COUNT];

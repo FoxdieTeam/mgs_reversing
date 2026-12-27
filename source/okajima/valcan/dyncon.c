@@ -8,6 +8,8 @@
 #include "strcode.h"
 #include "vibrate.h"
 
+#include "takabe/object.h"
+
 /*---------------------------------------------------------------------------*/
 
 #define CON_FLAG    ( DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS \
@@ -90,8 +92,6 @@ typedef struct _Work {
 } Work;
 
 /*---------------------------------------------------------------------------*/
-
-extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
 
 extern int s15c_dword_800E346C;
 extern SVECTOR s15c_dword_800E3474;

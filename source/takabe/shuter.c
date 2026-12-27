@@ -6,6 +6,7 @@
 #include "game.h"
 
 #include "takabe/thing.h"
+#include "takabe/object.h"
 
 typedef struct _Work
 {
@@ -40,9 +41,6 @@ typedef struct _Work
 } Work;
 
 unsigned short shuter_msgs_800C3738[] = {0x418B, 0x3A02};
-
-DG_OBJS * Takabe_MakePreshade(int model, DG_LITS *lit);
-void      Takabe_FreeObjs(DG_OBJS *objs);
 
 void Shuter_800DFBD8(Work *);
 void Shuter_800DFC30(Work *work);

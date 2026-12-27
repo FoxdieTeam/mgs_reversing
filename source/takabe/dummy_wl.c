@@ -7,7 +7,8 @@
 
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
-#include "bullet/bakudan.h"
+#include "takabe/object.h"
+#include "bullet/bakudan.h"     // for C4_COUNT
 
 typedef struct _Work
 {
@@ -51,9 +52,6 @@ typedef struct _Work
 } Work;
 
 SVECTOR s04a_dword_800C3620 = {100, 100, 100};
-
-void     Takabe_FreeObjs(DG_OBJS *objs);
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
 
 extern HITTABLE      GM_C4Datas[C4_COUNT];
 

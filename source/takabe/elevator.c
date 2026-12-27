@@ -7,7 +7,8 @@
 
 #include "game/vibrate.h"
 #include "takabe/thing.h"
-#include "bullet/bakudan.h"
+#include "takabe/object.h"
+#include "bullet/bakudan.h"     // for C4_COUNT
 #include "strcode.h"
 
 typedef struct _Work
@@ -84,10 +85,6 @@ void Elevator_800DA358(Work *, HZD_GRP *);
 void Elevator_800DA3F8(Work *, HZD_GRP *);
 int  Elevator_800DA464(Work *, void *);
 void Elevator_800DA57C(int proc, long arg);
-
-void      Takabe_ReshadeModel(DG_OBJS *objs, DG_LITS *lit);
-DG_OBJS * Takabe_MakeElevatorPreshade(int model, DG_LITS *lit);
-void      Takabe_FreeObjs(DG_OBJS *objs);
 
 void ElevatorAct_800D8EA8(Work *work)
 {
