@@ -83,7 +83,7 @@ def ninja_run():
         # in chara
         r'torture\.c:\d+: warning: unused variable `pad\'',
         # in font
-        r'font\.c:\d+: warning: `m2\' might be used uninitialized in this function',
+        r'font\.c:\d+: warning: `prev_char\' might be used uninitialized in this function',
         # in game
         r'alert\.c:\d+: warning: `set_song2\' defined but not used',
         r'control\.c:\d+: warning: `vy\' might be used uninitialized in this function',
