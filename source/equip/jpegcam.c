@@ -660,7 +660,7 @@ static void JpegcamProcessInput(Work *work)
         work->field_5C_ang.vx = vx;
     }
 
-    if (status & (PAD_LEFT | PAD_DOWN | PAD_RIGHT | PAD_UP))
+    if (status & (PAD_UDLR))
     {
         vx = work->field_5C_ang.vx;
         vy = work->field_5C_ang.vy;
@@ -890,7 +890,7 @@ static void JpegcamTakePhoto(Work *work)
             dword_800BDCD0 = 0;
         }
 
-        menu_radio_8004D2FC(&stru_8009F2D8);
+        init_save_image_mode(&stru_8009F2D8);
         DG_UnDrawFrameCount = 1;
         dword_800BDCC8 = work->field_88;
         dword_800BDCCC = work->field_8C_size;

@@ -88,10 +88,10 @@ typedef struct _Work
 int dword_8009F46C = 0; // FIXME: this is referenced as an array in several places
 int dword_8009F470 = 0;
 int dword_8009F474 = 0;
-SVECTOR svector_8009F478 = {0, 0, 0, 0};
+SVECTOR svector_8009F478 = {0, 0, 0};
 int dword_8009F480 = 0;
 short Nik_Blast = 0;
-SVECTOR svector_8009F488 = {100, 100, 100, 0};
+SVECTOR svector_8009F488 = {100, 100, 100};
 
 /*---------------------------------------------------------------------------*/
 
@@ -473,7 +473,7 @@ static void rmissile_act_helper_8006C114(Work *work)
         if (GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO | STATE_DEMO))
         {
             blast = &blast_data_8009F4B8[7];
-        #ifdef VR_EXE
+        #ifdef VRDISC
             if ((GM_GameStatus & STATE_PADDEMO) &&
                 !(GM_PlayerStatus & PLAYER_PAD_OFF) &&
                 !(GM_GameStatus & STATE_PADRELEASE))
@@ -635,7 +635,7 @@ static void Act(Work *work)
                 || !GM_Vitality || GM_GameOverTimer)
             {
                 blast = &blast_data_8009F4B8[7];
-            #ifdef VR_EXE
+            #ifdef VRDISC
                 if ((GM_GameStatus & STATE_PADDEMO) &&
                     !(GM_PlayerStatus & PLAYER_PAD_OFF) &&
                     !(GM_GameStatus & STATE_PADRELEASE))

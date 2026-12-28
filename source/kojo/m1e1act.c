@@ -25,18 +25,30 @@
 #include "okajima/smke_ln.h"    // for NewSmokeLine
 #include "takabe/fadeio.h"      // for NewFadeInOut
 
+extern void AN_Smoke(SVECTOR *pos);
+
 /******************************************************************************
  */
 
-extern LPM1E1ACT s05a_dword_800C362C;
-extern int   s05a_dword_800C3630;
-extern int   s05a_dword_800C3634;
-extern int   s05a_dword_800C3638;
+// clang-format off
+                                            /*                  向レール終了稼動角度(160) */
+#define M1E1_GUNYNORAILCENTER       -1195   /* マシンガンの Y 方向レール無し    角度(105) */
+#define M1E1_GUNMOVESPEED            46     /* マシンガンの動く速度(4) */
+#define M1E1_GUNMOVERAILSPEED        23     /* マシンガンの動く速度(2) */
+#define M1E1_GUNATTACKXANGLE         341    /* マシンガンを撃つ X 角度誤差範囲(30) */
+#define M1E1_GUNATTACKYANGLE         796    /* マシンガンを撃つ Y 角度誤差範囲(70) */
+#define M1E1_BULLETSIZE              40     /* マシンガンの弾の大きさ */
+#define M1E1_EXTRANCEANGLE           284    /* */
+// clang-format on
 
-extern void GetHazard(HZD_SEG *lpSegment, HZD_FLR *lpFloor, MATRIX *lpWorld, SVECTOR *lpsvectBoundMin, SVECTOR *lpsvectBoundMax);
-extern void AN_Smoke(SVECTOR *pos);
-extern void *NewM1E1Shell(int nName, MATRIX *lpWorld, int nSide, SVECTOR *lpsvectTarget, int nVital, int nLength, int nSpeed, int *lpnResult);
-extern void *NewM1E1Soldier(LPM1E1ACT lpParent);
+/******************************************************************************
+ */
+
+/* m1e1.c */
+extern LPM1E1ACT lpM1E1Act;
+extern int nComboPhase;
+extern int nComboResetTimer;
+extern BOOL bM1E1ShukanMode;
 
 void s05a_800D627C(LPM1E1ACT lpAct);
 void s05a_800D797C(LPM1E1ACT lpAct);
@@ -67,7 +79,7 @@ void M1E1Act(LPM1E1ACT lpAct)
     memcpy(&lpAct->oldBody, &lpAct->objBody, sizeof(OBJECT));
 
     bodyp = &lpAct->objBody;
-    lpAct->objBody.rots[10].vy = 0x11c;
+    lpAct->objBody.rots[10].vy = M1E1_EXTRANCEANGLE;
     GM_ActMotion(bodyp);
 
     /* ---- animation/control update ---- */
@@ -76,7 +88,7 @@ void M1E1Act(LPM1E1ACT lpAct)
     lpAct->control.turn.vz += lpAct->field_EA0;
     GM_ActControl(&lpAct->control);
     GM_ActObject(bodyp);
-    for (i = 0; i < 3; i++)
+    for(i = 0; i < 3; i++)
     {
         GM_ActMotion(&lpAct->objLeftCater[i]);
         GM_ActMotion(&lpAct->objRightCater[i]);
@@ -89,34 +101,48 @@ void M1E1Act(LPM1E1ACT lpAct)
     vb.vz = lpAct->control.rot.vz - lpAct->field_EA0;
     DG_SetPos2(&va, &vb);
 
-    for (i = 0; i < 3; i++)
+    for(i = 0; i < 3; i++)
     {
         GM_ActObject(&lpAct->objLeftCater[i]);
         GM_ActObject(&lpAct->objRightCater[i]);
     }
     DG_GetLightMatrix2(&lpAct->control.mov, lpAct->light);
 
-    if (lpAct->bInitialize == 0)
-    {
-        lpAct->objBody.objs->flag &= ~0x80;
-    }
+    if(lpAct->bInitialize == FALSE)
+        DG_VisibleObjs(lpAct->objBody.objs);
 
-    if (--lpAct->field_F40 < 0) lpAct->field_F40 = 0;
-    if (--lpAct->field_F44 < 0) lpAct->field_F44 = 0;
-    if (--lpAct->field_F48 < 0) lpAct->field_F48 = 0;
-    if (--lpAct->field_F4C < 0) lpAct->field_F4C = 0;
-    if (--lpAct->field_F50 < 0) lpAct->field_F50 = 0;
-    if (--lpAct->field_F54 < 0) lpAct->field_F54 = 0;
-    if (--lpAct->field_F58 < 0) lpAct->field_F58 = 0;
-    if (--lpAct->nLeftCaterSmokeTCount < 0) lpAct->nLeftCaterSmokeTCount = 0;
-    if (--lpAct->nRightCaterSmokeTCount < 0) lpAct->nRightCaterSmokeTCount = 0;
-    if (--lpAct->field_F5C < 0) lpAct->field_F5C = 0;
-    if (--lpAct->field_F68 < 0) lpAct->field_F68 = 0;
-    if (--lpAct->field_F6C < 0) lpAct->field_F6C = 0;
-    if (--lpAct->nCaterSoundTCount < 0) lpAct->nCaterSoundTCount = 0;
-    if (--lpAct->nCaterSoundStartTCount < 0) lpAct->nCaterSoundStartTCount = 0;
-    if (--lpAct->field_F78 < 0) lpAct->field_F78 = 0;
-    if (--lpAct->field_F80 < 0) lpAct->field_F80 = 0;
+    if(--lpAct->field_F40 < 0)
+        lpAct->field_F40 = 0;
+    if(--lpAct->field_F44 < 0)
+        lpAct->field_F44 = 0;
+    if(--lpAct->field_F48 < 0)
+        lpAct->field_F48 = 0;
+    if(--lpAct->field_F4C < 0)
+        lpAct->field_F4C = 0;
+    if(--lpAct->field_F50 < 0)
+        lpAct->field_F50 = 0;
+    if(--lpAct->field_F54 < 0)
+        lpAct->field_F54 = 0;
+    if(--lpAct->field_F58 < 0)
+        lpAct->field_F58 = 0;
+    if(--lpAct->nLeftCaterSmokeTCount < 0)
+        lpAct->nLeftCaterSmokeTCount = 0;
+    if(--lpAct->nRightCaterSmokeTCount < 0)
+        lpAct->nRightCaterSmokeTCount = 0;
+    if(--lpAct->field_F5C < 0)
+        lpAct->field_F5C = 0;
+    if(--lpAct->field_F68 < 0)
+        lpAct->field_F68 = 0;
+    if(--lpAct->field_F6C < 0)
+        lpAct->field_F6C = 0;
+    if(--lpAct->nCaterSoundTCount < 0)
+        lpAct->nCaterSoundTCount = 0;
+    if(--lpAct->nCaterSoundStartTCount < 0)
+        lpAct->nCaterSoundStartTCount = 0;
+    if(--lpAct->field_F78 < 0)
+        lpAct->field_F78 = 0;
+    if(--lpAct->field_F80 < 0)
+        lpAct->field_F80 = 0;
 
     /* ======== EC0 audio state machine ======== */
     if (lpAct->field_EC0 == 1)
@@ -124,22 +150,23 @@ void M1E1Act(LPM1E1ACT lpAct)
         lpAct->field_EC4++;
         lpAct->field_EC8 = 0;
     }
-    else if (lpAct->field_EC0 == 2 && !(GM_PlayerStatus & 0x800300))
+    else if((lpAct->field_EC0 == 2)
+        && ((GM_PlayerStatus & (PLAYER_DAMAGED | PLAYER_DOWNED | PLAYER_INVINCIBLE)) == 0))
     {
-        if (++lpAct->field_EC8 >= 3)
+        if(++lpAct->field_EC8 >= 3)
         {
             lpAct->field_EC8 = 0;
-            if (rand() & 3)
+            if(rand() & 3)
                 GM_SeSetPan(&lpAct->control.mov, 0x86, lpAct->nSoundVolume);
         }
     }
-    else if (lpAct->field_EC0 == 3)
+    else if(lpAct->field_EC0 == 3)
     {
         lpAct->field_EC8 = 0;
     }
 
     /* snapshot player position into E44/E48/E4C, compute distance + volume */
-    if (s05a_dword_800C362C->field_ED0 == 0)
+    if(lpM1E1Act->field_ED0 == 0)
     {
         lpAct->field_E44.vx = GM_PlayerPosition.vx;
         lpAct->field_E44.vy = GM_PlayerPosition.vy;
@@ -150,26 +177,24 @@ void M1E1Act(LPM1E1ACT lpAct)
     va.vz = (lpAct->control.mov.vz - lpAct->field_E44.vz) >> 2;
     lpAct->field_E5C = SquareRoot0(va.vx * va.vx + va.vy * va.vy + va.vz * va.vz) << 2;
     lpAct->nSoundVolume = 0x1f;
+
+    if(lpAct->field_E5C <= 8000)
+        lpAct->nSoundVolume = 0x3f;
+    else if(lpAct->field_E5C <= 30000)
     {
-        int d = lpAct->field_E5C;
-        if (d < 0x1f41)
-            lpAct->nSoundVolume = 0x3f;
-        else if (d < 0x7531)
-        {
-            int r = 0x3f;
-            r -= ((d - 0x1f40) << 5) / 22000;
-            lpAct->nSoundVolume = r;
-        }
+        int r = 0x3f;
+        r -= ((lpAct->field_E5C - 8000) << 5) / 22000;
+        lpAct->nSoundVolume = r;
     }
 
     /* ======== F. D54 transition machine ======== */
-    if (lpAct->nState == 1 && lpAct->bInitialize == 0 && lpAct->field_E5C < lpAct->field_DC4)
+    if((lpAct->nState == 1) && (lpAct->bInitialize == FALSE) && (lpAct->field_E5C < lpAct->field_DC4))
     {
         lpAct->nState = 2;
     }
-    if (lpAct->lpGunner && *(int *)((char *)lpAct->lpGunner + 0x1f0) == 1)
+    if((lpAct->lpGunner) && (lpAct->lpGunner->bDead == TRUE))
     {
-        if (--lpAct->field_E08 <= 0)
+        if(--lpAct->field_E08 <= 0)
         {
             lpAct->nState = 5;
             lpAct->field_F80 = 30;
@@ -182,16 +207,16 @@ void M1E1Act(LPM1E1ACT lpAct)
         }
     }
 
-    if (lpAct->field_E08 <= 0 && lpAct->nState == 5 && lpAct->field_F80 <= 0)
+    if((lpAct->field_E08 <= 0) && (lpAct->nState == 5) && (lpAct->field_F80 <= 0))
     {
         GV_DestroyActor(lpAct);
         return;
     }
 
-    if (lpAct->field_F4C <= 0 && lpAct->nState == 4 &&
-        lpAct->lpGunner == NULL && lpAct->field_ED0 == 0)
+    if((lpAct->field_F4C <= 0) && (lpAct->nState == 4) &&
+        (lpAct->lpGunner == NULL) && (lpAct->field_ED0 == 0))
     {
-        if (lpAct->bCombo == FALSE)
+        if(lpAct->bCombo == FALSE)
             lpAct->nState = 2;
         else
             lpAct->nState = 7;
@@ -199,11 +224,11 @@ void M1E1Act(LPM1E1ACT lpAct)
     }
 
     /* ======== G. MENU progress bar ======== */
-    if (lpAct->nState != 1 && lpAct->nState != 6)
+    if((lpAct->nState != 1) && (lpAct->nState != 6))
     {
         s0 = ((lpAct->field_E0C + lpAct->field_D74 * (lpAct->field_E08 - 1)) << 10) /
              (lpAct->field_D74 * lpAct->field_D70);
-        if (s0 < 0)
+        if(s0 < 0)
             s0 = 0;
         MENU_DrawBar(0x10, 0x1c, lpAct->field_ED8, s0, &lpAct->life_conf);
         lpAct->field_ED8 = s0;
@@ -211,7 +236,7 @@ void M1E1Act(LPM1E1ACT lpAct)
 
     /* ======== H. memset + 11-call cascade ======== */
     memset(&lpAct->field_E9C, 0x00, sizeof(SVECTOR));
-    *(int *)&lpAct->field_EA4 = 0;
+    *(int*)&lpAct->field_EA4 = 0;
     s05a_800D797C(lpAct);
     s05a_800D863C(lpAct);
     s05a_800D627C(lpAct);
@@ -220,17 +245,17 @@ void M1E1Act(LPM1E1ACT lpAct)
     s05a_800D9754(lpAct);
     lpAct->control.mov.vy += lpAct->field_EA4;
     s05a_800DA940(lpAct);
-    M1E1Caterpiller((LPM1E1ACT)lpAct);
+    M1E1Caterpiller(lpAct);
     s05a_800DACF0(lpAct);
     s05a_800DD1C8(lpAct);
 
     /* ======== I. ED0/EC0/740 reset ======== */
-    if (lpAct->field_ED0 == 1)
+    if(lpAct->field_ED0 == 1)
         lpAct->field_ED0 = 0;
     lpAct->field_EC0 = 0;
     lpAct->bInitialize = 0;
     lpAct->field_E2C = lpAct->field_E30;
-    if (lpAct->nState == 6)
+    if(lpAct->nState == 6)
         return;
 
     /* ======== J. Target-power section 1 ======== */
@@ -302,7 +327,7 @@ void M1E1Act(LPM1E1ACT lpAct)
     /* ======== K. Smoke/blast keyed on F4C ======== */
     if (lpAct->field_F4C > 0 && (lpAct->field_F4C & 0xf) == 0)
     {
-        DG_SetPos((MATRIX *)&lpAct->objBody.objs->objs[10].world);
+        DG_SetPos((MATRIX*)&lpAct->objBody.objs->objs[10].world);
         memset(&va, 0x00, sizeof(SVECTOR));
         DG_PutVector(&va, &va, 1);
         va.vy -= 0x1f4;
@@ -389,11 +414,11 @@ void M1E1Act(LPM1E1ACT lpAct)
         return;
 
     {
-        int *p3634 = &s05a_dword_800C3634;
+        int *p3634 = &nComboResetTimer;
 
         if (--*p3634 < 0)
         {
-            s05a_dword_800C3630 = 0;
+            nComboPhase = 0;
             *p3634 = 0;
         }
 
@@ -408,92 +433,92 @@ void M1E1Act(LPM1E1ACT lpAct)
         }
         else
         {
-            if (s05a_dword_800C3630 == 0)
+            if (nComboPhase == 0)
             {
                 if (GV_PadData[1].status == PAD_ABXY)
                 {
-                    s05a_dword_800C3630 = 1;
+                    nComboPhase = 1;
                     *p3634 = 30;
                     return;
                 }
             }
 
-            if ((unsigned int)(s05a_dword_800C3634 - 1) >= 29)
+            if ((unsigned int)(nComboResetTimer - 1) >= 29)
                 return;
 
-            if ((s05a_dword_800C3630 == 1)
+            if ((nComboPhase == 1)
                 && (GV_PadData[1].status == (PAD_L1 | PAD_L2)))
             {
-                s05a_dword_800C3630 = 2;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 2;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 2)
+            else if ((nComboPhase == 2)
                 && (GV_PadData[1].status == (PAD_R1 | PAD_R2)))
             {
-                s05a_dword_800C3630 = 3;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 3;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 3)
+            else if ((nComboPhase == 3)
                 && (GV_PadData[1].status == (PAD_L1 | PAD_R1)))
             {
-                s05a_dword_800C3630 = 4;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 4;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 4)
+            else if ((nComboPhase == 4)
                 && (GV_PadData[1].status == PAD_U))
             {
-                s05a_dword_800C3630 = 5;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 5;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 5)
+            else if ((nComboPhase == 5)
                 && (GV_PadData[1].status == PAD_D))
             {
-                s05a_dword_800C3630 = 6;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 6;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 6)
+            else if ((nComboPhase == 6)
                 && (GV_PadData[1].status == (PAD_L1 | PAD_R2)))
             {
-                s05a_dword_800C3630 = 7;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 7;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 7)
+            else if ((nComboPhase == 7)
                 && (GV_PadData[1].status == PAD_L))
             {
-                s05a_dword_800C3630 = 8;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 8;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 8)
+            else if ((nComboPhase == 8)
                 && (GV_PadData[1].status == PAD_R))
             {
-                s05a_dword_800C3630 = 9;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 9;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 9)
+            else if ((nComboPhase == 9)
                 && (GV_PadData[1].status == (PAD_L2 | PAD_R2)))
             {
-                s05a_dword_800C3630 = 10;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 10;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 10)
+            else if ((nComboPhase == 10)
                 && (GV_PadData[1].status == (PAD_A | PAD_B | PAD_Y)))
             {
-                s05a_dword_800C3630 = 11;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 11;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 11)
+            else if ((nComboPhase == 11)
                 && (GV_PadData[1].status == PAD_U))
             {
-                s05a_dword_800C3630 = 12;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 12;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 12)
+            else if ((nComboPhase == 12)
                 && (GV_PadData[1].status == (PAD_L2 | PAD_R2)))
             {
-                s05a_dword_800C3630 = 13;
-                s05a_dword_800C3634 = 30;
+                nComboPhase = 13;
+                nComboResetTimer = 30;
             }
-            else if ((s05a_dword_800C3630 == 13)
+            else if ((nComboPhase == 13)
                 && (GV_PadData[1].status == (PAD_X | PAD_Y)))
             {
                 lpAct->bCombo = TRUE;
@@ -506,7 +531,7 @@ void M1E1Act(LPM1E1ACT lpAct)
     if (lpAct->nState == 7)
     {
         u_short pad;
-        if (GV_PadData[1].status & (PAD_L2))
+        if(GV_PadData[1].status & (PAD_L2))
         {
             va.vx = lpAct->field_E44.vx;
             va.vy = lpAct->field_E44.vy;
@@ -518,23 +543,23 @@ void M1E1Act(LPM1E1ACT lpAct)
             vb.vz = va.vz + (vb.vz - va.vz) / 3;
             DG_MakeCameraMatrix(DG_Chanl(0), &va, &vb, 320);
             DG_InvisibleObjs(GM_PlayerBody->objs);
-            s05a_dword_800C3638 = 1;
+            bM1E1ShukanMode = TRUE;
         }
-        else if (s05a_dword_800C3638 == 1)
+        else if(bM1E1ShukanMode == TRUE)
         {
             DG_VisibleObjs(GM_PlayerBody->objs);
-            s05a_dword_800C3638 = 0;
+            bM1E1ShukanMode = FALSE;
         }
 
         pad = GV_PadData[1].status;
-        if ((pad & (PAD_L1)) == 0)
+        if((pad & (PAD_L1)) == 0)
             return;
-        if (pad & (PAD_R1))
-            lpAct->field_F88 += 0x32;
-        else if (pad & (PAD_R2))
-            lpAct->field_F88 -= 0x32;
+        if(pad & (PAD_R1))
+            lpAct->field_F88 += 50;
+        else if(pad & (PAD_R2))
+            lpAct->field_F88 -= 50;
 
-        DG_SetPos((MATRIX *)&lpAct->objBody.objs->objs[6].world);
+        DG_SetPos((MATRIX*)&lpAct->objBody.objs->objs[6].world);
         memset(&va, 0x00, sizeof(SVECTOR));
         memset(&vb, 0x00, sizeof(SVECTOR));
         va.vz = 1000;
@@ -625,7 +650,7 @@ void M1E1Die(LPM1E1ACT lpAct)
         GM_FreeTarget(lpAct->lpTarget[i]);
     }
     GM_FreeControl(&lpAct->control);
-    s05a_dword_800C362C = 0;
+    lpM1E1Act = NULL;
     if (lpAct->nState == 5 && lpAct->field_E20 >= 0) GCL_ExecProc(lpAct->field_E20, 0);
 }
 
@@ -1240,33 +1265,33 @@ void s05a_800D797C(LPM1E1ACT lpAct)
             lpAct->field_E30 = 0;
             s05a_800D9A14(lpAct);
         }
-        else if (vec.vx < -0x11C ||
-                 (abs(vec.vy) < 0x239 && vec.vx >= 0x3A) ||
-                 (abs(vec.vy) >= 0x239 && abs(vec.vy) < 0x5C7 && vec.vx >= 0xE4) ||
-                 (abs(vec.vy) >= 0x5C7 && vec.vx > 0))
+        else if (vec.vx < -M1E1_EXTRANCEANGLE ||
+                 (abs(vec.vy) < 569 && vec.vx >= 58) ||
+                 (abs(vec.vy) >= 569 && abs(vec.vy) < 1479 && vec.vx >= 228) ||
+                 (abs(vec.vy) >= 1479 && vec.vx > 0))
         {
             if (vec.vx <= 0)
             {
-                vec.vx = (vec.vx < -0x11C) ? -0x11C : vec.vx;
+                vec.vx = (vec.vx < -M1E1_EXTRANCEANGLE) ? -M1E1_EXTRANCEANGLE : vec.vx;
             }
-            else if (abs(vec.vy) < 0x239)
+            else if (abs(vec.vy) < 569)
             {
                 if (vec.vx >= 2)
                 {
-                    vec.vx = 0x39;
+                    vec.vx = 57;
                     if (lpAct->field_E30 == 0 || lpAct->field_E30 == 5)
                     {
                         fire = 1;
                     }
                 }
             }
-            else if (abs(vec.vy) >= 0x239 && abs(vec.vy) < 0x5C7)
+            else if (abs(vec.vy) >= 569 && abs(vec.vy) < 1479)
             {
-                vec.vx = (vec.vx < 0xE4) ? vec.vx : 0xE3;
+                vec.vx = (vec.vx < 228) ? vec.vx : 227;
             }
-            else if (abs(vec.vy) >= 0x5C7)
+            else if (abs(vec.vy) >= 1479)
             {
-                if (vec.vx >= -0x4A)
+                if (vec.vx >= -74)
                 {
                     vec.vx = 0;
                     if (lpAct->field_E30 == 0 || lpAct->field_E30 == 5)
@@ -1390,29 +1415,29 @@ void s05a_800D797C(LPM1E1ACT lpAct)
     while (lpAct->objBody.rots[3].vy < -0x800) lpAct->objBody.rots[3].vy += 0x1000;
     while (lpAct->objBody.rots[3].vy >= 0x801) lpAct->objBody.rots[3].vy -= 0x1000;
 
-    if (lpAct->objBody.rots[5].vx < -0x11C)
+    if (lpAct->objBody.rots[5].vx < -M1E1_EXTRANCEANGLE)
     {
-        lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, -0x11C), -0x11C, 0xA);
+        lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, -M1E1_EXTRANCEANGLE), -M1E1_EXTRANCEANGLE, 10);
     }
     if (abs(lpAct->objBody.rots[3].vy) < 0x239)
     {
         if (lpAct->objBody.rots[5].vx >= 0x3A)
         {
-            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 0x39), 0x39, 0xA);
+            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 57), 57, 10);
         }
     }
-    else if (abs(lpAct->objBody.rots[3].vy) >= 0x239 && abs(lpAct->objBody.rots[3].vy) < 0x5C7)
+    else if (abs(lpAct->objBody.rots[3].vy) >= 0x239 && abs(lpAct->objBody.rots[3].vy) < 1479)
     {
         if (lpAct->objBody.rots[5].vx >= 0xE4)
         {
-            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 0xE3), 0xE3, 0xA);
+            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 227), 227, 10);
         }
     }
-    else if (abs(lpAct->objBody.rots[3].vy) >= 0x5C7)
+    else if (abs(lpAct->objBody.rots[3].vy) >= 1479)
     {
         if (lpAct->objBody.rots[5].vx > 0)
         {
-            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 0), 0, 0xA);
+            lpAct->objBody.rots[5].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[5].vx, 0), 0, 10);
         }
     }
 
@@ -1506,9 +1531,9 @@ void s05a_800D863C(LPM1E1ACT lpAct)
         vec.vx = 0;
         vec.vz = 0;
         vec.vy = tgt.vy - cur.vy;
-        if (vec.vy < -0x800) vec.vy += 0x1000;
-        if (vec.vy >= 0x801) vec.vy -= 0x1000;
-        if (vec.vy < -0x4AB) vec.vy = 0x1000 - vec.vy;
+        if (vec.vy < -2048) vec.vy += 4096;
+        if (vec.vy >= 2049) vec.vy -= 4096;
+        if (vec.vy < M1E1_GUNYNORAILCENTER) vec.vy = 4096 - vec.vy;
         DG_SetPos(&mtx);
         DG_RotatePos(&vec);
 
@@ -1659,11 +1684,11 @@ void s05a_800D863C(LPM1E1ACT lpAct)
             vec.vy = (vec.vy < 0x800) ? vec.vy : 0x7FF;
             if (vec.vx <= 0)
             {
-                vec.vx = (vec.vx < -0x1C7) ? -0x1C7 : vec.vx;
+                vec.vx = (vec.vx < -455) ? -455 : vec.vx;
             }
-            else if (vec.vy >= 0x239 && vec.vy <= 0x5C7)
+            else if (vec.vy >= 569 && vec.vy <= 1479)
             {
-                vec.vx = (vec.vx < 0x11D) ? vec.vx : 0x11C;
+                vec.vx = (vec.vx < 285) ? vec.vx : M1E1_EXTRANCEANGLE;
             }
             else
             {
@@ -1673,8 +1698,8 @@ void s05a_800D863C(LPM1E1ACT lpAct)
         }
         else if (lpAct->field_E64 == 0 && lpAct->nState == 2)
         {
-            if (abs(lpAct->objBody.rots[12].vy + lpAct->objBody.rots[13].vy - vec.vy) < 0x31C * k &&
-                abs(lpAct->objBody.rots[13].vx - vec.vx) < 0x155 * k)
+            if ((abs(lpAct->objBody.rots[12].vy + lpAct->objBody.rots[13].vy - vec.vy) < M1E1_GUNATTACKYANGLE * k)
+                && (abs(lpAct->objBody.rots[13].vx - vec.vx) < M1E1_GUNATTACKXANGLE * k))
             {
                 if (lpAct->field_E30 < 7 || lpAct->field_E30 > 11)
                 {
@@ -1761,20 +1786,20 @@ void s05a_800D863C(LPM1E1ACT lpAct)
         v1.vy = (v1.vy < -0xE3) ? -0xE3 : v1.vy;
         v1.vy = (v1.vy < 0xE4) ? v1.vy : 0xE3;
         vec.vy -= v1.vy;
-        vec.vy = (vec.vy < -0x155) ? -0x155 : vec.vy;
-        vec.vy = (vec.vy < 0x71D) ? vec.vy : 0x71C;
-        lpAct->objBody.rots[12].vy = GV_NearSpeed(lpAct->objBody.rots[12].vy, vec.vy, 0x17 / k);
-        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, v1.vy), v1.vy, 0x2E / k);
-        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, vec.vx), vec.vx, 0x2E / k);
+        vec.vy = (vec.vy < -M1E1_GUNATTACKXANGLE) ? -M1E1_GUNATTACKXANGLE : vec.vy;
+        vec.vy = (vec.vy < 1821) ? vec.vy : 1820;
+        lpAct->objBody.rots[12].vy = GV_NearSpeed(lpAct->objBody.rots[12].vy, vec.vy, M1E1_GUNMOVERAILSPEED / k);
+        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, v1.vy), v1.vy, M1E1_GUNMOVESPEED / k);
+        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, vec.vx), vec.vx, M1E1_GUNMOVESPEED / k);
     }
     else if ((GV_PadData[1].status & (PAD_STA | PAD_X)) == PAD_X)
     {
-        if (GV_PadData[1].status & (PAD_R1)) lpAct->objBody.rots[12].vy += 23;
-        if (GV_PadData[1].status & (PAD_R2)) lpAct->objBody.rots[12].vy -= 23;
-        if (GV_PadData[1].status & (PAD_L)) lpAct->objBody.rots[13].vy += 46;
-        if (GV_PadData[1].status & (PAD_R)) lpAct->objBody.rots[13].vy -= 46;
-        if (GV_PadData[1].status & (PAD_U)) lpAct->objBody.rots[13].vx -= 46;
-        if (GV_PadData[1].status & (PAD_D)) lpAct->objBody.rots[13].vx += 46;
+        if (GV_PadData[1].status & (PAD_R1)) lpAct->objBody.rots[12].vy += M1E1_GUNMOVERAILSPEED;
+        if (GV_PadData[1].status & (PAD_R2)) lpAct->objBody.rots[12].vy -= M1E1_GUNMOVERAILSPEED;
+        if (GV_PadData[1].status & (PAD_L)) lpAct->objBody.rots[13].vy += M1E1_GUNMOVESPEED;
+        if (GV_PadData[1].status & (PAD_R)) lpAct->objBody.rots[13].vy -= M1E1_GUNMOVESPEED;
+        if (GV_PadData[1].status & (PAD_U)) lpAct->objBody.rots[13].vx -= M1E1_GUNMOVESPEED;
+        if (GV_PadData[1].status & (PAD_D)) lpAct->objBody.rots[13].vx += M1E1_GUNMOVESPEED;
         if (GV_PadData[1].status & (PAD_SEL))
         {
             lpAct->objBody.rots[12].vy = 0;
@@ -1783,36 +1808,36 @@ void s05a_800D863C(LPM1E1ACT lpAct)
         }
     }
 
-    if (lpAct->objBody.rots[12].vy < -0x155)
+    if (lpAct->objBody.rots[12].vy < -M1E1_GUNATTACKXANGLE)
     {
-        lpAct->objBody.rots[12].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[12].vy, -0x155), -0x155, 0x17);
+        lpAct->objBody.rots[12].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[12].vy, -M1E1_GUNATTACKXANGLE), -M1E1_GUNATTACKXANGLE, M1E1_GUNMOVERAILSPEED);
     }
-    if (lpAct->objBody.rots[12].vy >= 0x71D)
+    if (lpAct->objBody.rots[12].vy >= 1821)
     {
-        lpAct->objBody.rots[12].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[12].vy, 0x71C), 0x71C, 0x17);
+        lpAct->objBody.rots[12].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[12].vy, 1820), 1820, M1E1_GUNMOVERAILSPEED);
     }
-    if (lpAct->objBody.rots[13].vy < -0xE3)
+    if (lpAct->objBody.rots[13].vy < -227)
     {
-        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, -0xE3), -0xE3, 0x2E);
+        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, -227), -227, M1E1_GUNMOVESPEED);
     }
-    if (lpAct->objBody.rots[13].vy >= 0xE4)
+    if (lpAct->objBody.rots[13].vy >= 228)
     {
-        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, 0xE3), 0xE3, 0x2E);
+        lpAct->objBody.rots[13].vy = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vy, 227), 227, M1E1_GUNMOVESPEED);
     }
-    if (lpAct->objBody.rots[13].vx < -0x1C7)
+    if (lpAct->objBody.rots[13].vx < -455)
     {
-        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, -0x1C7), -0x1C7, 0x2E);
+        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, -455), -455, M1E1_GUNMOVESPEED);
     }
-    if (lpAct->objBody.rots[12].vy >= 0x239 && lpAct->objBody.rots[12].vy <= 0x5C7)
+    if (lpAct->objBody.rots[12].vy >= 569 && lpAct->objBody.rots[12].vy <= 1479)
     {
-        if (lpAct->objBody.rots[13].vx >= 0x11D)
+        if (lpAct->objBody.rots[13].vx >= 285)
         {
-            lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, 0x11C), 0x11C, 0x2E);
+            lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, M1E1_EXTRANCEANGLE), M1E1_EXTRANCEANGLE, M1E1_GUNMOVESPEED);
         }
     }
-    else if (lpAct->objBody.rots[13].vx >= 0x72)
+    else if (lpAct->objBody.rots[13].vx >= 114)
     {
-        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, 0x71), 0x71, 0x2E);
+        lpAct->objBody.rots[13].vx = GV_NearSpeed(GV_NearPhase(lpAct->objBody.rots[13].vx, 113), 113, M1E1_GUNMOVESPEED);
     }
 
     DG_SetPos(&lpAct->objBody.objs->objs[13].world);
@@ -1830,7 +1855,7 @@ void s05a_800D863C(LPM1E1ACT lpAct)
     {
         lpAct->field_ED4 = 0;
         GM_SeSetPan(&lpAct->control.mov, 0xB9, lpAct->nSoundVolume);
-        NewBulletEx(0x620, &mtx, 2, 1, 0, 0x28, lpAct->field_DAC, lpAct->field_DB0, lpAct->field_DB4);
+        NewBulletEx(0x620, &mtx, 2, 1, 0, M1E1_BULLETSIZE, lpAct->field_DAC, lpAct->field_DB0, lpAct->field_DB4);
     }
 }
 
@@ -1844,21 +1869,21 @@ void s05a_800D9754(LPM1E1ACT lpAct)
     {
         DG_SetPos2(&lpAct->control.mov, &lpAct->control.turn);
         memset(&vec, 0x00, sizeof(SVECTOR));
-        vec.vy = *(u_short *)&lpAct->bbox[1].vy;
-        vec.vz = (short)*(u_short *)&lpAct->bbox[0].vz >> 1;
+        vec.vy = *(u_short*)&lpAct->svectBBox[1].vy;
+        vec.vz = (short)*(u_short*)&lpAct->svectBBox[0].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
-        vec.vy = *(u_short *)&lpAct->bbox[1].vy;
-        vec.vz = (short)*(u_short *)&lpAct->bbox[1].vz >> 1;
+        vec.vy = *(u_short*)&lpAct->svectBBox[1].vy;
+        vec.vz = (short)*(u_short*)&lpAct->svectBBox[1].vz >> 1;
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
 
         memset(&vec, 0x00, sizeof(SVECTOR));
-        vec.vx = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x20);
-        vec.vy = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x24) + (*(u_short *)&lpAct->bbox[9].vy - *(u_short *)&lpAct->bbox[8].vy);
-        vec.vz = *(u_short *)((char *)lpAct->objBody.objs->objs[1].model + 0x28);
+        vec.vx = *(u_short*)((char*)lpAct->objBody.objs->objs[1].model + 0x20);
+        vec.vy = *(u_short*)((char*)lpAct->objBody.objs->objs[1].model + 0x24) + (*(u_short*)&lpAct->svectBBox[9].vy - *(u_short*)&lpAct->svectBBox[8].vy);
+        vec.vz = *(u_short*)((char*)lpAct->objBody.objs->objs[1].model + 0x28);
         DG_PutVector(&vec, &vec, 1);
         AN_Smoke(&vec);
     }
@@ -2034,7 +2059,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
     SVECTOR mid[4];
 
     mov = lpAct->control.mov;
-    mov.vy = mov.vy + *(u_short *)&lpAct->objBody.objs->def->uy;
+    mov.vy = mov.vy + *(u_short*)&lpAct->objBody.objs->def->uy;
     turn.vx = 0;
     turn.vy = lpAct->control.turn.vy;
     turn.vz = 0;
@@ -2053,7 +2078,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
     }
     else
     {
-        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[0], HZD_CHK_F_FLOOR) != 1)
+        if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[0], HZD_CHK_F_FLOOR) != 1)
         {
             verts[0].vy = 0;
         }
@@ -2063,7 +2088,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
             verts[0].vy = levels[0];
         }
 
-        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[1], HZD_CHK_F_FLOOR) != 1)
+        if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[1], HZD_CHK_F_FLOOR) != 1)
         {
             verts[1].vy = 0;
         }
@@ -2073,7 +2098,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
             verts[1].vy = levels[0];
         }
 
-        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[3], HZD_CHK_F_FLOOR) != 1)
+        if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[3], HZD_CHK_F_FLOOR) != 1)
         {
             verts[3].vy = 0;
         }
@@ -2083,7 +2108,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
             verts[3].vy = levels[0];
         }
 
-        if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[4], HZD_CHK_F_FLOOR) != 1)
+        if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[4], HZD_CHK_F_FLOOR) != 1)
         {
             verts[4].vy = 0;
         }
@@ -2122,7 +2147,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
                 verts[5].vy = levels[0];
             }
 
-            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[6], HZD_CHK_F_FLOOR) != 1)
+            if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[6], HZD_CHK_F_FLOOR) != 1)
             {
                 verts[6].vy = 0;
             }
@@ -2132,7 +2157,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
                 verts[6].vy = levels[0];
             }
 
-            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[8], HZD_CHK_F_FLOOR) != 1)
+            if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[8], HZD_CHK_F_FLOOR) != 1)
             {
                 verts[8].vy = 0;
             }
@@ -2142,7 +2167,7 @@ void s05a_800DA02C(LPM1E1ACT lpAct)
                 verts[8].vy = levels[0];
             }
 
-            if (HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[9], HZD_CHK_F_FLOOR) != 1)
+            if(HZD_LevelHazardCheck(lpAct->control.map->hzd, &verts[9], HZD_CHK_F_FLOOR) != 1)
             {
                 verts[9].vy = 0;
             }
@@ -2289,13 +2314,13 @@ void s05a_800DA62C(LPM1E1ACT lpAct)
     DG_SetPos2(&DG_ZeroVector, &rot);
 
     memset(&vec, 0x00, sizeof(SVECTOR));
-    vec.vz = *(u_short *)&lpAct->bbox[1].vz;
+    vec.vz = *(u_short*)&lpAct->svectBBox[1].vz;
     DG_PutVector(&vec, &vec, 1);
     r = vec.vy;
-    v = *(int *)&lpAct->field_EA4;
+    v = *(int*)&lpAct->field_EA4;
     if (r < 0) r = -r;
     v -= r >> 1;
-    *(int *)&lpAct->field_EA4 = v;
+    *(int*)&lpAct->field_EA4 = v;
 }
 
 void s05a_800DA940(LPM1E1ACT lpAct)
@@ -2379,13 +2404,13 @@ void s05a_800DACF0(LPM1E1ACT lpAct)
     lpAct->copy2 = lpAct->hzdBlock[4].flr[1];
 
     GetHazard(lpAct->hzdBlock[0].seg, lpAct->hzdBlock[0].flr,
-        &lpAct->objBody.objs->objs[1].world, &lpAct->bbox[0], &lpAct->bbox[1]);
+        &lpAct->objBody.objs->objs[1].world, &lpAct->svectBBox[0], &lpAct->svectBBox[1]);
     GetHazard(lpAct->hzdBlock[1].seg, lpAct->hzdBlock[1].flr,
-        &lpAct->objBody.objs->objs[2].world, &lpAct->bbox[2], &lpAct->bbox[3]);
+        &lpAct->objBody.objs->objs[2].world, &lpAct->svectBBox[2], &lpAct->svectBBox[3]);
     GetHazard(lpAct->hzdBlock[2].seg, lpAct->hzdBlock[2].flr,
-        &lpAct->objLeftCater[0].objs->objs[0].world, &lpAct->bbox[4], &lpAct->bbox[5]);
+        &lpAct->objLeftCater[0].objs->objs[0].world, &lpAct->svectBBox[4], &lpAct->svectBBox[5]);
     GetHazard(lpAct->hzdBlock[3].seg, lpAct->hzdBlock[3].flr,
-        &lpAct->objRightCater[0].objs->objs[0].world, &lpAct->bbox[6], &lpAct->bbox[7]);
+        &lpAct->objRightCater[0].objs->objs[0].world, &lpAct->svectBBox[6], &lpAct->svectBBox[7]);
     GetHazard(lpAct->hzdBlock[4].seg, lpAct->hzdBlock[4].flr,
-        &lpAct->objBody.objs->objs[3].world, &lpAct->bbox[8], &lpAct->bbox[9]);
+        &lpAct->objBody.objs->objs[3].world, &lpAct->svectBBox[8], &lpAct->svectBBox[9]);
 }

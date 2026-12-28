@@ -17,11 +17,16 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "common.h"
+
 /******************************************************************************
  * definitions and typedefs and structures
  */
 
-typedef struct tagBLOODDRIP {
+#define KETCHAP     GV_StrCode("ketchap")
+
+typedef struct tagBLOODDRIPACT
+{
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim;
@@ -30,19 +35,17 @@ typedef struct tagBLOODDRIP {
     int      nSize;
     int      nAccel;
     int      nSpeed;
-} BLOODDRIP, *PBLOODDRIP, *LPBLOODDRIP;
+} BLOODDRIPACT, *PBLOODDRIPACT, *LPBLOODDRIPACT;
 
-#define KETCHAP GV_StrCode("ketchap")
-
-#define PACK0   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 0)
-#define PACK1   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 1)
+#define PACK0   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 0)
+#define PACK1   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 1)
 
 /******************************************************************************
  * functions
  */
 
-static void Act(LPBLOODDRIP lpAct);
-static void Die(LPBLOODDRIP lpAct);
+static void Act(LPBLOODDRIPACT lpAct);
+static void Die(LPBLOODDRIPACT lpAct);
 
 /******************************************************************************
  * publics
@@ -53,10 +56,10 @@ void* NewBloodDrip(
     int      nSize,
     int      nSpeed)
 {
-    LPBLOODDRIP lpAct;
-    DG_TEX*     lpTex;
+    LPBLOODDRIPACT lpAct;
+    DG_TEX*        lpTex;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(BLOODDRIP))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(BLOODDRIPACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(lpAct, Act, Die, "blooddrp.c");
@@ -114,7 +117,7 @@ void* NewBloodDrip(
  */
 
 static void Act(
-    LPBLOODDRIP lpAct)
+    LPBLOODDRIPACT lpAct)
 {
     int         lFloor[2];
     SVECTOR     diff;
@@ -165,7 +168,7 @@ static void Act(
 }
 
 static void Die(
-    LPBLOODDRIP lpAct)
+    LPBLOODDRIPACT lpAct)
 {
     GM_FreePrim(lpAct->lpPrim);
 }

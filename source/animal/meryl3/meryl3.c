@@ -85,7 +85,7 @@ static void Act(Work *work)
 
     if (ZAKO_GameFlag > 6)
     {
-        work->field_990++;
+        work->m_count++;
     }
 
     SwapModel(work);
@@ -178,7 +178,7 @@ static int GetResources(Work *work, int name, int where)
     work->control.mov.vy = 0;
     work->control.mov.vz = -1000;
 
-    work->field_990 = 0;
+    work->m_count = 0;
     return 0;
 }
 

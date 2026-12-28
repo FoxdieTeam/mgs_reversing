@@ -190,7 +190,7 @@ static void amissile_act_helper_8006D37C(Work *work)
 
 static int CheckMessage(void)
 {
-#ifdef VR_EXE
+#ifdef VRDISC
     GV_MSG *msg;
     int     len;
 
@@ -214,7 +214,7 @@ static void Act(Work *work)
     MATRIX rotation;
     SVECTOR position;
     SVECTOR addition;
-#ifdef VR_EXE
+#ifdef VRDISC
     SVECTOR rotator;
 #endif
 
@@ -298,7 +298,7 @@ static void Act(Work *work)
         }
     }
 
-#ifdef VR_EXE
+#ifdef VRDISC
     rotator = work->control.mov;
 
     if (rotator.vx > 30000)
@@ -338,7 +338,7 @@ static void Act(Work *work)
         if (GM_GameStatus & (STATE_PADRELEASE | STATE_PADDEMO | STATE_DEMO) || GM_PlayerStatus & PLAYER_PAD_OFF)
         {
             blast = &blast_data_8009F4B8[7];
-#ifdef VR_EXE
+#ifdef VRDISC
             if ((GM_GameStatus & STATE_PADDEMO) &&
                 !(GM_PlayerStatus & PLAYER_PAD_OFF) &&
                 !(GM_GameStatus & STATE_PADRELEASE))

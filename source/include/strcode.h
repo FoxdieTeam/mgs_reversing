@@ -18,6 +18,7 @@
 #define HASH_LEAVE              0xd5cc // GV_StrCode( "出る" )
 #define HASH_LEAVE2             0x1a19 // GV_StrCode( "leave" )
 #define HASH_KILL               0x3223 // GV_StrCode( "kill" )
+#define HASH_HIDDEN             0x73d2 // GV_StrCode( "hidden" )
 #define HASH_OFF                0xc927 // GV_StrCode( "off" )
 #define HASH_OFF2               0x006b // GV_StrCode( "ＯＦＦ" )
 #define HASH_ON                 0x0e4e // GV_StrCode( "on" )
@@ -43,6 +44,8 @@
 #define HASH_OPERATION          0x4f34 // GV_StrCode( "operation" ) (might be wrong)
 #define HASH_MAP                0xf9ad // GV_StrCode( "マップ" )
 #define HASH_LOOP               0xca87 // GV_StrCode( "loop" )
+#define HASH_DESTROY            0xc39b // GV_StrCode( "破壊" )
+#define HASH_RESTORE            0x881d // GV_StrCode( "復元" )
 
 //-----------------------------------------------------------------------------
 // HZD
@@ -89,6 +92,8 @@
 #define PCX_JEEP_BONBORI_ADD    0xa7fc // GV_StrCode( "jeep_bonbori_add" )
 #define PCX_FIRE2               0x5b68 // GV_StrCode( "fire2" )
 #define PCX_GOURAUD             0x38a9 // GV_StrCode( "gouraud" )
+#define PCX_REX_CHINKO_01       0xbfe8 // GV_StrCode( "rex_chinko_01" )
+#define PCX_REX_CHINKO_02       0xbfe9 // GV_StrCode( "rex_chinko_02" )
 
 //-----------------------------------------------------------------------------
 // Model files (.kmd)

@@ -40,7 +40,7 @@ BLAST_DATA blast_data_8009F4B8[8] = {
 /*---------------------------------------------------------------------------*/
 
 STATIC SVECTOR svector_8009F558[2] = {
-#ifndef VR_EXE
+#ifndef VRDISC
     {100, 0, 0, 0},
 #else
     {50, 0, 0, 0},
@@ -93,11 +93,11 @@ static void InitBlastTarget(BLAST_DATA *blast_data, Work *work, int side)
 
     if ( side )
     {
-        GM_SetTarget(target, 4, NO_SIDE, &size);
+        GM_SetTarget(target, TARGET_POWER, NO_SIDE, &size);
     }
     else
     {
-        GM_SetTarget(target, 4, ENEMY_SIDE, &size);
+        GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &size);
     }
 
     GM_SetPowerTarget(target, POWER_CONST | POWER_EXPLODE, 2, blast_data->field_0 >> 1, blast_data->field_4, svector_8009F558);
@@ -112,11 +112,11 @@ static void InitBlastTarget(BLAST_DATA *blast_data, Work *work, int side)
 
     if ( side )
     {
-        GM_SetTarget(target, 4, NO_SIDE, &size);
+        GM_SetTarget(target, TARGET_POWER, NO_SIDE, &size);
     }
     else
     {
-        GM_SetTarget(target, 4, ENEMY_SIDE, &size);
+        GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &size);
     }
 
     GM_SetPowerTarget(target, POWER_CONST | POWER_EXPLODE, 2, blast_data->field_0 >> 1, 3, svector_8009F558);

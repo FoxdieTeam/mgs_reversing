@@ -4,12 +4,11 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "strcode.h"
 
-#include "takabe/thing.h"
 #include "anime/animconv/anime.h"
-
-void     Takabe_FreeObjs(DG_OBJS *objs);
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
+#include "takabe/thing.h"
+#include "takabe/object.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -34,7 +33,7 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-static unsigned short breakobj_msgs_800C36E8[2] = {0xC39B, 0x881D};
+static unsigned short breakobj_msgs_800C36E8[2] = {HASH_DESTROY, HASH_RESTORE};
 static SVECTOR        breakobj_svec_800C36EC = {100, 100, 100};
 
 void BreakObj_800D5AC0(OBJECT *object, int model, int where, int flag);
@@ -104,7 +103,7 @@ static void InitBreakTarget(Work *work)
     if (work->flag2)
     {
         work->target = target = GM_AllocTarget();
-        GM_SetTarget(target, 4, 2, &breakobj_svec_800C36EC);
+        GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &breakobj_svec_800C36EC);
         GM_SetPowerTarget(target, POWER_DECREASE, -1, 0, 0, &DG_ZeroVector);
         target->damaged = 0;
     }

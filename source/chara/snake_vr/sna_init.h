@@ -227,8 +227,8 @@ typedef struct SnaInitWork
     GV_ACT             *field_908_weapon_actor;
     TSnakeFunction      field_90C_pWeaponFn;
     int                 field_910;
-    u_long              field_914_trigger;
-    short              *field_918_n_bullets;
+    u_long              trigger;
+    short              *n_bullets;
     int                 field_91C_weapon_idx;
     int                 field_920_tbl;
     short               field_924;
@@ -244,7 +244,7 @@ typedef struct SnaInitWork
     GV_ACT             *field_9A4_item_actor;
     int                 field_9A8_current_item;
     int                 field_9AC;
-    GV_PAD             *field_9B0_pad_ptr;
+    GV_PAD             *pad;
     ACTPACK            *actpack;
     TSnakeFunction      field_9B8_fn_anim;
     int                 field_9BC_anim_frame;
@@ -297,7 +297,7 @@ typedef void * (*TSnakeEquipFuncion)(CONTROL *, OBJECT *, int);
 void         sna_start_anim_8004E1F4(SnaInitWork *work, void *pFn);
 void         SetAction_8004E22C(SnaInitWork *work, int action_flag, int interp);
 void         sna_8004E260(SnaInitWork *work, int a2, int interp, int a4);
-int          GM_CheckPlayerStatusFlag(int arg0);
+int          Status(int arg0);
 int          GM_SetPlayerStatusFlag(int arg0);
 void         GM_ClearPlayerStatusFlag(int flag);
 void         sna_set_flags1_8004E2F4(SnaInitWork *snake, SnaFlag1 flags);

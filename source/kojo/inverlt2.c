@@ -17,6 +17,7 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "common.h"
 #include "okajima/stngrnd.h"    // for AN_Stn_G_*
 
 /******************************************************************************
@@ -25,31 +26,31 @@
 
 #define REFRECTION6     GV_StrCode("refrection6")
 
-typedef struct tagINVERSLIGHT2
+typedef struct tagINVERSLIGHT2ACT
 {
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim[8];
     RECT     rect[8];
     SVECTOR  svect[8];
-    int      nR;
-    int      nG;
-    int      nB;
+    int      nColorR;
+    int      nColorG;
+    int      nColorB;
     int      fD0;
     int      fD4;
     int      fD8;
     int      fDC;
     SVECTOR  svectPos;
     int      fE8;
-} INVERSLIGHT2, *PINVERSLIGHT2, *LPINVERSLIGHT2;
+} INVERSLIGHT2ACT, *PINVERSLIGHT2ACT, *LPINVERSLIGHT2ACT;
 
 /******************************************************************************
  * functions
  */
 
-static void Act(LPINVERSLIGHT2 lpAct);
-static void Die(LPINVERSLIGHT2 lpAct);
-static void InitRects(LPINVERSLIGHT2 lpAct, int nScale);
+static void Act(LPINVERSLIGHT2ACT lpAct);
+static void Die(LPINVERSLIGHT2ACT lpAct);
+static void InitRects(LPINVERSLIGHT2ACT lpAct, int nScale);
 
 /******************************************************************************
  * publics
@@ -60,24 +61,24 @@ void* NewInverseLight2(
     int      arg1,
     int      arg2,
     int      arg3,
-    int      nR,
-    int      nG,
-    int      nB,
+    int      nColorR,
+    int      nColorG,
+    int      nColorB,
     int      arg7,
     int      arg8)
 {
-    LPINVERSLIGHT2 lpAct;
-    DG_TEX*        lpTex;
-    int            i;
+    LPINVERSLIGHT2ACT lpAct;
+    DG_TEX*           lpTex;
+    int               i;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHT2))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHT2ACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "inverlt2.c");
 
-    lpAct->nR = nR;
-    lpAct->nG = nG;
-    lpAct->nB = nB;
+    lpAct->nColorR = nColorR;
+    lpAct->nColorG = nColorG;
+    lpAct->nColorB = nColorB;
 
     lpAct->fD0 = arg1;
     lpAct->fD4 = arg1;
@@ -88,14 +89,14 @@ void* NewInverseLight2(
 
     lpAct->svectPos = *svect1;
 
-    if(lpAct->nR < 5)
-        lpAct->nR = 5;
+    if(lpAct->nColorR < 5)
+        lpAct->nColorR = 5;
 
-    if(lpAct->nG < 5)
-        lpAct->nG = 5;
+    if(lpAct->nColorG < 5)
+        lpAct->nColorG = 5;
 
-    if(lpAct->nB < 5)
-        lpAct->nB = 5;
+    if(lpAct->nColorB < 5)
+        lpAct->nColorB = 5;
 
     if(lpAct->fD8 <= 0)
         lpAct->fD8 = 1;
@@ -135,13 +136,13 @@ void* NewInverseLight2(
         lpAct->lpPrim[i] =  GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_ON_CAMERA | DG_PRIM_POLY_FT4, 1, &lpAct->svect[i], &lpAct->rect[i]);
         lpAct->lpPrim[i]->raise = 320;
 
-#define PACK0   (((POLY_FT4 *)lpAct->lpPrim[i]->packs[0]) + 0)
-#define PACK1   (((POLY_FT4 *)lpAct->lpPrim[i]->packs[0]) + 1)
+#define PACK0   (((POLY_FT4*)lpAct->lpPrim[i]->packs[0]) + 0)
+#define PACK1   (((POLY_FT4*)lpAct->lpPrim[i]->packs[0]) + 1)
 
         setPolyFT4(PACK0);
         setPolyFT4(PACK1);
-        setRGB0(PACK0, lpAct->nR, lpAct->nG, lpAct->nB);
-        setRGB0(PACK1, lpAct->nR - 5, lpAct->nG - 5, lpAct->nB - 5);
+        setRGB0(PACK0, lpAct->nColorR, lpAct->nColorG, lpAct->nColorB);
+        setRGB0(PACK1, lpAct->nColorR - 5, lpAct->nColorG - 5, lpAct->nColorB - 5);
 
         {
             int x, y, w, h;
@@ -188,12 +189,12 @@ do {                                            \
 } while (0)
 
 static void Act(
-    LPINVERSLIGHT2 lpAct)
+    LPINVERSLIGHT2ACT lpAct)
 {
     int temp_s3;
     int temp_lo;
     int temp_a1;
-    int nR, nG, nB;
+    int nColorR, nColorG, nColorB;
     int i;
 
     ACTASSERT(lpAct->fD0 <= 0);
@@ -226,28 +227,28 @@ static void Act(
         else
             temp_lo = ((lpAct->fD4 - temp_s3) * 100) / temp_a1;
 
-        nR = (lpAct->nR * temp_lo) / 100;
-        nG = (lpAct->nG * temp_lo) / 100;
-        nB = (lpAct->nB * temp_lo) / 100;
+        nColorR = (lpAct->nColorR * temp_lo) / 100;
+        nColorG = (lpAct->nColorG * temp_lo) / 100;
+        nColorB = (lpAct->nColorB * temp_lo) / 100;
 
-        if(nR < 5)
-            nR = 5;
+        if(nColorR < 5)
+            nColorR = 5;
 
-        if(nG < 5)
-            nG = 5;
+        if(nColorG < 5)
+            nColorG = 5;
 
-        if(nB < 5)
-            nB = 5;
+        if(nColorB < 5)
+            nColorB = 5;
 
         for(i = 0; i < 8; i++)
         {
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[0].r0 = nR;
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[0].g0 = nG;
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[0].b0 = nB;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].r0 = nColorR;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].g0 = nColorG;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[0].b0 = nColorB;
 
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[1].r0 = nR - 5;
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[1].g0 = nG - 5;
-            ((POLY_FT4 *)lpAct->lpPrim[i]->packs[0])[1].b0 = nB - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].r0 = nColorR - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].g0 = nColorG - 5;
+            ((POLY_FT4*)lpAct->lpPrim[i]->packs[0])[1].b0 = nColorB - 5;
         }
     }
 
@@ -255,7 +256,7 @@ static void Act(
 }
 
 static void Die(
-    LPINVERSLIGHT2 lpAct)
+    LPINVERSLIGHT2ACT lpAct)
 {
     int i;
 
@@ -269,8 +270,8 @@ static void Die(
 }
 
 static void InitRects(
-    LPINVERSLIGHT2 lpAct,
-    int            nScale)
+    LPINVERSLIGHT2ACT lpAct,
+    int               nScale)
 {
     SVECTOR sxy;
     SVECTOR sp18;
@@ -280,7 +281,7 @@ static void InitRects(
 
     SetRotMatrix(&DG_Chanl(0)->eye_inv);
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
-    RotTransPers(&lpAct->svectPos, (long *)&sxy, &p, &flag);
+    RotTransPers(&lpAct->svectPos, (long*)&sxy, &p, &flag);
 
     if(sxy.vy == 0)
         sp18.vx = 0;

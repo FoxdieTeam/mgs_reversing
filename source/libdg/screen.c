@@ -56,7 +56,7 @@ void DG_ScreenModels( DG_OBJS *objs, int n_models )
     }
 }
 
-#ifdef VR_EXE
+#ifdef VRDISC
 STATIC void DG_ScreenModelsEnvmap( DG_OBJS *objs, int n_models )
 {
     MATRIX *screen;
@@ -233,7 +233,7 @@ STATIC void DG_ScreenObjs( DG_OBJS *objs )
     {
         DG_ScreenModelsSingle(objs, n_models);
     }
-#ifdef VR_EXE
+#ifdef VRDISC
     else if (objs->flag & DG_FLAG_ENVMAP)
     {
         DG_ScreenModelsEnvmap(objs, n_models);

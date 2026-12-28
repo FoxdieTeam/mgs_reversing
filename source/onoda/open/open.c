@@ -10,6 +10,12 @@
 #include "libfs.h"      // for FS_ResetCdFilePosition
 #include "font/font.h"
 #include "menu/menuman.h"
+#include "main/mgs.h"   // for MGS_MemoryCardName
+
+extern int FS_DiskNum;
+extern int fonttext_kill_name;
+
+extern void *NewMetalGearLogo(int *exit);
 
 typedef struct _Unknown
 {
@@ -197,13 +203,6 @@ signed char open_800C3400[] =
 
 int SECTION(".bss") has_clear_data = 0;
 
-extern char *MGS_MemoryCardName; /* in main.c */
-extern int   FS_DiskNum;
-
-extern int fonttext_kill_name;
-
-extern void *NewMetalGearLogo(int *exit);
-
 static void Open_800C4500(Work *work, int index)
 {
     RECT  rect;
@@ -339,7 +338,7 @@ static void title_open_800C47B8(Work *work, u_long *ot)
     AddTpage(work, ot, found, i);
 }
 
-static void title_open_800C4AD0(Work *work, int index, int color)
+static void set_kcb_color(Work *work, int index, int color)
 {
     KCB *kcb;
 
@@ -348,12 +347,12 @@ static void title_open_800C4AD0(Work *work, int index, int color)
     font_clut_update(kcb);
 }
 
-static void *title_open_800C4B20(KCB *kcb)
+static void *get_buffer_ptr(KCB *kcb)
 {
     return kcb->cbuffer;
 }
 
-static int title_open_800C4B2C(int val)
+static int Rand(int val)
 {
     int ret;
     int pow2;
@@ -376,7 +375,7 @@ static int title_open_800C4B2C(int val)
     return ret;
 }
 
-static void title_open_800C4B94(POLY_GT4 *poly, int r0, int g0, int b0, int r2, int g2, int b2)
+static void SetColor_GT4(POLY_GT4 *poly, int r0, int g0, int b0, int r2, int g2, int b2)
 {
     setRGB0(poly, r0, g0, b0);
     setRGB1(poly, r0, g0, b0);
@@ -384,7 +383,7 @@ static void title_open_800C4B94(POLY_GT4 *poly, int r0, int g0, int b0, int r2, 
     setRGB3(poly, r2, g2, b2);
 }
 
-static void title_open_800C4BD4(POLY_GT4 *poly, int shade3, int shade4)
+static void SetColor_GT4_M(POLY_GT4 *poly, int shade3, int shade4)
 {
     int shade1, shade2;
 
@@ -397,7 +396,7 @@ static void title_open_800C4BD4(POLY_GT4 *poly, int shade3, int shade4)
     setRGB3(poly, shade4, shade2, shade4);
 }
 
-static void title_open_800C4C38(Work *work, int x0, int y0, int xsize, int ysize, int color, int mode)
+static void SetCursor(Work *work, int x0, int y0, int xsize, int ysize, int color, int mode)
 {
     POLY_FT4 *polys;
     int i;
@@ -495,8 +494,8 @@ static void title_open_800C5238(POLY_FT4 *poly, DG_TEX *tex, int scale, int widt
     y = tex->off_y;
     h = tex->h + 1;
 
-    xoff  = title_open_800C4B2C(w - width);
-    yoff = title_open_800C4B2C(h - height);
+    xoff  = Rand(w - width);
+    yoff = Rand(h - height);
 
     setUVWH(poly, x + xoff, y + yoff, width, height);
 
@@ -574,7 +573,7 @@ static void title_open_800C53E0(Work *work)
 
 static int title_open_800C5620(int val)
 {
-    return title_open_800C4B2C(val) == 1;
+    return Rand(val) == 1;
 }
 
 static inline void ShadePack(POLY_FT4 *poly, DG_TEX *tex)
@@ -845,7 +844,7 @@ static void title_open_800C5D30(Work *work)
     int      check1, check2;
     int      max1, max2;
     int      error1, error2;
-    char    *name;
+    const char *name;
     int      found;
     int      i, j;
     int      mismatch;
@@ -1123,9 +1122,9 @@ void title_open_800C628C(Work *work)
                 switch (work->fA78)
                 {
                 case 0:
-                    title_open_800C4B94(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                     setXY4(&p934[0], -0x26, 0x46, 0x26, 0x46, -0x26, 0x4E, 0x26, 0x4E);
                     setXY4(&p934[1], -0x28, 0x55, 0x28, 0x55, -0x28, 0x5D, 0x28, 0x5D);
@@ -1143,9 +1142,9 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 1:
-                    title_open_800C4B94(&p934[0], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
                     setXY4(&p934[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
                     setXY4(&p934[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
@@ -1163,9 +1162,9 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 2:
-                    title_open_800C4B94(&p934[1], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
                     setXY4(&p934[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
                     setXY4(&p934[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
@@ -1183,9 +1182,9 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 3:
-                    title_open_800C4B94(&p934[2], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
                     setXY4(&p934[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
                     setXY4(&p934[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
@@ -1203,9 +1202,9 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 4:
-                    title_open_800C4B94(&p934[3], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[3], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[3], -0x20, 0x37, 0x20, 0x37, -0x20, 0x3F, 0x20, 0x3F);
                     setXY4(&p934[4], -0x1E, 0x46, 0x1E, 0x46, -0x1E, 0x4E, 0x1E, 0x4E);
                     setXY4(&p934[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
@@ -1223,9 +1222,9 @@ void title_open_800C628C(Work *work)
                     break;
 
                 case 5:
-                    title_open_800C4B94(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                     setXY4(&p934[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
                     setXY4(&p934[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
@@ -1841,7 +1840,7 @@ void title_open_800C628C(Work *work)
                 title_open_800C5CF0(work);
                 for (i = 0; i < 24; i++)
                 {
-                    title_open_800C4AD0(work, i, 0);
+                    set_kcb_color(work, i, 0);
                 }
                 GCL_ExecProc(work->f2500, 0);
                 fonttext_kill_name = 0x46CD;
@@ -1850,7 +1849,7 @@ void title_open_800C628C(Work *work)
             {
                 for (i = 0; i < 24; i++)
                 {
-                    title_open_800C4AD0(work, i, 0);
+                    set_kcb_color(work, i, 0);
                 }
                 GM_SeSet2(0, 63, SE_MENU_EXIT);
                 work->fA74 = 7;
@@ -1896,9 +1895,9 @@ void title_open_800C628C(Work *work)
                     GM_SetSound(SNG_PLAY_01, 0);
                 }
                 work->fA78 = 0;
-                title_open_800C4B94(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-                title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                title_open_800C4B94(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
                 setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                 setXY4(&p934[0], -0x26, 0x46, 0x26, 0x46, -0x26, 0x4E, 0x26, 0x4E);
                 setXY4(&p934[1], -0x28, 0x55, 0x28, 0x55, -0x28, 0x5D, 0x28, 0x5D);
@@ -2002,9 +2001,9 @@ void title_open_800C628C(Work *work)
                         GM_SetSound(SNG_PLAY_01, 0);
                     }
                     work->fA78 = 0;
-                    title_open_800C4B94(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                    title_open_800C4B94(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                    SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                    SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
                     setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                     setXY4(&p934[0], -0x26, 0x46, 0x26, 0x46, -0x26, 0x4E, 0x26, 0x4E);
                     setXY4(&p934[1], -0x28, 0x55, 0x28, 0x55, -0x28, 0x5D, 0x28, 0x5D);
@@ -2027,7 +2026,7 @@ void title_open_800C628C(Work *work)
                     title_open_800C5CB8(work);
                     title_open_800C5D10(work);
                 }
-                title_open_800C4AD0(work, 0x15, 0);
+                set_kcb_color(work, 0x15, 0);
             }
             else if (press & PAD_CROSS)
             {
@@ -2074,9 +2073,9 @@ void title_open_800C628C(Work *work)
                     GM_SetSound(SNG_PLAY_01, 0);
                 }
                 work->fA78 = 0;
-                title_open_800C4B94(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-                title_open_800C4B94(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-                title_open_800C4B94(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+                SetColor_GT4(&p934[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+                SetColor_GT4(&p934[1], 0x80, 0xC0, 0x80, 0, 0, 0);
                 setXY4(&p934[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
                 setXY4(&p934[0], -0x26, 0x46, 0x26, 0x46, -0x26, 0x4E, 0x26, 0x4E);
                 setXY4(&p934[1], -0x28, 0x55, 0x28, 0x55, -0x28, 0x5D, 0x28, 0x5D);
@@ -2091,7 +2090,7 @@ void title_open_800C628C(Work *work)
                 work->fE0[3] = 0;
                 work->fE0[4] = 0x100;
                 work->fE0[5] = 0;
-                title_open_800C4AD0(work, 0x15, 0);
+                set_kcb_color(work, 0x15, 0);
             }
             break;
 
@@ -2205,17 +2204,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -2310,7 +2309,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x16, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x16, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -2324,7 +2323,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2333,7 +2332,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x16, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x16, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2490,17 +2489,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -2610,7 +2609,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -2624,7 +2623,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2633,13 +2632,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2648,7 +2647,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x3, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2815,17 +2814,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -2939,7 +2938,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -2953,7 +2952,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2962,13 +2961,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -2977,15 +2976,15 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x38, 0x38, 0xC, 0xFF, 1);
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x38, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, 0x2, 0x68, 8, 0xFF, 1);
-                        title_open_800C4C38(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, 0x2, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_RIGHT)
@@ -3041,7 +3040,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x3, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3140,7 +3139,7 @@ void title_open_800C628C(Work *work)
                         work->fF8[14] = 0;
                         work->fF8[15] = 0;
                         work->fF8[16] = 0;
-                        title_open_800C4C38(work, -0x34, -0x19, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x19, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                     }
                     else if (work->fB3C != 0 && work->fB3C != 8)
@@ -3208,7 +3207,7 @@ void title_open_800C628C(Work *work)
                             work->fF8[15] = 0;
                             work->fF8[16] = 0;
                             work->fB3C = 3;
-                            title_open_800C4C38(work, -0x34, -0x19, 0x68, 8, 0xFF, 1);
+                            SetCursor(work, -0x34, -0x19, 0x68, 8, 0xFF, 1);
                             GM_SeSet2(0, 63, SE_MENU_EXIT);
                         }
                         else
@@ -3264,17 +3263,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -3403,7 +3402,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -3417,7 +3416,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3426,13 +3425,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3441,13 +3440,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3456,13 +3455,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_RIGHT)
@@ -3519,7 +3518,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, 0xB, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3620,7 +3619,7 @@ void title_open_800C628C(Work *work)
                         work->fF8[14] = 0;
                         work->fF8[15] = 0;
                         work->fF8[16] = 0;
-                        title_open_800C4C38(work, -0x34, -0xD, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0xD, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_EXIT);
                     }
                     else if (work->fB3C != 0 && work->fB3C != 8)
@@ -3689,7 +3688,7 @@ void title_open_800C628C(Work *work)
                             work->fF8[15] = 0;
                             work->fF8[16] = 0;
                             work->fB3C = 3;
-                            title_open_800C4C38(work, -0x34, -0xD, 0x68, 8, 0xFF, 1);
+                            SetCursor(work, -0x34, -0xD, 0x68, 8, 0xFF, 1);
                             GM_SeSet2(0, 63, SE_MENU_EXIT);
                         }
                         else
@@ -3745,17 +3744,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -3865,7 +3864,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -3879,7 +3878,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, -0x3, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, -0x3, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3888,13 +3887,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x26, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -3903,7 +3902,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, -0x3, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, -0x3, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4063,17 +4062,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -4202,7 +4201,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -4216,7 +4215,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4225,13 +4224,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4240,13 +4239,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x15, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4255,7 +4254,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4428,17 +4427,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -4565,7 +4564,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -4579,7 +4578,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0x15, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x15, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4588,13 +4587,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x35, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4603,13 +4602,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0x15, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0x15, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4618,7 +4617,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xB, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4793,17 +4792,17 @@ void title_open_800C628C(Work *work)
                     else if (fade < 0x11)
                     {
                         bright = (fade - 0xC) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x19)
                     {
                         bright = 0xFF;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x1D)
                     {
                         bright = 0xFF - (fade - 0x18) * 255 / 4;
-                        title_open_800C4C38(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
+                        SetCursor(work, -0x32, -0xD, 0x64, 0xD, bright, 0);
                     }
                     else if (fade < 0x21)
                     {
@@ -4941,7 +4940,7 @@ void title_open_800C628C(Work *work)
                     }
                     else if (fade < 0x31)
                     {
-                        title_open_800C4C38(work, -0x50, -0x37, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x37, 0xA0, 8, 0xFF, 1);
                         if (fade == 0x30)
                         {
                             work->fB3C = 1;
@@ -4954,7 +4953,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x20, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x20, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4962,13 +4961,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0xA, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0xA, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 1;
-                        title_open_800C4C38(work, -0x50, -0x36, 0xA0, 8, 0xFF, 1);
+                        SetCursor(work, -0x50, -0x36, 0xA0, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4976,13 +4975,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xC, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xC, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 2;
-                        title_open_800C4C38(work, -0x18, -0x20, 0x30, 8, 0xFF, 1);
+                        SetCursor(work, -0x18, -0x20, 0x30, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -4990,13 +4989,13 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_DOWN)
                     {
                         work->fB3C = 7;
-                        title_open_800C4C38(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
+                        SetCursor(work, -0x1C, 0x2E, 0x38, 0xC, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     else if (press & PAD_UP)
                     {
                         work->fB3C = 3;
-                        title_open_800C4C38(work, -0x34, -0xA, 0x68, 8, 0xFF, 1);
+                        SetCursor(work, -0x34, -0xA, 0x68, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -5004,7 +5003,7 @@ void title_open_800C628C(Work *work)
                     if (press & PAD_UP)
                     {
                         work->fB3C = 6;
-                        title_open_800C4C38(work, -0x46, 0xC, 0x8C, 8, 0xFF, 1);
+                        SetCursor(work, -0x46, 0xC, 0x8C, 8, 0xFF, 1);
                         GM_SeSet2(0, 63, SE_MENU_CURSOR);
                     }
                     break;
@@ -5203,7 +5202,7 @@ void title_open_800CCDC8(Work *work)
             work->fA88 = 3;
             work->f174 = 0;
             work->fAB0 = work->fAA8;
-            work->fAB4 = title_dword_800C33D8[title_open_800C4B2C(8)];
+            work->fAB4 = title_dword_800C33D8[Rand(8)];
         }
         else
         {
@@ -5220,7 +5219,7 @@ void title_open_800CCDC8(Work *work)
             work->fA88 = 3;
             work->f174 = 0;
             work->fAB0 = work->fAA8;
-            work->fAB4 = title_dword_800C33D8[title_open_800C4B2C(8)];
+            work->fAB4 = title_dword_800C33D8[Rand(8)];
         }
         break;
 
@@ -6599,9 +6598,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
             setXY4(&poly[0], -0x26, 0x46, 0x26, 0x46, -0x26, 0x4E, 0x26, 0x4E);
             setXY4(&poly[1], -0x28, 0x55, 0x28, 0x55, -0x28, 0x5D, 0x28, 0x5D);
-            title_open_800C4B94(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[1], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[4], 1);
             SetSemiTrans(&poly[0], 0);
             SetSemiTrans(&poly[1], 1);
@@ -6669,10 +6668,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[2] = 0;
                 }
-                title_open_800C4BD4(&poly[4], top1, bot1);
-                title_open_800C4BD4(&poly[0], top2, bot2);
-                title_open_800C4BD4(&poly[1], top3, bot3);
-                title_open_800C4BD4(&poly[2], bot4, 0);
+                SetColor_GT4_M(&poly[4], top1, bot1);
+                SetColor_GT4_M(&poly[0], top2, bot2);
+                SetColor_GT4_M(&poly[1], top3, bot3);
+                SetColor_GT4_M(&poly[2], bot4, 0);
             }
             else
             {
@@ -6728,10 +6727,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[3], top1, bot1);
-                title_open_800C4BD4(&poly[4], top2, bot2);
-                title_open_800C4BD4(&poly[0], top3, bot3);
-                title_open_800C4BD4(&poly[1], bot4, 0);
+                SetColor_GT4_M(&poly[3], top1, bot1);
+                SetColor_GT4_M(&poly[4], top2, bot2);
+                SetColor_GT4_M(&poly[0], top3, bot3);
+                SetColor_GT4_M(&poly[1], bot4, 0);
             }
         }
         break;
@@ -6742,9 +6741,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
             setXY4(&poly[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
             setXY4(&poly[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
-            title_open_800C4B94(&poly[0], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[0], 1);
             SetSemiTrans(&poly[1], 0);
             SetSemiTrans(&poly[2], 1);
@@ -6812,10 +6811,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[3] = 0;
                 }
-                title_open_800C4BD4(&poly[0], top1, bot1);
-                title_open_800C4BD4(&poly[1], top2, bot2);
-                title_open_800C4BD4(&poly[2], top3, bot3);
-                title_open_800C4BD4(&poly[3], bot4, 0);
+                SetColor_GT4_M(&poly[0], top1, bot1);
+                SetColor_GT4_M(&poly[1], top2, bot2);
+                SetColor_GT4_M(&poly[2], top3, bot3);
+                SetColor_GT4_M(&poly[3], bot4, 0);
             }
             else
             {
@@ -6870,10 +6869,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[4], top1, bot1);
-                title_open_800C4BD4(&poly[0], top2, bot2);
-                title_open_800C4BD4(&poly[1], top3, bot3);
-                title_open_800C4BD4(&poly[2], bot4, 0);
+                SetColor_GT4_M(&poly[4], top1, bot1);
+                SetColor_GT4_M(&poly[0], top2, bot2);
+                SetColor_GT4_M(&poly[1], top3, bot3);
+                SetColor_GT4_M(&poly[2], bot4, 0);
             }
         }
         break;
@@ -6884,9 +6883,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
             setXY4(&poly[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
             setXY4(&poly[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
-            title_open_800C4B94(&poly[1], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[1], 1);
             SetSemiTrans(&poly[2], 0);
             SetSemiTrans(&poly[3], 1);
@@ -6954,10 +6953,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[4] = 0;
                 }
-                title_open_800C4BD4(&poly[1], top1, bot1);
-                title_open_800C4BD4(&poly[2], top2, bot2);
-                title_open_800C4BD4(&poly[3], top3, bot3);
-                title_open_800C4BD4(&poly[4], bot4, 0);
+                SetColor_GT4_M(&poly[1], top1, bot1);
+                SetColor_GT4_M(&poly[2], top2, bot2);
+                SetColor_GT4_M(&poly[3], top3, bot3);
+                SetColor_GT4_M(&poly[4], bot4, 0);
             }
             else
             {
@@ -7012,10 +7011,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[0], top1, bot1);
-                title_open_800C4BD4(&poly[1], top2, bot2);
-                title_open_800C4BD4(&poly[2], top3, bot3);
-                title_open_800C4BD4(&poly[3], bot4, 0);
+                SetColor_GT4_M(&poly[0], top1, bot1);
+                SetColor_GT4_M(&poly[1], top2, bot2);
+                SetColor_GT4_M(&poly[2], top3, bot3);
+                SetColor_GT4_M(&poly[3], bot4, 0);
             }
         }
         break;
@@ -7026,9 +7025,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
             setXY4(&poly[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
             setXY4(&poly[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
-            title_open_800C4B94(&poly[2], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[2], 1);
             SetSemiTrans(&poly[3], 0);
             SetSemiTrans(&poly[4], 1);
@@ -7096,10 +7095,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[0] = 0;
                 }
-                title_open_800C4BD4(&poly[2], top1, bot1);
-                title_open_800C4BD4(&poly[3], top2, bot2);
-                title_open_800C4BD4(&poly[4], top3, bot3);
-                title_open_800C4BD4(&poly[0], bot4, 0);
+                SetColor_GT4_M(&poly[2], top1, bot1);
+                SetColor_GT4_M(&poly[3], top2, bot2);
+                SetColor_GT4_M(&poly[4], top3, bot3);
+                SetColor_GT4_M(&poly[0], bot4, 0);
             }
             else
             {
@@ -7154,10 +7153,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[1], top1, bot1);
-                title_open_800C4BD4(&poly[2], top2, bot2);
-                title_open_800C4BD4(&poly[3], top3, bot3);
-                title_open_800C4BD4(&poly[4], bot4, 0);
+                SetColor_GT4_M(&poly[1], top1, bot1);
+                SetColor_GT4_M(&poly[2], top2, bot2);
+                SetColor_GT4_M(&poly[3], top3, bot3);
+                SetColor_GT4_M(&poly[4], bot4, 0);
             }
         }
         break;
@@ -7168,9 +7167,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[3], -0x20, 0x37, 0x20, 0x37, -0x20, 0x3F, 0x20, 0x3F);
             setXY4(&poly[4], -0x1E, 0x46, 0x1E, 0x46, -0x1E, 0x4E, 0x1E, 0x4E);
             setXY4(&poly[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
-            title_open_800C4B94(&poly[3], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[3], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[3], 1);
             SetSemiTrans(&poly[4], 0);
             SetSemiTrans(&poly[5], 1); /* sic: original bug, the visible row is poly[0] */
@@ -7237,10 +7236,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[1] = 0;
                 }
-                title_open_800C4BD4(&poly[3], top1, bot1);
-                title_open_800C4BD4(&poly[4], top2, bot2);
-                title_open_800C4BD4(&poly[0], top3, bot3);
-                title_open_800C4BD4(&poly[1], bot4, 0);
+                SetColor_GT4_M(&poly[3], top1, bot1);
+                SetColor_GT4_M(&poly[4], top2, bot2);
+                SetColor_GT4_M(&poly[0], top3, bot3);
+                SetColor_GT4_M(&poly[1], bot4, 0);
             }
             else
             {
@@ -7295,10 +7294,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[2], top1, bot1);
-                title_open_800C4BD4(&poly[3], top2, bot2);
-                title_open_800C4BD4(&poly[4], top3, bot3);
-                title_open_800C4BD4(&poly[0], bot4, 0);
+                SetColor_GT4_M(&poly[2], top1, bot1);
+                SetColor_GT4_M(&poly[3], top2, bot2);
+                SetColor_GT4_M(&poly[4], top3, bot3);
+                SetColor_GT4_M(&poly[0], bot4, 0);
             }
         }
         break;
@@ -7309,9 +7308,9 @@ void title_open_800CF794(Work *work)
             setXY4(&poly[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
             setXY4(&poly[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
             setXY4(&poly[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
-            title_open_800C4B94(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-            title_open_800C4B94(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+            SetColor_GT4(&poly[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+            SetColor_GT4(&poly[0], 0x80, 0xC0, 0x80, 0, 0, 0);
             SetSemiTrans(&poly[4], 1);
             SetSemiTrans(&poly[5], 0);
             SetSemiTrans(&poly[0], 1);
@@ -7379,10 +7378,10 @@ void title_open_800CF794(Work *work)
                     bot4 = 0;
                     work->fE0[1] = 0;
                 }
-                title_open_800C4BD4(&poly[4], top1, bot1);
-                title_open_800C4BD4(&poly[5], top2, bot2);
-                title_open_800C4BD4(&poly[0], top3, bot3);
-                title_open_800C4BD4(&poly[1], bot4, 0);
+                SetColor_GT4_M(&poly[4], top1, bot1);
+                SetColor_GT4_M(&poly[5], top2, bot2);
+                SetColor_GT4_M(&poly[0], top3, bot3);
+                SetColor_GT4_M(&poly[1], bot4, 0);
             }
             else
             {
@@ -7437,10 +7436,10 @@ void title_open_800CF794(Work *work)
                 {
                     bot4 = (work->fB14 - 2) * 128 / 3;
                 }
-                title_open_800C4BD4(&poly[3], top1, bot1);
-                title_open_800C4BD4(&poly[4], top2, bot2);
-                title_open_800C4BD4(&poly[5], top3, bot3);
-                title_open_800C4BD4(&poly[0], bot4, 0);
+                SetColor_GT4_M(&poly[3], top1, bot1);
+                SetColor_GT4_M(&poly[4], top2, bot2);
+                SetColor_GT4_M(&poly[5], top3, bot3);
+                SetColor_GT4_M(&poly[0], bot4, 0);
             }
         }
         break;
@@ -7453,7 +7452,7 @@ void title_open_800CF794(Work *work)
 void title_open_800D1B74(char *name)
 {
     int   i;
-    char *str;
+    const char *str;
 
     if (has_clear_data == 1)
     {
@@ -7502,7 +7501,7 @@ void title_open_800D1CB4(Work *work)
 {
     MEMCARD card1, card2;
     int      check1, check2;
-    char    *name;
+    const char *name;
     int      found;
     int      photo, vr;
     int      i, j;
@@ -7800,7 +7799,7 @@ void title_open_800D2374(Work *work)
 
     for (i = 0; i < 24; i++)
     {
-        title_open_800C4AD0(work, i, 0);
+        set_kcb_color(work, i, 0);
     }
 
     if (work->f24BC)
@@ -7820,23 +7819,23 @@ void title_open_800D2374(Work *work)
     case 0:
     case 1:
     case 2:
-        title_open_800C4AD0(work, 0, 0x6739);
+        set_kcb_color(work, 0, 0x6739);
         break;
     case 3:
     case 4:
-        title_open_800C4AD0(work, 1, 0x6739);
-        title_open_800C4AD0(work, 2, 0x6739);
+        set_kcb_color(work, 1, 0x6739);
+        set_kcb_color(work, 2, 0x6739);
         break;
     case 5:
     case 6:
     case 7:
     case 8:
-        title_open_800C4AD0(work, 3, 0x6739);
+        set_kcb_color(work, 3, 0x6739);
         break;
     case 9:
         break;
     case 10:
-        title_open_800C4AD0(work, 5, 0x6739);
+        set_kcb_color(work, 5, 0x6739);
         break;
     }
 }
@@ -8224,31 +8223,31 @@ void title_open_800D2CA8(Work *work, u_long *ot)
 
     for (i = 0; i < 24; i++)
     {
-        title_open_800C4AD0(work, i, 0);
+        set_kcb_color(work, i, 0);
     }
 
     switch (work->fB3C)
     {
-    case 1: title_open_800C4AD0(work, 6, 0x6739); break;
-    case 2: title_open_800C4AD0(work, 7, 0x6739); break;
-    case 3: title_open_800C4AD0(work, 8, 0x6739); break;
-    case 6: title_open_800C4AD0(work, 0xE, 0x6739); break;
+    case 1: set_kcb_color(work, 6, 0x6739); break;
+    case 2: set_kcb_color(work, 7, 0x6739); break;
+    case 3: set_kcb_color(work, 8, 0x6739); break;
+    case 6: set_kcb_color(work, 0xE, 0x6739); break;
     case 5:
-        title_open_800C4AD0(work, 9, 0x6739);
-        title_open_800C4AD0(work, 0xA, 0x6739);
-        if (work->f24CC == 0) { title_open_800C4AD0(work, 0xB, 0x6739); }
-        else                  { title_open_800C4AD0(work, 0xC, 0x6739); }
+        set_kcb_color(work, 9, 0x6739);
+        set_kcb_color(work, 0xA, 0x6739);
+        if (work->f24CC == 0) { set_kcb_color(work, 0xB, 0x6739); }
+        else                  { set_kcb_color(work, 0xC, 0x6739); }
         break;
-    case 7: title_open_800C4AD0(work, 0xD, 0x6739); break;
+    case 7: set_kcb_color(work, 0xD, 0x6739); break;
     case 4:
         if (work->demo_rank >= 3 && work->demo_rank < 7)
         {
             switch (work->fB44)
             {
-            case 1: title_open_800C4AD0(work, 0xF, 0x654A); break;
-            case 2: title_open_800C4AD0(work, 0x10, 0x2959); break;
-            case 3: title_open_800C4AD0(work, 0x11, 0x2959); break;
-            case 4: title_open_800C4AD0(work, 0x12, 0x6739); break;
+            case 1: set_kcb_color(work, 0xF, 0x654A); break;
+            case 2: set_kcb_color(work, 0x10, 0x2959); break;
+            case 3: set_kcb_color(work, 0x11, 0x2959); break;
+            case 4: set_kcb_color(work, 0x12, 0x6739); break;
             case 0: break;
             }
         }
@@ -8267,9 +8266,9 @@ void title_open_800D2E44(Work *work, u_long *ot)
         GCL_ExecProc(work->clear_proc, 0);
     }
 
-    title_open_800C4AD0(work, 0xF, 0);
-    title_open_800C4AD0(work, 0x10, 0);
-    title_open_800C4AD0(work, 0x11, 0);
+    set_kcb_color(work, 0xF, 0);
+    set_kcb_color(work, 0x10, 0);
+    set_kcb_color(work, 0x11, 0);
 
     switch (work->f24E4 + 1)
     {
@@ -8282,8 +8281,8 @@ void title_open_800D2E44(Work *work, u_long *ot)
         if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
         MENU_Printf("EXTREME");
         title_open_800C4F1C(work, -0x28, -0x36, 0x52, 9, 0xFF, 1);
-        title_open_800C4AD0(work, 0xF, 0x6739);
-        title_open_800C4AD0(work, 4, 0);
+        set_kcb_color(work, 0xF, 0x6739);
+        set_kcb_color(work, 4, 0);
         break;
     case 1:
         MENU_Locate(0x7C, 0x3C, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("VERY EASY");
@@ -8294,8 +8293,8 @@ void title_open_800D2E44(Work *work, u_long *ot)
         if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
         MENU_Printf("EXTREME");
         title_open_800C4F1C(work, -0x14, -0x1C, 0x2A, 9, 0xFF, 1);
-        title_open_800C4AD0(work, 0x10, 0x6739);
-        title_open_800C4AD0(work, 4, 0);
+        set_kcb_color(work, 0x10, 0x6739);
+        set_kcb_color(work, 4, 0);
         break;
     case 2:
         MENU_Locate(0x7C, 0x3C, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("VERY EASY");
@@ -8306,8 +8305,8 @@ void title_open_800D2E44(Work *work, u_long *ot)
         if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
         MENU_Printf("EXTREME");
         title_open_800C4F1C(work, -0x1C, -0x02, 0x3A, 9, 0xFF, 1);
-        title_open_800C4AD0(work, 4, 0);
-        title_open_800C4AD0(work, 0x11, 0x6739);
+        set_kcb_color(work, 4, 0);
+        set_kcb_color(work, 0x11, 0x6739);
         break;
     case 3:
         MENU_Locate(0x7C, 0x3C, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("VERY EASY");
@@ -8318,7 +8317,7 @@ void title_open_800D2E44(Work *work, u_long *ot)
         if (work->demo_rank) { MENU_Color(0x64, 0xA0, 0x87); } else { MENU_Color(0x40, 0x40, 0x40); }
         MENU_Printf("EXTREME");
         title_open_800C4F1C(work, -0x14, 0x18, 0x2A, 9, 0xFF, 1);
-        title_open_800C4AD0(work, 4, 0x6739);
+        set_kcb_color(work, 4, 0x6739);
         break;
     case 4:
         MENU_Locate(0x7C, 0x3C, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("VERY EASY");
@@ -8327,7 +8326,7 @@ void title_open_800D2E44(Work *work, u_long *ot)
         MENU_Locate(0x90, 0x8A, 0x10); MENU_Color(0x64, 0xA0, 0x87); MENU_Printf("HARD");
         MENU_Locate(0x84, 0xA4, 0x10); MENU_Color(0xC0, 0xC0, 0xC0); MENU_Printf("EXTREME");
         title_open_800C4F1C(work, -0x20, 0x32, 0x46, 9, 0xFF, 1);
-        title_open_800C4AD0(work, 4, 0x6739);
+        set_kcb_color(work, 4, 0x6739);
         break;
     }
 
@@ -8340,12 +8339,12 @@ void title_open_800D3500(Work *work, u_long *ot)
 
     for (i = 0; i < 24; i++)
     {
-        title_open_800C4AD0(work, i, 0);
+        set_kcb_color(work, i, 0);
     }
 
     if (work->fA74 >= 18 && work->fA74 <= 19)
     {
-        title_open_800C4AD0(work, 21, 0x6739);
+        set_kcb_color(work, 21, 0x6739);
 
         MENU_Locate(54, 60, 0x10);
         MENU_Color(100, 160, 135);
@@ -8821,7 +8820,7 @@ static void Die(Work *work)
 
     for (i = 0; i < 24; i++)
     {
-        buf = title_open_800C4B20(&work->kcb[i]);
+        buf = get_buffer_ptr(&work->kcb[i]);
         GV_FreeMemory(GV_NORMAL_MEMORY, buf);
     }
 }
@@ -9400,7 +9399,7 @@ static int GetResources(Work *work, int where)
     for (n = 0; n < 24; n++)
     {
         Open_800C4674(work, n);
-        title_open_800C4AD0(work, n, 0);
+        set_kcb_color(work, n, 0);
     }
 
     work->pad = &GV_PadData[2];
@@ -9507,9 +9506,9 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 1;
-        title_open_800C4B94(&gp[0], 0, 0, 0, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[2], 0x80, 0xC0, 0x80, 0, 0, 0);
+        SetColor_GT4(&gp[0], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[1], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[0], -0x26, 0x37, 0x26, 0x37, -0x26, 0x3F, 0x26, 0x3F);
         setXY4(&gp[1], -0x28, 0x46, 0x28, 0x46, -0x28, 0x4E, 0x28, 0x4E);
         setXY4(&gp[2], -0x1A, 0x55, 0x1A, 0x55, -0x1A, 0x5D, 0x1A, 0x5D);
@@ -9568,9 +9567,9 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 2;
-        title_open_800C4B94(&gp[1], 0, 0, 0, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[3], 0x80, 0xC0, 0x80, 0, 0, 0);
+        SetColor_GT4(&gp[1], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[2], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[1], -0x28, 0x37, 0x28, 0x37, -0x28, 0x3F, 0x28, 0x3F);
         setXY4(&gp[2], -0x1A, 0x46, 0x1A, 0x46, -0x1A, 0x4E, 0x1A, 0x4E);
         setXY4(&gp[3], -0x20, 0x55, 0x20, 0x55, -0x20, 0x5D, 0x20, 0x5D);
@@ -9629,9 +9628,9 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 3;
-        title_open_800C4B94(&gp[2], 0, 0, 0, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[4], 0x80, 0xC0, 0x80, 0, 0, 0);
+        SetColor_GT4(&gp[2], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[3], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[4], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[2], -0x1A, 0x37, 0x1A, 0x37, -0x1A, 0x3F, 0x1A, 0x3F);
         setXY4(&gp[3], -0x20, 0x46, 0x20, 0x46, -0x20, 0x4E, 0x20, 0x4E);
         setXY4(&gp[4], -0x1E, 0x55, 0x1E, 0x55, -0x1E, 0x5D, 0x1E, 0x5D);
@@ -9690,9 +9689,9 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 4;
-        title_open_800C4B94(&gp[3], 0, 0, 0, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+        SetColor_GT4(&gp[3], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[4], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[3], -0x20, 0x37, 0x20, 0x37, -0x20, 0x3F, 0x20, 0x3F);
         setXY4(&gp[4], -0x1E, 0x46, 0x1E, 0x46, -0x1E, 0x4E, 0x1E, 0x4E);
         setXY4(&gp[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);
@@ -9751,9 +9750,9 @@ static int GetResources(Work *work, int where)
             GM_SetSound(SNG_PLAY_01, 0);
         }
         work->fA78 = 5;
-        title_open_800C4B94(&gp[4], 0, 0, 0, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
-        title_open_800C4B94(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
+        SetColor_GT4(&gp[4], 0, 0, 0, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[5], 0x80, 0xC0, 0x80, 0x80, 0xC0, 0x80);
+        SetColor_GT4(&gp[0], 0x80, 0xC0, 0x80, 0, 0, 0);
         setXY4(&gp[4], -0x1E, 0x37, 0x1E, 0x37, -0x1E, 0x3F, 0x1E, 0x3F);
         setXY4(&gp[5], -0x2C, 0x46, 0x2C, 0x46, -0x2C, 0x4E, 0x2C, 0x4E);
         setXY4(&gp[0], -0x26, 0x55, 0x26, 0x55, -0x26, 0x5D, 0x26, 0x5D);

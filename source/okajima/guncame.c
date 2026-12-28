@@ -9,6 +9,8 @@
 #include "okajima/bullet.h"     // for NewBulletEx
 #include "takabe/spark2.h"      // for NewSpark2
 
+#define TARGET_FLAG     (TARGET_AVAIL | TARGET_POWER | TARGET_SEEK)
+
 // We came, we saw, GunCame
 typedef struct _Work
 {
@@ -816,13 +818,13 @@ void GunCame_Act_800C80F4(Work *work)
 
         if (work->field_3E8 != 0)
         {
-            flags = work->target->class & ~(TARGET_SEEK | TARGET_POWER | TARGET_AVAIL);
+            flags = work->target->class & ~TARGET_FLAG;
             work->target->class = flags | TARGET_AVAIL;
         }
     }
     else
     {
-        work->target->class |= TARGET_SEEK | TARGET_POWER | TARGET_AVAIL;
+        work->target->class |= TARGET_FLAG;
     }
 
     if (work->field_40C == 0)
@@ -1321,7 +1323,7 @@ int GunCame_GetResources_800C8F64(Work *work, int name, int where)
     work->target = GM_AllocTarget();
     if (work->target)
     {
-        GM_SetTarget(work->target, 0x15, 2, &guncame_svec);
+        GM_SetTarget(work->target, TARGET_FLAG, ENEMY_SIDE, &guncame_svec);
         GunCame_800C8978(work, name, where);
         DG_GetLightMatrix(&control->mov, work->field_180);
         DG_GetLightMatrix(&control->mov, work->field_2D8);

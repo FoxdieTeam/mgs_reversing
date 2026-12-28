@@ -13,7 +13,7 @@ typedef struct radar_uv // CHARA_TABLE
 
 typedef void (*TRadarFn_800AB48C)(MenuWork *, u_long *);
 
-void menu_radar_update_8003B350(MenuWork *work, u_long *ot);
+void menu_radar_act(MenuWork *work, u_long *ot);
 void menu_init_radar_helper_8003ADAC(void);
 void set_radar_pos(MenuWork *work, int index);
 void MENU_SetRadarFunc(TRadarFn_800AB48C func);

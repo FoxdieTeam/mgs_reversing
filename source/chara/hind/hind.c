@@ -7,11 +7,19 @@
 
 /*---------------------------------------------------------------------------*/
 
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND )
+#define BODY_FLAG               (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE\
+                                |DG_FLAG_GBOUND)
 
-#define SOCOM_F     GV_StrCode( "socom_f" )
-#define PRIM_TYPE   ( DG_PRIM_POLY_FT4 | DG_PRIM_RECTANGLE )
+#define SOCOM_F                 GV_StrCode( "socom_f" )
+#define PRIM_TYPE               (DG_PRIM_POLY_FT4|DG_PRIM_RECTANGLE)
+
+#define ATK_HORIZON             1
+
+#define ATTACK_SPEED            160
+
+#define IS_NO_HIT               0x8
+#define IS_LEAN_ATTACK          0x40
+#define IS_SET_ATTACK_HEIGHT    0x100
 
 typedef struct _Work {
     GV_ACT   actor;
@@ -23,21 +31,20 @@ typedef struct _Work {
     int      flag;
     u_short  attack;
     u_short  attack_mode;
-    SVECTOR  trg;
+    SVECTOR  attack_to;
     SVECTOR  gun;
-    short    height_start;
-    short    height_end;
-    short    height_step;
+    short    attack_height[2];
+    short    lean_level;
     char     pad1[2];
     short    hover_state;
     short    hover_init;
     short    hover_height;
-    short    shot_sweep;
+    short    global2;
     short    speed;
     short    roll;
     short    wind_x;
     short    wind_y;
-    SVECTOR  bound;
+    SVECTOR  stage;
     u_short  n_routes;
     u_short  route_len[7];
     SVECTOR  routes[7][32];
@@ -61,6 +68,23 @@ typedef struct _Work {
     short    se_tick_count;
     short    se_num;
 } Work;
+
+/*---------------------------------------------------------------------------*/
+
+static inline int Flag( Work *work, int flag )
+{
+    return ( work->flag & flag ) != 0;
+}
+
+static inline void SetFlag( Work *work, int flag )
+{
+    work->flag |= flag;
+}
+
+static inline void UnsetFlag( Work *work, int flag )
+{
+    work->flag &= ~flag;
+}
 
 /*---------------------------------------------------------------------------*/
 
@@ -143,7 +167,7 @@ static void CheckRouteEvent(Work *work)
 
     if (dir == 1)
     {
-        if (work->flag & 0x2)
+        if (Flag(work, 0x2))
         {
             work->attack = 1;
             work->attack_mode = (work->cur_route->pad & 0xe0) >> 5;
@@ -182,19 +206,19 @@ static void SetRoute(Work *work, int index)
         work->speed = act;
     }
 
-    if (work->flag & 0x10)
+    if (Flag(work, 0x10))
     {
-        work->flag |= 0x20;
+        SetFlag( work, 0x20 );
         work->hover_time = 0;
         work->hover_init = 0;
         work->hover_state = 0;
         work->hover_height = work->control.mov.vy;
     }
 
-    work->flag &= ~0x80;
+    UnsetFlag( work, 0x80 );
     if (((work->cur_route->pad & 0xe0) >> 5) == 4)
     {
-        work->flag |= 0x80;
+        SetFlag( work, 0x80 );
     }
 }
 
@@ -218,7 +242,7 @@ static void UpdateRouteMovement( Work *work )
     pos = work->control.mov;
     trg = *work->cur_route;
 
-    if ( work->flag & 0x1 )
+    if ( Flag(work, 0x1) )
     {
         pos.vy = trg.vy = 0;
     }
@@ -250,7 +274,7 @@ static void UpdateRouteMovement( Work *work )
     Approach( &work->control.step.vx, step.vx, max );
     Approach( &work->control.step.vz, step.vz, max );
 
-    if ( work->flag & 0x1 )
+    if ( Flag(work, 0x1) )
     {
         dis = GM_PlayerPosition.vy - ( work->control.mov.vy + work->gun.vy );
         if ( dis < -128 ) dis = -128;
@@ -375,7 +399,7 @@ static void UpdateHover( Work *work )
             trg = GM_PlayerPosition;
             pos = work->control.mov;
 
-            if ( work->flag & 0x1 )
+            if ( Flag(work, 0x1) )
             {
                 trg.vy = 0;
                 pos.vy = 0;
@@ -429,7 +453,7 @@ static void UpdateHover( Work *work )
             trg = work->cur_route[ 1 ];
             pos = work->control.mov;
 
-            if ( work->flag & 0x1 )
+            if ( Flag(work, 0x1) )
             {
                 trg.vy = 0;
                 pos.vy = 0;
@@ -456,28 +480,28 @@ static void UpdateHover( Work *work )
                 work->speed = act;
             }
 
-            work->flag &= ~0x80;
+            UnsetFlag( work, 0x80 );
             time = ( work->cur_route->pad & 0xE0 ) >> 5;
             if ( time == 4 )
             {
-                work->flag |= 0x80;
+                SetFlag( work, 0x80 );
             }
 
-            work->flag &= ~0x20;
+            UnsetFlag( work, 0x20 );
 
-            if ( work->flag & 0x200 )
+            if ( Flag(work, 0x200) )
             {
                 /* Fly-by from left or right */
                 work->se_num = ( work->control.mov.vx < 0 ) ? 187 : 188;
                 work->se_tick_count = 16;
             }
 
-            work->flag |= 0x200;
+            SetFlag( work, 0x200 );
         }
         break;
     }
 
-    if ( work->flag & 0x1 )
+    if ( Flag(work, 0x1) )
     {
         dis = GM_PlayerPosition.vy - ( work->hover_height + work->gun.vy );
         if ( dis < -128 ) dis = -128;
@@ -491,8 +515,7 @@ static void UpdateHeading(Work *work)
 {
     SVECTOR dir, pos;
 
-    /* FIXME: this should be flag & 0x80 */
-    if ((work->flag >> 7) & 0x1)
+    if (Flag(work, 0x80))
     {
         pos = GM_PlayerPosition;
         pos.vx = 0;
@@ -521,13 +544,13 @@ static void CheckEvent( Work *work )
     int n_msg, arg;
     GV_MSG *msg;
 
-    if ( work->flag & 0x4 ) return;
+    if ( Flag(work, 0x4) ) return;
 
     if ( GM_Weapon == WP_Stinger )
     {
         work->attack = 0;
         SetRoute( work, work->avoid );
-        work->flag |= 0x4;
+        SetFlag( work, 0x4 );
         return;
     }
 
@@ -546,26 +569,22 @@ static void CheckEvent( Work *work )
             {
                 if ( msg->message[ 1 ] == 0 )
                 {
-                    /* FIXME: duplicated */
-                    work->flag &= ~0x2;
-                    work->flag &= ~0x2;
+                    UnsetFlag( work, 0x2 );
                 }
                 else
                 {
-                    work->flag |= 0x2;
+                    SetFlag( work, 0x2 );
                 }
             }
             else if ( msg->message[ 0 ] == mes2 )
             {
                 if ( msg->message[ 1 ] == 0 )
                 {
-                    /* FIXME: duplicated */
-                    work->flag &= ~0x11;
-                    work->flag &= ~0x11;
+                    UnsetFlag( work, 0x1 | 0x10 );
                 }
                 else
                 {
-                    work->flag |= 0x1;
+                    SetFlag( work, 0x1 );
                 }
             }
             else if ( msg->message[ 0 ] == mes3 )
@@ -579,156 +598,152 @@ static void CheckEvent( Work *work )
             }
             else if ( msg->message[ 0 ] == 0xFFFA ) /* "height" */
             {
-                work->height_start = msg->message[ 1 ];
-                work->height_end = msg->message[ 2 ];
-                work->flag |= 0x100;
+                work->attack_height[ 0 ] = msg->message[ 1 ];
+                work->attack_height[ 1 ] = msg->message[ 2 ];
+                SetFlag( work, IS_SET_ATTACK_HEIGHT );
             }
         }
     }
 }
 
-static void UpdateTarget( Work *work, int num )
+static void UpdateTarget( Work *work, int time )
 {
-    SVECTOR trg;
-    int dis, len;
+    SVECTOR sv;
+    int tmp, tmp2;
 
     switch ( work->attack_mode )
     {
     case 0:
-        work->flag &= ~0x8;
-        trg = DG_ZeroVector;
-        trg.vz = 30000;
-        DG_PutVector( &trg, &work->trg, 1 );
+        UnsetFlag( work, IS_NO_HIT );
+        sv = DG_ZeroVector;
+        sv.vz = 30000;
+        DG_PutVector( &sv, &work->attack_to, 1 );
         break;
-    case 1:
-        if ( num == 0 )
+    case ATK_HORIZON:
+        if ( time == 0 )
         {
-            work->flag &= ~0x8;
-
+            UnsetFlag( work, IS_NO_HIT );
             if ( ( work->control.rot.vy & 4095 ) < 2048 )
             {
-                work->shot_sweep = 160;
-                work->trg.vx = work->bound.vx;
+                work->global2 = ATTACK_SPEED;
+                work->attack_to.vx = work->stage.vx;
             }
             else
             {
-                work->shot_sweep = -160;
-                work->trg.vx = work->bound.vy;
+                work->global2 = -ATTACK_SPEED;
+                work->attack_to.vx = work->stage.vy;
             }
 
-            work->flag &= ~0x40;
+            UnsetFlag( work, IS_LEAN_ATTACK );
 
-            if ( work->flag & 0x100 )
+            if ( Flag(work, IS_SET_ATTACK_HEIGHT) )
             {
-                work->trg.vy = work->height_start;
-                dis = work->height_end - work->height_start;
-
-                if ( dis != 0 )
+                work->attack_to.vy = work->attack_height[0];
+                tmp2 = work->attack_height[1] - work->attack_height[0];
+                if ( tmp2 != 0 )
                 {
-                    work->flag |= 0x40;
-
-                    len = ABS( work->bound.vy - work->bound.vx );
-                    work->height_step = -dis / ( len / 160 );
+                    SetFlag( work, IS_LEAN_ATTACK );
+                    tmp = ABS( work->stage.vy - work->stage.vx );
+                    work->lean_level = -tmp2 / ( tmp / ATTACK_SPEED );
                 }
             }
             else
             {
-                work->trg.vy = GM_PlayerPosition.vy - 450;
+                work->attack_to.vy = GM_PlayerPosition.vy;
+                work->attack_to.vy -= 450;
             }
 
-            work->trg.vz = work->bound.vz;
-
-            if ( ( GV_Time & 1 ) != 0 && !(work->flag & 0x100) )
+            work->attack_to.vz = work->stage.vz;
+            if ( ( GV_Time & 1 ) != 0 && !Flag( work, IS_SET_ATTACK_HEIGHT ) )
             {
-                work->flag |= 0x40;
-
-                len = ABS( work->trg.vx - GM_PlayerPosition.vx );
-                work->height_step = 64;
-                work->trg.vy += ( len / 160 ) * 64;
+                SetFlag( work, IS_LEAN_ATTACK );
+                tmp = ABS( work->attack_to.vx - GM_PlayerPosition.vx );
+                work->lean_level = 64;
+                work->attack_to.vy += ( tmp / ATTACK_SPEED ) * 64;
             }
 
-            work->flag &= ~0x100;
+            UnsetFlag( work, IS_SET_ATTACK_HEIGHT );
         }
         else
         {
-            if ( work->flag & 0x40 )
+            if ( Flag(work, IS_LEAN_ATTACK) )
             {
-                work->trg.vy -= work->height_step;
+                work->attack_to.vy -= work->lean_level;
             }
 
-            work->trg.vx += work->shot_sweep;
+            work->attack_to.vx += work->global2;
         }
         break;
     case 2:
-        if ( num == 0 )
+        if ( time == 0 )
         {
-            work->flag |= 0x8;
+            SetFlag( work, IS_NO_HIT );
 
-            trg = GM_PlayerPosition;
-            trg.vy = GM_PlayerControl->levels[ 0 ] - 2000;
+            sv = GM_PlayerPosition;
+            sv.vy = GM_PlayerControl->levels[ 0 ] - 2000;
 
-            len = GM_PlayerPosition.vz - work->control.mov.vz;
-            if ( len > 0 )
+            tmp = GM_PlayerPosition.vz - work->control.mov.vz;
+            if ( tmp > 0 )
             {
-                trg.vz -= 2400;
+                sv.vz -= 2400;
             }
             else
             {
-                trg.vz += 2400;
+                sv.vz += 2400;
             }
 
-            trg.vx -= work->control.step.vx * 4;
-            work->trg = trg;
+            sv.vx -= work->control.step.vx * 4;
+            work->attack_to = sv;
         }
         else
         {
-            len = GM_PlayerPosition.vz - work->control.mov.vz;
-            if ( len > 0 )
+            tmp = GM_PlayerPosition.vz - work->control.mov.vz;
+            if ( tmp > 0 )
             {
-                trg.vz -= 2400;
+                sv.vz -= 2400;
             }
             else
             {
-                trg.vz += 2400;
+                sv.vz += 2400;
             }
 
-            work->trg.vx += work->control.step.vx / 2;
+            work->attack_to.vx += work->control.step.vx / 2;
         }
         break;
     case 3:
-        if ( num == 0 )
+        if ( time == 0 )
         {
-            work->flag |= 0x8;
+            SetFlag( work, IS_NO_HIT );
 
-            trg = GM_PlayerPosition;
-            trg.vy = GM_PlayerControl->levels[ 0 ] - 2000;
+            sv = GM_PlayerPosition;
+            sv.vy = GM_PlayerControl->levels[ 0 ] - 2000;
 
-            len = GM_PlayerPosition.vx - work->control.mov.vx;
-            if ( len > 0 )
+            tmp = GM_PlayerPosition.vx - work->control.mov.vx;
+            if ( tmp > 0 )
             {
-                trg.vx -= 2400;
+                sv.vx -= 2400;
             }
             else
             {
-                trg.vx += 2400;
+                sv.vx += 2400;
             }
 
-            trg.vz -= work->control.step.vz * 4;
-            work->trg = trg;
+            sv.vz -= work->control.step.vz * 4;
+            work->attack_to = sv;
         }
         else
         {
-            len = GM_PlayerPosition.vx - work->control.mov.vx;
-            if ( len > 0 )
+            tmp = GM_PlayerPosition.vx - work->control.mov.vx;
+            if ( tmp > 0 )
             {
-                trg.vx -= 2400;
+                sv.vx -= 2400;
             }
             else
             {
-                trg.vx += 2400;
+                sv.vx += 2400;
             }
 
-            work->trg.vz += work->control.step.vz / 2;
+            work->attack_to.vz += work->control.step.vz / 2;
         }
         break;
     default:
@@ -752,8 +767,8 @@ static void FireGun( Work *work, int shot )
 
     if ( ( GV_Time & 1 ) != 0 )
     {
-        if ( work->trg.vx >= work->bound.vx
-             && work->trg.vx <= work->bound.vy )
+        if ( work->attack_to.vx >= work->stage.vx
+             && work->attack_to.vx <= work->stage.vy )
         {
             DG_MovePos( &work->gun );
             ReadRotMatrix( &rot );
@@ -778,7 +793,7 @@ static void FireGun( Work *work, int shot )
             pos.vy = rot.t[ 1 ];
             pos.vz = rot.t[ 2 ];
 
-            NewHindBullet( &pos, &work->trg, (work->flag & 0x8) <= 0, BulletDamage );
+            NewHindBullet( &pos, &work->attack_to, !Flag(work, IS_NO_HIT), BulletDamage );
 
             /* Bullet sound */
             GM_SeSetMode( &work->control.mov, 180, 1 );
@@ -811,11 +826,11 @@ static void UpdateRoute(Work *work)
         work->speed = act;
     }
 
-    work->flag &= ~0x80;
+    UnsetFlag( work, 0x80 );
 
     if (((work->cur_route->pad & 0xe0) >> 5) == 4)
     {
-        work->flag |= 0x80;
+        SetFlag( work, 0x80 );
     }
 }
 
@@ -826,7 +841,7 @@ static void UpdateMain(Work *work)
     CheckVisible(work);
     CheckEvent(work);
 
-    if (work->flag & 0x20)
+    if (Flag(work, 0x20))
     {
         UpdateHover(work);
     }
@@ -924,7 +939,7 @@ static int InitRoute( Work *work )
         work->control.mov.vy = turn;
 
         work->next_point = 0;
-        work->flag &= ~0x20;
+        UnsetFlag( work, 0x20 );
         return 0;
     }
 
@@ -981,7 +996,7 @@ static void ReadHoverData(Work *work)
         i++;
     }
 
-    work->flag |= 0x10;
+    SetFlag( work, 0x10 );
 }
 
 static int GetResources( Work *work, int name, int where )
@@ -1010,13 +1025,13 @@ static int GetResources( Work *work, int name, int where )
 
     work->attack = 0;
     work->attack_mode = 1;
-    work->trg = DG_ZeroVector;
+    work->attack_to = DG_ZeroVector;
     work->flag = 0;
     work->unused = 0;
     work->shot_num = 0;
     work->hover_init = 0;
     work->hover_state = 0;
-    work->shot_sweep = 0;
+    work->global2 = 0;
     work->hover_height = 0;
 
     if ( GCL_GetOption( 'w' ) != NULL )
@@ -1034,7 +1049,7 @@ static int GetResources( Work *work, int name, int where )
     {
         if ( GCL_StrToInt( GCL_NextStr() ) != 0 )
         {
-            work->flag |= 0x1;
+            SetFlag( work, 0x1 );
         }
     }
 
@@ -1051,11 +1066,11 @@ static int GetResources( Work *work, int name, int where )
     opt = GCL_GetOption( 'b' );
     if ( opt != NULL )
     {
-        GCL_StrToSV( opt, (short *)&work->bound );
+        GCL_StrToSV( opt, (short *)&work->stage );
     }
     else
     {
-        work->bound = DG_ZeroVector;
+        work->stage = DG_ZeroVector;
     }
 
     opt = GCL_GetOption( 'e' );

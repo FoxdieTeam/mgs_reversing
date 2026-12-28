@@ -12,8 +12,8 @@
 STATIC RECT rect_800AB6D8 = {1008, 432, 5, 20};
 STATIC int  dword_800AB6E0 = 0;
 
-menu_chara_struct *dword_800ABB38;
-menu_chara_struct *SECTION(".sbss") dword_800ABB38; // force gp
+RADIO_T *dword_800ABB38;
+RADIO_T *SECTION(".sbss") dword_800ABB38; // force gp
 
 int SECTION(".sbss") dword_800ABB3C;
 
@@ -21,19 +21,19 @@ extern menu_0x14 stru_800BDA48[ 2 ];
 
 void sub_80048124()
 {
-    PANEL_TEXTURE pPanelTex;
-    RECT          rect;
+    PANEL_TEXTURE tex;
+    RECT rect;
 
-    menu_init_rpk_item_8003DDCC(&pPanelTex, 43, 42);
-    LoadImage(&rect_800AB6D8, pPanelTex.field_0_pixels);
+    menu_panel_init( &tex, 43, 42 );
+    LoadImage( &rect_800AB6D8, tex.tex );
 
     rect = rect_800AB6D8;
     rect.w = 16;
     rect.h = 1;
     rect.y += rect_800AB6D8.h;
 
-    LoadImage(&rect, pPanelTex.field_4_word_ptr_pixels);
-    dword_800ABB3C = (rect.y << 6) | (rect.x >> 4 & 0x3f);
+    LoadImage( &rect, tex.clut );
+    dword_800ABB3C = getClut( rect.x, rect.y );
 }
 
 void radio_draw_face_frame(MenuPrim *pGlue, int x, int y, int w, int h)
@@ -133,7 +133,7 @@ void radio_draw_face_frame(MenuPrim *pGlue, int x, int y, int w, int h)
  * @param a1 Pointer to the character data.
  * @param idx unused
  */
-void menu_radio_draw_face_helper6_800486A0( menu_chara_struct_sub *a1, int idx )
+void menu_radio_draw_face_helper6_800486A0( FACE_ANIM *a1, int idx )
 {
     int v1, should_blink, result;
 
@@ -163,7 +163,7 @@ void menu_radio_draw_face_helper6_800486A0( menu_chara_struct_sub *a1, int idx )
  * @param pSub Pointer to the Character Codec struct
  * @param idx 0 left character, 1 right character
  */
-void menu_radio_draw_face_helper2_800486F4(menu_chara_struct_sub *pSub, int idx)
+void menu_radio_draw_face_helper2_800486F4(FACE_ANIM *pSub, int idx)
 {
     face_anim_image *mouth_image;
     face_anim_image *eyes_image;
@@ -200,11 +200,11 @@ void menu_radio_draw_face_helper2_800486F4(menu_chara_struct_sub *pSub, int idx)
     }
 }
 
-void menu_radio_draw_face_helper3_800487DC(menu_chara_struct *pStru, int idx)
+void menu_radio_draw_face_helper3_800487DC(RADIO_T *pStru, int idx)
 {
     RECT rect;
 
-    menu_radio_load_palette_80046B74(pStru->field_24_pImgData256, idx);
+    menu_radio_load_palette_80046B74(pStru->clut, idx);
     rect.x = idx * 32 + 960;
     rect.y = 336;
     rect.w = 26;
@@ -218,7 +218,7 @@ void menu_radio_draw_face_helper3_800487DC(menu_chara_struct *pStru, int idx)
     LoadImage(&rect, (u_long *)(0x80010000 + (rand() % 32) * 0x2000 + GV_Clock * 0x1000));
 }
 
-void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, menu_chara_struct_sub *a2, int idx)
+void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, FACE_ANIM *a2, int idx)
 {
     LINE_F4 *line_f4;
     short    coord;
@@ -265,7 +265,7 @@ void menu_radio_draw_face_helper4_80048868(MenuPrim *prim, menu_chara_struct_sub
     addPrim(prim->ot, line_f4);
 }
 
-void menu_radio_draw_face_helper5_8004896C( MenuPrim *pPrim, menu_chara_struct_sub *pChara, int idx )
+void menu_radio_draw_face_helper5_8004896C( MenuPrim *pPrim, FACE_ANIM *pChara, int idx )
 {
     int        x, y, w, h;
     int        color;
@@ -367,7 +367,7 @@ void menu_radio_draw_face_helper5_8004896C( MenuPrim *pPrim, menu_chara_struct_s
     addPrim( pPrim->ot, pPoly2 );
 }
 
-static inline void draw_face_anim(menu_chara_struct_sub *a1, int i, menu_chara_struct *chara_struct, MenuPrim *prim)
+static inline void draw_face_anim(FACE_ANIM *a1, int i, RADIO_T *chara_struct, MenuPrim *prim)
 {
     switch ( a1->field_0_animState )
     {
@@ -421,9 +421,9 @@ static inline void draw_face_anim(menu_chara_struct_sub *a1, int i, menu_chara_s
     menu_radio_draw_face_helper5_8004896C( prim, a1, i );
 }
 
-void menu_radio_draw_face( MenuWork *work, menu_chara_struct *chara_struct )
+void menu_radio_draw_face( MenuWork *work, RADIO_T *chara_struct )
 {
-    menu_chara_struct_sub *chara_struct_sub;
+    FACE_ANIM *chara_struct_sub;
     MenuPrim              *prim;
     int                    i;
 
@@ -433,8 +433,8 @@ void menu_radio_draw_face( MenuWork *work, menu_chara_struct *chara_struct )
     }
     if ( !chara_struct->field_1C_radioDatFragment )
     {
-        chara_struct->field_3C[ 0 ].field_0_animState = 0;
-        chara_struct->field_3C[ 1 ].field_0_animState = 0;
+        chara_struct->anims[ 0 ].field_0_animState = 0;
+        chara_struct->anims[ 1 ].field_0_animState = 0;
     }
     prim = work->prim;
     dword_800AB6E0 = dword_800AB6E0 + 1;
@@ -445,7 +445,7 @@ void menu_radio_draw_face( MenuWork *work, menu_chara_struct *chara_struct )
     }
     for ( i = 0; i < 2; i++ )
     {
-        chara_struct_sub = &chara_struct->field_3C[ i ];
+        chara_struct_sub = &chara_struct->anims[ i ];
         menu_radio_draw_face_helper_800470F4( i );
         if ( chara_struct->field_38 != 0 )
         {
@@ -460,12 +460,12 @@ int menu_radio_end_check(void)
     int idx;
     for (idx = 0; idx < 2; idx++)
     {
-        if ( dword_800ABB38->field_3C[idx].field_4 )
+        if ( dword_800ABB38->anims[idx].field_4 )
         {
             return 0;
         }
 
-        dword_800ABB38->field_3C[idx].field_0_animState = 0;
+        dword_800ABB38->anims[idx].field_0_animState = 0;
     }
     return 1;
 }

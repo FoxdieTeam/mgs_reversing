@@ -16,15 +16,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "anime/animconv/anime.h"
 
 #include "common.h"
+#include "anime/animconv/anime.h"
 
 /******************************************************************************
  * definitions and typedefs and structures
  */
 
-typedef struct tagSNOWSTORM
+typedef struct tagSNOWSTORMACT
 {
     GV_ACT      actor;
     int         nName;
@@ -39,7 +39,7 @@ typedef struct tagSNOWSTORM
     ANIMATION   animation;
     char        script[80];
     PRESCRIPT   preScript;
-} SNOWSTORM, *PSNOWSTORM, *LPSNOWSTORM;
+} SNOWSTORMACT, *PSNOWSTORMACT, *LPSNOWSTORMACT;
 
 /******************************************************************************
  * locals
@@ -55,8 +55,8 @@ static char sstorm_script[] = {
  * functions
  */
 
-static void Act(LPSNOWSTORM lpAct);
-static void Die(LPSNOWSTORM lpAct);
+static void Act(LPSNOWSTORMACT lpAct);
+static void Die(LPSNOWSTORMACT lpAct);
 static int CheckMessage(u_short name, int n_mes_list, u_short *mes_list);
 
 /******************************************************************************
@@ -65,12 +65,12 @@ static int CheckMessage(u_short name, int n_mes_list, u_short *mes_list);
 
 void* NewSnowStorm(int nName, int nMap)
 {
-    LPSNOWSTORM lpAct;
-    SVECTOR     svectPos;
-    SVECTOR     svectRotate;
-    char*       lpstrParam;
+    LPSNOWSTORMACT lpAct;
+    SVECTOR        svectPos;
+    SVECTOR        svectRotate;
+    char*          lpOption;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SNOWSTORM))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(SNOWSTORMACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "sstorm.c");
@@ -83,64 +83,67 @@ void* NewSnowStorm(int nName, int nMap)
 
     if(GCL_GetOption('a'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vx = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vy = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMin.vz = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vx = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vy = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->svectMax.vz = GCL_StrToInt(lpstrParam);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMin.vz = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vx = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vy = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->svectMax.vz = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('e'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->nDivisor = GCL_StrToInt(lpstrParam);
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            lpAct->nSStormRaise = GCL_StrToInt(lpstrParam);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nDivisor = GCL_StrToInt(lpOption);
+        if((lpOption = GCL_NextStr()) != NULL)
+            lpAct->nSStormRaise = GCL_StrToInt(lpOption);
     }
 
     if(GCL_GetOption('p'))
     {
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vx = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vy = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
-            svectRotate.vz = GCL_StrToInt(lpstrParam) * 4096 / 360;
-        if((lpstrParam = GCL_NextStr()) != NULL)
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vx = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vy = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
+            svectRotate.vz = GCL_StrToInt(lpOption) * 4096 / 360;
+        if((lpOption = GCL_NextStr()) != NULL)
         {
             svectPos.vx = 0;
             svectPos.vy = 0;
             svectPos.vz = 0;
             DG_SetPos2(&svectPos, &svectRotate);
-            svectPos.vz = GCL_StrToInt(lpstrParam) / 3;
+            svectPos.vz = GCL_StrToInt(lpOption) / 3;
             DG_PutVector(&svectPos, &svectPos, 1);
             lpAct->svectPos.vx = svectPos.vx;
             lpAct->svectPos.vy = svectPos.vy;
             lpAct->svectPos.vz = svectPos.vz;
         }
     }
-
+// clang-format off
     lpAct->animation.size_w = lpAct->svectMax.vx - lpAct->svectMin.vx;
-    lpAct->animation.size_w = __max(lpAct->animation.size_w, lpAct->svectMax.vy - lpAct->svectMin.vy);
-    lpAct->animation.size_w = __max(lpAct->animation.size_w, lpAct->svectMax.vz - lpAct->svectMin.vz);
-    lpAct->animation.texdev_x = 1;
-    lpAct->animation.texdev_y = 1;
-    lpAct->animation.n_anime = 1;
-    lpAct->animation.unit_num = 1;
-    lpAct->animation.amb = 3;
-    lpAct->animation.v = 255;
-    lpAct->animation.pre_script = &lpAct->preScript;
-    lpAct->animation.script = lpAct->script;
-    lpAct->animation.raise = lpAct->nSStormRaise;
-    lpAct->animation.size_h = lpAct->animation.size_w;
+    lpAct->animation.size_w = __max(
+        lpAct->animation.size_w, lpAct->svectMax.vy - lpAct->svectMin.vy);
+    lpAct->animation.size_w = __max(
+        lpAct->animation.size_w, lpAct->svectMax.vz - lpAct->svectMin.vz);
 
+    lpAct->animation.texdev_x   = 1;        /* テクスチャ分割数 */
+    lpAct->animation.texdev_y   = 1;        /* テクスチャ分割数 */
+    lpAct->animation.n_anime    = 1;        /* アニメパターン数 */
+    lpAct->animation.unit_num   = 1;        /* キャラ表示個数 */
+    lpAct->animation.amb        = 3;        /* 半透??? */
+    lpAct->animation.v          = 255;
+    lpAct->animation.pre_script = &lpAct->preScript;
+    lpAct->animation.script     = lpAct->script;
+    lpAct->animation.raise      = lpAct->nSStormRaise;  /* 表示優先 */
+    lpAct->animation.size_h     = lpAct->animation.size_w;
+// clang-format on
     return (void*)lpAct;
 }
 
@@ -149,7 +152,7 @@ void* NewSnowStorm(int nName, int nMap)
  */
 
 static void Act(
-    LPSNOWSTORM lpAct)
+    LPSNOWSTORMACT lpAct)
 {
     VECTOR  vectPos;
     SVECTOR svectSpeed;
@@ -279,7 +282,7 @@ static void Act(
 }
 
 static void Die(
-    LPSNOWSTORM lpAct)
+    LPSNOWSTORMACT lpAct)
 {
     /* do nothing */
 }

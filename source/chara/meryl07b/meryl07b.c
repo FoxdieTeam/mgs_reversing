@@ -113,7 +113,7 @@ static void Die( Work *work );
 extern int dword_8009F46C;
 extern int dword_8009F470;
 
-extern short s07b_dword_800C33F0;
+extern short psyco_life;
 extern u_short desert_damage;
 
 extern void AN_Piyopiyo( SVECTOR *pos );
@@ -139,7 +139,7 @@ static SVECTOR s07b_dword_800C3328 = {300, 600, 300};
 char SECTION(".bss") meryl07b_name[ 16 ];
 int SECTION(".bss") s07b_dword_800E5BB0;
 int SECTION(".bss") s07b_dword_800E5BB4;
-SVECTOR SECTION(".bss") s07b_dword_800E5BB8;
+SVECTOR SECTION(".bss") meryl_pos;
 int SECTION(".bss") s07b_dword_800E5BC0;
 int SECTION(".bss") s07b_dword_800E5BC4;
 char SECTION(".bss") psyco_name[ 16 ];
@@ -462,7 +462,7 @@ static void s07b_800C500C( Work *work )
                 args.argc = 4;
                 args.argv = argv;
                 argv[0] = work->target->vital;
-                argv[1] = s07b_dword_800C33F0;
+                argv[1] = psyco_life;
                 argv[2] = work->control.mov.vx;
                 argv[3] = work->control.mov.vz;
                 GCL_ExecProc( work->end_proc, &args );
@@ -758,6 +758,9 @@ static void s07b_800C5598( Work *work )
             {
                 GM_ConfigObjectOverride( &work->body, 0, 0, 4, 0 );
             }
+
+            GM_VoxInit();
+            work->target->class &= ~TARGET_DOWN;
         }
         else
         {
@@ -784,14 +787,14 @@ static void s07b_800C5598( Work *work )
                 work->field_8C4 = 0;
                 work->control.turn.vz = 0;
                 work->control.turn.vx = 0;
-                goto reset;
+            }
+            else
+            {
+                GM_VoxInit();
+                work->target->class &= ~TARGET_DOWN;
             }
         }
 
-        GM_VoxInit();
-        work->target->class &= ~TARGET_DOWN;
-// FIXME: goto
-reset:
         work->flags &= ~0x10;
         GM_ConfigMotionAdjust( &work->body, NULL );
         for ( i = 0; i < 16; i++ )
@@ -1334,13 +1337,10 @@ static void s07b_800C6634( Work *work, int time )
                 AN_Piyopiyo( &pos );
                 work->field_8C4 = 160;
             }
+
             work->flags |= 0x1000;
-            if ( work->target->vital <= 0 )
-            {
-// FIXME: goto
-                goto dead;
-            }
-            if ( work->field_840 == 2 || work->field_840 == 3 )
+
+            if ( work->target->vital > 0 && ( work->field_840 == 2 || work->field_840 == 3 ) )
             {
                 GM_SeSetMode( &work->control.mov, 140, GM_SEMODE_BOMB );
             }
@@ -1352,7 +1352,6 @@ static void s07b_800C6634( Work *work, int time )
 
         if ( work->target->vital <= 0 )
         {
-dead:
             work->flags |= 8;
             if ( work->field_840 < 2 || work->field_840 == 4 )
             {
@@ -2009,12 +2008,6 @@ static void s07b_800C796C( Work *work, int time )
     s07b_800C4E90( work );
 }
 
-// FIXME: the negation must happen on an int (lh, not lhu)
-static inline int s07b_Negate( short value )
-{
-    return -value;
-}
-
 static void s07b_800C7AA8( Work *work, int time )
 {
     SVECTOR dir;
@@ -2041,8 +2034,8 @@ static void s07b_800C7AA8( Work *work, int time )
              GM_PlayerPosition.vz > work->control.mov.vz )
         {
             dir = work->turn_dir;
-            dir.vx = s07b_Negate( dir.vx );
-            dir.vz = s07b_Negate( dir.vz );
+            dir.vx *= -1;
+            dir.vz *= -1;
             GM_PlayerControl->turn.vy = GV_VecDir2( &dir );
         }
         GM_ZoneNavi( &work->navi, &work->control );
@@ -3281,7 +3274,7 @@ static void Act( Work *work )
 
     work->control.turn.vz = 0;
     work->knockback.vy -= 32;
-    s07b_dword_800E5BB8 = work->control.mov;
+    meryl_pos = work->control.mov;
     work->trigger = 0;
     Action( work );
 
@@ -3312,7 +3305,7 @@ static void Die( Work *work )
         args.argc = 4;
         args.argv = data;
         data[ 0 ] = work->target->vital;
-        data[ 1 ] = s07b_dword_800C33F0;
+        data[ 1 ] = psyco_life;
         data[ 2 ] = work->control.mov.vx;
         data[ 3 ] = work->control.mov.vz;
         GCL_ExecProc( work->end_proc, &args );

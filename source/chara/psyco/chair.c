@@ -86,7 +86,7 @@ static void InitTarget( Work *work, int i )
 
     ReadRotMatrix( &mat );
 
-    pos = s07b_dword_800E5BE0;
+    pos = psyco_pos;
     pos.vy = 0;
 
     rot.vx = rot.vz = 0;

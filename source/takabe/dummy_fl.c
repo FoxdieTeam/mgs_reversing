@@ -4,20 +4,14 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "vibrate.h"
 
-#include "game/vibrate.h"
 #include "takabe/thing.h"
+#include "takabe/util.h"
+#include "takabe/object.h"
 
 extern CONTROL *tenage_ctrls_800BDD30[16];
-extern int      tenage_ctrls_count_800BDD70;
-
-/* in takabe/object.c */
-extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
-extern void Takabe_FreeObjs(DG_OBJS *objs);
-extern void Takabe_ReshadeModel(DG_OBJS *, DG_LITS *);
-extern void Takabe_RefreshObjectPacks(DG_OBJS *);
-
-extern void s01a_800E2364(MATRIX *mtx, SVECTOR *in, VECTOR *out);
+extern int tenage_ctrls_count_800BDD70;
 
 /*----------------------------------------------------------------*/
 
@@ -99,7 +93,7 @@ static void Act(Work *work)
 
     GM_CurrentMap = work->map;
 
-    s01a_800E2364(&work->f164, &GM_PlayerControl->mov, &sp10);
+    Takabe_TransRelativityVector(&work->f164, &GM_PlayerControl->mov, &sp10);
 
     sp10.vx = ABS(sp10.vx);
     sp10.vy = ABS(sp10.vy);

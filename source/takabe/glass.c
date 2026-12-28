@@ -32,7 +32,7 @@ typedef struct _Work
     int      proc;
 } Work;
 
-static inline void GlassInitPack(POLY_FT4 *poly, DG_TEX *tex, int size, int which)
+static inline void InitPack(POLY_FT4 *poly, DG_TEX *tex, int size, int which)
 {
     int x, y, w, h;
 
@@ -63,13 +63,13 @@ static inline void GlassInitPack(POLY_FT4 *poly, DG_TEX *tex, int size, int whic
     poly->clut = tex->clut;
 }
 
-void GlassInitPacks_800D2E88(POLY_FT4 *poly, DG_TEX *tex, int size)
+static void InitPacks(POLY_FT4 *poly, DG_TEX *tex, int size)
 {
-    GlassInitPack(&poly[0], tex, size, 0);
-    GlassInitPack(&poly[1], tex, size, 1);
+    InitPack(&poly[0], tex, size, 0);
+    InitPack(&poly[1], tex, size, 1);
 }
 
-void GlassAct_800D302C(Work *work)
+static void Act(Work *work)
 {
     MATRIX  world;
     SVECTOR sp30;
@@ -132,8 +132,8 @@ void GlassAct_800D302C(Work *work)
             GM_SeSet(&work->pos, SE_BROKEN_GLASS);
 
             size = 3 - work->fB0;
-            GlassInitPacks_800D2E88(work->prim->packs[0], work->tex, size);
-            GlassInitPacks_800D2E88(work->prim->packs[1], work->tex, size);
+            InitPacks(work->prim->packs[0], work->tex, size);
+            InitPacks(work->prim->packs[1], work->tex, size);
         }
     }
 
@@ -142,7 +142,7 @@ void GlassAct_800D302C(Work *work)
     target->damaged &= ~TARGET_PUSH;
 }
 
-void GlassDie_800D3270(Work *work)
+static void Die(Work *work)
 {
     if (work->has_bounds != 0)
     {
@@ -154,7 +154,7 @@ void GlassDie_800D3270(Work *work)
     GM_FreePrim(work->prim);
 }
 
-void GlassCreateTarget_800D32E4(Work *work, SVECTOR *size)
+static void InitTarget(Work *work, SVECTOR *size)
 {
     TARGET *target;
 
@@ -165,7 +165,7 @@ void GlassCreateTarget_800D32E4(Work *work, SVECTOR *size)
     GM_SetPowerTarget(target, POWER_DECREASE, -1, 0, 0, &DG_ZeroVector);
 }
 
-static inline void GlassClampSize(SVECTOR *size)
+static inline void ClampSize(SVECTOR *size)
 {
     size->vx = abs(size->vx);
     size->vy = abs(size->vy);
@@ -187,7 +187,7 @@ static inline void GlassClampSize(SVECTOR *size)
     }
 }
 
-int GlassGetResources_800D335C(Work *work, int name, int map)
+static int GetResources(Work *work, int name, int map)
 {
     SVECTOR  size;
     SVECTOR  max;
@@ -242,8 +242,8 @@ int GlassGetResources_800D335C(Work *work, int name, int map)
     DG_SetPos(&work->world);
     DG_PutPrim(prim);
 
-    GlassInitPacks_800D2E88(work->prim->packs[0], tex, 0);
-    GlassInitPacks_800D2E88(work->prim->packs[1], tex, 0);
+    InitPacks(work->prim->packs[0], tex, 0);
+    InitPacks(work->prim->packs[1], tex, 0);
 
     x = work->size.vx;
     y = work->size.vy;
@@ -281,8 +281,8 @@ int GlassGetResources_800D335C(Work *work, int name, int map)
     verts[7].vz = 0;
 
     DG_RotVector(&work->size, &size, 1);
-    GlassClampSize(&size);
-    GlassCreateTarget_800D32E4(work, &size);
+    ClampSize(&size);
+    InitTarget(work, &size);
 
     maxb = &work->bounds[0];
     max = work->verts[1];
@@ -317,9 +317,9 @@ void *NewGlassSet(int name, int where)
     work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, GlassAct_800D302C, GlassDie_800D3270, "glass.c");
+        GV_SetNamedActor(&work->actor, Act, Die, "glass.c");
 
-        if (GlassGetResources_800D335C(work, name, where) < 0)
+        if (GetResources(work, name, where) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;

@@ -51,7 +51,7 @@ def parse_arguments():
     args.defines += ['NTSC']
     args.defines += ['INTEGRAL']
     if args.variant == 'vr_exe':
-        args.defines += ['VR_EXE']
+        args.defines += ['VRDISC']
     elif args.variant == 'dev_exe':
         args.defines += ['DEV_EXE']
 
@@ -82,10 +82,8 @@ def ninja_run():
         r'sd_main\.c:\d+: warning: unused variable `buffer\'',
         # in chara
         r'torture\.c:\d+: warning: unused variable `pad\'',
-        # in enemy (& friends)
-        r'action.c:\d+: warning: assignment of read-only location',
         # in font
-        r'font\.c:\d+: warning: `m2\' might be used uninitialized in this function',
+        r'font\.c:\d+: warning: `prev_char\' might be used uninitialized in this function',
         # in game
         r'alert\.c:\d+: warning: `set_song2\' defined but not used',
         r'control\.c:\d+: warning: `vy\' might be used uninitialized in this function',
@@ -107,7 +105,7 @@ def ninja_run():
         r'select\.c:\d+: warning: control reaches end of non-void function',
         r'select\.c:\d+: warning: unsigned int format, pointer arg \(arg 2\)',
         # in main
-        r'main\.c:\d+: warning: control reaches end of non-void function',
+        r'mgs\.c:\d+: warning: control reaches end of non-void function',
         # in memcard
         r'memcard\.c:\d+: warning: `op\' might be used uninitialized in this function',
         r'memcard\.c:\d+: warning: `count\' might be used uninitialized in this function',
@@ -290,11 +288,11 @@ ninja.newline()
 ninja.rule("psyq_aspsx_assemble_2_56", "$psyq_aspsx_2_56_exe -q $in -o $out", "Assemble $in -> $out")
 ninja.newline()
 
-ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in $psyq_sdk $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
-ninja.newline()
-
 # VR-DISC links with Runtime Library Release 4.5
 psyq_lib = f'{args.psyq_path}/psyq_4.5/lib' if args.variant == 'vr_exe' else f'{args.psyq_path}/psyq_4.4/lib'
+
+ninja.rule("linker_command_file_preprocess", f"{sys.executable} $src_dir/../build/linker_command_file_preprocess.py $in {psyq_lib} $out {' '.join(args.defines)} $overlay $overlay_suffix", "Preprocess $in -> $out")
+ninja.newline()
 
 ninja.rule("psylink", f"$psyq_psylink_exe /l {psyq_lib} /c /n 4000 /q /gp .sdata /m \"@$src_dir/../{args.obj_directory}/linker_command_file$suffix.txt\",$src_dir/../{args.obj_directory}/_mgsi$suffix.cpe,$src_dir/../{args.obj_directory}/asm$suffix.sym,$src_dir/../{args.obj_directory}/asm$suffix.map", "Link $out")
 ninja.newline()
@@ -409,7 +407,7 @@ def get_file_global_size(file):
         "/libhzd/surface.c",
         "/libhzd/trap.c",
         "/libsio/dummy.c",
-        "/main/main.c",
+        "/main/mgs.c",
         "/menu/datasave.c",
         "/menu/debug.c",
         "/menu/item.c",
@@ -446,6 +444,7 @@ def gen_build_target(targetName):
     ninja.comment("Build target " + targetName)
 
     asmFiles = get_files_recursive("../asm", ".s")
+    asmFiles.append("../module/safechk/safechk.s")
     print("Got " + str(len(asmFiles)) + " asm files")
 
     cFiles = get_files_recursive("../source", ".c")
@@ -460,7 +459,12 @@ def gen_build_target(targetName):
     # build .s files
     for asmFile in asmFiles:
         asmFile = asmFile.replace("\\", "/")
-        asmOFile = asmFile.replace("/asm/", f"/{args.obj_directory}/")
+
+        if "/module/" in asmFile:
+            asmOFile = asmFile.replace("/module/", f"/{args.obj_directory}/")
+        else:
+            asmOFile = asmFile.replace("/asm/", f"/{args.obj_directory}/")
+
         asmOFile = asmOFile.replace(".s", ".obj")
         #print("Build step " + asmFile + " -> " + asmOFile)
         ninja.build(asmOFile, "psyq_asmpsx_assemble", asmFile)
@@ -524,7 +528,7 @@ def gen_build_target(targetName):
 
     # preprocess linker_command_file.txt
     linkerCommandFile = f"../{args.obj_directory}/linker_command_file.txt"
-    ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables={'psyq_sdk': args.psyq_path})
+    ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt")
     ninja.newline()
 
     # run the linker to generate the cpe
@@ -602,7 +606,7 @@ def gen_build_target(targetName):
         "s16b",
         "s16c",
         "s16d",
-        #"s17a", #"s17ar",
+        "s17a", "s17ar",
         #"s18a", #"s18ar",
         #"s19a", #"s19ar",
         "s19b", "s19br",
@@ -748,7 +752,6 @@ def gen_build_target(targetName):
         linkerCommandPreprocessVars = {
             "overlay": f"OVERLAY={overlay}",
             "overlay_suffix": "OVERLAY_SUFFIX=lhs",
-            "psyq_sdk": args.psyq_path
         }
         ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables=linkerCommandPreprocessVars)
         ninja.newline()
@@ -762,7 +765,6 @@ def gen_build_target(targetName):
         linkerCommandPreprocessVars = {
             "overlay": f"OVERLAY={overlay}",
             "overlay_suffix": "OVERLAY_SUFFIX=rhs",
-            "psyq_sdk": args.psyq_path
         }
         ninja.build(linkerCommandFile, "linker_command_file_preprocess", f"linker_command_file.txt", variables=linkerCommandPreprocessVars)
         ninja.newline()

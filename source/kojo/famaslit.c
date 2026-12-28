@@ -17,33 +17,35 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "common.h"
+
 /******************************************************************************
  * definitions and typedefs and structures
  */
 
 #define FAMAS_LIGHT     GV_StrCode("famas_l")
 
-typedef struct tagFAMASLIGHT
+typedef struct tagFAMASLIGHTACT
 {
     GV_ACT   actor;
     int      nMap;
     DG_PRIM* lpPrim;
     MATRIX*  lpWorld;
-} FAMASLIGHT, *PFAMASLIGHT, *LPFAMASLIGHT;
+} FAMASLIGHTACT, *PFAMASLIGHTACT, *LPFAMASLIGHTACT;
 
 /******************************************************************************
  * locals
  */
 
-static RECT     famaslit_rect = {40, 40, 80, 80};
-static SVECTOR  famaslit_svec = {0, -400, 60, 0};
+static RECT     Rect = {40, 40, 80, 80};
+static SVECTOR  Pos = {0, -400, 60, 0};
 
 /******************************************************************************
  * functions
  */
 
-static void Act(LPFAMASLIGHT lpAct);
-static void Die(LPFAMASLIGHT lpAct);
+static void Act(LPFAMASLIGHTACT lpAct);
+static void Die(LPFAMASLIGHTACT lpAct);
 
 /******************************************************************************
  * publics
@@ -52,14 +54,14 @@ static void Die(LPFAMASLIGHT lpAct);
 void* NewFamasLight(
     MATRIX* lpWorld)
 {
-    DG_TEX*      lpTex;
-    LPFAMASLIGHT lpAct;
-    DG_PRIM*     lpPrim;
+    LPFAMASLIGHTACT lpAct;
+    DG_TEX*         lpTex;
+    DG_PRIM*        lpPrim;
 
     if((lpTex = DG_GetTexture(FAMAS_LIGHT)) == NULL)
         return NULL;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(FAMASLIGHT))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(FAMASLIGHTACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "famaslit.c");
@@ -67,14 +69,14 @@ void* NewFamasLight(
     lpAct->lpWorld = lpWorld;
     lpAct->nMap = GM_CurrentMap;
 
-    lpPrim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &famaslit_svec, &famaslit_rect);
+    lpPrim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &Pos, &Rect);
     lpAct->lpPrim = lpPrim;
 
     DG_GroupPrim(lpPrim, 0);
     lpAct->lpPrim->raise = 400;
 
-#define PACK0   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 0)
-#define PACK1   (((POLY_FT4 *)lpAct->lpPrim->packs[0]) + 1)
+#define PACK0   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 0)
+#define PACK1   (((POLY_FT4*)lpAct->lpPrim->packs[0]) + 1)
 
     {
         int x, y, w, h;
@@ -123,14 +125,14 @@ void* NewFamasLight(
  */
 
 static void Act(
-    LPFAMASLIGHT lpAct)
+    LPFAMASLIGHTACT lpAct)
 {
     lpAct->lpPrim->world = *lpAct->lpWorld;
     DG_VisiblePrim(lpAct->lpPrim);
 }
 
 static void Die(
-    LPFAMASLIGHT lpAct)
+    LPFAMASLIGHTACT lpAct)
 {
     GM_FreePrim(lpAct->lpPrim);
 }

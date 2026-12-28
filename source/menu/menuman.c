@@ -19,39 +19,39 @@ extern int MENU_PrimUse;
 extern GV_PAD *GM_CurrentPadData;
 GV_PAD        *GM_CurrentPadData;
 
-void menu_texture_init_8003CC94(MenuWork *work);
-void menu_radar_init_8003B474(MenuWork *work);
+void menu_texture_init(MenuWork *work);
+void menu_radar_init(MenuWork *work);
 void menu_radio_init(MenuWork *work);
-void menu_item_init_8003CBF0(MenuWork *work);
-void menu_weapon_init_8003EC2C(MenuWork *work);
-void menu_life_init_8003F7E0(MenuWork *work);
+void menu_item_init(MenuWork *work);
+void menu_weapon_init(MenuWork *work);
+void menu_life_init(MenuWork *work);
 void menu_number_init(MenuWork *work);
 void menu_jimaku_init(MenuWork *work);
 
 TInitKillFn gMenuInitFns_8009E290[] = {
-    menu_texture_init_8003CC94,
-    menu_radar_init_8003B474,
+    menu_texture_init,
+    menu_radar_init,
     menu_radio_init,
-    menu_item_init_8003CBF0,
-    menu_weapon_init_8003EC2C,
-    menu_life_init_8003F7E0,
+    menu_item_init,
+    menu_weapon_init,
+    menu_life_init,
     menu_number_init,
     menu_jimaku_init,
     NULL};
 
-void menu_radar_kill_8003B554(MenuWork *work);
+void menu_radar_kill(MenuWork *work);
 void menu_radio_kill(MenuWork *work);
-void menu_item_kill_8003CC74(MenuWork *work);
-void menu_weapon_kill_8003ECAC(MenuWork *work);
-void menu_life_kill_8003F838(MenuWork *work);
+void menu_item_kill(MenuWork *work);
+void menu_weapon_kill(MenuWork *work);
+void menu_life_kill(MenuWork *work);
 void menu_number_kill(MenuWork *work);
 
 TInitKillFn gMenuKillFns_8009E2B4[] = {
-    menu_radar_kill_8003B554,
+    menu_radar_kill,
     menu_radio_kill,
-    menu_item_kill_8003CC74,
-    menu_weapon_kill_8003ECAC,
-    menu_life_kill_8003F838,
+    menu_item_kill,
+    menu_weapon_kill,
+    menu_life_kill,
     menu_number_kill,
     NULL};
 
@@ -62,11 +62,11 @@ static void Act(MenuWork *work)
 {
     u_long *pOtStart;
     int     idx_as_flag;
-    int     field_28_flags;
+    int     flag;
     int     i;
 
     pOtStart = (&menu_prim)->ot;
-    work->field_24_pInput = &GM_CurrentPadData[2];
+    work->pad = &GM_CurrentPadData[2];
     menu_jimaku_act(work, pOtStart);
     if ( ( !(GV_PauseLevel & GV_PAUSE_PAUSE) && (GM_LoadComplete > 0) ) &&
          ( !GM_LoadRequest ) )
@@ -74,19 +74,19 @@ static void Act(MenuWork *work)
         idx_as_flag = 1;
         if (GM_GameStatus >= 0)
         {
-            field_28_flags = work->field_28_flags;
+            flag = work->flag;
             for (i = 0; i < MENU_MODULE_MAX; i++)
             {
-                if ((field_28_flags & idx_as_flag) != 0)
+                if ((flag & idx_as_flag) != 0)
                 {
-                    work->field_2C_modules[i](work, pOtStart);
+                    work->modules[i](work, pOtStart);
                 }
                 idx_as_flag *= 2;
             }
         }
     }
 
-    addPrim(pOtStart, &work->field_4C_drawEnv[GV_Clock]);
+    addPrim(pOtStart, &work->dr_env[GV_Clock]);
 }
 
 static void Die(MenuWork *work)
@@ -108,9 +108,9 @@ static void InitWork(MenuWork *work)
     TInitKillFn *pIter;
     DRAWENV      drawEnv;
 
-    work->field_2A_state = MENU_CLOSED;
-    work->field_29 = 0;
-    work->field_28_flags = 0;
+    work->state = MENU_CLOSED;
+    work->unused = 0;
+    work->flag = 0;
 
     work->prim = &menu_prim;
 
@@ -120,12 +120,12 @@ static void InitWork(MenuWork *work)
     DG_SetDefDrawEnv(&drawEnv, 0, 0, FRAME_WIDTH, FRAME_HEIGHT);
     drawEnv.isbg = 0;
     drawEnv.tpage = 31;
-    SetDrawEnv(&work->field_4C_drawEnv[0], &drawEnv);
+    SetDrawEnv(&work->dr_env[0], &drawEnv);
 
     DG_SetDefDrawEnv(&drawEnv, 320, 0, FRAME_WIDTH, FRAME_HEIGHT);
     drawEnv.isbg = 0;
     drawEnv.tpage = 31;
-    SetDrawEnv(&work->field_4C_drawEnv[1], &drawEnv);
+    SetDrawEnv(&work->dr_env[1], &drawEnv);
 
     menu_rpk_init_8003DD1C("item");
 
@@ -155,9 +155,9 @@ void menuman_Reset(void)
     Work.radar.prev_mode = 0;
     Work.radar.counter = 0;
     Work.field_2B = 0;
-    Work.field_1DC_menu_item.field_12_flashingAnimationFrame = 0;
-    Work.field_1F0_menu_weapon.field_12_flashingAnimationFrame = 0;
-    menu_life_init_8003F7E0(&Work);
+    Work.items.field_12_flashingAnimationFrame = 0;
+    Work.weapons.field_12_flashingAnimationFrame = 0;
+    menu_life_init(&Work);
 }
 
 void MENU_ResetTexture(void)

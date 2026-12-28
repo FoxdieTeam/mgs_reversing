@@ -368,7 +368,7 @@ int AttackForce_800D6C6C( WatcherWork *work )
     SVECTOR size      = {400, 1000, 400};
 
     target = &work->punch;
-    GM_SetTarget( target, 4, ENEMY_SIDE, &size );
+    GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
     DG_SetPos2( &work->control.mov, &work->control.rot );
     DG_RotVector( &force, &svec, 1 );
     GM_SetPowerTarget( target, POWER_ONCE, 2, 32, 1, &svec );

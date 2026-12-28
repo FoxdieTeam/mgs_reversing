@@ -1,6 +1,4 @@
-﻿---
-BasedOnStyle: Microsoft
-AlignConsecutiveDeclarations: 'true'
-SortIncludes: 'false'
-
-...
+# https://clang.llvm.org/docs/ClangFormat.html
+# https://clang.llvm.org/docs/ClangFormatStyleOptions.html
+---
+DisableFormat: true

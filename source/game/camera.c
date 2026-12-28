@@ -856,7 +856,7 @@ STATIC void sub_800303E0(SVECTOR *trg)
         GV_NearExp4V((short *)trg, (short *)&cushion, 3);
     }
 
-#ifdef VR_EXE
+#ifdef VRDISC
     index = !!(GM_Camera.flag & 0x28);
 #else
     index = !!(GM_Camera.flag & 0x20);
