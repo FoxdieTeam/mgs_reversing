@@ -567,7 +567,7 @@ void *NewJirai(MATRIX *world, HZD_FLR *floor)
 {
     JiraiWork *work;
 
-    if (GM_N_Claymores == 8)
+    if (GM_N_Claymores == GM_CLAYMORE_MAX)
     {
         return NULL;
     }

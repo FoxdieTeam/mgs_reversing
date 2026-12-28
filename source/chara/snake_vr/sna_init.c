@@ -1137,7 +1137,7 @@ void sna_8005027C(SnaInitWork *work, int time)
         return;
     }
 
-    if ((*work->n_bullets != 0) && (GM_N_C4Bombs < 16))
+    if ((*work->n_bullets != 0) && (GM_N_C4Bombs < GM_C4_MAX))
     {
         pVec = &stru_8009EFD4[0];
 
@@ -5273,7 +5273,7 @@ void sna_80057118(SnaInitWork *work, int time)
 {
     if (time == 0)
     {
-        if (GM_N_C4Bombs >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             sna_clear_flags1_8004E308(work, SNA_FLAG1_UNK3);
             sna_start_anim_8004E1F4(work, sna_anim_idle_8005275C);
@@ -5299,7 +5299,7 @@ void sna_800571B8(SnaInitWork *work, int time)
 
     if (time == 0)
     {
-        if (GM_N_C4Bombs >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             sna_clear_flags1_8004E308(work, SNA_FLAG1_UNK3);
             sna_start_anim_8004E1F4(work, sna_anim_idle_8005275C);
