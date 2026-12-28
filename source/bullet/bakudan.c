@@ -255,13 +255,13 @@ static int GetResources(BakudanWork *work, MATRIX *world, SVECTOR *pos, int atta
  * @param   world       Transform matrix.
  * @param   pos         Position vector.
  * @param   attached    1 if the C4 is placed on a moving target, 0 otherwise.
- * @param   unused
+ * @param   side        Unused.
  * @param   data        Pointer to the target (used to update the C4 position,
  *                      rotation and to delete the C4 when the target is dead).
  *
  * @returns The C4 actor's work area.
  */
-void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int unused, void *data)
+void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int side, void *data)
 {
     BakudanWork *work;
 

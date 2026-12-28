@@ -5330,7 +5330,7 @@ void sna_800571B8(SnaInitWork *work, int time)
     if (time == 6)
     {
         GM_SeSet(&work->control.mov, SE_C4_PUT);
-        NewBakudan(work->field_8E8_pTarget->body, &svector_800AB7F4, 1, 1, work->field_8E8_pTarget);
+        NewBakudan(work->field_8E8_pTarget->body, &svector_800AB7F4, 1, PLAYER_SIDE, work->field_8E8_pTarget);
         work->trigger = 5;
         work->field_8E8_pTarget->damaged &= ~(0x40);
         work->field_8E8_pTarget = 0;

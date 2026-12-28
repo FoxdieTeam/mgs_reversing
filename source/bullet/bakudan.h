@@ -31,6 +31,8 @@ extern int GM_N_C4Bombs;
 extern HITTABLE GM_C4Datas[GM_C4_MAX];
 #endif
 
-void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int unused, void *data);
+#ifndef __SNAKE18_HACK__
+void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int side, void *data);
+#endif
 
 #endif // __MGS_BULLET_BAKUDAN_H__

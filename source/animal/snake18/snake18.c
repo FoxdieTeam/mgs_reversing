@@ -14,8 +14,15 @@
 #include "okajima/d_blood.h"
 #include "takabe/goggle.h"
 #include "takabe/goggleir.h"
+
+#define __SNAKE18_HACK__
 #include "bullet/bullet.h"
 #include "weapon/weapon.h"
+
+#ifdef __SNAKE18_HACK__
+// BUG: Called with too few arguments.
+extern void *NewBakudan();
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -243,8 +250,6 @@ static inline void SetMode(Work *work, ACTION action)
 }
 
 /*---------------------------------------------------------------------------*/
-
-extern void *NewBakudan();
 
 extern int dword_8009F46C[];
 extern SVECTOR svector_8009F478;
