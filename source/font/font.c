@@ -707,7 +707,7 @@ static int get_rubi_width( int *count, const unsigned char *string )
     return w;
 }
 
-int put_rubi( char *out, int x, int y, int row, int index )
+static int put_rubi( char *out, int x, int y, int row, int index )
 {
     unsigned char *top, *vram, *v;
     unsigned char *p, d, data;
@@ -910,7 +910,7 @@ long font_draw_string( KCB *kcb, long xtop, long ytop, const char *string, long 
     vram = kcb->buffer;
     height = kcb->height;
 
-    if (!(kcb->flag & FONT_NO_KINSOKU))
+    if ( !(kcb->flag & FONT_NO_KINSOKU) )
     {
         width -= FONT_SIZE_W;
     }
@@ -960,7 +960,7 @@ long font_draw_string( KCB *kcb, long xtop, long ytop, const char *string, long 
                     break;
                 case CODE( 'R' ):
                     m += 2;
-                    // fallthrough
+                    /* fallthrough */
                 case CODE( '{' ):
                     r_flag = 1;
                     if ( rubi_display_flag )
@@ -1048,9 +1048,9 @@ long font_draw_string( KCB *kcb, long xtop, long ytop, const char *string, long 
                     break;
                 }
             }
-            else if (r_flag && IS_BLOCK_END_CODE( code ) )
+            else if ( r_flag && IS_BLOCK_END_CODE( code ) )
             {
-                if (rubi_flag == 1 && (code == SP_JTEN || code == SP_JTOUTEN))
+                if ( rubi_flag == 1 && ( code == SP_JTEN || code == SP_JTOUTEN ) )
                 {
                     draw_rubi_string(vram, x, y, row, m + 2);
                 }
