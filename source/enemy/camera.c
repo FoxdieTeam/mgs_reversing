@@ -13,820 +13,723 @@
 #include "okajima/spark.h"      // for NewSpark
 #include "takabe/spark2.h"      // for NewSpark2
 
-typedef struct _Work
-{
-    GV_ACT         actor;
-    CONTROL        control;
-    OBJECT_NO_ROTS body;
-    OBJECT_NO_ROTS field_C0;
-    SVECTOR        field_E4;
-    SVECTOR        field_EC;
-    MATRIX         field_F4;
-    int            field_114;
-    int            field_118;
-    int            field_11C;
-    int            field_120;
-    int            field_124;
-    int            field_128;
-    int            field_12C;
-    int            field_130;
-    SVECTOR        rot[1]; // TODO: are there 2 rots?
-    int            field_13C;
-    int            field_140;
-    MATRIX         light;
-    int            field_164;
-    int            field_168;
-    int            field_16C;
-    int            field_170;
-    int            field_174;
-    int            field_178;
-    int            field_17C;
-    int            field_180;
-    SVECTOR        field_184;
-    int            field_18C;
-    int            field_190;
-    DG_PRIM       *field_194;
-    DG_TEX        *field_198;
-    short          field_19C;
-    short          field_19E;
-    SVECTOR        field_1A0;
-    SVECTOR        field_1A8;
-    int            field_1B0;
-    int            field_1B4;
-    SVECTOR        lens_shift;
-    SVECTOR        field_1C0;
-    int            field_1C8;
-    TARGET        *target;
-    SVECTOR        field_1D0;
-    int            field_1D8;
-    int            field_1DC;
-    int            field_1E0;
-    int            field_1E4;
-    int            field_1E8;
-    unsigned int   field_1EC;
-    int            field_1F0;
-    short          field_1F4;
-    short          field_1F6;
-    int            field_1F8;
-    SVECTOR        field_1FC[8];
-    SVECTOR        field_23C[8];
-    unsigned short field_27C;
-    unsigned short field_27E;
-    unsigned short field_280;
-    unsigned short field_282;
-    short          field_284;
-    unsigned short field_286;
-    short          field_288;
-    short          field_28A;
-    int            field_28C;
-} Work;
+/* in command.c */
+extern TOPCOMMAND_STRUCT TOPCOMMAND;
+extern int               COM_VibTime;
+
+extern void AN_CameraSmoke( SVECTOR *pos );
+
+/*---------------------------------------------------------------------------*/
+
+#define ARM_DATA        GV_StrCode( "cam_arm" )
+#define LED_TEXTURE     GV_StrCode( "camera_l" )
+
+#define BODY_FLAG       ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                        | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
+
+#define ARM_FLAG        ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                        | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE \
+                        | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
 
 #undef TARGET_FLAG
-#define TARGET_FLAG ( TARGET_POWER | TARGET_SEEK )
+#define TARGET_FLAG     ( TARGET_POWER | TARGET_SEEK )
 
-#define SEGMENT_ATR ( HZD_SEG_NO_NAVIGATE )
+#define SEGMENT_ATR     ( HZD_SEG_NO_NAVIGATE )
 
-#define LENS_DX     0
-#define LENS_DY     175
-#define LENS_DZ     600
+#define MAX_TURN_X      768
+#define MAX_TURN_Y      1024
+
+#define LENS_DX         0
+#define LENS_DY         175
+#define LENS_DZ         600
+
+typedef struct _Work {
+    GV_ACT          actor;
+    CONTROL         control;
+    OBJECT_NO_ROTS  body;
+    OBJECT_NO_ROTS  arm;
+    SVECTOR         arm_pos;
+    SVECTOR         arm_rot;
+    MATRIX          arm_light[ 2 ];
+    SVECTOR         rot[ 2 ];
+    MATRIX          light[ 2 ];
+    SVECTOR         vertices[ 2 ];
+    DG_PRIM         *led_prim;
+    DG_TEX          *led_tex;
+    short           field_19C;
+    short           field_19E;
+    SVECTOR         field_1A0;
+    SVECTOR         field_1A8;
+    int             field_1B0;
+    int             field_1B4;
+    SVECTOR         lens_shift;
+    SVECTOR         center_rot;
+    int             field_1C8;
+    TARGET          *target;
+    SVECTOR         field_1D0;
+    int             field_1D8;
+    int             player_seen;
+    int             think1;
+    int             field_1E4;
+    int             state;
+    unsigned int    time;
+    int             damage_time;
+    short           field_1F4;
+    short           field_1F6;
+    int             field_1F8;
+    SVECTOR         smoke_speed[ 8 ];
+    SVECTOR         smoke_pos[ 8 ];
+    unsigned short  mode;
+    unsigned short  length;
+    unsigned short  width;
+    unsigned short  max_turn;
+    short           field_284;
+    unsigned short  field_286;
+    short           field_288;
+    short           field_28A;
+    int             field_28C;
+} Work;
+
+/*---------------------------------------------------------------------------*/
 
 static RECT Rect = {120, 120, 240, 240};
 static SVECTOR Size = {300, 300, 300, 0};
 
-extern char s01a_dword_800E44CC[];
+/*---------------------------------------------------------------------------*/
 
-extern TOPCOMMAND_STRUCT TOPCOMMAND;
-extern int               COM_VibTime;
-
-void AN_CameraSmoke(SVECTOR *pos);
-
-// duplicate of s03e_guncame_800C7118
-void s01a_camera_800D4CFC(DG_PRIM *prim, DG_TEX *tex, int r, int g, int b)
+static void ShadePacks( DG_PRIM *prim, DG_TEX *tex, int r, int g, int b )
 {
     POLY_FT4 *poly;
 
     poly = prim->packs[0];
-    setRGB0(poly, r, g, b);
+    setRGB0( poly, r, g, b );
 
     poly = prim->packs[1];
-    setRGB0(poly, r, g, b);
+    setRGB0( poly, r, g, b );
 }
 
-int s01a_camera_800D4D28(char *opt, SVECTOR *svecs)
+static int GetSvecs( char *opt, SVECTOR *data )
 {
-    int            count;
-    unsigned char *param;
+    int i;
+    char *str;
 
-    for (count = 0; (param = GCL_NextStr()); svecs++, count++)
-    {
-        GCL_StrToSV(param, (short *)svecs);
+    for ( i = 0; (str = GCL_NextStr()); data++, i++ ){
+        GCL_StrToSV( str, (short *)data );
     }
-    return count;
+    return i;
 }
 
-void s01a_camera_800D4D7C(CONTROL *arg0, SVECTOR *arg1, SVECTOR *arg2)
+static void GetDir( SVECTOR *from, SVECTOR *to, SVECTOR *dir )
 {
-    SVECTOR svec;
+    SVECTOR diff;
     int     vy;
-    int     ratan2val;
 
-    GV_SubVec3(arg1, &arg0->mov, &svec);
-    arg2->vy = ratan2(svec.vx, svec.vz) & 0xFFF;
-    vy = svec.vy;
-    svec.vy = 0;
-    ratan2val = ratan2(GV_VecLen3(&svec), vy) & 0xFFF;
-    arg2->vx = ratan2val - 1024;
-    if (arg2->vx < 0)
-    {
-        arg2->vx = ratan2val + 3072;
-    }
+    GV_SubVec3( to, from, &diff );
+    dir->vy = ratan2( diff.vx, diff.vz ) & 4095;
+
+    vy = diff.vy;
+    diff.vy = 0;
+
+    dir->vx = ( ratan2( GV_VecLen3( &diff ), vy ) & 4095 ) - 1024;
+    if ( dir->vx < 0 ) dir->vx += 4096;
 }
 
-int s01a_camera_800D4E08(Work *work)
+static int CheckVisible( Work *work )
 {
-    SVECTOR  svec;
+    SVECTOR dir;
     CONTROL *ctrl;
-    int      dir;
-    int      dir2;
+    int dx, dy;
 
-    if (GM_Item == IT_Stealth)
-    {
-        work->field_1DC = 0;
+    if ( GM_Item == IT_Stealth ){
+        work->player_seen = FALSE;
         return 0;
     }
 
     ctrl = &work->control;
-    if (!(ctrl->map->index & GM_PlayerMap))
-    {
-        work->field_1DC = 0;
+    if ( !( ctrl->map->index & GM_PlayerMap ) ){
+        work->player_seen = FALSE;
         return 0;
     }
 
-    s01a_camera_800D4D7C(ctrl, &GM_PlayerPosition, &svec);
-    dir = GV_DiffDirAbs(svec.vy, ctrl->rot.vy);
-    dir2 = GV_DiffDirAbs(svec.vx, ctrl->rot.vx);
+    GetDir( &ctrl->mov, &GM_PlayerPosition, &dir );
+    dx = GV_DiffDirAbs( dir.vy, ctrl->rot.vy );
+    dy = GV_DiffDirAbs( dir.vx, ctrl->rot.vx );
 
-    if (work->field_280 < dir2 || work->field_280 < dir ||
-        GV_DiffVec3(&ctrl->mov, &GM_PlayerPosition) > work->field_27E)
+    if ( work->width < dy || work->width < dx ||
+        GV_DiffVec3( &ctrl->mov, &GM_PlayerPosition ) > work->length )
     {
-        work->field_1DC = 0;
+        work->player_seen = FALSE;
         return 0;
     }
-    if (work->field_1C8 != 0)
-    {
-        if (HZD_OnlineHazardCheck(ctrl->map->hzd, &ctrl->mov, &GM_PlayerPosition, HZD_CHK_ALL, SEGMENT_ATR) != 0)
-        {
-            work->field_1DC = 0;
+    if ( work->field_1C8 != 0 ){
+        if ( HZD_OnlineHazardCheck( ctrl->map->hzd, &ctrl->mov,
+                &GM_PlayerPosition, HZD_CHK_ALL, SEGMENT_ATR ) != 0 ){
+            work->player_seen = FALSE;
             return 0;
         }
     }
-    if (TOPCOMMAND.mode != 1)
-    {
-        if (GM_PlayerStatus & PLAYER_CB_BOX)
-        {
-            if (work->field_1DC == 0)
-            {
+    if ( TOPCOMMAND.mode != 1 ){
+        if ( GM_PlayerStatus & PLAYER_CB_BOX ){
+            if ( !work->player_seen ){
                 work->field_1D0 = GM_PlayerPosition;
                 work->field_1D8 = GM_WhereList[0]->rot.vy;
-                work->field_1DC = 1;
+                work->player_seen = TRUE;
                 return 0;
             }
-            if (GV_DiffVec3(&work->field_1D0, &GM_PlayerPosition) < 50)
-            {
-                if (work->field_1D8 == GM_WhereList[0]->rot.vy)
-                {
-                    work->field_1DC = 1;
+            if ( GV_DiffVec3( &work->field_1D0, &GM_PlayerPosition ) < 50 ){
+                if ( work->field_1D8 == GM_WhereList[0]->rot.vy ){
+                    work->player_seen = TRUE;
                     return 0;
                 }
             }
         }
     }
-    work->field_1DC = 1;
+    work->player_seen = TRUE;
     return 1;
 }
 
-void s01a_camera_800D4FE8(SVECTOR *arg0, SVECTOR *arg1, int arg2)
+static void ClampTurn( SVECTOR *start, SVECTOR *turn, int step )
 {
-    int dir;
+    int diff;
 
-    if (arg2 < 8)
-    {
-        arg1->vx = arg0->vx;
+    if ( step < 8 ){
+        turn->vx = start->vx;
     }
-    else if (arg1->vx > 768)
-    {
-        arg1->vx = 768;
+    else if ( turn->vx > MAX_TURN_X ){
+        turn->vx = MAX_TURN_X;
     }
 
-    dir = GV_DiffDirS(arg0->vy, arg1->vy);
-    if (arg2 < dir)
-    {
-        arg1->vy = (arg0->vy + arg2) & 0xFFF;
+    diff = GV_DiffDirS( start->vy, turn->vy );
+    if ( step < diff ){
+        turn->vy = (start->vy + step) & 4095;
     }
-    else if (dir < -arg2)
-    {
-        arg1->vy = (arg0->vy - arg2) & 0xFFF;
+    else if ( diff < -step ){
+        turn->vy = (start->vy - step) & 4095;
     }
 }
 
-void s01a_camera_800D509C(Work *work)
+static void FollowPlayer( Work *work )
 {
-    s01a_camera_800D4D7C(&work->control, &GM_PlayerPosition, &work->control.turn);
-    s01a_camera_800D4FE8(&work->field_1C0, &work->control.turn, work->field_282);
+    GetDir( &work->control.mov, &GM_PlayerPosition, &work->control.turn );
+    ClampTurn( &work->center_rot, &work->control.turn, work->max_turn );
 }
 
-void s01a_camera_800D50EC(Work *work)
+static void FollowPlayerQuick( Work *work )
 {
-    s01a_camera_800D4D7C(&work->control, &GM_PlayerPosition, &work->control.turn);
-    s01a_camera_800D4FE8(&work->field_1C0, &work->control.turn, work->field_282);
+    GetDir( &work->control.mov, &GM_PlayerPosition, &work->control.turn );
+    ClampTurn( &work->center_rot, &work->control.turn, work->max_turn );
     work->control.rot = work->control.turn;
 }
 
-int s01a_camera_800D515C(Work *work)
+static int ActAlert( Work *work )
 {
-    int field_1EC;
+    int time;
 
-    field_1EC = work->field_1EC;
-    if (field_1EC == 0)
-    {
-        GM_SeSet(&work->control.mov, SE_CAMERA_LENS);
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0, 0);
+    time = work->time;
+
+    if ( time == 0 ){
+        GM_SeSet( &work->control.mov, SE_CAMERA_LENS );
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
     }
-    s01a_camera_800D509C(work);
-    if (field_1EC == 15)
-    {
-        COM_CallBikkuriSe(&work->control.mov, 32);
-        AN_HeadMark(&work->body.objs[1].world, 0);
+
+    FollowPlayer( work );
+
+    if ( time == 15 ){
+        COM_CallBikkuriSe( &work->control.mov, 0x20 );
+        AN_HeadMark( &work->body.objs[1].world, 0 );
         COM_VibTime = 10;
-        s01a_camera_800D50EC(work);
+        FollowPlayerQuick( work );
     }
-    if (field_1EC == 35)
-    {
-        ENE_SetTopCommAL(255);
+
+    if ( time == 35 ){
+        ENE_SetTopCommAL( 255 );
         ENE_SetGopointLast();
         return 1;
     }
 
-    work->field_1EC++;
+    work->time++;
     return 0;
 }
 
-void s01a_camera_800D522C(Work *work)
+static void s01a_camera_800D522C( Work *work )
 {
-    if (mts_get_tick_count() - work->field_286 >= 13)
-    {
-        if (work->field_28A != 0)
-        {
-            GM_SeSet(&work->control.mov, SE_CAMERA_SCAN);
+    if ( mts_get_tick_count() - work->field_286 >= 13 ){
+        if ( work->field_28A != 0 ){
+            GM_SeSet( &work->control.mov, SE_CAMERA_SCAN );
         }
         work->field_286 = mts_get_tick_count();
     }
 }
 
-int s01a_camera_800D528C(Work *work)
+static int TurnRight( Work *work )
 {
     SVECTOR *turn;
 
-    if (work->field_1EC > 60)
-    {
-        if (!(work->field_1EC & 3))
-        {
-            s01a_camera_800D522C(work);
+    if ( work->time > 60 ){
+        if ( !( work->time & 3 ) ){
+            s01a_camera_800D522C( work );
         }
-        if (work->field_282 >= 8)
-        {
+        if ( work->max_turn >= 8 ){
             turn = &work->control.turn;
-            turn->vy = (turn->vy + 8) & 0xFFF;
-            if (GV_DiffDirAbs(work->field_1C0.vy, turn->vy) >= work->field_282)
-            {
-                return 1;
-            }
-        }
-        else
-        {
+            turn->vy = ( turn->vy + 8 ) & 4095;
+            if ( GV_DiffDirAbs( work->center_rot.vy, turn->vy ) >= work->max_turn ) return 1;
+        } else {
             return 0;
         }
     }
-    work->field_1EC++;
+    work->time++;
     return 0;
 }
 
-// Same as s01a_camera_800D528C, but with - 8 instead of + 8
-int s01a_camera_800D5338(Work *work)
+static int TurnLeft( Work *work )
 {
     SVECTOR *turn;
 
-    if (work->field_1EC > 60)
-    {
-        if (!(work->field_1EC & 3))
-        {
-            s01a_camera_800D522C(work);
+    if ( work->time > 60 ){
+        if ( !( work->time & 3 ) ){
+            s01a_camera_800D522C( work );
         }
-        if (work->field_282 >= 8)
-        {
+        if ( work->max_turn >= 8 ){
             turn = &work->control.turn;
-            turn->vy = (turn->vy - 8) & 0xFFF;
-            if (GV_DiffDirAbs(work->field_1C0.vy, turn->vy) >= work->field_282)
-            {
-                return 1;
-            }
-        }
-        else
-        {
+            turn->vy = ( turn->vy - 8 ) & 4095;
+            if ( GV_DiffDirAbs( work->center_rot.vy, turn->vy ) >= work->max_turn ) return 1;
+        } else {
             return 0;
         }
     }
-    work->field_1EC++;
+    work->time++;
     return 0;
 }
 
-void s01a_camera_800D53E4(Work *work)
+static void TurnFrantic( Work *work )
 {
     CONTROL *ctrl;
     SVECTOR *turn;
-    int      dir1, dir2;
-    int      temp_v0;
+    int      dx, dy;
+    int      vy;
 
     ctrl = &work->control;
-    if (!(work->field_1EC & 0x3F))
+    if ( ( work->time % 64 ) == 0 )
     {
-        temp_v0 = GV_RandU(16);
-        turn = &work->control.turn;
+        work->time += GV_RandU( 16 );
         work->control.interp = 48;
-        work->field_1EC += temp_v0;
-        temp_v0 = work->field_1C0.vy - (1024 - GV_RandU(2048));
-        turn->vy = temp_v0 & 0xFFF;
-        turn->vx = GV_RandU(768);
-        s01a_camera_800D4FE8(&work->field_1C0, turn, work->field_282);
+
+        turn = &work->control.turn;
+        vy = work->center_rot.vy - ( 1024 - GV_RandU( 2048 ) );
+        turn->vy = vy & 4095;
+        turn->vx = GV_RandU( MAX_TURN_X );
+        ClampTurn( &work->center_rot, turn, work->max_turn );
         work->field_1F4 = ctrl->rot.vx;
         work->field_1F6 = ctrl->rot.vy;
     }
-    dir1 = GV_DiffDirAbs(work->field_1F4, ctrl->rot.vx);
-    dir2 = GV_DiffDirAbs(work->field_1F6, ctrl->rot.vy);
-    if ((dir1 > 16 || dir2 > 16) && work->field_28A != 0)
-    {
-        GM_SeSet(&ctrl->mov, SE_CAMERA_SCAN);
+
+    dx = GV_DiffDirAbs( work->field_1F4, ctrl->rot.vx );
+    dy = GV_DiffDirAbs( work->field_1F6, ctrl->rot.vy );
+    if ( ( dx > 16 || dy > 16 ) && work->field_28A != 0 ){
+        GM_SeSet( &ctrl->mov, SE_CAMERA_SCAN );
     }
+
     work->field_1F4 = ctrl->rot.vx;
     work->field_1F6 = ctrl->rot.vy;
-    work->field_1EC++;
+    work->time++;
 }
 
-// Copy of s01a_camera_800D53E4, but with different GM_SeSet
-void s01a_camera_800D5504(Work *work)
+// Same as TurnFrantic, but because it's jammed.
+static void TurnRandom( Work *work )
 {
     CONTROL *ctrl;
     SVECTOR *turn;
-    int      dir1, dir2;
-    int      temp_v0;
+    int      dx, dy;
+    int      vy;
 
     ctrl = &work->control;
-    if (!(work->field_1EC & 0x3F))
+    if ( ( work->time % 64 ) == 0 )
     {
-        temp_v0 = GV_RandU(16);
-        turn = &work->control.turn;
+        work->time += GV_RandU(16);
         work->control.interp = 48;
-        work->field_1EC += temp_v0;
-        temp_v0 = work->field_1C0.vy - (1024 - GV_RandU(2048));
-        turn->vy = temp_v0 & 0xFFF;
-        turn->vx = GV_RandU(768);
-        s01a_camera_800D4FE8(&work->field_1C0, turn, work->field_282);
+
+        turn = &work->control.turn;
+        vy = work->center_rot.vy - ( 1024 - GV_RandU( 2048 ) );
+        turn->vy = vy & 4095;
+        turn->vx = GV_RandU( MAX_TURN_X );
+        ClampTurn( &work->center_rot, turn, work->max_turn );
         work->field_1F4 = ctrl->rot.vx;
         work->field_1F6 = ctrl->rot.vy;
     }
-    dir1 = GV_DiffDirAbs(work->field_1F4, ctrl->rot.vx);
-    dir2 = GV_DiffDirAbs(work->field_1F6, ctrl->rot.vy);
-    if ((dir1 > 16 || dir2 > 16) && work->field_28A != 0)
-    {
-        GM_SeSet(&ctrl->mov, SE_CAMERA_JAMMED);
+
+    dx = GV_DiffDirAbs( work->field_1F4, ctrl->rot.vx );
+    dy = GV_DiffDirAbs( work->field_1F6, ctrl->rot.vy );
+    if ( ( dx > 16 || dy > 16 ) && work->field_28A != 0 ){
+        GM_SeSet( &ctrl->mov, SE_CAMERA_JAMMED );
     }
+
     work->field_1F4 = ctrl->rot.vx;
     work->field_1F6 = ctrl->rot.vy;
-    work->field_1EC++;
+    work->time++;
 }
 
-int s01a_camera_800D5624(Work *work)
+static int TurnCenter( Work *work )
 {
     CONTROL *ctrl;
     SVECTOR *turn;
-    SVECTOR *svec1;
-    int      dir, dir2, dir3;
+    SVECTOR *center;
+    int      dir, dx, dy;
 
-    svec1 = &work->field_1C0;
+    center = &work->center_rot;
     turn = &work->control.turn;
     ctrl = &work->control;
 
-    dir = GV_DiffDirS(svec1->vy, turn->vy);
-    if (dir < -10)
-    {
+    dir = GV_DiffDirS( center->vy, turn->vy );
+    if ( dir < -10 ){
         turn->vy += 8;
-    }
-    else if (dir < 10)
-    {
-        turn->vy = svec1->vy;
-    }
-    else
-    {
+    } else if ( dir < 10 ){
+        turn->vy = center->vy;
+    } else {
         turn->vy -= 8;
     }
-    turn->vy &= 0xFFF;
+    turn->vy &= 4095;
 
-    dir = GV_DiffDirS(svec1->vx, turn->vx);
-    if (dir < -10)
-    {
+    dir = GV_DiffDirS( center->vx, turn->vx );
+    if ( dir < -10 ){
         turn->vx += 8;
-    }
-    else if (dir < 10)
-    {
-        turn->vx = svec1->vx;
-    }
-    else
-    {
+    } else if ( dir < 10 ){
+        turn->vx = center->vx;
+    } else {
         turn->vx -= 8;
     }
-    turn->vx &= 0xFFF;
+    turn->vx &= 4095;
 
-    if (turn->vx == svec1->vx && turn->vy == svec1->vy && work->field_1EC > 96)
-    {
+    if ( turn->vx == center->vx && turn->vy == center->vy && work->time > 96 ){
         return 1;
     }
 
-    dir2 = GV_DiffDirAbs(work->field_1F4, ctrl->rot.vx);
-    dir3 = GV_DiffDirAbs(work->field_1F6, ctrl->rot.vy);
-    if ((dir2 > 16 || dir3 > 16) && work->field_28A != 0)
-    {
-        GM_SeSet(&work->control.mov, SE_CAMERA_SCAN);
+    dx = GV_DiffDirAbs( work->field_1F4, ctrl->rot.vx );
+    dy = GV_DiffDirAbs( work->field_1F6, ctrl->rot.vy );
+    if ( ( dx > 16 || dy > 16 ) && work->field_28A != 0 ){
+        GM_SeSet( &work->control.mov, SE_CAMERA_SCAN );
     }
 
     work->field_1F4 = ctrl->rot.vx;
     work->field_1F6 = ctrl->rot.vy;
-    work->field_1EC++;
+    work->time++;
     return 0;
 }
 
-void s01a_camera_800D57CC(Work *work)
+static void Phase0( Work *work )
 {
-    switch (work->field_1E8)
-    {
+    switch ( work->state ){
     case 1:
-        if (s01a_camera_800D528C(work))
-        {
-            work->field_1E8 = 2;
-            work->field_1EC = 0;
+        if ( TurnRight( work ) ){
+            work->state = 2;
+            work->time = 0;
         }
-        if (s01a_camera_800D4E08(work))
-        {
-            work->field_1E8 = 5;
-            work->field_1EC = 0;
+        if ( CheckVisible( work ) ){
+            work->state = 5;
+            work->time = 0;
         }
         break;
     case 2:
-        if (s01a_camera_800D5338(work))
-        {
-            work->field_1E8 = 1;
-            work->field_1EC = 0;
+        if ( TurnLeft( work ) ){
+            work->state = 1;
+            work->time = 0;
         }
-        if (s01a_camera_800D4E08(work))
-        {
-            work->field_1E8 = 5;
-            work->field_1EC = 0;
+        if ( CheckVisible( work ) ){
+            work->state = 5;
+            work->time = 0;
         }
         break;
     case 3:
-        work->field_1E8 = 1;
-        work->field_1EC = 0;
+        work->state = 1;
+        work->time = 0;
         break;
     case 5:
-        if (s01a_camera_800D515C(work))
-        {
-            work->field_1E0 = 1;
-            work->field_1E8 = 4;
-            work->field_1EC = 0;
+        if ( ActAlert( work ) ){
+            work->think1 = 1;
+            work->state = 4;
+            work->time = 0;
             return;
         }
         break;
     case 7:
-        if (s01a_camera_800D5624(work))
-        {
-            if (work->field_27C == 2)
-            {
-                work->field_1E8 = 3;
+        if ( TurnCenter( work ) ){
+            if ( work->mode == 2 ){
+                work->state = 3;
+            } else {
+                work->state = 1;
             }
-            else
-            {
-                work->field_1E8 = 1;
-            }
-            work->field_1EC = 0;
-            s01a_camera_800D4CFC(work->field_194, work->field_198, 0, 0xFF, 0);
+            work->time = 0;
+            ShadePacks( work->led_prim, work->led_tex, 0, 255, 0 );
         }
         break;
     }
 
-    if (TOPCOMMAND.mode == 1)
-    {
-        work->field_1E0 = TOPCOMMAND.mode;
-        work->field_1E8 = 0;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0, 0);
+    if ( TOPCOMMAND.mode == 1 ){
+        work->think1 = TOPCOMMAND.mode;
+        work->state = 0;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
     }
-    if (GM_GameStatus & STATE_CHAFF)
-    {
-        work->field_1E0 = 3;
-        work->field_1E8 = 6;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0xFF, 0);
+    if ( GM_GameStatus & STATE_CHAFF ){
+        work->think1 = 3;
+        work->state = 6;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
     }
 }
 
-void s01a_camera_800D5970(Work *work)
+static void Phase1( Work *work )
 {
-    if (work->field_1E8 != 0)
-    {
-        if (work->field_1E8 == 4)
-        {
-            s01a_camera_800D509C(work);
-            ENE_SetTopCommAL(255);
-            ENE_SetGopointLast();
-            if (!s01a_camera_800D4E08(work))
-            {
-                work->field_1E8 = 0;
-            }
-        }
-    }
-    else if (s01a_camera_800D4E08(work))
-    {
-        work->field_1E8 = 4;
-    }
-    if (TOPCOMMAND.mode != 1)
-    {
-        work->field_1E0 = 2;
-        work->field_1E8 = 6;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0xFF, 0);
-    }
-    if (GM_GameStatus & STATE_CHAFF)
-    {
-        work->field_1E0 = 3;
-        work->field_1E8 = 6;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0xFF, 0);
-    }
-}
-
-void s01a_camera_800D5A68(Work *work)
-{
-    if (work->field_1E8 == 6)
-    {
-        s01a_camera_800D53E4(work);
-        if (TOPCOMMAND.mode == 0)
-        {
-            work->field_1E0 = 0;
-            work->field_1E8 = 7;
-            work->field_1EC = 0;
-        }
-    }
-    if (s01a_camera_800D4E08(work))
-    {
-        ENE_SetTopCommAL(255);
+    switch ( work->state ){
+    case 4:
+        FollowPlayer( work );
+        ENE_SetTopCommAL( 255 );
         ENE_SetGopointLast();
-        COM_VibTime = 0xA;
-        COM_CallBikkuriSe(&work->control.mov, 0x20);
-        AN_HeadMark(&work->body.objs[1].world, 0);
-        s01a_camera_800D50EC(work);
-        work->field_1E0 = 1;
-        work->field_1E8 = 4;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0, 0);
+        if ( !CheckVisible( work ) ) work->state = 0;
+        break;
+    case 0:
+        if ( CheckVisible( work ) ) work->state = 4;
+        break;
     }
-    else if (TOPCOMMAND.mode == 1)
-    {
-        work->field_1E0 = TOPCOMMAND.mode;
-        work->field_1E8 = 0;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0, 0);
+
+    if ( TOPCOMMAND.mode != 1 ){
+        work->think1 = 2;
+        work->state = 6;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
     }
-    if (GM_GameStatus & STATE_CHAFF)
-    {
-        work->field_1E0 = 3;
-        work->field_1E8 = 6;
-        work->field_1EC = 0;
-        s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0xFF, 0);
+    if ( GM_GameStatus & STATE_CHAFF ){
+        work->think1 = 3;
+        work->state = 6;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
     }
 }
 
-void s01a_camera_800D5B9C(Work *work)
+static void Phase2( Work *work )
 {
-    int field_1E8;
+    if ( work->state == 6 ){
+        TurnFrantic( work );
+        if ( TOPCOMMAND.mode == 0 ){
+            work->think1 = 0;
+            work->state = 7;
+            work->time = 0;
+        }
+    }
 
-    field_1E8 = work->field_1E8;
-    if (field_1E8 == 6)
-    {
-        if (GM_GameStatus & STATE_CHAFF)
-        {
-            s01a_camera_800D5504(work);
+    if ( CheckVisible( work ) ){
+        ENE_SetTopCommAL( 255 );
+        ENE_SetGopointLast();
+        COM_VibTime = 10;
+        COM_CallBikkuriSe( &work->control.mov, 0x20 );
+        AN_HeadMark( &work->body.objs[1].world, 0 );
+        FollowPlayerQuick( work );
+        work->think1 = 1;
+        work->state = 4;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
+    } else if ( TOPCOMMAND.mode == 1 ){
+        work->think1 = TOPCOMMAND.mode;
+        work->state = 0;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
+    }
+
+    if ( GM_GameStatus & STATE_CHAFF ){
+        work->think1 = 3;
+        work->state = 6;
+        work->time = 0;
+        ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
+    }
+}
+
+static void Phase3( Work *work )
+{
+    int state;
+
+    state = work->state;
+    if ( state == 6 ){
+        if ( GM_GameStatus & STATE_CHAFF ){
+            TurnRandom( work );
             return;
         }
-        switch (TOPCOMMAND.mode)
-        {
+        switch ( TOPCOMMAND.mode ){
         case 0:
-            work->field_1E0 = 0;
-            work->field_1E8 = 7;
-            work->field_1EC = 0;
+            work->think1 = 0;
+            work->state = 7;
+            work->time = 0;
             break;
         case 1:
-            work->field_1E0 = TOPCOMMAND.mode;
-            work->field_1E8 = 0;
-            work->field_1EC = 0;
-            s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0, 0);
+            work->think1 = TOPCOMMAND.mode;
+            work->state = 0;
+            work->time = 0;
+            ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
             break;
         case 2:
-            work->field_1E0 = TOPCOMMAND.mode;
-            work->field_1E8 = field_1E8;
-            work->field_1EC = 0;
-            s01a_camera_800D4CFC(work->field_194, work->field_198, 0xFF, 0xFF, 0);
+            work->think1 = TOPCOMMAND.mode;
+            work->state = state;
+            work->time = 0;
+            ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
             break;
         }
     }
 }
 
-void s01a_camera_800D5C7C(Work *work)
+static void Think( Work *work )
 {
-    switch (work->field_1E0)
-    {
+    switch ( work->think1 ){
     case 0:
-        s01a_camera_800D57CC(work);
+        Phase0( work );
         break;
     case 1:
-        s01a_camera_800D5970(work);
+        Phase1( work );
         break;
     case 2:
-        s01a_camera_800D5A68(work);
+        Phase2( work );
         break;
     case 3:
-        s01a_camera_800D5B9C(work);
+        Phase3( work );
         break;
     }
 }
 
-void s01a_camera_800D5D10(Work *work)
+static void s01a_camera_800D5D10( Work *work )
 {
     work->control.radar_param.dir = work->control.rot.vy;
 }
 
-void s01a_camera_800D5D1C(Work *work)
+static void s01a_camera_800D5D1C( Work *work )
 {
-    MATRIX  mat;
-    SVECTOR svec;
+    MATRIX  world;
+    SVECTOR rot;
     int     i;
 
-    if (++work->field_1F0 >= 10)
-    {
-        svec.vx = GV_RandU(1024);
-        svec.vy = GV_RandU(2048);
-        svec.vz = 0;
+    if ( ++work->damage_time >= 10 ){
+        rot.vx = GV_RandU( 1024 );
+        rot.vy = GV_RandU( 2048 );
+        rot.vz = 0;
+        DG_SetPos2( &work->control.mov, &rot );
+        ReadRotMatrix( &world );
 
-        DG_SetPos2(&work->control.mov, &svec);
-        ReadRotMatrix(&mat);
-
-        if (!(work->field_1F0 & 0x7))
-        {
-            NewSpark(&mat, GV_RandU(2));
+        if ( (work->damage_time % 8) == 0 ){
+            NewSpark( &world, GV_RandU( 2 ) );
         }
-        if (work->field_1F0 == work->field_1F0 / 12 * 12)
-        {
-            NewSpark2(&mat);
+        if ( ( work->damage_time % 12 ) == 0 ){
+            NewSpark2( &world );
         }
     }
 
-    work->body.objs->flag |= 0x80;
-    work->field_C0.objs->flag |= 0x80;
-    s01a_camera_800D4CFC(work->field_194, work->field_198, 0, 0, 0);
+    DG_InvisibleObjs( work->body.objs );
+    DG_InvisibleObjs( work->arm.objs );
+    ShadePacks( work->led_prim, work->led_tex, 0, 0, 0 );
 
-    for (i = 0; i < 8; i++)
-    {
-        work->field_1FC[i].vy -= 15;
-        work->field_23C[i].vx += work->field_1FC[i].vx;
-        work->field_23C[i].vy += work->field_1FC[i].vy;
-        work->field_23C[i].vz += work->field_1FC[i].vz;
-        AN_CameraSmoke(&work->field_23C[i]);
+    for ( i = 0; i < 8; i++ ){
+        work->smoke_speed[i].vy -= 15;
+        work->smoke_pos[i].vx += work->smoke_speed[i].vx;
+        work->smoke_pos[i].vy += work->smoke_speed[i].vy;
+        work->smoke_pos[i].vz += work->smoke_speed[i].vz;
+        AN_CameraSmoke( &work->smoke_pos[i] );
     }
-    if (work->field_1F0 >= 40)
-    {
-        GV_DestroyActor(&work->actor);
+
+    if ( work->damage_time >= 40 ){
+        GV_DestroyActor( work );
     }
 }
 
-int s01a_camera_800D5EC0(Work *work)
+static int CheckMessage( Work *work )
 {
     GV_MSG *msg;
-    int     type;
+    int     code;
 
-    if (GV_ReceiveMessage(work->control.name, &msg) <= 0)
-    {
+    if ( GV_ReceiveMessage( work->control.name, &msg ) <= 0 ){
         return -1;
     }
 
     // They just randomly decided not to use a switch here...
-    type = msg->message[0];
-    if (type == HASH_LEAVE)
-    {
+    code = msg->message[0];
+    if ( code == HASH_LEAVE ){
         work->field_284 = 0;
         work->control.radar_atr &= ~RADAR_SIGHT;
-    }
-    else if (type == HASH_ENTER)
-    {
-        do
-        {
+    } else if ( code == HASH_ENTER ){
+        do {
             work->field_284 = 1;
             work->control.radar_atr |= RADAR_SIGHT;
-        } while (0);
-    }
-    else if (type == HASH_SOUND_ON)
-    {
+        } while ( 0 );
+    } else if ( code == HASH_SOUND_ON ){
         work->field_28A = 1;
-    }
-    else if (type == HASH_SOUND_OFF)
-    {
+    } else if ( code == HASH_SOUND_OFF ){
         work->field_28A = 0;
     }
-    return type;
+    return code;
 }
 
-void CameraAct_800D5F64(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Act( Work *work )
 {
     MATRIX   mat;
-    SVECTOR  svec1;
-    SVECTOR  svec2;
+    SVECTOR  rot;
+    SVECTOR  pos;
     CONTROL *ctrl;
     TARGET  *target;
     int      i;
 
-    s01a_camera_800D5EC0(work);
+    CheckMessage( work );
+
     ctrl = &work->control;
-    if (work->field_1F0 == 0)
-    {
-        GM_ActControl(ctrl);
-        GM_ActObject2((OBJECT *)&work->body);
-        DG_PutPrim(work->field_194);
-        if (work->body.objs->bound_mode != 0)
-        {
-            DG_GetLightMatrix2(&ctrl->mov, &work->light);
+    if ( work->damage_time == 0 ){
+        GM_ActControl( ctrl );
+        GM_ActObject2( (OBJECT *)&work->body );
+        DG_PutPrim( work->led_prim );
+        if ( work->body.objs->bound_mode != 0 ){
+            DG_GetLightMatrix2( &ctrl->mov, work->light );
         }
 
         target = work->target;
-        GM_MoveTarget(target, &ctrl->mov);
-        if (target->damaged & TARGET_POWER)
-        {
-            if (target->a_mode != 2)
-            {
+        GM_MoveTarget( target, &ctrl->mov );
+
+        if ( target->damaged & TARGET_POWER ){
+            if ( target->a_mode != 2 ){
                 target->damage = 0;
                 target->damaged = 0;
-            }
-            else
-            {
-                if (work->field_28C >= 0)
-                {
-                    GCL_ExecProc(work->field_28C, NULL);
+            } else {
+                if ( work->field_28C >= 0 ){
+                    GCL_ExecProc( work->field_28C, NULL );
                 }
-                work->field_1F0 = 1;
-                AN_Blast_Mini(&ctrl->mov);
-                for (i = 0; i < 8; i++)
-                {
-                    svec1.vz = 0;
-                    svec2.vx = GV_RandS(128);
-                    svec2.vy = GV_RandU(256) + 32;
-                    svec2.vz = 0;
-                    svec1.vx = GV_RandU(256) + 64;
+                work->damage_time = 1;
+                AN_Blast_Mini( &ctrl->mov );
 
-                    svec1.vy = work->control.rot.vy + GV_RandS(1024);
-                    RotMatrixYXZ_gte(&svec1, &mat);
-                    ApplyMatrixSV(&mat, &svec2, &work->field_1FC[i]);
-                    work->field_23C[i] = work->control.mov;
+                for ( i = 0; i < 8; i++ ){
+                    rot.vz = 0;
+                    pos.vx = GV_RandS( 128 );
+                    pos.vy = GV_RandU( 256 ) + 32;
+                    pos.vz = 0;
+                    rot.vx = GV_RandU( 256 ) + 64;
+
+                    rot.vy = work->control.rot.vy + GV_RandS( 1024 );
+                    RotMatrixYXZ_gte( &rot, &mat );
+                    ApplyMatrixSV( &mat, &pos, &work->smoke_speed[i] );
+                    work->smoke_pos[i] = work->control.mov;
                 }
             }
         }
+    } else {
+        s01a_camera_800D5D1C( work );
     }
-    else
-    {
-        s01a_camera_800D5D1C(work);
-    }
-    if (work->field_284 != 0)
-    {
-        s01a_camera_800D5C7C(work);
-        s01a_camera_800D5D10(work);
-        DG_VisiblePrim(work->field_194);
+
+    if ( work->field_284 != 0 ){
+        Think( work );
+        s01a_camera_800D5D10( work );
+        DG_VisiblePrim( work->led_prim );
         work->control.radar_atr |= RADAR_SIGHT;
-    }
-    else
-    {
-        DG_InvisiblePrim(work->field_194);
+    } else {
+        DG_InvisiblePrim( work->led_prim );
         work->control.radar_atr &= ~RADAR_SIGHT;
     }
 }
 
-void s01a_camera_800D6174(Work *work)
+static void InitRadar( Work *work )
 {
-    CONTROL    *ctrl;
+    CONTROL *ctrl;
     RADAR_SIGHT_PARAM *r_param;
 
     ctrl = &work->control;
@@ -834,224 +737,175 @@ void s01a_camera_800D6174(Work *work)
 
     r_param = &work->control.radar_param;
     r_param->dir = 0;
-    r_param->dis = work->field_27E;
-    r_param->range = work->field_280 * 2;
+    r_param->dis = work->length;
+    r_param->range = work->width * 2;
     r_param->r = 0;
 }
 
-int s01a_camera_800D61AC(Work *work, int arg1, int arg2)
+static int InitOption( Work *work, int name, int map )
 {
     char *opt;
 
-    opt = GCL_GetOption('m');
-    if (opt)
-    {
-        // field_27C is set to 0 after the if...
-        work->field_27C = GCL_StrToInt(opt);
+    opt = GCL_GetOption( 'm' );
+    if ( opt != NULL ){
+        work->mode = GCL_StrToInt( opt );
+    } else {
+        work->mode = 0;
     }
-    else
-    {
-        work->field_27C = 0;
-    }
-    work->field_27C = 0; // lol
+
+    work->mode = 0; // lol
 
     opt = GCL_GetOption('l');
-    if (opt)
-    {
-        work->field_27E = GCL_StrToInt(opt);
-    }
-    else
-    {
-        work->field_27E = 0;
+    if ( opt != NULL ){
+        work->length = GCL_StrToInt( opt );
+    } else {
+        work->length = 0;
     }
 
-    opt = GCL_GetOption('w');
-    if (opt)
-    {
-        work->field_280 = GCL_StrToInt(opt);
-        if (work->field_280 > 512)
-        {
-            work->field_280 = 512;
-        }
-    }
-    else
-    {
-        work->field_280 = 0;
+    opt = GCL_GetOption( 'w' );
+    if ( opt != NULL ){
+        work->width = GCL_StrToInt( opt );
+        if (work->width > 512) work->width = 512;
+    } else {
+        work->width = 0;
     }
 
     work->field_1C8 = 0;
-    if (GCL_GetOption('h'))
-    {
+    if ( GCL_GetOption( 'h' ) ){
         work->field_1C8 = 1;
     }
 
-    opt = GCL_GetOption('x');
-    if (opt)
-    {
-        work->field_282 = GCL_StrToInt(opt);
-        if (work->field_282 > 1024)
-        {
-            work->field_282 = 1024;
-        }
-    }
-    else
-    {
-        work->field_282 = 0;
+    opt = GCL_GetOption( 'x' );
+    if ( opt != NULL ){
+        work->max_turn = GCL_StrToInt( opt );
+        if ( work->max_turn > 1024 ) work->max_turn = 1024;
+    } else {
+        work->max_turn = 0;
     }
 
     work->control.mov.vy += 25;
     work->control.mov.vz += 450;
 
-    work->field_EC = work->control.rot;
-    work->field_1C0 = work->field_EC;
-    if (work->field_1C0.vx > 512)
-    {
-        work->field_1C0.vx = 512;
-    }
-    work->field_EC.vx = 0;
-    s01a_camera_800D4CFC(work->field_194, work->field_198, 0, 0xFF, 0);
-    DG_SetPos2(&work->control.mov, &work->field_EC);
-    DG_MovePos(&work->field_E4);
-    GM_ActObject2((OBJECT *)&work->field_C0);
-    opt = GCL_GetOption('r');
-    if (opt)
-    {
-        work->field_19C = s01a_camera_800D4D28(opt, &work->field_1A0);
+    work->center_rot = work->arm_rot = work->control.rot;
+    if ( work->center_rot.vx > 512 ) work->center_rot.vx = 512;
+
+    work->arm_rot.vx = 0;
+
+    ShadePacks( work->led_prim, work->led_tex, 0, 255, 0 );
+
+    DG_SetPos2( &work->control.mov, &work->arm_rot );
+    DG_MovePos( &work->arm_pos );
+    GM_ActObject2( (OBJECT *)&work->arm );
+
+    opt = GCL_GetOption( 'r' );
+    if ( opt != NULL ){
+        work->field_19C = GetSvecs( opt, &work->field_1A0 );
         work->field_19E = 0;
-    }
-    else
-    {
+    } else {
         work->field_19C = 0;
     }
-    if (work->field_27C == 2)
-    {
+
+    if ( work->mode == 2 ){
         work->field_1A8 = work->field_1A0;
     }
-    if (GCL_GetOption('e'))
-    {
-        work->field_28C = GCL_StrToInt(GCL_NextStr());
-    }
-    else
-    {
+
+    if ( GCL_GetOption( 'e' ) ){
+        work->field_28C = GCL_StrToInt( GCL_NextStr() );
+    } else {
         work->field_28C = -1;
     }
-    s01a_camera_800D6174(work);
-    work->field_1E0 = 0;
-    if (work->field_27C == 2)
-    {
-        work->field_1E8 = 3;
+
+    InitRadar( work );
+
+    work->think1 = 0;
+
+    if ( work->mode == 2 ){
+        work->state = 3;
+    } else {
+        work->state = 1;
     }
-    else
-    {
-        work->field_1E8 = 1;
-    }
-    work->field_1EC = 0;
-    work->field_1F0 = 0;
+
+    work->time = 0;
+    work->damage_time = 0;
     return 0;
 }
 
-static int InitArm(Work *work)
+static int InitArm( Work *work )
 {
-    OBJECT_NO_ROTS *obj;
+    OBJECT_NO_ROTS *arm;
 
-    obj = &work->field_C0;
-    GM_InitObjectNoRots(obj, GV_StrCode("cam_arm"), 0x36D, 0);
-    GM_ConfigObjectLight((OBJECT *)obj, &work->field_F4);
-    DG_GetLightMatrix2(&work->control.mov, &work->field_F4);
-    work->field_E4.vy = -25;
-    work->field_E4.vx = 0;
-    work->field_E4.vz = -450;
-
+    arm = &work->arm;
+    GM_InitObjectNoRots( arm, ARM_DATA, ARM_FLAG, 0 );
+    GM_ConfigObjectLight( (OBJECT *)arm, work->arm_light );
+    DG_GetLightMatrix2( &work->control.mov, work->arm_light );
+    work->arm_pos.vy = -25;
+    work->arm_pos.vx = 0;
+    work->arm_pos.vz = -450;
     return 0;
 }
 
-// duplicate of s03e_guncame_800C8E04
-void s01a_camera_800D648C(POLY_FT4 *poly, DG_TEX *tex, int col)
+static void TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
 {
-    char          height;
-    char          width;
-    unsigned char x_offset;
-    unsigned char y_offset;
-
-    setPolyFT4(poly);
-    setRGB0(poly, col, col, col);
-    setSemiTrans(poly, 1);
-
-    x_offset = tex->off_x;
-    width = x_offset + tex->w;
-
-    y_offset = tex->off_y;
-    height = y_offset + tex->h;
-
-    setUV4(poly, x_offset, y_offset, width, y_offset, x_offset, height, width, height);
-
-    poly->tpage = tex->tpage;
-    poly->clut = (unsigned short)tex->clut;
+    setPolyFT4( packs );
+    setRGB0( packs, v, v, v );
+    setSemiTrans( packs, 1 );
+    DG_SetPacketTexture4( packs, tex );
 }
 
-static int InitLed(Work *work)
+static int InitLed( Work *work )
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
 
-    work->field_184.vx = 50;
-    work->field_184.vy = 300;
-    work->field_184.vz = 350;
-    prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &work->field_184, &Rect);
-    work->field_194 = prim;
-    if (prim != NULL)
-    {
-        prim->raise = 500;
-        work->field_198 = tex = DG_GetTexture(GV_StrCode("camera_l"));
-        if (tex != NULL)
-        {
-            s01a_camera_800D648C(prim->packs[0], tex, 0x80);
-            s01a_camera_800D648C(prim->packs[1], tex, 0x64);
+    work->vertices[0].vx = 50;
+    work->vertices[0].vy = 300;
+    work->vertices[0].vz = 350;
+
+    work->led_prim = prim = GM_MakePrim( DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, work->vertices, &Rect );
+    if ( prim != NULL ){
+        DG_RaisePrim( prim, 500 );
+        work->led_tex = tex = DG_GetTexture( LED_TEXTURE );
+        if ( tex != NULL ){
+            TextPacks( prim->packs[0], tex, 128 );
+            TextPacks( prim->packs[1], tex, 100 );
             return 0;
         }
     }
     return -1;
 }
 
-int CameraGetResources_800D65EC(Work *work, int arg1, int arg2)
+static int GetResources( Work *work, int name, int map )
 {
-    TARGET         *target;
-    int             type;
-    char           *opt;
-    CONTROL        *ctrl;
+    CONTROL *ctrl;
     OBJECT_NO_ROTS *body;
+    TARGET *target;
+    int type;
+    char *opt;
 
     ctrl = &work->control;
-    if (GM_InitControl(ctrl, arg1, arg2) < 0)
-    {
-        return -1;
-    }
+    if ( GM_InitControl( ctrl, name, map ) < 0) return -1;
 
-    GM_ConfigControlString(ctrl, GCL_GetOption('p'), GCL_GetOption('d'));
-    GM_ConfigControlAttribute(ctrl, 0x49);
-    GM_ConfigControlHazard(ctrl, -1, -2, -1);
+    GM_ConfigControlString( ctrl, GCL_GetOption( 'p' ), GCL_GetOption( 'd' ) );
+    GM_ConfigControlAttribute( ctrl, 0x49 );
+    GM_ConfigControlHazard( ctrl, -1, -2, -1 );
 
     work->control.step = DG_ZeroVector;
 
     type = 0x41;
     body = &work->body;
 
-    opt = GCL_GetOption('n');
-    if (opt)
-    {
-        type = GCL_StrToInt(opt);
+    opt = GCL_GetOption( 'n' );
+    if ( opt ){
+        type = GCL_StrToInt( opt );
     }
 
     // Dead code (if with identical cases):
-    if (type == 0x41)
-    {
+    if (type == 0x41){
+        opt = "s_camera";
+    } else {
         opt = "s_camera";
     }
-    else
-    {
-        opt = "s_camera";
-    }
-    GM_InitObjectNoRots(body, GV_StrCode(opt), 0x32D, 0);
+    GM_InitObjectNoRots( body, GV_StrCode( opt ), BODY_FLAG, 0 );
 
 // clang-format off
 /*...リ稼ぎ */
@@ -1059,9 +913,9 @@ int CameraGetResources_800D65EC(Work *work, int arg1, int arg2)
 //#else
 //    GM_ConfigObjectJoint( body ) ;
 //#endif
-    GM_ConfigObjectLight( (OBJECT*)body, &work->light ) ;
+    GM_ConfigObjectLight( (OBJECT*)body, work->light ) ;
     GM_ConfigObjectStep( (OBJECT*)body, &( work->control.step ) ) ;
-    DG_GetLightMatrix2( &(ctrl->mov), &work->light ) ;
+    DG_GetLightMatrix2( &(ctrl->mov), work->light ) ;
 
     work->lens_shift.vx = LENS_DX ;
     work->lens_shift.vy = LENS_DY ;
@@ -1089,29 +943,31 @@ int CameraGetResources_800D65EC(Work *work, int arg1, int arg2)
     return 0;
 }
 
-void CameraDie_800D678C(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Die( Work *work )
 {
-    GM_FreeControl(&work->control);
-    GM_FreeObject((OBJECT *)&work->body);
-    GM_FreeObject((OBJECT *)&work->field_C0);
-    GM_FreePrim(work->field_194);
-    GM_FreeTarget(work->target);
+    GM_FreeControl( &work->control );
+    GM_FreeObject( (OBJECT *)&work->body );
+    GM_FreeObject( (OBJECT *)&work->arm );
+    GM_FreePrim( work->led_prim );
+    GM_FreeTarget( work->target );
 }
 
-void *NewCameraSet(int name, int where, int argc, char **argv)
+/*---------------------------------------------------------------------------*/
+
+void *NewCameraSet( int name, int where, int argc, char **argv )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
-    if (work != NULL)
-    {
-        GV_SetNamedActor(&work->actor, CameraAct_800D5F64, CameraDie_800D678C, "camera.c");
-        if (CameraGetResources_800D65EC(work, name, where) < 0)
-        {
-            GV_DestroyActor(&work->actor);
+    work = GV_NewActor( GV_ACTOR_PREV, sizeof( Work ) );
+    if ( work != NULL ){
+        GV_SetNamedActor( work, Act, Die, "camera.c" );
+        if ( GetResources( work, name, where ) < 0 ){
+            GV_DestroyActor( work );
             return NULL;
         }
-        s01a_camera_800D61AC(work, name, where);
+        InitOption( work, name, where );
     }
     return (void *)work;
 }
