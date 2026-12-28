@@ -225,7 +225,7 @@ void s13a_lift_800DDFD8(Work *work)
     target = GM_AllocTarget();
     work->target = target;
 
-    GM_SetTarget(target, 1, 0, &work->size);
+    GM_SetTarget(target, TARGET_AVAIL, NO_SIDE, &work->size);
     GM_MoveTarget(target, &work->control.mov);
 
     target->center.vy = (work->control.mov.vy + work->f204) / 2 - 200;

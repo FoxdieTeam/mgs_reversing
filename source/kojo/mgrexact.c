@@ -405,7 +405,7 @@ static void Behave1(
     if((lpAct->field_0720 == 0) && (lpAct->field_05BC > 0) && (lpAct->targetRadar == NULL))
     {
         lpAct->targetRadar = GM_AllocTarget();
-        GM_SetTarget(lpAct->targetRadar, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C5204);
+        GM_SetTarget(lpAct->targetRadar, (TARGET_POWER|TARGET_SEEK|TARGET_TOUCH), ENEMY_SIDE, &s17a_800C5204);
         GM_SetPowerTarget(lpAct->targetRadar, POWER_DECREASE, -1, lpAct->field_05BC, 0, &DG_ZeroVector);
         GM_InitControl(&lpAct->radarControl, lpAct->nName, lpAct->nMap);
         GM_ConfigControlAttribute(&lpAct->radarControl, 1);
@@ -414,7 +414,7 @@ static void Behave1(
         (lpAct->field_05C4 > 0) && (lpAct->targetCockpit2 == NULL))
     {
         lpAct->targetCockpit2 = GM_AllocTarget();
-        GM_SetTarget(lpAct->targetCockpit2, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &s17a_800C520C);
+        GM_SetTarget(lpAct->targetCockpit2, (TARGET_POWER|TARGET_SEEK|TARGET_TOUCH), ENEMY_SIDE, &s17a_800C520C);
         GM_SetPowerTarget(lpAct->targetCockpit2, POWER_DECREASE, -1, lpAct->field_05C4, 0,
                           &DG_ZeroVector);
         GM_InitControl(&lpAct->cockpit2Control, lpAct->nName, lpAct->nMap);
@@ -657,7 +657,7 @@ static void Behave5(
         vec.vx = 0x190;
         vec.vy = 0x258;
         vec.vz = 0x190;
-        GM_SetTarget(lpAct->targetCockpit2, TARGET_POWER | TARGET_SEEK | TARGET_TOUCH, ENEMY_SIDE, &vec);
+        GM_SetTarget(lpAct->targetCockpit2, (TARGET_POWER|TARGET_SEEK|TARGET_TOUCH), ENEMY_SIDE, &vec);
         GM_SetPowerTarget(lpAct->targetCockpit2, POWER_DECREASE, -1, lpAct->field_05C4, 0,
                           &DG_ZeroVector);
     }
