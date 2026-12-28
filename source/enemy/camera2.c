@@ -11,6 +11,11 @@
 #include "okajima/spark.h"      // for NewSpark
 #include "takabe/spark2.h"      // for NewSpark2
 
+extern void AN_CameraSmoke( SVECTOR *pos );
+extern void AN_HeadMark( MATRIX *world, int mark );
+
+extern void COM_CallBikkuriSe( SVECTOR *pos, int flag );
+
 /*---------------------------------------------------------------------------*/
 
 #define ARM_DATA        GV_StrCode( "cam_arm" )
@@ -77,13 +82,6 @@ static u_char VibH[] = {1, 1, 0, 0};
 static u_char VibL[] = {255, 1, 0, 0};
 static RECT Rect = {120, 120, 240, 240};
 static SVECTOR Size = {301, 301, 301};
-
-/*---------------------------------------------------------------------------*/
-
-extern void AN_CameraSmoke( SVECTOR *pos );
-extern void AN_HeadMark( MATRIX *world, int mark );
-
-extern void COM_CallBikkuriSe( SVECTOR *pos, int flag );
 
 /*---------------------------------------------------------------------------*/
 
