@@ -8,9 +8,7 @@
 
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
-
-void     Takabe_FreeObjs(DG_OBJS *objs);
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
+#include "takabe/object.h"
 
 /*---------------------------------------------------------------------------*/
 

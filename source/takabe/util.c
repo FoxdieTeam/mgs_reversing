@@ -9,12 +9,9 @@ void Takabe_MatrixToRotateXYZNegated( MATRIX *in, SVECTOR *out )
     x = -in->m[ 0 ][ 1 ];
     z = -in->m[ 2 ][ 1 ];
 
-    if ( x == 0 && z == 0 )
-    {
+    if ( x == 0 && z == 0 ){
         out->vy = 0;
-    }
-    else
-    {
+    } else {
         out->vy = ratan2( x, z ) & 4095;
     }
 
@@ -29,12 +26,9 @@ void Takabe_MatrixToRotateXYZ( MATRIX *in, SVECTOR *out )
     x = in->m[ 0 ][ 1 ];
     z = in->m[ 2 ][ 1 ];
 
-    if ( x == 0 && z == 0 )
-    {
+    if ( x == 0 && z == 0 ){
         out->vy = 0;
-    }
-    else
-    {
+    } else {
         out->vy = ratan2( x, z ) & 4095;
     }
 
@@ -51,8 +45,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
     vec = *to;
 
     coord = vec.vx;
-    if ( coord < -32752 )
-    {
+    if ( coord < -32752 ){
         clamp = -32752;
         vec.vx = clamp;
 
@@ -63,8 +56,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
 
         clamped = 1;
     }
-    else if ( coord > 32751 )
-    {
+    else if ( coord > 32751 ){
         clamp = 32751;
         vec.vx = clamp;
 
@@ -77,8 +69,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
     }
 
     coord = vec.vy;
-    if ( coord < -32752 )
-    {
+    if ( coord < -32752 ){
         clamp = -32752;
         vec.vy = clamp;
 
@@ -89,8 +80,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
 
         clamped = 1;
     }
-    else if ( coord > 32751 )
-    {
+    else if ( coord > 32751 ){
         clamp = 32751;
         vec.vy = clamp;
 
@@ -103,8 +93,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
     }
 
     coord = vec.vz;
-    if ( coord < -32752 )
-    {
+    if ( coord < -32752 ){
         clamp = -32752;
         vec.vz = clamp;
 
@@ -115,8 +104,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
 
         clamped = 1;
     }
-    else if ( coord > 32751 )
-    {
+    else if ( coord > 32751 ){
         clamp = 32751;
         vec.vz = clamp;
 
@@ -128,8 +116,7 @@ int Takabe_ClampVector( SVECTOR *from, VECTOR *to, SVECTOR *out, int len )
         clamped = 1;
     }
 
-    if ( clamped == 1 || len == -1 )
-    {
+    if ( clamped == 1 || len == -1 ){
         diff.vx = ( vec.vx - from->vx ) >> 4;
         diff.vy = ( vec.vy - from->vy ) >> 4;
         diff.vz = ( vec.vz - from->vz ) >> 4;

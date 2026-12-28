@@ -5,6 +5,8 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "takabe/object.h"
+
 typedef struct _S11ObjsObj1
 {
     OBJECT  object;
@@ -46,8 +48,6 @@ typedef struct _Work
 #define MODEL_FLAG      ( DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS | DG_FLAG_ONEPIECE )
 
 #define ATTACK_DAMAGE   (256)
-
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
 
 SVECTOR positions[] =
 {

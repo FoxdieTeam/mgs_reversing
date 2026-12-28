@@ -42,6 +42,12 @@ typedef struct JiraiWork
 #endif
 } JiraiWork;
 
+#define GM_CLAYMORE_MAX 8
+extern int GM_N_Claymores;
+#ifndef __BULLET_JIRAI_C__
+extern HITTABLE GM_ClayDatas[GM_CLAYMORE_MAX];
+#endif
+
 void *NewJirai(MATRIX *world, HZD_FLR *floor);
 void *NewScenarioJirai(MATRIX *world, int map);
 

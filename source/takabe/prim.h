@@ -6,6 +6,6 @@
 #include <libgpu.h>
 #include "libdg.h"
 
-DG_PRIM *Takabe_MakeIndividualRect3DPrim(int n_vertices, SVECTOR *vertices);
+extern DG_PRIM *Takabe_MakeIndividualRect3DPrim( int n_vertices, SVECTOR *vertices );
 
 #endif // __MGS_TAKABE_TAKABE_PRIM_H__

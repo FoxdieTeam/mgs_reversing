@@ -10,7 +10,6 @@
 #include "bullet/bakudan.h"
 
 extern void *GM_BombSeg;
-extern int   bakudan_count_8009F42C;
 
 /*---------------------------------------------------------------------------*/
 // C4 Bomb
@@ -58,7 +57,7 @@ static void Act( Work *work )
 
     flags = *work->flags;
 
-    if ( ( flags & 1 ) && ( ammo > 0 ) && ( bakudan_count_8009F42C < 16 ) )
+    if ( ( flags & 1 ) && ( ammo > 0 ) && ( GM_N_C4Bombs < GM_C4_MAX ) )
     {
         if ( flags & 2 )
         {

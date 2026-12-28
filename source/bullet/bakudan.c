@@ -1,3 +1,4 @@
+#define __BULLET_BAKUDAN_C__
 #include "bakudan.h"
 #include "blast.h"
 
@@ -10,7 +11,7 @@
 
 #include "chara/snake/sna_init.h"
 
-HITTABLE GM_C4Datas[ C4_COUNT ];
+HITTABLE GM_C4Datas[ GM_C4_MAX ];
 
 extern BLAST_DATA blast_data_8009F4B8[ 8 ];
 
@@ -24,7 +25,7 @@ extern BLAST_DATA blast_data_8009F4B8[ 8 ];
 
 /*---------------------------------------------------------------------------*/
 
-int bakudan_count_8009F42C = 0;
+int GM_N_C4Bombs = 0;
 int time_last_press_8009F430 = 0;
 int dword_8009F434 = 0;
 
@@ -156,7 +157,7 @@ static void Die(BakudanWork *work)
     if (work->c4_index >= 0)
     {
         GM_C4Datas[work->c4_index].actor = NULL;
-        bakudan_count_8009F42C--;
+        GM_N_C4Bombs--;
     }
 }
 
@@ -168,7 +169,7 @@ static void Die(BakudanWork *work)
 static int GetNextC4Data( void )
 {
     int i;
-    for (i = 0; i < C4_COUNT; i++)
+    for (i = 0; i < GM_C4_MAX; i++)
     {
         if (!GM_C4Datas[i].actor)
         {
@@ -243,7 +244,7 @@ static int GetResources(BakudanWork *work, MATRIX *world, SVECTOR *pos, int atta
     item->control = control;
     item->data = data;
 
-    bakudan_count_8009F42C++;
+    GM_N_C4Bombs++;
     return 0;
 }
 
@@ -254,18 +255,18 @@ static int GetResources(BakudanWork *work, MATRIX *world, SVECTOR *pos, int atta
  * @param   world       Transform matrix.
  * @param   pos         Position vector.
  * @param   attached    1 if the C4 is placed on a moving target, 0 otherwise.
- * @param   unused
+ * @param   side        Unused.
  * @param   data        Pointer to the target (used to update the C4 position,
  *                      rotation and to delete the C4 when the target is dead).
  *
  * @returns The C4 actor's work area.
  */
-void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int unused, void *data)
+void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int side, void *data)
 {
     BakudanWork *work;
 
     // if there are already 16 C4s, don't create a new one
-    if (bakudan_count_8009F42C == C4_COUNT)
+    if (GM_N_C4Bombs == GM_C4_MAX)
     {
         return NULL;
     }
