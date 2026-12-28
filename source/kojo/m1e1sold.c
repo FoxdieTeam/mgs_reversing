@@ -149,7 +149,7 @@ void* NewM1E1Soldier(
     svectSize.vx = 300;
     svectSize.vy = 300;
     svectSize.vz = 300;
-    GM_SetTarget(lpAct->target, 0x94, 2, &svectSize);
+    GM_SetTarget(lpAct->target, (TARGET_POWER|TARGET_SEEK|TARGET_TOUCH), ENEMY_SIDE, &svectSize);
     GM_SetPowerTarget(lpAct->target, 1, -1, 10000, 0, &DG_ZeroVector);
 
     for(i = 0; i < 16; i++)
@@ -1215,7 +1215,7 @@ int M1E1SoldierActObject(SnaInitWork *work_)
         size.vy = 0x7d0;
         size.vz = 0x7d0;
         memset(&target, 0x00, sizeof(TARGET));
-        GM_SetTarget(&target, 4, ENEMY_SIDE, &size);
+        GM_SetTarget(&target, TARGET_POWER, ENEMY_SIDE, &size);
         GM_SetPowerTarget(&target, POWER_CONST, ATK_BLAST, lpM1E1Act->field_DA0, 0, &DG_ZeroVector);
         GM_MoveTarget(&target, &GM_PlayerPosition);
         GM_PowerTarget(&target);

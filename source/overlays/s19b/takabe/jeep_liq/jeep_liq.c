@@ -540,7 +540,7 @@ void s19b_spark2_m_800D8918(Work *work)
         vital = 0xBF;
     }
 
-    GM_SetTarget(target, 20, 2, (SVECTOR *)&s19b_dword_800C3AB0);
+    GM_SetTarget(target, (TARGET_POWER | TARGET_SEEK), ENEMY_SIDE, (SVECTOR *)&s19b_dword_800C3AB0);
     GM_SetPowerTarget(target, 1, -1, vital, 7, (SVECTOR *)&s19b_dword_800C3AB8);
 }
 

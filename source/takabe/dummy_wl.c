@@ -148,7 +148,7 @@ void DummyWall_800D7104(Work *work)
     target = GM_AllocTarget();
 
     work->field_148 = target;
-    GM_SetTarget(target, 0x204, 2, &s04a_dword_800C3620);
+    GM_SetTarget(target, (TARGET_POWER| TARGET_NO_LOCKON), ENEMY_SIDE, &s04a_dword_800C3620);
     GM_SetPowerTarget(target, POWER_DECREASE, -1, 0, 0, &DG_ZeroVector);
     target->damaged = TARGET_STALE;
 }

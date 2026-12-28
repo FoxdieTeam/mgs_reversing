@@ -20,21 +20,28 @@
 #include "common.h"
 #include "hind.h"
 
-/*---------------------------------------------------------------------------*/
-
 extern int MENU_RadarScale;
 extern int amissile_alive_8009F490;
 
 extern void AN_Smoke_800CE240( SVECTOR *pos );
 
-void s11g_hind_800D5820( LPHINDACT lpAct );
-void s11g_hind_800DAAC8( LPHINDACT lpAct );
-void HindBullet( LPHINDACT lpAct );
+/* hind11g.c */
+extern void s11g_hind_800D5820(LPHINDACT lpAct);
+/* hind11h.c */
+extern void s11g_hind_800DAAC8(LPHINDACT lpAct);
+/* hindbul.c */
+extern void HindBullet(LPHINDACT lpAct);
+
+/******************************************************************************
+ * locals
+ */
 
 static TILE SECTION(".bss") RadarTile[2];
 static char SECTION(".bss") LifebarName[16];
 
-/*---------------------------------------------------------------------------*/
+/******************************************************************************
+ * statics
+ */
 
 static void MakeCameraMatrix( SVECTOR *from, SVECTOR *to )
 {
@@ -272,9 +279,12 @@ static void SetSnow( LPHINDACT lpAct, BOOL enable )
     GCL_ExecProc( lpAct->nSnowProc, &args );
 }
 
-/*---------------------------------------------------------------------------*/
+/******************************************************************************
+ * publics
+ */
 
-void HindAct(LPHINDACT lpAct)
+void HindAct(
+    LPHINDACT lpAct)
 {
     RAY       ray;
     VECTOR    scale;
@@ -282,40 +292,38 @@ void HindAct(LPHINDACT lpAct)
     SVECTOR   eye;
     SVECTOR   center;
     SVECTOR   local_30[2];
-    u_short   hashes[3];
+    u_short   nMessage[3];
     VECTOR   *vec;
     int       len1;
     int       len2;
     int       iVar6;
     int       iVar7;
 
-    if (lpAct->field_950 < 4)
+    if(lpAct->field_950 < 4)
     {
         lpAct->field_950++;
     }
-    else if ((GM_GameOverTimer != 0) && (lpAct->field_94C == 0))
+    else if((GM_GameOverTimer != 0) && (lpAct->field_94C == 0))
     {
         lpAct->field_94C = 1;
         GM_GameStatus &= ~STATE_PADDEMO;
         GM_StreamPlayStop();
     }
 
-    if ((lpAct->field_94C == 1) && lpAct->field_8E4)
+    if((lpAct->field_94C == 1) && lpAct->field_8E4)
     {
         GV_DestroyOtherActor(lpAct->field_8E4);
         lpAct->field_8E4 = NULL;
     }
 
-    if ((lpAct->field_94C == 0) && (GM_StreamStatus() == 1))
-    {
+    if((lpAct->field_94C == 0) && (GM_StreamStatus() == 1))
         GM_StreamPlayStop();
-    }
 
-    hashes[0] = GV_StrCode("bullet_off");
-    hashes[1] = GV_StrCode("bullet_on");
-    hashes[2] = GV_StrCode("destroy");
+    nMessage[0] = GV_StrCode("bullet_off");
+    nMessage[1] = GV_StrCode("bullet_on");
+    nMessage[2] = GV_StrCode("destroy");
 
-    switch (CheckMessages(lpAct->name, 3, hashes))
+    switch(CheckMessages(lpAct->name, 3, nMessage))
     {
     case 0:
         lpAct->field_930 = 1;
@@ -344,7 +352,7 @@ void HindAct(LPHINDACT lpAct)
     lpAct->missile2_light[0] = lpAct->body_light[0];
     lpAct->missile2_light[1] = lpAct->body_light[1];
 
-    switch (lpAct->nMissileDemoMode)
+    switch(lpAct->nMissileDemoMode)
     {
     case 0:
         DG_InvisibleObjs(lpAct->move_missile_body.objs);
@@ -390,7 +398,7 @@ void HindAct(LPHINDACT lpAct)
         break;
     }
 
-    switch (lpAct->nMissileDemoMode2)
+    switch(lpAct->nMissileDemoMode2)
     {
     case 0:
         GM_GameStatus &= ~STATE_PADDEMO;
@@ -441,40 +449,32 @@ void HindAct(LPHINDACT lpAct)
         break;
     }
 
-    if (--lpAct->field_504 < 0)
-    {
+    if(--lpAct->field_504 < 0)
         lpAct->field_504 = 0;
-    }
 
-    if (--lpAct->field_508 < 0)
-    {
+    if(--lpAct->field_508 < 0)
         lpAct->field_508 = 0;
-    }
 
-    if ((lpAct->field_50C > 0) && (--lpAct->field_50C == 0))
+    if((lpAct->field_50C > 0) && (--lpAct->field_50C == 0))
     {
         lpAct->target1->damaged &= ~TARGET_POWER;
         lpAct->target2->damaged &= ~TARGET_POWER;
         lpAct->target3->damaged &= ~TARGET_POWER;
 
-        if (lpAct->field_434 <= 0)
+        if(lpAct->field_434 <= 0)
         {
-            if (lpAct->field_658 == 0)
-            {
+            if(lpAct->field_658 == 0)
                 lpAct->field_658 = 1;
-            }
 
-            if (lpAct->field_658 == 1)
-            {
+            if(lpAct->field_658 == 1)
                 lpAct->field_658 = 2;
-            }
 
             lpAct->field_5C4 = 0;
             lpAct->field_5C8 = 0;
         }
     }
 
-    switch (lpAct->field_4AC)
+    switch(lpAct->field_4AC)
     {
     case 2:
         s11g_hind_800D5820(lpAct);
@@ -484,10 +484,8 @@ void HindAct(LPHINDACT lpAct)
         break;
     }
 
-    if (amissile_alive_8009F490 != 1)
-    {
+    if(amissile_alive_8009F490 != 1)
         lpAct->field_A78 = GM_RenderCamera.position;
-    }
 
     scale.vx = lpAct->field_A78.vx;
     scale.vy = lpAct->field_A78.vy;
@@ -498,23 +496,23 @@ void HindAct(LPHINDACT lpAct)
     CreateRay(&ray, &scale, &local_50);
 
     vec = NULL;
-    if (local_50.vx < -lpAct->nCullDis)
+    if(local_50.vx < -lpAct->nCullDis)
     {
         vec = &lpAct->cullPlaneLeft;
         PlaneTest(&local_50, &ray, vec);
     }
-    else if (local_50.vx > lpAct->nCullDis)
+    else if(local_50.vx > lpAct->nCullDis)
     {
         vec = &lpAct->cullPlaneRight;
         PlaneTest(&local_50, &ray, vec);
     }
 
-    if (local_50.vz < -lpAct->nCullDis)
+    if(local_50.vz < -lpAct->nCullDis)
     {
         vec = &lpAct->cullPlaneTop;
         PlaneTest(&local_50, &ray, vec);
     }
-    else if (local_50.vz > lpAct->nCullDis)
+    else if(local_50.vz > lpAct->nCullDis)
     {
         vec = &lpAct->cullPlaneBottom;
         PlaneTest(&local_50, &ray, vec);
@@ -526,7 +524,7 @@ void HindAct(LPHINDACT lpAct)
 
     len1 = SquareRoot0(scale.vx * scale.vx + scale.vy * scale.vy + scale.vz * scale.vz) << 3;
 
-    if (vec == NULL)
+    if(vec == NULL)
     {
         lpAct->field_5DC = 0;
 
@@ -555,14 +553,10 @@ void HindAct(LPHINDACT lpAct)
         scale.vz = local_50.vz - lpAct->field_A78.vz;
 
         len2 = SquareRoot0(scale.vx * scale.vx + scale.vy * scale.vy + scale.vz * scale.vz);
-        if (len1 == 0)
-        {
+        if(len1 == 0)
             len1 = len2 * 4096;
-        }
         else
-        {
             len1 = (len2 * 4096) / len1;
-        }
 
         scale.vx = len1;
         scale.vy = len1;
@@ -599,28 +593,20 @@ void HindAct(LPHINDACT lpAct)
     GM_MoveTarget(lpAct->target2, &local_30[0]);
     GM_MoveTarget(lpAct->target3, &local_30[1]);
 
-    if (lpAct->field_500 == 0)
-    {
+    if(lpAct->field_500 == 0)
         HindBullet(lpAct);
-    }
 
     iVar7 = len1;
-    if (iVar7 > 60000)
-    {
+    if(iVar7 > 60000)
         iVar7 = 60000;
-    }
 
     iVar6 = 0;
-    if (lpAct->control.mov.vy < 0)
-    {
+    if(lpAct->control.mov.vy < 0)
         iVar6 = abs(lpAct->control.mov.vy / 128);
-    }
 
     iVar7 = (128 - (iVar7 * 128) / 180000 - iVar6) / 2;
-    if (iVar7 < 0)
-    {
+    if(iVar7 < 0)
         iVar7 = 0;
-    }
 
     lpAct->body.objs->light->t[0] = iVar7;
     lpAct->body.objs->light->t[1] = iVar7;
@@ -630,17 +616,17 @@ void HindAct(LPHINDACT lpAct)
 
     lpAct->field_64C = 0;
 
-    if ((lpAct->field_658 == 0) && (lpAct->field_50C == 0))
+    if((lpAct->field_658 == 0) && (lpAct->field_50C == 0))
     {
-        if ((lpAct->target1->damaged != TARGET_STALE) ||
-            (lpAct->target2->damaged != TARGET_STALE) ||
-            (lpAct->target3->damaged != TARGET_STALE))
+        if((lpAct->target1->damaged != TARGET_STALE)
+            || (lpAct->target2->damaged != TARGET_STALE)
+            || (lpAct->target3->damaged != TARGET_STALE))
         {
-            if ((lpAct->target1->weapon == WP_Stinger) ||
-                (lpAct->target2->weapon == WP_Stinger) ||
-                (lpAct->target3->weapon == WP_Stinger))
+            if((lpAct->target1->weapon == WP_Stinger)
+                || (lpAct->target2->weapon == WP_Stinger)
+                || (lpAct->target3->weapon == WP_Stinger))
             {
-                if (lpAct->control.mov.vy > 0)
+                if(lpAct->control.mov.vy > 0)
                 {
                     lpAct->target1->damaged |= TARGET_POWER;
                     lpAct->target2->damaged |= TARGET_POWER;
@@ -651,10 +637,8 @@ void HindAct(LPHINDACT lpAct)
                     lpAct->target3->weapon = WP_Socom;
 
                     lpAct->field_64C = 1;
-                    if (len1 < 10000)
-                    {
+                    if(len1 < 10000)
                         lpAct->field_64C = 2;
-                    }
 
                     lpAct->field_434--;
                     lpAct->life -= lpAct->damage;
@@ -676,14 +660,12 @@ void HindAct(LPHINDACT lpAct)
         }
     }
 
-    if (lpAct->field_50C > 0)
+    if(lpAct->field_50C > 0)
     {
-        if ((GV_Time % 4) == 0)
-        {
+        if((GV_Time % 4) == 0)
             AN_Smoke_800CE240(&lpAct->control.mov);
-        }
 
-        if ((lpAct->field_50C % 2) == 0)
+        if((lpAct->field_50C % 2) == 0)
         {
             lpAct->body.objs->light->t[0] = 190;
             lpAct->body.objs->light->t[1] = 190;
@@ -695,39 +677,39 @@ void HindAct(LPHINDACT lpAct)
 
     lpAct->field_414 = 0;
 
-    if ((lpAct->field_4AC == 2) && (lpAct->field_5F0 > 0) && (lpAct->field_94C != 1))
+    if((lpAct->field_4AC == 2) && (lpAct->field_5F0 > 0) && (lpAct->field_94C != 1))
     {
-        if (lpAct->nSnowProc != -1)
+        if(lpAct->nSnowProc != -1)
         {
-            if (lpAct->field_5F0 == 90)
-            {
+            if(lpAct->field_5F0 == 90)
                 SetSnow(lpAct, TRUE);
-            }
-            else if (lpAct->field_5F0 == 1)
-            {
+            else if(lpAct->field_5F0 == 1)
                 SetSnow(lpAct, FALSE);
-            }
         }
 
         GV_DemoPadStatus[0] = 0;
         GV_DemoPadStatus[1] = 0;
 
-        GM_GameStatus |= 0x4A0040;
-        GM_GameStatus |= 0x40000000;
+        GM_GameStatus |= (STATE_CUT_IN|STATE_LIFE_OFF|STATE_MENU_DISABLE|STATE_RADAR_OFF);
+        GM_GameStatus |= STATE_PADDEMO;
 
-        if (--lpAct->field_5F0 == 0)
+        if(--lpAct->field_5F0 == 0)
         {
-            GM_GameStatus &= ~0x004A0040;
-            GM_GameStatus &= ~0x40000000;
+            GM_GameStatus &= ~(STATE_CUT_IN|STATE_LIFE_OFF|STATE_MENU_DISABLE|STATE_RADAR_OFF);
+            GM_GameStatus &= ~STATE_PADDEMO;
 
             lpAct->body.objs->def->models[2].verts = lpAct->field_A70;
 
-            if ((lpAct->last_weapon == WP_Rifle) || (lpAct->last_weapon == WP_Stinger))
+            if((lpAct->last_weapon == WP_Rifle)
+                || (lpAct->last_weapon == WP_Stinger))
             {
                 GM_Weapon = lpAct->last_weapon;
             }
 
-            if ((lpAct->last_item == IT_Scope) || (lpAct->last_item == IT_Camera) || (lpAct->last_item == IT_NVG) || (lpAct->last_item == IT_ThermG))
+            if((lpAct->last_item == IT_Scope)
+                || (lpAct->last_item == IT_Camera)
+                || (lpAct->last_item == IT_NVG)
+                || (lpAct->last_item == IT_ThermG))
             {
                 GM_Item = lpAct->last_item;
             }
@@ -755,19 +737,15 @@ void HindAct(LPHINDACT lpAct)
 
     DrawRadarDot(lpAct);
 
-    if (lpAct->field_4AC != 2)
+    if(lpAct->field_4AC != 2)
     {
-        if (lpAct->fight_start_flag == 0)
-        {
+        if(lpAct->fight_start_flag == 0)
             lpAct->fight_start_flag = 1;
-        }
 
-        if (lpAct->fight_start_flag == 2)
-        {
+        if(lpAct->fight_start_flag == 2)
             DrawLifeBar(lpAct);
-        }
 
-        if (lpAct->fight_start_flag == 1)
+        if(lpAct->fight_start_flag == 1)
         {
             lpAct->fight_start_flag = 2;
             InitLifeBar(lpAct);
@@ -776,23 +754,26 @@ void HindAct(LPHINDACT lpAct)
     }
 }
 
-void HindDie(LPHINDACT lpAct)
+void HindDie(
+    LPHINDACT lpAct)
 {
     GM_GameStatus &= ~STATE_PADDEMO;
     GM_GameStatus &= ~(STATE_RADAR_OFF | STATE_MENU_DISABLE | STATE_LIFE_OFF);
 
-    if (lpAct->end_proc >= 0 && lpAct->field_94C != 1 && lpAct->field_A74 == 1)
+    if((lpAct->end_proc >= 0)
+        && (lpAct->field_94C != 1)
+        && (lpAct->field_A74 == 1))
     {
         GCL_ForceExecProc(lpAct->end_proc, NULL);
     }
 
-    if (lpAct->field_8E8)
+    if(lpAct->field_8E8)
     {
         GV_DestroyOtherActor(lpAct->field_8E8);
         lpAct->field_8E8 = NULL;
     }
 
-    if (lpAct->field_8E4)
+    if(lpAct->field_8E4)
     {
         GV_DestroyOtherActor(lpAct->field_8E4);
         lpAct->field_8E4 = NULL;

@@ -393,7 +393,7 @@ void PLampInitTarget_800CD640(Work *work)
 
     target = GM_AllocTarget();
     work->target = target;
-    GM_SetTarget(target, 4, 0, &p_lamp_target_svec_800C353C);
+    GM_SetTarget(target, TARGET_POWER, NO_SIDE, &p_lamp_target_svec_800C353C);
     svec.vx = -4800;
     svec.vy = 1470;
     svec.vz = -13800;

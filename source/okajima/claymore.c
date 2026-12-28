@@ -302,7 +302,7 @@ STATIC void claymore_loader_80073930(Work *work)
     SVECTOR vec;
 
     TARGET *pTarget = &work->field_3C_target;
-    GM_SetTarget(&work->field_3C_target, 4, NO_SIDE, &stru_8009F660);
+    GM_SetTarget(&work->field_3C_target, TARGET_POWER, NO_SIDE, &stru_8009F660);
     vec.vx = work->field_34.vx / 32;
     vec.vy = work->field_34.vy / 32;
     vec.vz = work->field_34.vz / 32;

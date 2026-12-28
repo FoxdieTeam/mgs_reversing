@@ -44,10 +44,10 @@ enum {
     PLAYER_DEBUG                = 0x80000000,   /* Debug mode */
 };
 
+/*---------------------------------------------------------------------------*/
+
 #define GAME_FLAG_BIT_08 0x80    // cleared when unpausing, never set though
 #define GAME_FLAG_BIT_09 0x100   // set by s12c dog.c, used in bullet.c
-
-/*---------------------------------------------------------------------------*/
 
 // GM_GameStatus
 enum {

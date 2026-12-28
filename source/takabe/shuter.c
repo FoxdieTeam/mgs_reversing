@@ -185,7 +185,7 @@ void ShuterDie_800DF774(Work *work)
 void Shuter_800DF7B8(Work *work)
 {
     work->target = GM_AllocTarget();
-    GM_SetTarget(work->target, 8, NO_SIDE, &work->target_size);
+    GM_SetTarget(work->target, TARGET_PUSH, NO_SIDE, &work->target_size);
 }
 
 int ShuterGetResources_800DF7F4(Work *work, int name, int map)

@@ -474,9 +474,9 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     size.vy = lpAct->nSizeZ * 2;
     lpAct->field_1948 = GM_AllocTarget();
     lpAct->field_194C = GM_AllocTarget();
-    GM_SetTarget(lpAct->field_1948, TARGET_AVAIL | TARGET_PUSH, NO_SIDE, &size);
+    GM_SetTarget(lpAct->field_1948, (TARGET_AVAIL|TARGET_PUSH), NO_SIDE, &size);
     GM_SetPowerTarget(lpAct->field_1948, POWER_CONST, -1, 0, 0, &DG_ZeroVector);
-    GM_SetTarget(lpAct->field_194C, TARGET_AVAIL | TARGET_PUSH, NO_SIDE, &size);
+    GM_SetTarget(lpAct->field_194C, (TARGET_AVAIL|TARGET_PUSH), NO_SIDE, &size);
     GM_SetPowerTarget(lpAct->field_194C, POWER_CONST, -1, 0, 0, &DG_ZeroVector);
 
     lpAct->field_06B8.vx = (lpAct->objWaist.objs->objs[2].model->ux - lpAct->objWaist.objs->objs[2].model->lx) * 5 / 16;
