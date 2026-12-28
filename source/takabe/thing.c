@@ -6,11 +6,7 @@
 #include "game.h"
 
 #include "bullet/bakudan.h"
-
-extern int      bakudan_count_8009F42C;
-extern int      counter_8009F448;
-extern HITTABLE GM_C4Datas[C4_COUNT];
-extern HITTABLE GM_ClayDatas[8];
+#include "bullet/jirai.h"
 
 int SECTION(".bss") THING_msg_result[2];
 
@@ -202,8 +198,8 @@ void THING_Hzd_800C4874( int n_segs, HZD_SEG *segs, int n_flrs, HZD_FLR *flrs )
     int       status;
     int       tag;
 
-    if ( bakudan_count_8009F42C != 0 ){
-        for ( i = C4_COUNT, tag = 0x80000000, iter = GM_C4Datas; i > 0; i--, iter++ ){
+    if ( GM_N_C4Bombs != 0 ){
+        for ( i = GM_C4_MAX, tag = 0x80000000, iter = GM_C4Datas; i > 0; i--, iter++ ){
             if ( iter->actor != NULL ){
                 if ( (int)iter->data & tag ){
                     status = THING_Hzd_800C4820( iter->data, n_segs, segs );
@@ -218,8 +214,8 @@ void THING_Hzd_800C4874( int n_segs, HZD_SEG *segs, int n_flrs, HZD_FLR *flrs )
         }
     }
 
-    if ( counter_8009F448 != 0 ){
-        for ( i = 8, iter = GM_ClayDatas; i > 0; i--, iter++ ){
+    if ( GM_N_Claymores != 0 ){
+        for ( i = GM_CLAYMORE_MAX, iter = GM_ClayDatas; i > 0; i--, iter++ ){
             if ( iter->actor && THING_Hzd_800C4848( iter->data, n_flrs, flrs ) ){
                 GV_DestroyActor( iter->actor );
             }

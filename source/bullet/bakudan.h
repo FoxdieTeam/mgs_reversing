@@ -25,7 +25,11 @@ typedef struct BakudanWork
     int            map_index;              // the current map where the c4 is placed
 } BakudanWork;
 
-#define C4_COUNT 16
+#define GM_C4_MAX 16
+extern int GM_N_C4Bombs;
+#ifndef __BULLET_BAKUDAN_C__
+extern HITTABLE GM_C4Datas[GM_C4_MAX];
+#endif
 
 void *NewBakudan(MATRIX *world, SVECTOR *pos, int attached, int unused, void *data);
 

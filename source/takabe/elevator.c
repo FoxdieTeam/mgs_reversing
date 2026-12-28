@@ -8,7 +8,8 @@
 #include "game/vibrate.h"
 #include "takabe/thing.h"
 #include "takabe/object.h"
-#include "bullet/bakudan.h"     // for C4_COUNT
+#include "bullet/bakudan.h"
+#include "bullet/jirai.h"
 #include "strcode.h"
 
 typedef struct _Work
@@ -64,12 +65,8 @@ typedef struct _Work
     int      f5D0;
 } Work;
 
-extern int           bakudan_count_8009F42C;
-extern int           counter_8009F448;
 extern CONTROL      *tenage_ctrls_800BDD30[16];
 extern int           tenage_ctrls_count_800BDD70;
-extern HITTABLE      GM_C4Datas[C4_COUNT];
-extern HITTABLE      GM_ClayDatas[8];
 
 unsigned short elevator_hash_800C3634[4] = {0xACDC, 0x085B, 0x804B, 0xDBC9};
 
@@ -294,10 +291,10 @@ void ElevatorAct_800D8EA8(Work *work)
             }
         }
         // translate the position of the c4 actors if they are on the elevator
-        if (bakudan_count_8009F42C != 0)
+        if (GM_N_C4Bombs != 0)
         {
             bomb = GM_C4Datas;
-            for (j = C4_COUNT; j > 0; j--)
+            for (j = GM_C4_MAX; j > 0; j--)
             {
                 // check if the c4 is on the walls or floors of the elevator
                 if (bomb->actor && Elevator_800DA464(work, bomb->data))
@@ -309,10 +306,10 @@ void ElevatorAct_800D8EA8(Work *work)
             }
         }
 
-        if (counter_8009F448 != 0)
+        if (GM_N_Claymores != 0)
         {
             mine = GM_ClayDatas;
-            for (j = 8; j > 0; j--)
+            for (j = GM_CLAYMORE_MAX; j > 0; j--)
             {
                 if (mine->actor && Elevator_800DA464(work, mine->data))
                 {

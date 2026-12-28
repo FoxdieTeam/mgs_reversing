@@ -8,7 +8,7 @@
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
 #include "takabe/object.h"
-#include "bullet/bakudan.h"     // for C4_COUNT
+#include "bullet/bakudan.h"
 
 typedef struct _Work
 {
@@ -53,8 +53,6 @@ typedef struct _Work
 
 SVECTOR s04a_dword_800C3620 = {100, 100, 100};
 
-extern HITTABLE      GM_C4Datas[C4_COUNT];
-
 void DummyWall_800D7418(OBJECT *obj, int model, int where, int flag);
 void DummyWall_800D7488(Work *work, DG_MDL *mdl);
 
@@ -88,7 +86,7 @@ void DummyWallAct_800D6E64(Work *work)
             work->field_194 = 0;
 
             jirai = GM_C4Datas;
-            for (i = C4_COUNT; i > 0; i--, jirai++)
+            for (i = GM_C4_MAX; i > 0; i--, jirai++)
             {
                 if (jirai->actor && jirai->data == &work->field_19C)
                 {

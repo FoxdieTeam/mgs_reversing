@@ -67,11 +67,6 @@ RasenUnk_800D2C84 SECTION(".bss") rasen_800D2C84;
 
 unsigned short SECTION(".bss") Rasen_Maps[4];
 
-extern int             bakudan_count_8009F42C;
-extern HITTABLE        GM_C4Datas[C4_COUNT];
-extern HITTABLE        GM_ClayDatas[8];
-extern int             counter_8009F448;
-
 void Rasen2IterBakudanJirai_800CA3A4(Rasen2Work *work, MAP *oldMap, MAP *newMap)
 {
     BakudanWork *bakudan;
@@ -93,9 +88,9 @@ void Rasen2IterBakudanJirai_800CA3A4(Rasen2Work *work, MAP *oldMap, MAP *newMap)
         bitmask = 0x8000;
     }
 
-    if (bakudan_count_8009F42C != 0)
+    if (GM_N_C4Bombs != 0)
     {
-        for (pItem = GM_C4Datas, i = C4_COUNT; i > 0; pItem++, i--)
+        for (pItem = GM_C4Datas, i = GM_C4_MAX; i > 0; pItem++, i--)
         {
             bakudan = (BakudanWork *)pItem->actor;
             if (bakudan != NULL && bakudan->control.map == oldMap && bakudan->transform == NULL)
@@ -114,9 +109,9 @@ void Rasen2IterBakudanJirai_800CA3A4(Rasen2Work *work, MAP *oldMap, MAP *newMap)
         }
     }
 
-    if (counter_8009F448 != 0)
+    if (GM_N_Claymores != 0)
     {
-        for (pItem = GM_ClayDatas, i = 8; i > 0; pItem++, i--)
+        for (pItem = GM_ClayDatas, i = GM_CLAYMORE_MAX; i > 0; pItem++, i--)
         {
             jirai = (JiraiWork *)pItem->actor;
             if (jirai != NULL && jirai->control.map == oldMap)

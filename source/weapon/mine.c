@@ -9,8 +9,7 @@
 
 #include "bullet/jirai.h"
 
-extern int        counter_8009F448;
-extern void      *GM_BombSeg;
+extern void *GM_BombSeg;
 
 /*---------------------------------------------------------------------------*/
 // Claymore Mine
@@ -62,7 +61,7 @@ static void Act(Work *work)
     if ((weapon_flags & 1) != 0
       && weapon_state > 0
       && (weapon_flags & 2) != 0
-      && counter_8009F448 < 8
+      && GM_N_Claymores < GM_CLAYMORE_MAX
       && NewJirai(&obj->world, GM_BombSeg))
     {
         GM_SeSet(&work->root_ctrl->mov, SE_C4_PUT);

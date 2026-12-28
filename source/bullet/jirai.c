@@ -1,3 +1,4 @@
+#define __BULLET_JIRAI_C__
 #include "jirai.h"
 
 #include <stdio.h>
@@ -10,7 +11,7 @@
 #include "okajima/claymore.h"
 #include "chara/snake/sna_init.h"
 
-HITTABLE GM_ClayDatas[ 8 ];
+HITTABLE GM_ClayDatas[ GM_CLAYMORE_MAX ];
 
 /*---------------------------------------------------------------------------*/
 // Claymore (armed)
@@ -24,7 +25,7 @@ HITTABLE GM_ClayDatas[ 8 ];
 
 int dword_8009F440 = 0;
 int dword_8009F444 = 0;
-int counter_8009F448 = 0;
+int GM_N_Claymores = 0;
 SVECTOR svec_8009F44C = {-625, -250, 750, 0};
 SVECTOR svec_8009F454 = {-500, -250, 750, 0};
 SVECTOR svec_8009F45C = {500, 200, 500, 0};
@@ -424,7 +425,7 @@ static void Die(JiraiWork *work)
     {
         GM_ClearBulName(work->control.name);
         GM_ClayDatas[work->field_13C_idx].actor = NULL;
-        counter_8009F448--;
+        GM_N_Claymores--;
     }
 
     ExecProc(work->field_138_gcl, work->field_134_gcl_arg);
@@ -555,7 +556,7 @@ static int GetResources(JiraiWork *work, MATRIX *world, HZD_FLR *floor)
     r_param = &work->control.radar_param;
     r_param->dis = 2000;
     r_param->range = 1024;
-    ++counter_8009F448;
+    ++GM_N_Claymores;
     r_param->dir = GM_PlayerControl->rot.vy;
     return 0;
 }
@@ -566,7 +567,7 @@ void *NewJirai(MATRIX *world, HZD_FLR *floor)
 {
     JiraiWork *work;
 
-    if (counter_8009F448 == 8)
+    if (GM_N_Claymores == 8)
     {
         return NULL;
     }

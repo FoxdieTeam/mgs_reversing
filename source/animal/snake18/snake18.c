@@ -14,6 +14,7 @@
 #include "okajima/d_blood.h"
 #include "takabe/goggle.h"
 #include "takabe/goggleir.h"
+#include "bullet/bullet.h"
 #include "weapon/weapon.h"
 
 /*---------------------------------------------------------------------------*/
@@ -245,7 +246,6 @@ static inline void SetMode(Work *work, ACTION action)
 
 extern void *NewBakudan();
 
-extern int counter_8009F448;
 extern int dword_8009F46C[];
 extern SVECTOR svector_8009F478;
 
@@ -323,8 +323,6 @@ static void d18a_snake18_800D3A1C(Work *work, int time);
 static void d18a_snake18_800D3D0C(Work *work, int time);
 static void d18a_snake18_800D3ED0(Work *work, int time);
 static void OP_Choke(Work *work, int time);
-
-extern int bakudan_count_8009F42C;
 
 ACTSTILL snake18_none_still = {2, 6, 16, 22, 26, 32, 112, 113};
 ACTSTILL snake18_socom_still = {0, 0, 15, 22, 25, 31, 55, 56};
@@ -1219,7 +1217,7 @@ static void d18a_snake18_800CBD80(Work *work)
     {
         return;
     }
-    if (bakudan_count_8009F42C >= 0x10)
+    if (GM_N_C4Bombs >= GM_C4_MAX)
     {
         return;
     }
@@ -4514,7 +4512,7 @@ static void d18a_snake18_800D200C(Work *work, int time)
 {
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16 || (d18a_dword_800DAF08 & 1))
+        if (GM_N_C4Bombs >= GM_C4_MAX || (d18a_dword_800DAF08 & 1))
         {
             SetMode(work, d18a_snake18_800CD64C);
             return;
@@ -4539,7 +4537,7 @@ static void d18a_snake18_800D20EC(Work *work, int time)
 
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             SetMode(work, d18a_snake18_800CD64C);
             return;
@@ -4616,7 +4614,7 @@ static void UpdateMine(Work *work, int time)
 {
     if ( time == 0 )
     {
-        if ( counter_8009F448 == 8 || ( d18a_dword_800DAF08 & 0x1 ) )
+        if ( GM_N_Claymores == GM_CLAYMORE_MAX || ( d18a_dword_800DAF08 & 0x1 ) )
         {
             SetMode( work, d18a_snake18_800CD64C );
             return;
