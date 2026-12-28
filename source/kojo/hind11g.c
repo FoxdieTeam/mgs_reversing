@@ -23,27 +23,34 @@
 #include "mts.h"
 #include "takabe/cinema.h"
 
-/*---------------------------------------------------------------------------*/
+/******************************************************************************
+ * statics
+ */
 
-static void s11g_hind_800D46B8(SVECTOR *pos, int se_id)
+static void s11g_hind_800D46B8(
+    SVECTOR* pos,
+    int      se_id)
 {
     GM_SeSetMode(pos, se_id, GM_SEMODE_BOMB);
 }
 
-static void s11g_hind_800D46D8(LPHINDACT lpAct, int index)
+static void s11g_hind_800D46D8(
+    LPHINDACT lpAct,
+    int       index)
 {
-    if (lpAct->field_94C != 1 && lpAct->field_930 == 0)
+    if(lpAct->field_94C != 1 && lpAct->field_930 == 0)
     {
-        if (GM_StreamStatus() == -1)
+        if(GM_StreamStatus() == -1)
         {
             GM_VoxStream(lpAct->vox_ids[index], 0);
         }
     }
 }
 
-static void s11g_hind_800D4744(LPHINDACT lpAct)
+static void s11g_hind_800D4744(
+    LPHINDACT lpAct)
 {
-    if (lpAct->field_94C != 1 && lpAct->field_930 == 0)
+    if(lpAct->field_94C != 1 && lpAct->field_930 == 0)
     {
         lpAct->field_5F0 = 90;
         NewCinemaScreen(90, 0);
@@ -54,21 +61,21 @@ static void s11g_hind_800D4744(LPHINDACT lpAct)
         lpAct->last_item = GM_Item;
         lpAct->last_weapon = GM_Weapon;
 
-        if (GM_Item == IT_Scope  ||
-            GM_Item == IT_Camera ||
-            GM_Item == IT_NVG    ||
-            GM_Item == IT_ThermG)
+        if((GM_Item == IT_Scope)
+            || (GM_Item == IT_Camera)
+            || (GM_Item == IT_NVG)
+            || (GM_Item == IT_ThermG))
         {
             GM_Item = IT_None;
         }
 
-        if (GM_Weapon == WP_Rifle ||
-            GM_Weapon == WP_Stinger)
+        if((GM_Weapon == WP_Rifle)
+            || (GM_Weapon == WP_Stinger))
         {
             GM_Weapon = WP_None;
         }
 
-        switch (lpAct->field_8C4++ % 4)
+        switch(lpAct->field_8C4++ % 4)
         {
         case 0:
             s11g_hind_800D46D8(lpAct, 0);
@@ -84,25 +91,23 @@ static void s11g_hind_800D4744(LPHINDACT lpAct)
             break;
         }
 
-        if (lpAct->control.mov.vx <= 0)
-        {
+        if(lpAct->control.mov.vx <= 0)
             lpAct->field_5D8 = 1;
-        }
         else
-        {
             lpAct->field_5D8 = -1;
-        }
     }
 }
 
-static void s11g_hind_800D48E8(LPHINDACT lpAct)
+static void s11g_hind_800D48E8(
+    LPHINDACT lpAct)
 {
     lpAct->field_62C.vx = GM_PlayerPosition.vx + GV_RandS(2) * 500;
     lpAct->field_62C.vy = GM_PlayerPosition.vy + GV_RandS(2) * 500;
     lpAct->field_62C.vz = GM_PlayerPosition.vz + GV_RandS(2) * 500;
 }
 
-static int s11g_hind_800D4990(LPHINDACT lpAct)
+static int s11g_hind_800D4990(
+    LPHINDACT lpAct)
 {
     SVECTOR midpoint;
 
@@ -113,7 +118,11 @@ static int s11g_hind_800D4990(LPHINDACT lpAct)
     return HZD_OnlineHazardCheck(lpAct->control.map->hzd, &GM_PlayerPosition, &midpoint, HZD_CHK_FIX, HZD_SEG_NO_PLAYER) != 0;
 }
 
-static void s11g_hind_800D4A24(long *vec, long *pos, long *old, int len)
+static void s11g_hind_800D4A24(
+    long*   vec,
+    long*   pos,
+    long*   old,
+    int     len)
 {
     int interp;
 
@@ -122,14 +131,20 @@ static void s11g_hind_800D4A24(long *vec, long *pos, long *old, int len)
     *vec = interp;
 }
 
-static void s11g_hind_800D4A80(VECTOR *vec, VECTOR *pos, int len)
+static void s11g_hind_800D4A80(
+    VECTOR* vec,
+    VECTOR* pos,
+    int     len)
 {
     vec->vx = (vec->vx * (len - 1) + pos->vx) / len;
     vec->vy = (vec->vy * (len - 1) + pos->vy) / len;
     vec->vz = (vec->vz * (len - 1) + pos->vz) / len;
 }
 
-static void s11g_hind_800D4B68(SVECTOR *vec, SVECTOR *pos, int len)
+static void s11g_hind_800D4B68(
+    SVECTOR* vec,
+    SVECTOR* pos,
+    int      len)
 {
     SVECTOR diff;
     int     interp;
@@ -148,44 +163,33 @@ static void s11g_hind_800D4B68(SVECTOR *vec, SVECTOR *pos, int len)
     diff.vy = pos->vy - vec->vy;
     diff.vz = pos->vz - vec->vz;
 
-    if (diff.vx >= 2048)
-    {
+    if(diff.vx >= 2048)
         vec->vx += 4096;
-    }
 
-    if (diff.vy >= 2048)
-    {
+    if(diff.vy >= 2048)
         vec->vy += 4096;
-    }
 
-    if (diff.vz >= 2048)
-    {
+    if(diff.vz >= 2048)
         vec->vz += 4096;
-    }
 
-    if (diff.vx <= -2048)
-    {
+    if(diff.vx <= -2048)
         pos->vx += 4096;
-    }
 
-    if (diff.vy <= -2048)
-    {
+    if(diff.vy <= -2048)
         pos->vy += 4096;
-    }
 
-    if (diff.vz <= -2048)
-    {
+    if(diff.vz <= -2048)
         pos->vz += 4096;
-    }
 
     vec->vx = (vec->vx * interp + pos->vx) / len;
     vec->vy = (vec->vy * interp + pos->vy) / len;
     vec->vz = (vec->vz * interp + pos->vz) / len;
 }
 
-static void s11g_hind_800D4DD0(LPHINDACT lpAct)
+static void s11g_hind_800D4DD0(
+    LPHINDACT lpAct)
 {
-    switch (lpAct->field_5C8)
+    switch(lpAct->field_5C8)
     {
     case 0:
         lpAct->field_5C8 = 1;
@@ -193,7 +197,7 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
         lpAct->field_60C = lpAct->field_4BC;
         /* fallthrough */
     case 1:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 16);
         }
@@ -206,7 +210,7 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
         }
         break;
     case 2:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 64);
         }
@@ -217,7 +221,7 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
             lpAct->field_5E4 = GV_RandU(32) + 90;
             lpAct->field_5E8 = GV_RandU(2);
 
-            if (lpAct->field_60C.vx < 0)
+            if(lpAct->field_60C.vx < 0)
             {
                 lpAct->field_60C.vx = GV_RandU(16384) + 55000;
                 lpAct->field_60C.vy = GV_RandU(4096) + 20000;
@@ -234,30 +238,30 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
         }
         break;
     case 3:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 128);
         }
         else
         {
-            if (lpAct->field_5E8 < 0)
+            if(lpAct->field_5E8 < 0)
             {
                 lpAct->field_5C8 = 4;
                 lpAct->field_5E4 = GV_RandU(128) + 128;
 
-                if (lpAct->field_60C.vx < 0)
+                if(lpAct->field_60C.vx < 0)
                 {
                     lpAct->field_60C.vx = -20000;
                 }
 
-                if (lpAct->field_60C.vx > 0)
+                if(lpAct->field_60C.vx > 0)
                 {
                     lpAct->field_60C.vx = 20000;
                 }
 
                 lpAct->field_60C.vy = 7000;
                 lpAct->field_60C.vz = GM_PlayerPosition.vz + GV_RandS(4096);
-                if (lpAct->field_60C.vz > 12000)
+                if(lpAct->field_60C.vz > 12000)
                 {
                     lpAct->field_60C.vz = 12000 - GV_RandS(4096);
                 }
@@ -275,7 +279,7 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
         }
         break;
     case 4:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 32);
         }
@@ -288,9 +292,10 @@ static void s11g_hind_800D4DD0(LPHINDACT lpAct)
     }
 }
 
-static void s11g_hind_800D50F0(LPHINDACT lpAct)
+static void s11g_hind_800D50F0(
+    LPHINDACT lpAct)
 {
-    switch (lpAct->field_5C8)
+    switch(lpAct->field_5C8)
     {
     case 0:
         lpAct->field_5C8 = 1;
@@ -298,7 +303,7 @@ static void s11g_hind_800D50F0(LPHINDACT lpAct)
         lpAct->field_60C = lpAct->field_4BC;
         /* fallthrough */
     case 1:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 16);
         }
@@ -311,7 +316,7 @@ static void s11g_hind_800D50F0(LPHINDACT lpAct)
         }
         break;
     case 2:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 64);
         }
@@ -326,20 +331,20 @@ static void s11g_hind_800D50F0(LPHINDACT lpAct)
         }
         break;
     case 3:
-        if ((lpAct->field_5D4 == 1) && (GM_PlayerStatus & PLAYER_INVINCIBLE))
+        if((lpAct->field_5D4 == 1) && (GM_PlayerStatus & PLAYER_INVINCIBLE))
         {
             lpAct->field_5D4 = 0;
             lpAct->field_5C4 = 0;
             lpAct->field_5C8 = 0;
             s11g_hind_800D4744(lpAct);
         }
-        else if (lpAct->field_5E4 > 0)
+        else if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 128);
         }
         else
         {
-            switch (lpAct->field_8C0++ % 4)
+            switch(lpAct->field_8C0++ % 4)
             {
             case 0:
                 s11g_hind_800D46D8(lpAct, 4);
@@ -355,9 +360,9 @@ static void s11g_hind_800D50F0(LPHINDACT lpAct)
                 break;
             }
 
-            if (GV_RandU(4) != 0)
+            if(GV_RandU(4) != 0)
             {
-                if (!(lpAct->field_5E8 & 1) && (lpAct->field_5EC < 0))
+                if(!(lpAct->field_5E8 & 1) && (lpAct->field_5EC < 0))
                 {
                     s11g_hind_800D48E8(lpAct);
                     lpAct->field_5D4 = 1;
@@ -388,9 +393,10 @@ static void s11g_hind_800D50F0(LPHINDACT lpAct)
     }
 }
 
-static void s11g_hind_800D5420(LPHINDACT lpAct)
+static void s11g_hind_800D5420(
+    LPHINDACT lpAct)
 {
-    switch (lpAct->field_5C8)
+    switch(lpAct->field_5C8)
     {
     case 0:
         lpAct->field_5C8 = 1;
@@ -401,7 +407,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
         s11g_hind_800D48E8(lpAct);
         /* fallthrough */
     case 1:
-        if ((lpAct->field_5D4 == 1) && (GM_PlayerStatus & PLAYER_DAMAGED) && (lpAct->field_5EC < 0))
+        if((lpAct->field_5D4 == 1) && (GM_PlayerStatus & PLAYER_DAMAGED) && (lpAct->field_5EC < 0))
         {
             lpAct->field_5D4 = 0;
             lpAct->field_954 = GV_RandU(2) + 4;
@@ -411,24 +417,24 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
             s11g_hind_800D4744(lpAct);
         }
 
-        if (lpAct->field_5E4 <= 0)
+        if(lpAct->field_5E4 <= 0)
         {
             lpAct->field_61C.vy += 1500;
-            if (lpAct->field_61C.vy > 8000)
+            if(lpAct->field_61C.vy > 8000)
             {
                 lpAct->field_61C.vy = GV_RandS(4096) + 5000;
             }
 
-            if ((lpAct->field_5E8 < 0) || s11g_hind_800D4990(lpAct))
+            if((lpAct->field_5E8 < 0) || s11g_hind_800D4990(lpAct))
             {
-                if (GV_RandU(2) == 0)
+                if(GV_RandU(2) == 0)
                 {
                     lpAct->field_5D4 = 0;
                     lpAct->field_954 = GV_RandU(4) + 4;
 
-                    if (GV_RandU(8) == 0)
+                    if(GV_RandU(8) == 0)
                     {
-                        switch (GV_RandU(8))
+                        switch(GV_RandU(8))
                         {
                         case 0:
                         case 1:
@@ -447,7 +453,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
                         }
                     }
 
-                    if (GV_RandU(8))
+                    if(GV_RandU(8))
                     {
                         lpAct->field_5C4 = 0;
                         lpAct->field_5C8 = 0;
@@ -460,7 +466,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
                 }
                 else
                 {
-                    switch (GV_RandU(4))
+                    switch(GV_RandU(4))
                     {
                     case 0:
                         s11g_hind_800D46D8(lpAct, 10);
@@ -475,7 +481,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
                     lpAct->field_60C.vx = lpAct->field_61C.vx;
                     lpAct->field_60C.vy = lpAct->field_61C.vy + GV_RandU(4096);
                     lpAct->field_60C.vz = GM_PlayerPosition.vz + GV_RandS(8192);
-                    if (lpAct->field_60C.vz > 12000)
+                    if(lpAct->field_60C.vz > 12000)
                     {
                         lpAct->field_60C.vz = 12000 - GV_RandS(4096);
                     }
@@ -483,7 +489,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
             }
             else
             {
-                if (!(lpAct->field_5E8 & 0x1) && (lpAct->field_5EC < 0))
+                if(!(lpAct->field_5E8 & 0x1) && (lpAct->field_5EC < 0))
                 {
                     s11g_hind_800D48E8(lpAct);
                     lpAct->field_5D4 = 1;
@@ -499,7 +505,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
                 lpAct->field_60C.vx = lpAct->field_61C.vx;
                 lpAct->field_60C.vy = lpAct->field_61C.vy + GV_RandS(2048);
                 lpAct->field_60C.vz = GM_PlayerPosition.vz + GV_RandS(8192);
-                if (lpAct->field_60C.vz > 12000)
+                if(lpAct->field_60C.vz > 12000)
                 {
                     lpAct->field_60C.vz = 12000 - GV_RandS(4096);
                 }
@@ -513,7 +519,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
         }
         break;
     case 2:
-        if (lpAct->field_5E4 > 0)
+        if(lpAct->field_5E4 > 0)
         {
             s11g_hind_800D4A80(&lpAct->field_5FC, &lpAct->field_60C, 128);
             return;
@@ -526,7 +532,7 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
             lpAct->field_60C.vx = lpAct->field_61C.vx;
             lpAct->field_60C.vy = lpAct->field_61C.vy - GV_RandU(8192);
             lpAct->field_60C.vz = GM_PlayerPosition.vz + GV_RandS(8192);
-            if (lpAct->field_60C.vz > 12000)
+            if(lpAct->field_60C.vz > 12000)
             {
                 lpAct->field_60C.vz = 12000 - GV_RandS(4096);
             }
@@ -535,9 +541,12 @@ static void s11g_hind_800D5420(LPHINDACT lpAct)
     }
 }
 
-/*---------------------------------------------------------------------------*/
+/******************************************************************************
+ * publics
+ */
 
-void s11g_hind_800D5820(LPHINDACT lpAct)
+void s11g_hind_800D5820(
+    LPHINDACT lpAct)
 {
     SVECTOR rot;
     SVECTOR sp18;
@@ -548,7 +557,7 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
     long    sp34;
     int     time;
 
-    if (lpAct->field_938 == 1)
+    if(lpAct->field_938 == 1)
     {
         s11g_hind_800D46D8(lpAct, 8);
         GV_DestroyActor(&lpAct->actor);
@@ -564,7 +573,7 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
 
     lpAct->field_8BC = GM_StreamStatus();
 
-    switch (lpAct->field_5C4)
+    switch(lpAct->field_5C4)
     {
     case 0:
         s11g_hind_800D4DD0(lpAct);
@@ -582,7 +591,7 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
     lpAct->field_5FC.vx += rsin(time * 23) - rsin((time - 1) * 23);
     lpAct->field_5FC.vz += rsin(time * 32) - rsin((time - 1) * 32);
 
-    if (GM_GameStatus & STATE_BEHIND_CAMERA)
+    if(GM_GameStatus & STATE_BEHIND_CAMERA)
     {
         pos.vx = (GM_RenderCamera.position.vx * 7 + lpAct->field_4BC.vx) / 8;
         pos.vy = GM_RenderCamera.position.vy;
@@ -623,31 +632,25 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
     lpAct->control.turn.vx = turn.vz;
     lpAct->control.turn.vz = turn.vx;
 
-    lpAct->body.rots[1].vy -= lpAct->field_4B4;
-    if (lpAct->body.rots[1].vy < 0)
-    {
+    if((lpAct->body.rots[1].vy -= lpAct->field_4B4) < 0)
         lpAct->body.rots[1].vy += 4096;
-    }
 
-    lpAct->body.rots[2].vx -= lpAct->field_4B8;
-    if (lpAct->body.rots[2].vx < 0)
-    {
+    if((lpAct->body.rots[2].vx -= lpAct->field_4B8) < 0)
         lpAct->body.rots[2].vx += 4096;
-    }
 
-    if ((mts_get_tick_count() - lpAct->last_time) >= 8)
+    if((mts_get_tick_count() - lpAct->last_time) >= 8)
     {
         lpAct->last_time = mts_get_tick_count();
 
-        if (lpAct->field_930 == 0)
+        if(lpAct->field_930 == 0)
         {
-            if (lpAct->field_5F0 > 0)
+            if(lpAct->field_5F0 > 0)
             {
                 GM_SeSet2(0, 63, 181);
             }
             else
             {
-                switch (lpAct->field_8CC)
+                switch(lpAct->field_8CC)
                 {
                 case 0:
                     s11g_hind_800D46B8(&pos, 181);
@@ -678,13 +681,11 @@ void s11g_hind_800D5820(LPHINDACT lpAct)
         }
     }
 
-    if (lpAct->field_958 == 0 && (mts_get_tick_count() - lpAct->last_time2) >= 4)
+    if(lpAct->field_958 == 0 && (mts_get_tick_count() - lpAct->last_time2) >= 4)
     {
         lpAct->last_time2 =  mts_get_tick_count();
 
-        if (lpAct->field_930 == 0 && lpAct->field_5D4 == 1)
-        {
+        if(lpAct->field_930 == 0 && lpAct->field_5D4 == 1)
             s11g_hind_800D46B8(&pos, 177);
-        }
     }
 }
