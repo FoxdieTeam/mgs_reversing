@@ -41,8 +41,6 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-static const SVECTOR bullet_step = { 0, -750, 0 };
-
 static SVECTOR bullet_trail[4] = {
     {  15, 0,   0 },
     { -15, 0,   0 },
@@ -323,7 +321,7 @@ static int GetResources(Work *work, MATRIX *world, int visible, int instant)
     DG_PRIM *prim;
     DG_TEX  *tex;
 
-    step = bullet_step;
+    step = (SVECTOR){ 0, -750, 0 };
 
     work->map = GM_CurrentMap;
 
