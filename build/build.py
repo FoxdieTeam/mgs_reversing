@@ -85,14 +85,19 @@ def ninja_run():
         # in font
         r'font\.c:\d+: warning: `prev_char\' might be used uninitialized in this function',
         # in game
+        r'alert\.c:\d+: warning: `dword_800ABA74\' defined but not used',
+        r'alert\.c:\d+: warning: `word_800ABA82\' defined but not used',
         r'alert\.c:\d+: warning: `set_song2\' defined but not used',
+        r'camera\.c:\d+: warning: `dword_800ABA84\' defined but not used',
         r'control\.c:\d+: warning: `vy\' might be used uninitialized in this function',
+        r'gamed\.c:\d+: warning: `dword_800ABA44\' defined but not used',
         r'motion\.c:\d+: warning: `time\' might be used uninitialized in this function',
         r'motion\.c:\d+: warning: unused variable `unused\'',
         r'motion\.c:\d+: warning: `next_bit_pos\' might be used uninitialized in this function',
         r'motion\.c:\d+: warning: `next_data\' might be used uninitialized in this function',
         r'motion\.c:\d+: warning: `pos\' might be used uninitialized in this function',
         r'motion\.c:\d+: warning: `b_pos\' might be used uninitialized in this function',
+        r'object\.c:\d+: warning: `dword_800ABAC4\' defined but not used',
         r'sndtst\.c:\d+: warning: `name\' might be used uninitialized in this function',
         r'sndtst\.c:\d+: warning: `code\' might be used uninitialized in this function',
         r'select\.c:\d+: warning: `proc_id\' might be used uninitialized in this function',
@@ -104,6 +109,11 @@ def ninja_run():
         # in libfs
         r'select\.c:\d+: warning: control reaches end of non-void function',
         r'select\.c:\d+: warning: unsigned int format, pointer arg \(arg 2\)',
+        # in libgv
+        r'actor\.c:\d+: warning: `dword_800AB92C\' defined but not used',
+        r'memory\.c:\d+: warning: `dword_800AB93C\' defined but not used',
+        r'message\.c:\d+: warning: `dword_800AB94C\' defined but not used',
+        r'resident\.c:\d+: warning: `dword_800AB944\' defined but not used',
         # in main
         r'mgs\.c:\d+: warning: control reaches end of non-void function',
         # in memcard
