@@ -75,7 +75,7 @@ void GM_SoundStart(void)
 
 void GM_SoundCommand(void)
 {
-    int code, vox_code, proc;
+    int code, x_code, voice_code, proc;
 
     if (GCL_GetOption('b')) // background
     {
@@ -108,15 +108,15 @@ void GM_SoundCommand(void)
 
     if (GCL_GetOption('x')) // (raw sound-system command)
     {
-        code = GCL_GetNextInt();
+        x_code = GCL_GetNextInt();
 
         /* song fade out */
-        if (code >= SNG_FOUTS_SS && code <= SNG_FOUTS_L)
+        if (x_code >= SNG_FOUTS_SS && x_code <= SNG_FOUTS_L)
         {
             song_status |= STATUS_BIT_0;
         }
 
-        GM_SetSound(code, SD_ASYNC);
+        GM_SetSound(x_code, SD_ASYNC);
     }
 
     if (GCL_GetOption('e')) // effect
@@ -128,7 +128,7 @@ void GM_SoundCommand(void)
 
     if (GCL_GetOption('v')) // vox
     {
-        vox_code = GCL_GetNextInt();
+        voice_code = GCL_GetNextInt();
 
         proc = 0;
         if (GCL_GetOption('f')) // func
@@ -136,7 +136,7 @@ void GM_SoundCommand(void)
             proc = GCL_GetNextInt() | 0x80000000;
         }
 
-        GM_VoxStream(vox_code, proc);
+        GM_VoxStream(voice_code, proc);
     }
 
     if (GCL_GetOption('g')) // game over
