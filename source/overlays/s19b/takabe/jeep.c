@@ -13,8 +13,14 @@
 
 extern SVECTOR s19b_dword_800C39BC;
 extern SVECTOR s19b_dword_800C39C4;
-extern int       s19b_dword_800DE648;
-extern JeepWork *s19b_dword_800DE64C;
+int SECTION(".bss") s19b_dword_800DE648;
+JeepWork *SECTION(".bss") s19b_dword_800DE64C;
+int SECTION(".bss") s19b_dword_800DE650;
+int SECTION(".bss") s19b_dword_800DE654;
+
+JEEP_SYSTEM SECTION(".bss") Takabe_JeepSystem;
+
+int SECTION(".bss") s19b_dword_800DE7C4;
 
 /* Makes a rotation matrix of three column vectors */
 void s19b_jeep_800D2170(SVECTOR *col0, SVECTOR *col1, SVECTOR *col2, MATRIX *mtx)
@@ -351,8 +357,6 @@ void *NewJeep( int name, int where )
     return (void *)work;
 }
 
-extern JeepWork *s19b_dword_800DE64C;
-extern int       s19b_dword_800DE648;
 extern int       s19b_dword_800C39CC;
 
 extern unsigned char s19b_dword_800C39A0[];

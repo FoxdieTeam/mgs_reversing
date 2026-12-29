@@ -13,7 +13,7 @@ typedef struct _JEEP_ATTACH
 
 /* State shared by all actors of the s19b jeep chase: the jeep Snake rides in
  * (jeep.c), the second jeep (jeep2.c), the scroll actor (jeep_srl.c), the
- * effects and the demo camera. Defined in overlay6.c, cleared by jeep_srl.c. */
+ * effects and the demo camera. Defined in jeep.c, cleared by jeep_srl.c. */
 typedef struct _JEEP_SYSTEM
 {
     /* 0x00 */ char        pad_00[0x04];
@@ -52,7 +52,7 @@ typedef struct _JEEP_SYSTEM
     /* 0x168 */ struct _DemoCamera *demo_camera;
 } JEEP_SYSTEM; /* 0x16C */
 
-#ifndef __S19B_OVERLAY6_C__ // the definition in overlay6.c must not follow an extern declaration
+#ifndef __TAKABE_JEEP_C__
 extern JEEP_SYSTEM Takabe_JeepSystem;
 #endif
 
