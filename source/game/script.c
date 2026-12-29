@@ -840,7 +840,7 @@ static int PadCmd(char *top)
 
 static int SoundCmd(char *top)
 {
-    GM_AlertSound();
+    GM_SoundCommand();
     return GCL_OK;
 }
 

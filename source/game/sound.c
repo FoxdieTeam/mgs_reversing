@@ -73,34 +73,30 @@ void GM_SoundStart(void)
     }
 }
 
-//AlertCmd() ?
-void GM_AlertSound(void)
+void GM_SoundCommand(void)
 {
-    int c_code;
-    int x_code;
-    int vox_code;
-    int proc;
+    int code, vox_code, proc;
 
-    if (GCL_GetOption('b'))
+    if (GCL_GetOption('b')) // background
     {
-        song_codes[0] = GCL_GetNextInt();
-        song_codes[1] = GCL_GetNextInt();
+        song_codes[0] = GCL_GetNextInt(); // normal mode song
+        song_codes[1] = GCL_GetNextInt(); // alert mode song
         song_status &= ~STATUS_BIT_0;
     }
 
-    if (GCL_GetOption('s')) // song
+    if (GCL_GetOption('s')) // set song (override background)
     {
         set_song(GCL_GetNextInt());
         song_status |= STATUS_BIT_0;
     }
 
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // control command (play, stop, pause, fade in/out)
     {
-        c_code = GCL_GetNextInt();
-        GM_SetSound(c_code | 0x01ffff00, SD_ASYNC);
+        code = GCL_GetNextInt();
+        GM_SetSound(code | 0x01ffff00, SD_ASYNC);
 
         /* song pause or song fade in */
-        if (c_code == SNG_PAUSEON || (c_code >= SNG_FIN_S && c_code <= SNG_FIN_L))
+        if (code == SNG_PAUSEON || (code >= SNG_FIN_S && code <= SNG_FIN_L))
         {
             song_status &= ~STATUS_BIT_1;
         }
@@ -110,20 +106,20 @@ void GM_AlertSound(void)
         }
     }
 
-    if (GCL_GetOption('x'))
+    if (GCL_GetOption('x')) // (raw sound-system command)
     {
-        x_code = GCL_GetNextInt();
+        code = GCL_GetNextInt();
 
         /* song fade out */
-        if (x_code >= SNG_FOUTS_SS && x_code <= SNG_FOUTS_L)
+        if (code >= SNG_FOUTS_SS && code <= SNG_FOUTS_L)
         {
             song_status |= STATUS_BIT_0;
         }
 
-        GM_SetSound(x_code, SD_ASYNC);
+        GM_SetSound(code, SD_ASYNC);
     }
 
-    if (GCL_GetOption('e')) // emit
+    if (GCL_GetOption('e')) // effect
     {
         GM_SeSet2(GCL_GetNextInt(),  // pan
                   GCL_GetNextInt(),  // vol
@@ -143,17 +139,17 @@ void GM_AlertSound(void)
         GM_VoxStream(vox_code, proc);
     }
 
-    if (GCL_GetOption('g'))
+    if (GCL_GetOption('g')) // game over
     {
         GM_GameOverVox = GCL_GetNextInt();
     }
 
-    if (GCL_GetOption('k'))
+    if (GCL_GetOption('k')) // knock
     {
         set_noise_sound(0);
     }
 
-    if (GCL_GetOption('r'))
+    if (GCL_GetOption('r')) // ricochet
     {
         set_noise_sound(1);
     }
@@ -163,7 +159,7 @@ void GM_AlertSound(void)
         set_noise_sound(2);
     }
 
-    if (GCL_GetOption('n'))
+    if (GCL_GetOption('n')) // now (Immediately plays the appropriate background song)
     {
         GM_SoundStart();
     }
