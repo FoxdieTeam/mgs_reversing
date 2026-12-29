@@ -67,6 +67,8 @@ extern char               dword_8009EEF4[];
 extern char               dword_8009EED4[];
 extern char               dword_8009EED8[];
 
+static void OP_ShootStinger( SnaInitWork *work, int time );
+
 #define TARGET_FLAG ( TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
 
