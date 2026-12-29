@@ -103,7 +103,7 @@ void *GM_StartLoader(const char *dir);
 void GM_SetSong(int song);
 int  GM_GetNoiseSound(int flag, int noise);
 void GM_SoundStart(void);
-void GM_AlertSound(void);
+void GM_SoundCommand(void);
 void GM_AlertReset(void);
 void GM_AlertAct(void);
 void GM_AlertModeSet(int mode);

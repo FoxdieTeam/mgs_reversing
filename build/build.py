@@ -85,9 +85,9 @@ def ninja_run():
         # in font
         r'font\.c:\d+: warning: `prev_char\' might be used uninitialized in this function',
         # in game
-        r'alert\.c:\d+: warning: `dword_800ABA74\' defined but not used',
-        r'alert\.c:\d+: warning: `word_800ABA82\' defined but not used',
-        r'alert\.c:\d+: warning: `set_song2\' defined but not used',
+        r'sound\.c:\d+: warning: `dword_800ABA74\' defined but not used',
+        r'sound\.c:\d+: warning: `word_800ABA82\' defined but not used',
+        r'sound\.c:\d+: warning: `set_song2\' defined but not used',
         r'camera\.c:\d+: warning: `dword_800ABA84\' defined but not used',
         r'control\.c:\d+: warning: `vy\' might be used uninitialized in this function',
         r'gamed\.c:\d+: warning: `dword_800ABA44\' defined but not used',
@@ -354,7 +354,6 @@ def get_file_global_size(file):
         "/chara/snake/snake.c",
         "/chara/snake_vr/sna_init.c",
         "/font/font.c",
-        "/game/alert.c",
         "/game/area.c",
         "/game/camera.c",
         "/game/chara.c",
@@ -368,6 +367,7 @@ def get_file_global_size(file):
         "/game/object.c",
         "/game/over.c",
         "/game/script.c",
+        "/game/sound.c",
         "/game/g_sound.c",
         "/game/target.c",
         "/kojo/m1e1catr.c",
