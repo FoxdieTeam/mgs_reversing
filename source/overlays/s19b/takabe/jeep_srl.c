@@ -120,7 +120,7 @@ extern Work *s19b_dword_800DE5B0;
 void *NewJeepGate(int name, SVECTOR *pos, int side);
 void *NewJeepGlass(int name, SVECTOR *pos, int side);
 void *NewJeepLamp(SVECTOR *root_pos, int tex_id, int unused);
-void *s19b_jeep2_800D6F24(int name, int map); // NewJeep2
+void *NewJeep2(int name, int map);
 void  s19b_jeep_800D2170(SVECTOR *col0, SVECTOR *col1, SVECTOR *col2, MATRIX *mtx);
 void  s19b_jeep_800D21DC(int ang, MATRIX *mat, SVECTOR *out);
 void  s19b_jeep_gls_800CE5F8(DG_OBJS *objs);
@@ -495,23 +495,23 @@ int s19b_jeep_srl_800CE020(Work *work, int name, int where)
 }
 int s19b_jeep_srl_800CE020(Work *work, int name, int where);
 
-void *NewJeepScroll(int name, int where)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepScroll( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_PREV, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_srl_800CDAA4, s19b_jeep_srl_800CDF48, "jeep_srl.c");
-
-        if (s19b_jeep_srl_800CE020(work, name, where) < 0)
+        GV_SetNamedActor( work, s19b_jeep_srl_800CDAA4, s19b_jeep_srl_800CDF48, "jeep_srl.c" );
+        if ( s19b_jeep_srl_800CE020( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
 
 void s19b_jeep_gls_800CE400(Work *work)
@@ -652,6 +652,7 @@ void s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst)
     dst[1].pad = src->pad;
     HZD_SetDynamicSegment((HZD_SEG *)dst, (HZD_SEG *)dst);
 }
+
 void s19b_jeep_gls_800CE8B8(SVECTOR *src, SVECTOR *dst)
 {
     dst->vx = src->vx;
@@ -847,7 +848,7 @@ void s19b_jeep_gls_800CEE7C(Work *work, int arg1, SVECTOR *pos)
     }
     else if (state == 5)
     {
-        s19b_jeep2_800D6F24(GV_StrCode("j_liquid"), GM_CurrentMap);
+        NewJeep2(GV_StrCode("j_liquid"), GM_CurrentMap);
     }
 }
 

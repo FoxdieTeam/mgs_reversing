@@ -231,10 +231,6 @@ void s19b_jlamp_800D0CE0(void)
     GM_SetCameraCallbackFunc(1, s19b_jlamp_800D0C44);
 }
 
-extern const SVECTOR s19b_dword_800DDD4C; /* mode 3: eye, target */
-extern const SVECTOR s19b_dword_800DDD54;
-extern const SVECTOR s19b_dword_800DDD5C; /* mode 4: eye, target */
-extern const SVECTOR s19b_dword_800DDD64;
 void s19b_jeep_gls_800CEC24(int, SVECTOR *);
 int  s19b_jeep_800D39B4(SVECTOR *dst);
 
@@ -260,8 +256,8 @@ void s19b_jlamp_800D0D40(void)
     switch (s19b_dword_800DE5C8.mode)
     {
     case 3:
-        sp20 = s19b_dword_800DDD4C;
-        sp28 = s19b_dword_800DDD54;
+        sp20 = (SVECTOR){ -540, 1214, -963 };
+        sp28 = (SVECTOR){ 428, 597, 1718 };
         s19b_dword_800DE5C8.eye = sp20;
         s19b_dword_800DE5C8.target = sp28;
         s19b_dword_800DE5C8.use_target = 1;
@@ -269,8 +265,8 @@ void s19b_jlamp_800D0D40(void)
                             &GM_SnakeCamera.rotate, &GM_SnakeCamera.track);
         break;
     case 4:
-        sp20 = s19b_dword_800DDD5C;
-        sp28 = s19b_dword_800DDD64;
+        sp20 = (SVECTOR){ -689, 990, -431 };
+        sp28 = (SVECTOR){ 459, 879, 59 };
         s19b_dword_800DE5C8.eye = sp20;
         s19b_dword_800DE5C8.target = sp28;
         s19b_dword_800DE5C8.use_target = 1;

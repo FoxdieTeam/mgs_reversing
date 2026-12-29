@@ -1,3 +1,5 @@
+#include "democame.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -5,10 +7,12 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "democame.h"
+/*---------------------------------------------------------------------------*/
 
-void s19b_democame_800DB578(SVECTOR *in, SVECTOR *out, SVECTOR *angle, int *length);
-void s19b_democame_800DB5C4(SVECTOR *out, SVECTOR *in, SVECTOR *angle, int *length);
+void s19b_democame_800DB578( SVECTOR *in, SVECTOR *out, SVECTOR *angle, int *length );
+void s19b_democame_800DB5C4( SVECTOR *out, SVECTOR *in, SVECTOR *angle, int *length );
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_democame_800DB470(DemoCamera *work)
 {
@@ -113,21 +117,21 @@ void s19b_democame_800DB770(SVECTOR *from, SVECTOR *to, int interp)
     GV_NearTimePV((short *)from, (short *)to, interp, 3);
 }
 
-DemocameFn1 s19b_dword_800C3AE0[] = {
+INTERP1 s19b_dword_800C3AE0[] = {
     s19b_democame_800DB610,
     s19b_democame_800DB630,
     s19b_democame_800DB650,
     s19b_democame_800DB670
 };
 
-DemocameFn2 s19b_dword_800C3AF0[4] = {
+INTERP2 s19b_dword_800C3AF0[4] = {
     s19b_democame_800DB690,
     s19b_democame_800DB6B0,
     s19b_democame_800DB6D0,
     s19b_democame_800DB6F0
 };
 
-DemocameFn2 s19b_dword_800C3B00[4] = {
+INTERP2 s19b_dword_800C3B00[4] = {
     s19b_democame_800DB710,
     s19b_democame_800DB730,
     s19b_democame_800DB750,
@@ -345,34 +349,31 @@ void s19b_democame_800DB968(DemoCamera *work)
 
     work->frame++;
 }
-void s19b_democame_800DB968(DemoCamera *);
 
 void s19b_democame_800DBD38(void)
 {
     /* do nothing */
 }
 
-void *NewDemoCamera(DEMOCAM_KEY *keys)
+/*---------------------------------------------------------------------------*/
+
+void *NewDemoCamera( DEMOCAM_KEY *keys )
 {
     DemoCamera *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(DemoCamera));
-    if (work)
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(DemoCamera) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_democame_800DB968, s19b_democame_800DBD38, "democame.c");
-
+        GV_SetNamedActor( work, s19b_democame_800DB968, s19b_democame_800DBD38, "democame.c" );
         work->eye = GM_RenderCamera.position;
         work->center = GM_RenderCamera.target;
         work->rotate = GM_RenderCamera.rotate;
         work->track = GM_RenderCamera.track;
         work->type = GM_RenderCamera.type;
-
-        s19b_democame_800DB470(work);
-        s19b_democame_800DB790(work, keys);
-
+        s19b_democame_800DB470( work );
+        s19b_democame_800DB790( work, keys );
         work->key = keys + 1;
         work->n_keys = 1;
     }
-
-    return work;
+    return (void *)work;
 }

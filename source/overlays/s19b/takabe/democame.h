@@ -1,5 +1,5 @@
-#ifndef __S19B_DEMOCAME_H__
-#define __S19B_DEMOCAME_H__
+#ifndef __MGS_TAKABE_DEMOCAME_H__
+#define __MGS_TAKABE_DEMOCAME_H__
 
 #include "game.h"
 
@@ -17,7 +17,10 @@ typedef struct _DEMOCAM_KEY
     int     flags;      /* 0x1C: which of eye/center/rotate/track follow the key */
 } DEMOCAM_KEY;
 
+typedef DEMOCAM_KEY DEMOCAMKEY;
+
 typedef struct _DemoCamera DemoCamera;
+typedef DemoCamera DemoCameraWork;
 
 /* Script of a demo camera: fn is called once the camera has run 'frame'
  * frames, the list ends with frame == -1 (set up by jeepdemo.c) */
@@ -27,8 +30,10 @@ typedef struct _DEMOCAM_CMD
     void (*fn)(DemoCamera *cam);
 } DEMOCAM_CMD;
 
-typedef int  (*DemocameFn1)(int, int, int);
-typedef void (*DemocameFn2)(SVECTOR *, SVECTOR *, int);
+typedef int  (*INTERP1)(int, int, int);
+typedef void (*INTERP2)(SVECTOR *, SVECTOR *, int);
+typedef INTERP1 DemocameFn1;
+typedef INTERP2 DemocameFn2;
 
 struct _DemoCamera
 {
@@ -62,4 +67,4 @@ struct _DemoCamera
 
 void *NewDemoCamera(DEMOCAM_KEY *keys);
 
-#endif
+#endif // __MGS_TAKABE_DEMOCAME_H__

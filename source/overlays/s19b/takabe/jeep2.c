@@ -16,8 +16,14 @@ extern int   s19b_jeep_gls_800CEDFC(int arg0, int arg1);
 extern int   s19b_spark2_m_800D9C90(CONTROL *control, VECTOR *pos, int *unused, SVECTOR *out);
 extern int   s19b_spark2_m_800D9EC0(SVECTOR *pos, SVECTOR *rot, SVECTOR *cur, SVECTOR *prev);
 extern void  s19b_spark2_m_800DA0B4(SVECTOR *rots, int arg1, SVECTOR *from, SVECTOR *to);
-extern VECTOR  s19b_dword_800C3A84;
-extern SVECTOR s19b_dword_800C3A7C;
+
+/*---------------------------------------------------------------------------*/
+
+SVECTOR s19b_dword_800C3A7C = {0, 1435, -925};
+VECTOR s19b_dword_800C3A84 = {2048, 2048, 2048};
+static SVECTOR TargetSize = {365, 440, 677};
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_jeep2_800D667C(Jeep2Work *work)
 {
@@ -144,26 +150,24 @@ void s19b_jeep2_800D667C(Jeep2Work *work)
     GM_MoveTarget(work->target, &control->mov);
 }
 
-void s19b_jeep2_800D6A70(Jeep2Work *work)
+void s19b_jeep2_800D6A70( Jeep2Work *work ) // Die
 {
-    GM_FreeControl(&work->control);
-    GM_FreeObject(&work->jeep_b);
-    GM_FreeObject(&work->jeep_t);
-    GM_FreeObject((OBJECT *)&work->gun);
-    GM_FreeObject((OBJECT *)&work->fhl);
-    GM_FreeObject((OBJECT *)&work->hl);
-    GM_FreeTarget(work->target);
-    GV_DestroyActor(work->liquid);
+    GM_FreeControl( &work->control );
+    GM_FreeObject( &work->jeep_b );
+    GM_FreeObject( &work->jeep_t );
+    GM_FreeObject( (OBJECT *)&work->gun );
+    GM_FreeObject( (OBJECT *)&work->fhl );
+    GM_FreeObject( (OBJECT *)&work->hl );
+    GM_FreeTarget( work->target );
+    GV_DestroyActor( work->liquid );
 }
-extern SVECTOR s19b_dword_800C3A94;
 
-void s19b_jeep2_800D6AD8(Jeep2Work *work)
+void s19b_jeep2_800D6AD8( Jeep2Work *work ) // InitTarget
 {
-    TARGET *target = GM_AllocTarget();
-
-    work->target = target;
-    GM_SetTarget(target, TARGET_PUSH, NO_SIDE, &s19b_dword_800C3A94);
+    work->target = GM_AllocTarget();
+    GM_SetTarget( work->target, TARGET_PUSH, NO_SIDE, &TargetSize );
 }
+
 int s19b_jeep2_800D6B18(Jeep2Work *work, int name, int where)
 {
     CONTROL        *control = &work->control;
@@ -266,22 +270,21 @@ int s19b_jeep2_800D6B18(Jeep2Work *work, int name, int where)
     return 0;
 }
 
-extern void s19b_jeep2_800D667C(Jeep2Work *work);
-extern int  s19b_jeep2_800D6B18(Jeep2Work *work, int arg0, int arg1);
+/*---------------------------------------------------------------------------*/
 
-void *s19b_jeep2_800D6F24(int name, int where)
+void *NewJeep2( int name, int where )
 {
-    Jeep2Work *work = GV_NewActor(GV_ACTOR_USER, 0x3FC);
+    Jeep2Work *work;
 
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Jeep2Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep2_800D667C, s19b_jeep2_800D6A70,
-                         "jeep2.c");
-        if (s19b_jeep2_800D6B18(work, name, where) < 0)
+        GV_SetNamedActor( work, s19b_jeep2_800D667C, s19b_jeep2_800D6A70, "jeep2.c" );
+        if ( s19b_jeep2_800D6B18( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return work;
+    return (void *)work;
 }
