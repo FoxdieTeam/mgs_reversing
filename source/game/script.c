@@ -1063,7 +1063,7 @@ static int DemoDebugCmd(char *top)
     {
         flags |= DMT_WRITEFILEAVI;
     }
-    if (GCL_GetOption('v')) // verbose
+    if (GCL_GetOption('v')) // view
     {
         flags |= DMT_STATEVIEWLOAD;
     }
