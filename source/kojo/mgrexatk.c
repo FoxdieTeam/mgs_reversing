@@ -89,10 +89,6 @@ static SVECTOR s17a_800C5248[ 14 ] = {
 
 static int s17a_800C52B8 = 0;
 
-static const SVECTOR s17a_800E5C84 = {0, 0, 20000};
-static const SVECTOR s17a_800E5C8C = {20000, 0, 0};
-static const SVECTOR s17a_800E5C94 = {-20000, 0, 0};
-
 static SVECTOR s17a_800C52BC[5] = {
     {0, 0, 8000},
     {5000, 0, 0},
@@ -286,9 +282,9 @@ void s17a_800DD910(
 
         nr = fwd_hit = 0;
 
-        hit.hit3.fwd = s17a_800E5C84;
-        hit.hit3.right = s17a_800E5C8C;
-        hit.hit3.left = s17a_800E5C94;
+        hit.hit3.fwd = (SVECTOR){ 0, 0, 20000 };
+        hit.hit3.right = (SVECTOR){ 20000, 0, 0 };
+        hit.hit3.left = (SVECTOR){ -20000, 0, 0 };
 
         ReadRotMatrix(&mat);
         pos.vx = mat.t[0];
@@ -350,8 +346,8 @@ void s17a_800DD910(
             return;
         }
 
-        hit.hit2.right = s17a_800E5C8C;
-        hit.hit2.left = s17a_800E5C94;
+        hit.hit2.right = (SVECTOR){ 20000, 0, 0 };
+        hit.hit2.left = (SVECTOR){ -20000, 0, 0 };
         lpAct->field_1A58 = 1;
 
         ReadRotMatrix(&mat);

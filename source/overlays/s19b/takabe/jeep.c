@@ -1,3 +1,5 @@
+#define __TAKABE_JEEP_C__
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -11,6 +13,8 @@
 
 extern SVECTOR s19b_dword_800C39BC;
 extern SVECTOR s19b_dword_800C39C4;
+extern int       s19b_dword_800DE648;
+extern JeepWork *s19b_dword_800DE64C;
 
 /* Makes a rotation matrix of three column vectors */
 void s19b_jeep_800D2170(SVECTOR *col0, SVECTOR *col1, SVECTOR *col2, MATRIX *mtx)
@@ -229,8 +233,6 @@ void s19b_jeep_800D2800(JeepWork *work)
     GM_SetPowerTarget(trg, POWER_DECREASE | POWER_EXPLODE, 2, 8, 0, &DG_ZeroVector);
 }
 
-extern JeepWork *s19b_dword_800DE64C;
-
 extern void s19b_jeep_800D2E78(JeepWork *work);
 extern GV_ACT *s19b_jeep_mrl_800D40D4(CONTROL *root_ctrl, MATRIX *root_mat, int otacon);
 extern void *NewJeepSnake(CONTROL *control, MATRIX *root);
@@ -327,25 +329,26 @@ int s19b_jeep_800D2880(JeepWork *work, int name, int map)
     return 0;
 }
 
+/*---------------------------------------------------------------------------*/
+
 extern const char s19b_aJeepc_800DDD8C[]; // = "jeep.c"
 
-void *NewJeep(int arg0, int arg1)
+void *NewJeep( int name, int where )
 {
     JeepWork *work;
 
     work = GV_NewActor(GV_ACTOR_AFTER, sizeof(JeepWork));
     if (work != NULL)
     {
-        GV_SetNamedActor(work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C);
+        GV_SetNamedActor( work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C );
 
-        if (s19b_jeep_800D2880(work, arg0, arg1) < 0)
+        if ( s19b_jeep_800D2880( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
 
 extern JeepWork *s19b_dword_800DE64C;

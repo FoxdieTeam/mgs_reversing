@@ -7,20 +7,25 @@
 
 #include "bullet/blast.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     SVECTOR  pos;
     DG_PRIM *prim;
-    SVECTOR  prim_vertex[1];
+    SVECTOR  vertices[1];
     int      time;
     TARGET   target;
 } Work;
 
-SVECTOR s19b_dword_800C349C = {100, 0, 0};
+/*---------------------------------------------------------------------------*/
 
-void s19b_jblood_800C8610(SVECTOR *);
+extern void s19b_jblood_800C8610( SVECTOR * );
+
+static SVECTOR TargetForce = {100, 0, 0};
+
+/*---------------------------------------------------------------------------*/
 
 static void Act(Work *work)
 {
@@ -50,25 +55,25 @@ static void Die(Work *work)
     GM_FreePrim(work->prim);
 }
 
-static void set_target(BLAST_DATA *blast, Work *work)
+static void InitTarget(BLAST_DATA *blast, Work *work)
 {
     SVECTOR size;
-    TARGET *target;
+    TARGET *trg;
 
-    target = &work->target;
+    trg = &work->target;
 
     size.vx = size.vy = size.vz = blast->field_8_z / 2;
-    GM_SetTarget(target, TARGET_POWER, NO_SIDE, &size);
-    GM_SetPowerTarget(target, POWER_CONST | POWER_EXPLODE, 2, blast->field_0, blast->field_4 - 3, &s19b_dword_800C349C);
-    GM_MoveTarget(target, &work->pos);
-    GM_PowerTarget(target);
+    GM_SetTarget(trg, TARGET_POWER, NO_SIDE, &size);
+    GM_SetPowerTarget(trg, POWER_CONST | POWER_EXPLODE, 2, blast->field_0, blast->field_4 - 3, &TargetForce);
+    GM_MoveTarget(trg, &work->pos);
+    GM_PowerTarget(trg);
 
     size.vx = size.vy = size.vz = blast->field_C;
-    s19b_dword_800C349C.vx = 50;
-    GM_SetTarget(target, TARGET_POWER, NO_SIDE, &size);
-    GM_SetPowerTarget(target, POWER_CONST | POWER_EXPLODE, 2, 1, 3, &s19b_dword_800C349C);
-    GM_MoveTarget(target, &work->pos);
-    GM_PowerTarget(target);
+    TargetForce.vx = 50;
+    GM_SetTarget(trg, TARGET_POWER, NO_SIDE, &size);
+    GM_SetPowerTarget(trg, POWER_CONST | POWER_EXPLODE, 2, 1, 3, &TargetForce);
+    GM_MoveTarget(trg, &work->pos);
+    GM_PowerTarget(trg);
 }
 
 static int GetResources(BLAST_DATA *blast, Work *work, MATRIX *world)
@@ -78,9 +83,11 @@ static int GetResources(BLAST_DATA *blast, Work *work, MATRIX *world)
     work->pos.vx = world->t[0];
     work->pos.vy = world->t[1];
     work->pos.vz = world->t[2];
-    set_target(blast, work);
+    InitTarget(blast, work);
     return 0;
 }
+
+/*---------------------------------------------------------------------------*/
 
 void *NewJeepBlast(MATRIX *world, BLAST_DATA *blast)
 {

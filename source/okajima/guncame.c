@@ -348,8 +348,6 @@ void GunCame_800C73D0(Work *work)
     AN_Unknown_800D6BCC(&work->field_338, &work->control.rot);
 }
 
-const SVECTOR s03e_svec_800CC084 = {0, -80, 0, 0};
-
 void GunCame_800C75FC(SVECTOR *svec1, SVECTOR *svec2, Work *work)
 {
     int dir;
@@ -716,7 +714,7 @@ void GunCame_Act_800C80F4(Work *work)
     TARGET        *target;
     int            i;
 
-    disp_local = s03e_svec_800CC084;
+    disp_local = (SVECTOR){ 0, -80, 0 };
 
     if (s03e_dword_800CC6BC > 0)
     {
@@ -1006,8 +1004,6 @@ void GunCame_800C8940(Work *work)
     r_param->r = 0;
 }
 
-const SVECTOR s03e_svec_800CC0F4 = {0, -150, -400, 0};
-
 int GunCame_800C8978(Work *work, int name, int map)
 {
     SVECTOR disp_local;
@@ -1018,7 +1014,7 @@ int GunCame_800C8978(Work *work, int name, int map)
     char   *opt;
     char   *param;
 
-    disp_world = s03e_svec_800CC0F4;
+    disp_world = (SVECTOR){ 0, -150, -400 };
 
     opt = GCL_GetOption('m');
     if (opt != NULL)

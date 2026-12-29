@@ -232,12 +232,12 @@ static void InitLifeBar( LPHINDACT lpAct )
 
     conf = &lpAct->life_conf;
     conf->name = LifebarName;
-    conf->left[0] = 16;
-    conf->left[1] = 111;
-    conf->left[2] = 159;
-    conf->right[0] = 31;
-    conf->right[1] = 223;
-    conf->right[2] = 127;
+    conf->color_l[0] = 16;
+    conf->color_l[1] = 111;
+    conf->color_l[2] = 159;
+    conf->color_r[0] = 31;
+    conf->color_r[1] = 223;
+    conf->color_r[2] = 127;
 }
 
 static int CheckMessages( u_short name, int nhashes, u_short *hashes )

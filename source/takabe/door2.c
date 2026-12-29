@@ -29,8 +29,6 @@ typedef struct _Door2Work
 unsigned short door2_800C37B4[2] = {0x418B, 0x3A02};
 SVECTOR        door2_800C37B8[2] = {{500, 2500, 0, 0}, {-500, 0, 0, 0}};
 
-const char door2_800E3334[11] = {0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3};
-
 void s13a_door2_800DD0FC(SVECTOR *verts, Door2Work *work)
 {
     int i;
@@ -96,16 +94,12 @@ void s13a_door2_800DD274(POLY_FT4 *packs0, POLY_FT4 *packs1, int n_packs, DG_TEX
 
 void s13a_door2_800DD2EC(POLY_FT4 *packs0, POLY_FT4 *packs1, DG_TEX *tex)
 {
-    char  scale[11];
-    char *scalep;
     int   i;
     int   s;
     int   x, w, h;
     int   new_var;
     short y, new_var2;
-
-    scalep = scale;
-    memcpy(scalep, door2_800E3334, 11);
+    char  scale[11] = { 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3 };
 
     for (i = 0; i < 11; i++)
     {

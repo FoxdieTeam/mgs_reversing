@@ -7,27 +7,33 @@
 
 /*---------------------------------------------------------------------------*/
 
+#define PRIM_TYPE   (DG_PRIM_RECTANGLE|DG_PRIM_POLY_FT4)
+
+#define TEXTURE     GV_StrCode( "sfex0236" )
+
 typedef struct _Work {
     GV_ACT   actor;
     DG_PRIM *prim;
     SVECTOR  vecs[8];
-    char     pad[0x4];
+    char     pad[4];
 } Work;
 
 /*---------------------------------------------------------------------------*/
 
-static RECT rect_800C3320 = { 1000, 1000, 2000, 2000 };
+static RECT Rect = { 1000, 1000, 2000, 2000 };
 
-static void ShadePacks( POLY_FT4 *packs, int n_packs, DG_TEX *unused, char shade )
+/*---------------------------------------------------------------------------*/
+
+static void InitPacks( POLY_FT4 *packs, int n_packs, DG_TEX *unused, char bright )
 {
     DG_TEX *tex;
 
-    tex = DG_GetTexture( GV_StrCode( "sfex0236" ) );
+    tex = DG_GetTexture( TEXTURE );
 
     while ( --n_packs >= 0 ) {
         setPolyFT4( packs );
         setSemiTrans( packs, 1 );
-        setRGB0( packs, shade, shade, shade );
+        setRGB0( packs, bright, bright, bright );
         DG_SetPacketTexture4( packs, tex );
         packs++;
     }
@@ -59,25 +65,21 @@ static int GetVecs( char *param, SVECTOR *out )
 
 static int GetResources( Work *work, int map, int count )
 {
-    int n;
     DG_PRIM *prim;
     DG_TEX  *tex;
 
-    n = 1000;
+    GM_SetCurrentMap( map );
 
-    GM_CurrentMap = map;
-
-    work->prim = GM_MakePrim( DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, count, work->vecs, &rect_800C3320 );
-    prim = work->prim;
+    prim = work->prim = GM_MakePrim( PRIM_TYPE, count, work->vecs, &Rect );
     if ( prim == NULL ) return -1;
 
-    prim->raise = n;
+    DG_RaisePrim( prim, 1000 );
 
-    tex = DG_GetTexture( GV_StrCode( "sfex0236" ) );
+    tex = DG_GetTexture( TEXTURE );
     if ( tex == NULL ) return -1;
 
-    ShadePacks( prim->packs[0], count, tex, 64 );
-    ShadePacks( prim->packs[1], count, tex, 72 );
+    InitPacks( prim->packs[0], count, tex, 64 );
+    InitPacks( prim->packs[1], count, tex, 72 );
 
     return 0;
 }

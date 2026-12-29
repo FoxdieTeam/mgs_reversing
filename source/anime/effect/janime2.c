@@ -4,11 +4,10 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-
 #include "strcode.h"
-#include "anime/animconv/anime.h"
 
-#include "../../takabe/jeep_system.h"
+#include "anime/animconv/anime.h"
+#include "overlays/s19b/takabe/jeep.h"
 
 extern ANIMATION anm_blast_mini_form;
 

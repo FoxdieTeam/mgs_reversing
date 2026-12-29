@@ -1,21 +1,20 @@
 #include "mgstype.h"
-#include <libgte.h>
+#include "game.h"
 
-/* jeep2.c */
-SVECTOR s19b_dword_800C3A7C = {0, 1435, -925};      // gun offset on the jeep body
-VECTOR  s19b_dword_800C3A84 = {2048, 2048, 2048};   // jeep model scale
-SVECTOR s19b_dword_800C3A94 = {365, 440, 677};      // jeep target size
+#define __S19B_OVERLAY6_C__
+#include "overlays/s19b/takabe/jeep_system.h"
 
-/* jeep_liq.c / spark2_m.c */
-u_char  s19b_dword_800C3A9C[4] = {0xB9, 0xBD, 0xBE, 0xBF}; // Liquid's voice SEs
-SVECTOR s19b_dword_800C3AA0 = {0, 0, 100};          // blood offset
-SVECTOR s19b_dword_800C3AA8 = {-1024, 0, 0};        // blood rotation
-SVECTOR s19b_dword_800C3AB0 = {175, 500, 175};      // target size
-SVECTOR s19b_dword_800C3AB8 = {0, 0, 0};            // target offset
-SVECTOR s19b_dword_800C3AC0 = {5, -500, 80};        // muzzle offset
-/* per difficulty (GM_GameLevel + 1); the last half word is uninitialised
- * padding of the original (end of an object) */
-short   s19b_dword_800C3AC8[6] = {20, 20, 16, 12, 5, (short)0x9866};
+const char s19b_dword_800DDD7C[] = {0x0, 0x8, 0x0, 0x0};
+const char s19b_dword_800DDD80[] = {0x0, 0x8, 0x0, 0x0};
+const char s19b_dword_800DDD84[] = {0x0, 0x8, 0x0, 0x0};
+const char s19b_dword_800DDD88[] = {0x0, 0x0, 0x0, 0x0};
+const char s19b_aJeepc_800DDD8C[] = "jeep.c";
 
-/* spark2_m.c */
-int s19b_dword_800C3AD4 = 0;
+int SECTION(".bss") s19b_dword_800DE648;
+int SECTION(".bss") s19b_dword_800DE64C;
+int SECTION(".bss") s19b_dword_800DE650;
+int SECTION(".bss") s19b_dword_800DE654;
+
+JEEP_SYSTEM SECTION(".bss") Takabe_JeepSystem;
+
+int SECTION(".bss") s19b_dword_800DE7C4;

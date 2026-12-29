@@ -5,10 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "../jeep_system.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     DG_PRIM *prim;
@@ -19,10 +20,14 @@ typedef struct _Work
     MATRIX   world;
 } Work;
 
+/*---------------------------------------------------------------------------*/
+
 static int random_index1 = -1;
 static int random_index2 = 0;
 
 static u_short SECTION(".bss") random_table[64];
+
+/*---------------------------------------------------------------------------*/
 
 static void InitRand(void)
 {
@@ -200,9 +205,9 @@ static void Act(Work *work)
 
     GM_CurrentMap = work->map;
 
-    work->world.t[0] += Takabe_JeepSystem.scroll.vx;
-    work->world.t[1] += Takabe_JeepSystem.scroll.vy;
-    work->world.t[2] += Takabe_JeepSystem.scroll.vz;
+    work->world.t[0] += Takabe_JeepSystem.pos.vx;
+    work->world.t[1] += Takabe_JeepSystem.pos.vy;
+    work->world.t[2] += Takabe_JeepSystem.pos.vz;
 
     DG_SetPos(&work->world);
     DG_PutPrim(work->prim);
@@ -272,33 +277,29 @@ static int GetResources(Work *work, MATRIX *world)
     return -1;
 }
 
-void *NewJeepSpark(MATRIX *world, int count)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepSpark( MATRIX *world, int count )
 {
     Work *work;
-    int   i;
+    int i;
 
     work = NULL;
-
-    for (i = 0; i <= count; i++)
+    for ( i = 0; i <= count; i++ )
     {
-        work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-
-        if (work != NULL)
+        work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+        if ( work != NULL )
         {
-            GV_SetNamedActor(work, Act, Die, "jspark.c");
-
-            SetSpadStack(SPAD_STACK_ADDR);
-
-            if (GetResources(work, world) < 0)
+            GV_SetNamedActor( work, Act, Die, "jspark.c" );
+            SetSpadStack( SPAD_STACK_ADDR );
+            if ( GetResources(work, world ) < 0 )
             {
                 ResetSpadStack();
-                GV_DestroyActor(work);
+                GV_DestroyActor( work );
                 return NULL;
             }
-
             ResetSpadStack();
         }
     }
-
-    return work;
+    return (void *)work;
 }

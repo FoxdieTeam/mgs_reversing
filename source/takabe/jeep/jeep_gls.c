@@ -5,13 +5,15 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "../jeep_system.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-#define BODY_MODEL  GV_StrCode("19b_o1")
+/*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
+#define BODY_DATA   GV_StrCode("19b_o1")
+#define BODY_FLAG   ( DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE)
+
+typedef struct _Work {
     GV_ACT  actor;
     CONTROL control;
     OBJECT  body;
@@ -22,13 +24,17 @@ typedef struct _Work
     int     dist;
 } Work;
 
-extern VECTOR  s19b_dword_800C3730;
-extern SVECTOR s19b_dword_800C3740;
-extern SVECTOR s19b_dword_800C3748;
+/*---------------------------------------------------------------------------*/
 
-void *NewGlassSplash3(MATRIX *world);
+extern void *NewGlassSplash3( MATRIX * );
 
-void s19b_jeep_gls_800CF0B0(Work *work)
+static VECTOR s19b_dword_800C3730 = {2048, 2048, 2048};
+static SVECTOR s19b_dword_800C3740 = {0, 1062, 1625};
+static SVECTOR s19b_dword_800C3748 = {0, 1062, 375};
+
+/*---------------------------------------------------------------------------*/
+
+static void Act(Work *work)
 {
     MATRIX   world;
     CONTROL *control;
@@ -53,9 +59,9 @@ void s19b_jeep_gls_800CF0B0(Work *work)
         }
     }
 
-    GV_AddVec3(&control->mov, &Takabe_JeepSystem.scroll, &control->mov);
+    GV_AddVec3(&control->mov, &Takabe_JeepSystem.pos, &control->mov);
 
-    work->dist += Takabe_JeepSystem.scroll.vz;
+    work->dist += Takabe_JeepSystem.pos.vz;
     if (work->dist > 32000)
     {
         GV_DestroyActor(work);
@@ -87,14 +93,14 @@ void s19b_jeep_gls_800CF0B0(Work *work)
     GM_MoveTarget(trg, &work->control.mov);
 }
 
-void s19b_jeep_gls_800CF2F4(Work *work)
+static void Die(Work *work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
     GM_FreeTarget(work->target);
 }
 
-void s19b_jeep_gls_800CF330(Work *work)
+static void InitTarget(Work *work)
 {
     SVECTOR size;
     SVECTOR force;
@@ -115,7 +121,7 @@ void s19b_jeep_gls_800CF330(Work *work)
     GM_MoveTarget(trg, &work->control.mov);
 }
 
-int s19b_jeep_gls_800CF454(Work *work, int name, SVECTOR *pos)
+static int GetResources(Work *work, int name, SVECTOR *pos)
 {
     CONTROL *control;
     OBJECT  *body;
@@ -134,7 +140,7 @@ int s19b_jeep_gls_800CF454(Work *work, int name, SVECTOR *pos)
     control->mov = *pos;
     control->turn = control->rot = DG_ZeroVector;
 
-    if (work->side == 1)
+    if ( work->side == PLAYER_SIDE )
     {
         control->rot.vy = 2048;
         control->turn.vy = 2048;
@@ -149,41 +155,41 @@ int s19b_jeep_gls_800CF454(Work *work, int name, SVECTOR *pos)
     }
 
     body = &work->body;
-    GM_InitObject(body, BODY_MODEL, BODY_FLAG, 0);
+    GM_InitObject(body, BODY_DATA, BODY_FLAG, 0);
     GM_ConfigObjectLight(body, work->light);
     GM_ConfigObjectStep(body, &control->step);
 
-    s19b_jeep_gls_800CF330(work);
+    InitTarget(work);
     return 0;
 }
 
-void *NewJeepGlass(int name, SVECTOR *pos, int side)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepGlass( int name, SVECTOR *pos, int side )
 {
     SVECTOR vec;
-    Work   *work;
+    Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_gls_800CF0B0, s19b_jeep_gls_800CF2F4, "jeep_gls.c");
+        GV_SetNamedActor( work, Act, Die, "jeep_gls.c" );
 
         work->side = side;
-
-        if (side == 0)
+        if ( side == NO_SIDE )
         {
-            GV_AddVec3(pos, &s19b_dword_800C3740, &vec);
+            GV_AddVec3( pos, &s19b_dword_800C3740, &vec );
         }
         else
         {
-            GV_AddVec3(pos, &s19b_dword_800C3748, &vec);
+            GV_AddVec3( pos, &s19b_dword_800C3748, &vec );
         }
 
-        if (s19b_jeep_gls_800CF454(work, name, &vec) < 0)
+        if ( GetResources( work, name, &vec ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }

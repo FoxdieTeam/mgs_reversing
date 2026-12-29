@@ -548,12 +548,12 @@ void *NewMGRex(int name, int where, int argc, char **argv)
 
     lpAct->life_conf.name = LifebarName;
     bar = &lpAct->life_conf;
-    bar->left[0] = 0x10;
-    bar->left[1] = 0x6F;
-    bar->left[2] = 0x9F;
-    bar->right[0] = 0x1A;
-    bar->right[1] = 0xBB;
-    bar->right[2] = 0x8A;
+    bar->color_l[0] = 0x10;
+    bar->color_l[1] = 0x6F;
+    bar->color_l[2] = 0x9F;
+    bar->color_r[0] = 0x1A;
+    bar->color_r[1] = 0xBB;
+    bar->color_r[2] = 0x8A;
 
     GM_InitObjectNoRots(&lpAct->objCockpit, GV_StrCode("pit_t"), 0x15D, 0);
     GM_ConfigObjectLight((OBJECT *)&lpAct->objCockpit, lpAct->light);

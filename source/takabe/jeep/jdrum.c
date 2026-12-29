@@ -6,41 +6,47 @@
 #include "game.h"
 
 #include "bullet/blast.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-#include "../jeep_system.h"
+/*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
+#define BODY_MODEL  GV_StrCode( "19b_o4a" )
+#define BODY_MODEL2 GV_StrCode( "19b_o4b" )
+
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE )
+#define TARGET_FLAG (TARGET_POWER|TARGET_SEEK)
+
+typedef struct _Work {
     GV_ACT  actor;
     CONTROL control;
     OBJECT  body;
     MATRIX  light[2];
     TARGET *target;
-    char    pad1[0x14];
+    char    pad1[20];
     int     x;
     int     y;
     int     z;
     HOMING *hom;
     int     depth;
-    int     destroyed;
-    int     destroy_time;  /* the model is swapped on frame 7 */
-    int     no_collide;    /* never set: hazard config of the control */
+    int     field_1EC;
+    int     field_1F0;
+    int     field_1F4;
     int     height;
-    int     on_road;       /* placed relative to the road segment being built */
+    int     field_1FC;
 } Work;
 
-#define BODY_MODEL  GV_StrCode("19b_o4a")
-#define BODY_MODEL2 GV_StrCode("19b_o4b")
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-#define TARGET_FLAG ( TARGET_POWER | TARGET_SEEK )
+/*---------------------------------------------------------------------------*/
+
+extern void *NewJeepBlast( MATRIX *, BLAST_DATA * );
+extern void *NewJeepDrumSmoke( MATRIX *, int, int );
+extern void *NewJeepDrumFire( MATRIX *, int, int );
 
 extern BLAST_DATA blast_data_8009F4B8[8];
 
-SVECTOR s19b_dword_800C3494 = {435, 375, 185};
+static SVECTOR TargetSize = {435, 375, 185};
 
-void *NewJeepBlast(MATRIX *world, BLAST_DATA *blast);
-void *NewJeepDrumSmoke(MATRIX *world, int, int);
-void *NewJeepDrumFire(MATRIX *world, int, int);
+/*---------------------------------------------------------------------------*/
 
 static void Act(Work *work)
 {
@@ -51,7 +57,7 @@ static void Act(Work *work)
     TARGET  *target;
     OBJECT  *body;
 
-    work->no_collide = FALSE;
+    work->field_1F4 = FALSE;
 
     control = &work->control;
     DG_GetLightMatrix(&control->mov, work->light);
@@ -63,10 +69,10 @@ static void Act(Work *work)
     {
         target->damaged &= ~TARGET_POWER;
 
-        if (target->vital < 0 && work->destroy_time == 0)
+        if (target->vital < 0 && work->field_1F0 == 0)
         {
-            work->destroyed = 1;
-            work->destroy_time = 1;
+            work->field_1EC = 1;
+            work->field_1F0 = 1;
             target->vital = 255;
             work->hom->flag = FALSE;
             work->target->side = BOTH_SIDE;
@@ -74,15 +80,15 @@ static void Act(Work *work)
         }
     }
 
-    if (work->destroy_time != 0)
+    if (work->field_1F0 != 0)
     {
-        if (work->destroy_time < 10)
+        if (work->field_1F0 < 10)
         {
-            work->destroy_time++;
+            work->field_1F0++;
         }
 
         body = &work->body;
-        if (work->destroy_time == 7)
+        if (work->field_1F0 == 7)
         {
             GM_FreeObject(body);
             GM_InitObject(body, BODY_MODEL2, BODY_FLAG, 0);
@@ -93,7 +99,7 @@ static void Act(Work *work)
         }
     }
 
-    if (!work->no_collide)
+    if (!work->field_1F4)
     {
         GM_ConfigControlHazard(control, -1, 0, -1);
     }
@@ -102,8 +108,8 @@ static void Act(Work *work)
         GM_ConfigControlHazard(control, -1, -2, -1);
     }
 
-    GV_AddVec3(&control->mov, &Takabe_JeepSystem.scroll, &control->mov);
-    work->depth += Takabe_JeepSystem.scroll.vz;
+    GV_AddVec3(&control->mov, &Takabe_JeepSystem.pos, &control->mov);
+    work->depth += Takabe_JeepSystem.pos.vz;
     if (work->depth > 32000)
     {
         GV_DestroyActor(work);
@@ -147,7 +153,7 @@ static void InitTarget(Work *work)
     target = GM_AllocTarget();
     work->target = target;
 
-    GM_SetTarget(target, TARGET_FLAG, ENEMY_SIDE, &s19b_dword_800C3494);
+    GM_SetTarget(target, TARGET_FLAG, ENEMY_SIDE, &TargetSize);
     GM_SetPowerTarget(target, POWER_DECREASE, -1, 150, 0, &DG_ZeroVector);
     GM_MoveTarget(target, &work->control.mov);
 }
@@ -157,7 +163,7 @@ static int GetResources(Work *work, int name, int where)
     CONTROL *control;
     OBJECT  *body;
 
-    work->on_road = TRUE;
+    work->field_1FC = TRUE;
 
     control = &work->control;
     if (GM_InitControl(control, name, where) < 0)
@@ -169,13 +175,13 @@ static int GetResources(Work *work, int name, int where)
     GM_ConfigControlInterp(control, 0);
     GM_ConfigControlString(control, GCL_GetOption('p'), GCL_GetOption('d'));
 
-    if (work->on_road)
+    if (work->field_1FC)
     {
         control->mov.vx /= 2;
         control->mov.vy = 0;
         control->mov.vz /= 2;
 
-        GV_AddVec3(&control->mov, &Takabe_JeepSystem.seg_pos, &control->mov);
+        GV_AddVec3(&control->mov, &Takabe_JeepSystem.field_38, &control->mov);
 
         work->depth = control->mov.vz;
         if (work->depth > 0)
@@ -196,29 +202,29 @@ static int GetResources(Work *work, int name, int where)
         work->hom->flag = 1;
     }
 
-    work->destroy_time = 0;
-    work->destroyed = 0;
-    work->no_collide = FALSE;
+    work->field_1F0 = 0;
+    work->field_1EC = 0;
+    work->field_1F4 = FALSE;
     work->height = -body->objs->def->models[0].ly / 2;
     control->mov.vy += work->height;
     return 0;
 }
 
-void *NewJeepDrum(int name, int where)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepDrum( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "jdrum.c");
-
-        if (GetResources(work, name, where) < 0)
+        GV_SetNamedActor( work, Act, Die, "jdrum.c" );
+        if ( GetResources( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }

@@ -212,10 +212,10 @@ typedef struct RPK // resource pack?
 
 typedef struct _MENU_BAR_CONF
 {
-    const char   *name;
-    unsigned char left[3];
-    unsigned char right[3];
-    short         height;
+    const char *name;
+    u_char      color_l[3];
+    u_char      color_r[3];
+    short       height;
 } MENU_BAR_CONF;
 
 enum MenuStatBarsState {
@@ -228,8 +228,8 @@ enum MenuStatBarsState {
 
 typedef struct BAR_T
 {
-    u_char      field_0_state;
-    u_char      field_1_O2_hp;
+    u_char    field_0_state;
+    u_char    field_1_O2_hp;
     short int field_2_bar_x;
     short int field_4_bar_y;
     short int field_6_snake_hp;

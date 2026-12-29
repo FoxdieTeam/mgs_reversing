@@ -1895,12 +1895,12 @@ static int SetLifebar( Work *work )
     strcpy( meryl07b_name, "MERYL" );
     work->lifebar.name = meryl07b_name;
     bar = &work->lifebar;
-    bar->left[ 0 ] = 31;
-    bar->left[ 1 ] = 191;
-    bar->left[ 2 ] = 95;
-    bar->right[ 0 ] = 31;
-    bar->right[ 1 ] = 191;
-    bar->right[ 2 ] = 95;
+    bar->color_l[ 0 ] = 31;
+    bar->color_l[ 1 ] = 191;
+    bar->color_l[ 2 ] = 95;
+    bar->color_r[ 0 ] = 31;
+    bar->color_r[ 1 ] = 191;
+    bar->color_r[ 2 ] = 95;
     bar->height = 1;
     return 0;
 }

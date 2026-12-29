@@ -375,8 +375,10 @@ const char *save_prompt_msg_jp_8009EBAC[] = {
     // フォーマットしますか？
     "\x82\x35\xc2\x09\xd0\x06\x82\x3e\xc2\x23\x82\x28\x81\x17\x81\x3e\x81\x19\x81\x0b\xc0\x3f",
 };
-
-const char *save_prompt_msg_en_8009EBB4[] = {"OVERWRITE OK?", "FORMAT OK?"};
+const char *save_prompt_msg_en_8009EBB4[] = {
+    "OVERWRITE OK?",
+    "FORMAT OK?"
+};
 
 static int menu_cardman_send_result(int param_1)
 {

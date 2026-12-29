@@ -5,26 +5,28 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "../jeep_system.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-#define BODY_MODEL  GV_StrCode("19b_o2")
-#define BODY_MODEL2 GV_StrCode("19b_o3a")
-#define BODY_MODEL3 GV_StrCode("19b_o3b")
-#define BODY_MODEL4 GV_StrCode("19b_o3c")
+/*---------------------------------------------------------------------------*/
 
-typedef struct _GATE
-{
+#define BODY_DATA   GV_StrCode("19b_o2")
+#define BODY_DATA2  GV_StrCode("19b_o3a")
+#define BODY_DATA3  GV_StrCode("19b_o3b")
+#define BODY_DATA4  GV_StrCode("19b_o3c")
+
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE)
+
+typedef struct _GATE {
     OBJECT  object;
     SVECTOR pos;
     SVECTOR step;
     SVECTOR rot;
     SVECTOR turn;
-    char    pad1[0x4];
+    char    pad1[4];
 } GATE;
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT  actor;
     CONTROL control;
     OBJECT  body;
@@ -37,10 +39,14 @@ typedef struct _Work
     int     hit_flag;
 } Work;
 
-extern SVECTOR s19b_dword_800C3750;
-extern SVECTOR s19b_dword_800C3758;
+/*---------------------------------------------------------------------------*/
 
-void s19b_jeep_gls_800CEC24(int, SVECTOR *);
+extern void s19b_jeep_gls_800CEC24( int, SVECTOR * );
+
+static SVECTOR s19b_dword_800C3750 = {-1250, 562, 1375};
+static SVECTOR s19b_dword_800C3758 = {1250, 562, 625};
+
+/*---------------------------------------------------------------------------*/
 
 static void Act(Work *work)
 {
@@ -55,7 +61,7 @@ static void Act(Work *work)
 
     control = &work->control;
 
-    if (Takabe_JeepSystem.scroll.vz != 0)
+    if (Takabe_JeepSystem.pos.vz != 0)
     {
         DG_GetLightMatrix(&control->mov, work->light);
     }
@@ -73,11 +79,11 @@ static void Act(Work *work)
                 DG_InvisibleObjs(work->body.objs);
 
                 gate1 = &work->gates[0];
-                GM_InitObject(&gate1->object, BODY_MODEL3, BODY_FLAG, 0);
+                GM_InitObject(&gate1->object, BODY_DATA3, BODY_FLAG, 0);
                 GM_ConfigObjectLight(&gate1->object, work->light);
 
                 gate2 = &work->gates[1];
-                GM_InitObject(&gate2->object, BODY_MODEL4, BODY_FLAG, 0);
+                GM_InitObject(&gate2->object, BODY_DATA4, BODY_FLAG, 0);
                 GM_ConfigObjectLight(&gate2->object, work->light);
 
                 gate1[0].pos.vy = gate1[1].pos.vy = control->mov.vy;
@@ -112,9 +118,9 @@ static void Act(Work *work)
         }
     }
 
-    GV_AddVec3(&control->mov, &Takabe_JeepSystem.scroll, &control->mov);
+    GV_AddVec3(&control->mov, &Takabe_JeepSystem.pos, &control->mov);
 
-    work->dist += Takabe_JeepSystem.scroll.vz;
+    work->dist += Takabe_JeepSystem.pos.vz;
     if (work->dist > 32000)
     {
         GV_DestroyActor(work);
@@ -137,7 +143,7 @@ static void Act(Work *work)
         {
             gate->step.vy -= 27;
 
-            GV_AddVec3(&gate->pos, &Takabe_JeepSystem.scroll, &gate->pos);
+            GV_AddVec3(&gate->pos, &Takabe_JeepSystem.pos, &gate->pos);
             GV_AddVec3(&gate->pos, &gate->step, &gate->pos);
             GV_AddVec3(&gate->rot, &gate->turn, &gate->rot);
 
@@ -230,14 +236,14 @@ static int GetResources(Work *work, int name, SVECTOR *pos)
     }
 
     body = &work->body;
-    if (work->side == 0)
+    if ( work->side == NO_SIDE )
     {
-        GM_InitObject(body, BODY_MODEL, BODY_FLAG, 0);
+        GM_InitObject(body, BODY_DATA, BODY_FLAG, 0);
         GM_ConfigObjectLight(body, work->light);
     }
     else
     {
-        GM_InitObject(body, BODY_MODEL2, BODY_FLAG, 0);
+        GM_InitObject(body, BODY_DATA2, BODY_FLAG, 0);
         GM_ConfigObjectLight(body, work->light);
     }
 
@@ -246,33 +252,33 @@ static int GetResources(Work *work, int name, SVECTOR *pos)
     return 0;
 }
 
-void *NewJeepGate(int name, SVECTOR *pos, int side)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepGate( int name, SVECTOR *pos, int side )
 {
     SVECTOR vec;
     Work   *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "jeep_gte.c");
+        GV_SetNamedActor( work, Act, Die, "jeep_gte.c" );
 
         work->side = side;
-
-        if (side == 0)
+        if ( side == NO_SIDE )
         {
-            GV_AddVec3(pos, &s19b_dword_800C3750, &vec);
+            GV_AddVec3( pos, &s19b_dword_800C3750, &vec );
         }
         else
         {
-            GV_AddVec3(pos, &s19b_dword_800C3758, &vec);
+            GV_AddVec3( pos, &s19b_dword_800C3758, &vec );
         }
 
-        if (GetResources(work, name, &vec) < 0)
+        if ( GetResources( work, name, &vec ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
