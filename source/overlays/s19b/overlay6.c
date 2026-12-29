@@ -1,13 +1,6 @@
 #include "mgstype.h"
+#include "libdg.h"
 
-int s19b_dword_800C3A7C = 0x059B0000;
-int s19b_dword_800C3A80 = 0x0000FC63;
-int s19b_dword_800C3A84 = 0x00000800;
-int s19b_dword_800C3A88 = 0x00000800;
-int s19b_dword_800C3A8C = 0x00000800;
-int s19b_dword_800C3A90 = 0x00000000;
-int s19b_dword_800C3A94 = 0x01B8016D;
-int s19b_dword_800C3A98 = 0x000002A5;
 int s19b_dword_800C3A9C = 0xBFBEBDB9;
 int s19b_dword_800C3AA0 = 0x00000000;
 int s19b_dword_800C3AA4 = 0x00000064;
@@ -24,7 +17,6 @@ int s19b_dword_800C3ACC = 0x000C0010;
 int s19b_dword_800C3AD0 = 0x98660005;
 int s19b_dword_800C3AD4 = 0x00000000;
 
-const char s19b_aJeepc_800DDE44[] = "jeep2.c";
 const int s19b_dword_800DDE4C = 0x800D74B0;
 const int s19b_dword_800DDE50 = 0x800D74F8;
 const int s19b_dword_800DDE54 = 0x800D753C;
