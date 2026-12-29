@@ -15,7 +15,7 @@ void HZD_StartDaemon(void)
     GV_SetLoader('h', HZD_LoadInitHzd);
 }
 
-STATIC void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
+static void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
 {
     int i;
     char *new_var;
@@ -44,7 +44,7 @@ STATIC void HZD_ProcessTraps(HZD_TRG *trap, int n_traps)
     }
 }
 
-STATIC void HZD_ProcessRoutes(HZD_PAT *routes, int n_routes, HZD_DEF *hzm)
+static void HZD_ProcessRoutes(HZD_PAT *routes, int n_routes, HZD_DEF *hzm)
 {
     HZD_PTP *points;
     int      i;

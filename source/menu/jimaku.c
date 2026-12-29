@@ -135,7 +135,7 @@ void menu_jimaku_act( MenuWork *work, u_long *ot )
     }
 }
 
-STATIC void menu_jimaku_init_helper(KCB *kcb)
+static void menu_jimaku_init_helper(KCB *kcb)
 {
     RECT rect;
     setRECT(&rect, 960, 256, 64, 38);

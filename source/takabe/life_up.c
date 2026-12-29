@@ -17,7 +17,7 @@ typedef struct _Work
     int    time;
 } Work;
 
-STATIC void LifeUpAct_800DF1A8(Work *work)
+static void LifeUpAct_800DF1A8(Work *work)
 {
     GM_GameStatus |= PLAYER_MENU_DISABLE;
 
@@ -66,12 +66,12 @@ STATIC void LifeUpAct_800DF1A8(Work *work)
     }
 }
 
-STATIC void LifeUpDie_800DF318(Work *work)
+static void LifeUpDie_800DF318(Work *work)
 {
     GM_GameStatus &= ~(STATE_PADRELEASE | STATE_SHOW_LIFEBAR);
 }
 
-STATIC int LifeUpGetResources_800DF334(Work *work, int name, int map)
+static int LifeUpGetResources_800DF334(Work *work, int name, int map)
 {
     if (GCL_GetOption('m'))
     {

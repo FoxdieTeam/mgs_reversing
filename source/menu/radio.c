@@ -37,7 +37,7 @@ int                       SECTION(".sbss") dword_800ABB1C;
 
 extern RadioIncomingCall gRadioIncomingCall_8009E708;
 
-STATIC char dword_800AB610[8] = {2, 4, 3, 1, 4, 3, 1, 0};
+static char dword_800AB610[8] = {2, 4, 3, 1, 4, 3, 1, 0};
 
 extern int FS_DiskNum;
 
@@ -736,7 +736,7 @@ void menu_radio_codec_helper_helper14_80040DC4(MenuWork *work, int param_2)
     }
 }
 
-STATIC RECT RADIO_MES_VRAM_POS_800AB630 = {960, 260, 63, 76};
+static RECT RADIO_MES_VRAM_POS_800AB630 = {960, 260, 63, 76};
 
 void init_radio_message_board(MenuWork *work)
 {
@@ -932,10 +932,10 @@ void draw_radio_wait_mark( MenuWork *work, u_long *ot )
     }
 }
 
-STATIC int codec_freq_800AB638 = 14000;
+static int codec_freq_800AB638 = 14000;
 
 // call a frequency
-STATIC void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
+static void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
 {
     int code;
 
@@ -959,11 +959,11 @@ STATIC void menu_radio_codec_helper_helper11_8004150C( MenuWork *work )
 
 }
 
-STATIC int   dword_800AB63C = 0;
-STATIC short gCodecFadingStep = 0;
-STATIC int   dword_800AB644 = -1;
+static int   dword_800AB63C = 0;
+static short gCodecFadingStep = 0;
+static int   dword_800AB644 = -1;
 
-STATIC void menu_radio_codec_helper_8004158C(MenuWork *work, u_long *ot, GV_PAD *pPad)
+static void menu_radio_codec_helper_8004158C(MenuWork *work, u_long *ot, GV_PAD *pPad)
 {
     RADIO_T *pCharaStruct;
     RADIO_T *pCharaStruct2;
@@ -1467,7 +1467,7 @@ skip_fading:
     addPrim(ot, tpage2);
 }
 
-STATIC void menu_radio_update_helper5_80042160(MenuWork *work)
+static void menu_radio_update_helper5_80042160(MenuWork *work)
 {
     dword_800AB63C = 0;
     dword_800ABB10 = 0;
@@ -1476,13 +1476,13 @@ STATIC void menu_radio_update_helper5_80042160(MenuWork *work)
     menu_radio_codec_create_state_80047CE4(work);
 }
 
-STATIC void menu_radio_init_nullsub_80042190(MenuWork *work)
+static void menu_radio_init_nullsub_80042190(MenuWork *work)
 {
 }
 
-STATIC int dword_800AB648 = 0;
+static int dword_800AB648 = 0;
 
-STATIC void menu_radio_act(MenuWork *work, u_long *ot)
+static void menu_radio_act(MenuWork *work, u_long *ot)
 {
     GCL_ARGS args;
     long     argv[2];
@@ -1716,7 +1716,7 @@ void MENU_SetRadioCallbackProc(int proc_id)
 // in (the compiler then doesn't know that rect_800AB64C is 8 bytes large,
 // under the "8 bytes" threshold in G8). Without it, it would force
 // us to compile this function (and the entire file) with -G0.
-STATIC RECT SECTION(".sdata") rect_800AB64C[] = {{960, 488, 64, 10}};
+static RECT SECTION(".sdata") rect_800AB64C[] = {{960, 488, 64, 10}};
 
 void menu_set_string2( void );
 
@@ -1847,7 +1847,7 @@ void _menu_number_draw(MenuPrim *prim, TextConfig *pSettings, int number)
  * @param flags TextConfig_Flags value that determines the alignment.
  * @return The final x-coordinate after adjustment.
  */
-STATIC int _menu_draw_number_draw_helper(SPRT *pPrim, char *pFreeLocation, int x, int align, int flags)
+static int _menu_draw_number_draw_helper(SPRT *pPrim, char *pFreeLocation, int x, int align, int flags)
 {
     int offset_x0;
 
@@ -2104,7 +2104,7 @@ int menu_number_draw_string(MenuWork *work, u_long *ot, int xpos, int ypos, cons
     return textConfig.xpos;
 }
 
-STATIC RECT gRadioStringRect_800AB658 = {960, 498, 0, 0};
+static RECT gRadioStringRect_800AB658 = {960, 498, 0, 0};
 
 void menu_set_string2(void)
 {
@@ -2284,7 +2284,7 @@ void menu_init_nouse(void)
     menu_restore_nouse();
 }
 
-STATIC void sub_800434F4(MenuPrim *prim, int offset_x, int offset_y, PANEL_TEXTURE *pUnk)
+static void sub_800434F4(MenuPrim *prim, int offset_x, int offset_y, PANEL_TEXTURE *pUnk)
 {
     SPRT *pPrim;
 

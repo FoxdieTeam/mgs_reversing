@@ -31,7 +31,7 @@ int dword_8009F434 = 0;
 
 // default orientation for C4 object when placed on a moving target
 // (probably to keep it upright because the 3d model is not oriented correctly)
-STATIC SVECTOR model_orientation_8009F438 = {3072, 0, 0, 0};
+static SVECTOR model_orientation_8009F438 = {3072, 0, 0, 0};
 
 /**
  * @brief Main function for the C4 actor. Handles the logic for the C4's behavior.

@@ -98,7 +98,7 @@ u_char       SECTION(".sbss") GM_PDA_ClearRank;
 int          SECTION(".sbss") GM_LoadComplete;
 int          SECTION(".sbss") GM_PadVibration;
 int          SECTION(".sbss") GM_PlayerAction;
-STATIC int   SECTION(".sbss") dword_800ABA44;
+static int   SECTION(".sbss") dword_800ABA44;
 SVECTOR      SECTION(".sbss") GM_PhotoViewPos;
 
 int SECTION(".sbss") GM_PlayerStatus;

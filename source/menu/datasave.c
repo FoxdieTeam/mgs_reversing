@@ -99,9 +99,9 @@ extern MenuWork Work;
 
 char memoryCardFileName[] = "BISLPM-99999        ";
 
-STATIC int dword_800AB6EC = 0;
-STATIC int dword_800AB6F0 = -1;
-STATIC int dword_800AB6F4 = 0;
+static int dword_800AB6EC = 0;
+static int dword_800AB6F0 = -1;
+static int dword_800AB6F4 = 0;
 
 static inline KCB* GET_KCB( MenuWork *work )
 {
@@ -387,10 +387,10 @@ static int menu_cardman_send_result(int param_1)
     return dword_800ABB5C;
 }
 
-STATIC int dword_800AB6FC = -1;
-STATIC int dword_800AB700 = 0;
+static int dword_800AB6FC = -1;
+static int dword_800AB700 = 0;
 
-STATIC void menu_cardman_task(void)
+static void menu_cardman_task(void)
 {
     int temp_a0;
     int temp_a0_2;
@@ -683,7 +683,7 @@ block_73:
     }
 }
 
-STATIC void init_file_mode_helper_8004A424( int mode )
+static void init_file_mode_helper_8004A424( int mode )
 {
     stack_800ABB50 = GV_AllocMemory( GV_PACKET_MEMORY0, 2048 );
     if ( stack_800ABB50 == NULL )
@@ -1420,12 +1420,12 @@ static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
     }
 }
 
-STATIC void menu_radio_do_file_mode_helper12_helper_8004B8FC(char *param_1, char *param_2)
+static void menu_radio_do_file_mode_helper12_helper_8004B8FC(char *param_1, char *param_2)
 {
     strcpy(param_1, param_2 + 0xc);
 }
 
-STATIC void menu_close_select_info(SELECT_INFO *selectInfo)
+static void menu_close_select_info(SELECT_INFO *selectInfo)
 {
     printf("close info\n");
     if (selectInfo)
@@ -1434,7 +1434,7 @@ STATIC void menu_close_select_info(SELECT_INFO *selectInfo)
     }
 }
 
-STATIC void menu_alloc_select_info(SELECT_INFO **selectInfo, int num)
+static void menu_alloc_select_info(SELECT_INFO **selectInfo, int num)
 {
     if (!*selectInfo)
     {
@@ -1450,7 +1450,7 @@ STATIC void menu_alloc_select_info(SELECT_INFO **selectInfo, int num)
 }
 
 // See also updateCurrentEntry_800C6984() in camera.c
-STATIC void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
+static void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
 {
     short top;
     short newIndex;
@@ -1486,7 +1486,7 @@ STATIC void updateCurrentEntry_8004B9C4(SELECT_INFO *info, int dir)
     menu_draw_string(info);
 }
 
-STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *card, const char *param_3,
+static int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *card, const char *param_3,
                                               SELECT_INFO *info)
 {
     MENU_CURPOS *pIter;
@@ -1563,7 +1563,7 @@ STATIC int menu_radio_do_file_mode_helper12_8004BA80(MenuWork *work, MEMCARD *ca
 }
 
 // See also SelectAct_800C32D8() in select.c
-STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pad, int *pOut, SELECT_INFO *info)
+static int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pad, int *pOut, SELECT_INFO *info)
 {
     int newDir;
     int field_20;
@@ -1641,12 +1641,12 @@ STATIC int menu_radio_do_file_mode_helper13_8004BCF8(GV_PAD *pad, int *pOut, SEL
     return 0;
 }
 
-STATIC const char *gMemoryCardNames_8009EC00[] = {
+static const char *gMemoryCardNames_8009EC00[] = {
     "MEMORY CARD 1",    // 0
     "MEMORY CARD 2"     // 1
 };
 
-STATIC void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *param_2, SELECT_INFO *info)
+static void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *param_2, SELECT_INFO *info)
 {
     MENU_CURPOS *infoChild;
     int                  idx, idx_copy;
@@ -1706,7 +1706,7 @@ STATIC void menu_radio_do_file_mode_helper14_8004BE98(MenuWork *work, char *para
     info->move_dir = 0;
 }
 
-STATIC void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char **srcs, int cnt, int index, const char *field_20,
+static void menu_radio_do_file_mode_helper15_8004C04C(MenuWork *work, const char **srcs, int cnt, int index, const char *field_20,
                                                SELECT_INFO *info)
 {
     KCB                 *kcb;
@@ -1788,7 +1788,7 @@ static void add_select_info(MenuPrim *prim, SELECT_INFO *info)
     }
 }
 
-STATIC int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pad, int *outParam, SELECT_INFO *info)
+static int menu_radio_do_file_mode_helper17_8004C2E4(GV_PAD *pad, int *outParam, SELECT_INFO *info)
 {
     short status;
 
@@ -2175,7 +2175,7 @@ MGS      : 80 48 80 65 80 6C 80 69 80 70 80 6F 80 72 80 74
 Shift-JIS: 82 67 82 85 82 8C 82 89 82 90 82 8F 82 92 82 94
            Ｈ    ｅ    ｌ    ｉ    ｐ    ｏ    ｒ    ｔ
 */
-STATIC void getAreaName_8004CF20(int code, char **pAreaNameForMenu, char **pAreaNameForSaveData)
+static void getAreaName_8004CF20(int code, char **pAreaNameForMenu, char **pAreaNameForSaveData)
 {
     int i;
 
@@ -2210,7 +2210,7 @@ const char *diff_names_8009EC1C[] = {
 };
 
 // Called by data_info->make_title
-STATIC void makeTitle_8004D008(char *title, MEMCARD *pUnused, int hours, int minutes)
+static void makeTitle_8004D008(char *title, MEMCARD *pUnused, int hours, int minutes)
 {
     char  playTime[11];
     char *discard;
@@ -2243,7 +2243,7 @@ STATIC void makeTitle_8004D008(char *title, MEMCARD *pUnused, int hours, int min
 }
 
 // Called by data_info->make_menu
-STATIC void getAreaNameForMenu_8004D14C(char *areaNameForMenu, char *param_2)
+static void getAreaNameForMenu_8004D14C(char *areaNameForMenu, char *param_2)
 {
     char *areaName;
     char *discard;
@@ -2268,7 +2268,7 @@ STATIC void getAreaNameForMenu_8004D14C(char *areaNameForMenu, char *param_2)
 }
 
 // Called by data_info->make_game_data
-STATIC void writeGameData(char *saveBuf)
+static void writeGameData(char *saveBuf)
 {
     int   currentOffset;
     int   size;

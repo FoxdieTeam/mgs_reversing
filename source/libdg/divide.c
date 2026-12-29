@@ -30,20 +30,20 @@ static inline DG_DivideMem *GetDivideMem()
     return (DG_DivideMem *)(SCRPAD_ADDR);
 }
 
-STATIC void *DG_SplitMemory( int memIdx, int* n_split, int size );
-STATIC POLY_GT4 *DG_InitDividePacks( int memIdx );
-STATIC void *DG_AllocDividePackMem( M_Sys *sys, M_Unit **alloc_list, int *size );
-STATIC POLY_GT4 *DG_GetDividePacks( void );
-STATIC int  DG_GetRVectorCode( RVECTOREX *rvec );
-STATIC void DG_SetRVectorCode( RVECTOREX *rvec );
-STATIC void DG_SubdivideRVectorPoints( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 );
-STATIC void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 );
-STATIC int  DG_CopyPackToRVector( RVECTOREX *rvec );
-STATIC void DG_SubDivideRVectors( void );
-STATIC void DG_InitRVector( DG_OBJ *obj,  int idx );
-STATIC void DG_AddSubdividedPrim( DG_OBJ *obj, int idx );
+static void *DG_SplitMemory( int memIdx, int* n_split, int size );
+static POLY_GT4 *DG_InitDividePacks( int memIdx );
+static void *DG_AllocDividePackMem( M_Sys *sys, M_Unit **alloc_list, int *size );
+static POLY_GT4 *DG_GetDividePacks( void );
+static int  DG_GetRVectorCode( RVECTOREX *rvec );
+static void DG_SetRVectorCode( RVECTOREX *rvec );
+static void DG_SubdivideRVectorPoints( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 );
+static void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 );
+static int  DG_CopyPackToRVector( RVECTOREX *rvec );
+static void DG_SubDivideRVectors( void );
+static void DG_InitRVector( DG_OBJ *obj,  int idx );
+static void DG_AddSubdividedPrim( DG_OBJ *obj, int idx );
 
-STATIC void *DG_SplitMemory( int memIdx, int *n_split, int size )
+static void *DG_SplitMemory( int memIdx, int *n_split, int size )
 {
     int i, split_count;
     M_Sys   *sys;
@@ -68,7 +68,7 @@ STATIC void *DG_SplitMemory( int memIdx, int *n_split, int size )
     return sys;
 }
 
-STATIC POLY_GT4 *DG_InitDividePacks( int memIdx )
+static POLY_GT4 *DG_InitDividePacks( int memIdx )
 {
     POLY_GT4 *pack;
     M_Sys    *sys;
@@ -90,7 +90,7 @@ void DG_DivideStart( void )
     /* do nothing */
 }
 
-STATIC void *DG_AllocDividePackMem( M_Sys *sys, M_Unit **alloc_list, int *size )
+static void *DG_AllocDividePackMem( M_Sys *sys, M_Unit **alloc_list, int *size )
 {
     int i;
     int alloc_idx;
@@ -129,7 +129,7 @@ STATIC void *DG_AllocDividePackMem( M_Sys *sys, M_Unit **alloc_list, int *size )
     return 0;
 }
 
-STATIC POLY_GT4 *DG_GetDividePacks( void )
+static POLY_GT4 *DG_GetDividePacks( void )
 {
     POLY_GT4        *pack_addr;
     DG_DivideMem    *divide_mem;
@@ -161,7 +161,7 @@ STATIC POLY_GT4 *DG_GetDividePacks( void )
     }
 }
 
-STATIC int DG_GetRVectorCode( RVECTOREX *rvec )
+static int DG_GetRVectorCode( RVECTOREX *rvec )
 {
     int code;
 
@@ -172,7 +172,7 @@ STATIC int DG_GetRVectorCode( RVECTOREX *rvec )
     return rvec->c.cd & rvec[1].c.cd & code & rvec[4].c.cd;
 }
 
-STATIC void DG_SetRVectorCode( RVECTOREX *rvec )
+static void DG_SetRVectorCode( RVECTOREX *rvec )
 {
     char code = 0;
 
@@ -202,7 +202,7 @@ STATIC void DG_SetRVectorCode( RVECTOREX *rvec )
     rvec->c.cd = code;
 }
 
-STATIC void DG_SubdivideRVectorPoints( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 )
+static void DG_SubdivideRVectorPoints( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 )
 {
     rvec3->v.vx = (rvec1->v.vx + rvec2->v.vx) / 2;
     rvec3->v.vy = (rvec1->v.vy + rvec2->v.vy) / 2;
@@ -216,7 +216,7 @@ STATIC void DG_SubdivideRVectorPoints( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECT
     rvec3->c.b = (rvec1->c.b + rvec2->c.b) / 2;
 }
 
-STATIC void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 )
+static void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *rvec3 )
 {
     int vy_diff, vx_diff, delta;
 
@@ -285,7 +285,7 @@ STATIC void DG_SetRVectorDelta( RVECTOREX *rvec1, RVECTOREX *rvec2, RVECTOREX *r
     }
 }
 
-STATIC int DG_CopyPackToRVector( RVECTOREX *rvec )
+static int DG_CopyPackToRVector( RVECTOREX *rvec )
 {
     int v1;
     DG_DivideMem    *divide_mem;
@@ -388,7 +388,7 @@ static inline void divide_setup( void )
 }
 
 //todo: odd function requires do while hack, need to revisit
-STATIC void DG_SubDivideRVectors( void )
+static void DG_SubDivideRVectors( void )
 {
     int mask = 1;
     DG_DivideMem *divide_mem;
@@ -421,7 +421,7 @@ static inline void copy_verts(unsigned char *faceIndexOffset, SVECTOR *vertexInd
 }
 
 //function seems to call scratchpad addresses directly rather than through a struct
-STATIC void DG_InitRVector( DG_OBJ *obj,  int idx )
+static void DG_InitRVector( DG_OBJ *obj,  int idx )
 {
     POLY_GT4     *pack;
     POLY_GT4     *org_pack;
@@ -526,7 +526,7 @@ static inline void add_prim_mid( u_long *ot, POLY_GT4 *pack, int z_idx, int rais
     *temp = ( int )pack;
 }
 
-STATIC void DG_AddSubdividedPrim( DG_OBJ *obj, int idx )
+static void DG_AddSubdividedPrim( DG_OBJ *obj, int idx )
 {
     POLY_GT4 *org_pack;
     POLY_GT4 *pack;

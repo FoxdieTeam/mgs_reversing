@@ -18,9 +18,9 @@ extern SVECTOR svector_8009F478;
 
 /*---------------------------------------------------------------------------*/
 
-STATIC char SECTION(".sbss") dword_800ABA58[8];
-STATIC int  SECTION(".sbss") GM_ScriptCurrentMap;
-STATIC int  SECTION(".sbss") gBindsCount_800ABA64;
+static char SECTION(".sbss") dword_800ABA58[8];
+static int  SECTION(".sbss") GM_ScriptCurrentMap;
+static int  SECTION(".sbss") gBindsCount_800ABA64;
 
 extern char *GM_StageName;
 char         SECTION(".sbss") * GM_StageName;
@@ -1122,7 +1122,7 @@ static int JimakuCmd(char *top)
 
 /*---------------------------------------------------------------------------*/
 
-STATIC GCL_COMMANDLIST Commands[] = {
+static GCL_COMMANDLIST Commands[] = {
     { 0x22ff, MesgCmd },        // GV_StrCode("mesg")
     { 0xd4cb, TrapCmd },        // GV_StrCode("trap")
 
@@ -1154,7 +1154,7 @@ STATIC GCL_COMMANDLIST Commands[] = {
     { 0xec9d, JimakuCmd },      // GV_StrCode("jimaku")
 };
 
-STATIC GCL_COMMANDDEF script_commands = GCL_COMMANDS(Commands);
+static GCL_COMMANDDEF script_commands = GCL_COMMANDS(Commands);
 
 int GM_ResetScript(void)
 {

@@ -9,14 +9,14 @@
 #include "libgv.h"      // for GV_GetCache, etc.
 #include "game.h"       // for GM_Configuration
 
-STATIC unsigned int *hantable = NULL;
-STATIC char *handata = NULL;
-STATIC int rubi_display_flag = TRUE;
-STATIC char *rubitop = NULL;
-STATIC int put_Tdot_flag = 0;
-STATIC int font_color = 0;
-STATIC int r_flag = 0;
-STATIC int rubi_flag = 0;
+static unsigned int *hantable = NULL;
+static char *handata = NULL;
+static int rubi_display_flag = TRUE;
+static char *rubitop = NULL;
+static int put_Tdot_flag = 0;
+static int font_color = 0;
+static int r_flag = 0;
+static int rubi_flag = 0;
 
 char *SECTION(".sbss") fonttop;
 int   SECTION(".sbss") rubi_left_x;

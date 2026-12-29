@@ -9,13 +9,13 @@
 #include "menu/menuman.h"
 
 /*** data ***/
-STATIC VECTOR SECTION(".data") Lower = {0, -4096, 0, 0};
+static VECTOR SECTION(".data") Lower = {0, -4096, 0, 0};
 
 /*** $gp ***/
 int DG_UnDrawFrameCount = 0;
-STATIC int DG_LastWhich = -1;
+static int DG_LastWhich = -1;
 
-STATIC int SECTION(".sbss") gClipHeights_800AB960[2];
+static int SECTION(".sbss") gClipHeights_800AB960[2];
 int   SECTION(".sbss") DG_CurrentGroupID;
 short SECTION(".sbss") DG_ClipMin[2];
 short SECTION(".sbss") DG_ClipMax[2];
