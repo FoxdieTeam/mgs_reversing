@@ -263,12 +263,12 @@ static int GetResources(Work *work, int name, int map)
     lifebar = &work->lifebar;
     lifebar->name = at_lifebar_name;
     // Set the left and right RGB values for the health bar gradient
-    lifebar->left[0] = 31;
-    lifebar->left[1] = 191;
-    lifebar->left[2] = 95;
-    lifebar->right[0] = 31;
-    lifebar->right[1] = 191;
-    lifebar->right[2] = 95;
+    lifebar->color_l[0] = 31;
+    lifebar->color_l[1] = 191;
+    lifebar->color_l[2] = 95;
+    lifebar->color_r[0] = 31;
+    lifebar->color_r[1] = 191;
+    lifebar->color_r[2] = 95;
     lifebar->height = 1;
 
     work->hp = (work->max_hp * 1024) / work->frac_hp;

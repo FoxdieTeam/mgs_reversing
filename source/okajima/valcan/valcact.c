@@ -44,12 +44,12 @@ static void InitLifebar(Work *work)
     work->lifebar.name = LifebarName;
 
     bar = &work->lifebar;
-    bar->left[0] = 16;
-    bar->left[1] = 111;
-    bar->left[2] = 159;
-    bar->right[0] = 31;
-    bar->right[1] = 223;
-    bar->right[2] = 127;
+    bar->color_l[0] = 16;
+    bar->color_l[1] = 111;
+    bar->color_l[2] = 159;
+    bar->color_r[0] = 31;
+    bar->color_r[1] = 223;
+    bar->color_r[2] = 127;
 }
 
 static void UpdatePhysics(Work *work)

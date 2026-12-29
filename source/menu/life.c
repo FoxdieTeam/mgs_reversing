@@ -167,19 +167,19 @@ void menu_draw_bar(MenuPrim *prim, long x, long y, long rest, long now, long max
 
     // Set the color of the bar as gradient fill. The color is interpolated
     // between the left and right color.
-    setRGB0(pPoly, bconf->left[0], bconf->left[1], bconf->left[2]);
+    setRGB0(pPoly, bconf->color_l[0], bconf->color_l[1], bconf->color_l[2]);
     setRGB1(pPoly,
-        (bconf->left[0] + ((bconf->right[0] - bconf->left[0]) * (pPoly->x1 - pPoly->x0)) / 128),
-        (bconf->left[1] + ((bconf->right[1] - bconf->left[1]) * (pPoly->x1 - pPoly->x0)) / 128),
-        (bconf->left[2] + ((bconf->right[2] - bconf->left[2]) * (pPoly->x1 - pPoly->x0)) / 128));
+        (bconf->color_l[0] + ((bconf->color_r[0] - bconf->color_l[0]) * (pPoly->x1 - pPoly->x0)) / 128),
+        (bconf->color_l[1] + ((bconf->color_r[1] - bconf->color_l[1]) * (pPoly->x1 - pPoly->x0)) / 128),
+        (bconf->color_l[2] + ((bconf->color_r[2] - bconf->color_l[2]) * (pPoly->x1 - pPoly->x0)) / 128));
     setRGB2(pPoly,
-        (bconf->left[0] + ((bconf->right[0] - bconf->left[0]) * (pPoly->x2 - pPoly->x0)) / 128),
-        (bconf->left[1] + ((bconf->right[1] - bconf->left[1]) * (pPoly->x2 - pPoly->x0)) / 128),
-        (bconf->left[2] + ((bconf->right[2] - bconf->left[2]) * (pPoly->x2 - pPoly->x0)) / 128));
+        (bconf->color_l[0] + ((bconf->color_r[0] - bconf->color_l[0]) * (pPoly->x2 - pPoly->x0)) / 128),
+        (bconf->color_l[1] + ((bconf->color_r[1] - bconf->color_l[1]) * (pPoly->x2 - pPoly->x0)) / 128),
+        (bconf->color_l[2] + ((bconf->color_r[2] - bconf->color_l[2]) * (pPoly->x2 - pPoly->x0)) / 128));
     setRGB3(pPoly,
-        (bconf->left[0] + ((bconf->right[0] - bconf->left[0]) * (pPoly->x3 - pPoly->x0)) / 128),
-        (bconf->left[1] + ((bconf->right[1] - bconf->left[1]) * (pPoly->x3 - pPoly->x0)) / 128),
-        (bconf->left[2] + ((bconf->right[2] - bconf->left[2]) * (pPoly->x3 - pPoly->x0)) / 128));
+        (bconf->color_l[0] + ((bconf->color_r[0] - bconf->color_l[0]) * (pPoly->x3 - pPoly->x0)) / 128),
+        (bconf->color_l[1] + ((bconf->color_r[1] - bconf->color_l[1]) * (pPoly->x3 - pPoly->x0)) / 128),
+        (bconf->color_l[2] + ((bconf->color_r[2] - bconf->color_l[2]) * (pPoly->x3 - pPoly->x0)) / 128));
 
     setPolyG4(pPoly);
     addPrim(ot, pPoly);

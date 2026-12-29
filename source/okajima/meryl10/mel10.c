@@ -118,13 +118,13 @@ static void InitLifebar( Work *work )
     lifebar = &work->lifebar;
     lifebar->name = LifebarName;
 
-    lifebar->left[ 0 ] = 31;
-    lifebar->left[ 1 ] = 191;
-    lifebar->left[ 2 ] = 95;
+    lifebar->color_l[ 0 ] = 31;
+    lifebar->color_l[ 1 ] = 191;
+    lifebar->color_l[ 2 ] = 95;
 
-    lifebar->right[ 0 ] = 31;
-    lifebar->right[ 1 ] = 191;
-    lifebar->right[ 2 ] = 95;
+    lifebar->color_r[ 0 ] = 31;
+    lifebar->color_r[ 1 ] = 191;
+    lifebar->color_r[ 2 ] = 95;
 
     lifebar->height = 1;
 }
