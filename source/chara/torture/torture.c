@@ -477,8 +477,8 @@ void s03b_torture_800C44D0(Work *work, int arg1, int arg2)
 
     if (max > 1024)
     {
-        work->time_conf.right[1] = (0x10000 / max) + 63;
-        work->time_conf.right[2] = (0xFC00 / max) - 64;
+        work->time_conf.color_r[1] = (0x10000 / max) + 63;
+        work->time_conf.color_r[2] = (0xFC00 / max) - 64;
     }
 
     MENU_DrawBar2(28, now, now, max, &work->time_conf);
@@ -493,13 +493,13 @@ int s03b_torture_800C45E4(Work *work)
     conf = &work->time_conf;
     conf->name = s03b_dword_800D32F0;
     // Set the left and right RGB values for the torture time bar gradient
-    conf->left[0] = 31;
-    conf->left[1] = 63;
-    conf->left[2] = 192;
+    conf->color_l[0] = 31;
+    conf->color_l[1] = 63;
+    conf->color_l[2] = 192;
 
-    conf->right[0] = 31;
-    conf->right[1] = 127;
-    conf->right[2] = 255;
+    conf->color_r[0] = 31;
+    conf->color_r[1] = 127;
+    conf->color_r[2] = 255;
 
     conf->height = 1;
     return 0;

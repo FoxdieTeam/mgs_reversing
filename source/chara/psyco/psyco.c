@@ -1625,9 +1625,9 @@ static void DrawLifebar( Work *work )
         }
         if ( s07b_dword_800C3390[ 0 ] > 1024 )
         {
-            work->lifebar.right[ 0 ] = 0x3C00 / s07b_dword_800C3390[ 0 ] + 16;
-            work->lifebar.right[ 1 ] = 0x1C000 / s07b_dword_800C3390[ 0 ] + 63;
-            work->lifebar.right[ 2 ] = -0x8000 / s07b_dword_800C3390[ 0 ] - 64;
+            work->lifebar.color_r[ 0 ] = 0x3C00 / s07b_dword_800C3390[ 0 ] + 16;
+            work->lifebar.color_r[ 1 ] = 0x1C000 / s07b_dword_800C3390[ 0 ] + 63;
+            work->lifebar.color_r[ 2 ] = -0x8000 / s07b_dword_800C3390[ 0 ] - 64;
         }
 
         MENU_DrawBar2( 28, rest, now, s07b_dword_800C3390[ 0 ], &work->lifebar );
@@ -1656,12 +1656,12 @@ static int SetLifebar( Work *work )
     work->lifebar.name = psyco_name;
 
     lifebar = &work->lifebar;
-    lifebar->left[ 0 ] = 0x10;
-    lifebar->left[ 1 ] = 0x6F;
-    lifebar->left[ 2 ] = 0x9F;
-    lifebar->right[ 0 ] = 0x1F;
-    lifebar->right[ 1 ] = 0xDF;
-    lifebar->right[ 2 ] = 0x7F;
+    lifebar->color_l[ 0 ] = 0x10;
+    lifebar->color_l[ 1 ] = 0x6F;
+    lifebar->color_l[ 2 ] = 0x9F;
+    lifebar->color_r[ 0 ] = 0x1F;
+    lifebar->color_r[ 1 ] = 0xDF;
+    lifebar->color_r[ 2 ] = 0x7F;
     return 0;
 }
 

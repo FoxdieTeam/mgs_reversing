@@ -6,33 +6,24 @@
 #include "game.h"
 
 #include "bullet/blast.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3[0x18];
-    SVECTOR  field_38;
-    char     pad4[0x20];
-    OBJECT  *body;
-    char     pad5[0x18];
-    int      field_7C;
-    MATRIX   world;
-    char     pad6[0xCC];
-} JEEP_SYSTEM;
+/*---------------------------------------------------------------------------*/
 
-extern JEEP_SYSTEM Takabe_JeepSystem;
+#define BODY_MODEL  GV_StrCode( "19b_o4a" )
+#define BODY_MODEL2 GV_StrCode( "19b_o4b" )
 
-typedef struct _Work
-{
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE )
+#define TARGET_FLAG (TARGET_POWER|TARGET_SEEK)
+
+typedef struct _Work {
     GV_ACT  actor;
     CONTROL control;
     OBJECT  body;
     MATRIX  light[2];
     TARGET *target;
-    char    pad1[0x14];
+    char    pad1[20];
     int     x;
     int     y;
     int     z;
@@ -45,18 +36,17 @@ typedef struct _Work
     int     field_1FC;
 } Work;
 
-#define BODY_MODEL  GV_StrCode("19b_o4a")
-#define BODY_MODEL2 GV_StrCode("19b_o4b")
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-#define TARGET_FLAG ( TARGET_POWER | TARGET_SEEK )
+/*---------------------------------------------------------------------------*/
+
+extern void *NewJeepBlast( MATRIX *, BLAST_DATA * );
+extern void *NewJeepDrumSmoke( MATRIX *, int, int );
+extern void *NewJeepDrumFire( MATRIX *, int, int );
 
 extern BLAST_DATA blast_data_8009F4B8[8];
 
-SVECTOR s19b_dword_800C3494 = {435, 375, 185};
+static SVECTOR TargetSize = {435, 375, 185};
 
-void *NewJeepBlast(MATRIX *world, BLAST_DATA *blast);
-void *NewJeepDrumSmoke(MATRIX *world, int, int);
-void *NewJeepDrumFire(MATRIX *world, int, int);
+/*---------------------------------------------------------------------------*/
 
 static void Act(Work *work)
 {
@@ -163,7 +153,7 @@ static void InitTarget(Work *work)
     target = GM_AllocTarget();
     work->target = target;
 
-    GM_SetTarget(target, TARGET_FLAG, ENEMY_SIDE, &s19b_dword_800C3494);
+    GM_SetTarget(target, TARGET_FLAG, ENEMY_SIDE, &TargetSize);
     GM_SetPowerTarget(target, POWER_DECREASE, -1, 150, 0, &DG_ZeroVector);
     GM_MoveTarget(target, &work->control.mov);
 }
@@ -220,21 +210,21 @@ static int GetResources(Work *work, int name, int where)
     return 0;
 }
 
-void *NewJeepDrum(int name, int where)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepDrum( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "jdrum.c");
-
-        if (GetResources(work, name, where) < 0)
+        GV_SetNamedActor( work, Act, Die, "jdrum.c" );
+        if ( GetResources( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }

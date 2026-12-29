@@ -563,12 +563,12 @@ void *NewM1E1(int nName, int nMap)
 
         memcpy(lpAct->life_name, "GUNNER", 7);
         lpAct->life_conf.name = lpAct->life_name;
-        lpAct->life_conf.left[0] = 0x10;
-        lpAct->life_conf.left[1] = 0x6F;
-        lpAct->life_conf.left[2] = 0x9F;
-        lpAct->life_conf.right[0] = 0x1F;
-        lpAct->life_conf.right[1] = 0xDF;
-        lpAct->life_conf.right[2] = 0x7F;
+        lpAct->life_conf.color_l[0] = 0x10;
+        lpAct->life_conf.color_l[1] = 0x6F;
+        lpAct->life_conf.color_l[2] = 0x9F;
+        lpAct->life_conf.color_r[0] = 0x1F;
+        lpAct->life_conf.color_r[1] = 0xDF;
+        lpAct->life_conf.color_r[2] = 0x7F;
     }
 
     return (void*)lpAct;

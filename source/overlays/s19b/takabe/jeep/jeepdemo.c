@@ -6,40 +6,7 @@
 #include "game.h"
 
 #include "takabe/cinema.h"
-
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3a[0x4C - 0x20];
-    int      field_4C;
-    char     pad3b[0x54 - 0x4C - sizeof(int)];
-    int      field_54;
-    char     pad4[0x8];
-    OBJECT  *body;
-    char     pad5a[0x6C - 0x64];
-    int      *field_6C;
-    int      *field_70;
-    char     pad5b[0x7C - 0x70 - sizeof(int *)];
-    int      field_7C;
-    MATRIX   world;
-    char     pad6[0x88];
-    int      field_128;
-    char     pad7[0x130 - 0x128 - sizeof(int)];
-    int      field_130;
-    char     pad8[0x138 - 0x130 - sizeof(int)];
-    SVECTOR  field_138;
-    SVECTOR  field_140;
-    SVECTOR  field_148;
-    int      field_150;
-    SVECTOR  field_154;
-    int      field_15C;
-    SVECTOR  field_160;
-} JEEP_SYSTEM;
-
-extern JEEP_SYSTEM Takabe_JeepSystem;
+#include "overlays/s19b/takabe/jeep.h"
 
 typedef struct _Work
 {

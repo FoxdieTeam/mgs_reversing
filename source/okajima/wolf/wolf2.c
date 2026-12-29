@@ -194,12 +194,12 @@ void wolf2_SetLifebar(Work *work)
     strcpy(wolf2_name, "WOLF");
     lifebar = &work->lifebar;
     lifebar->name = wolf2_name;
-    lifebar->left[0] = 16;
-    lifebar->left[1] = 111;
-    lifebar->left[2] = 159;
-    lifebar->right[0] = 31;
-    lifebar->right[1] = 223;
-    lifebar->right[2] = 127;
+    lifebar->color_l[0] = 16;
+    lifebar->color_l[1] = 111;
+    lifebar->color_l[2] = 159;
+    lifebar->color_r[0] = 31;
+    lifebar->color_r[1] = 223;
+    lifebar->color_r[2] = 127;
 }
 
 void wolf2_SetCamera(Work *work)

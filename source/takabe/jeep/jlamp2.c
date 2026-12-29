@@ -6,17 +6,22 @@
 #include "game.h"
 #include "strcode.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     MATRIX  *root;
     DG_PRIM *prim;
 } Work;
 
-SVECTOR lamp_falloff = {0, 0, 4096};
-RECT lamp_rect = {200, 200, 400, 400};
-SVECTOR lamp_position[] = {{330, 890, 1436}, {-330, 890, 1436}};
+/*---------------------------------------------------------------------------*/
+
+static SVECTOR LightDir = {0, 0, 4096};
+static RECT Rect = {200, 200, 400, 400};
+static SVECTOR Vertices[] = {{330, 890, 1436}, {-330, 890, 1436}};
+
+/*---------------------------------------------------------------------------*/
 
 static void InitPacks(DG_PRIM *prim, DG_TEX *tex)
 {
@@ -72,7 +77,7 @@ static void Act(Work *work)
 
     DG_SetPos(work->root);
     DG_PutVector(work->prim->pos, vertices, 2);
-    DG_RotVector(&lamp_falloff, &scale, 1);
+    DG_RotVector(&LightDir, &scale, 1);
 
     packs = work->prim->packs[GV_Clock];
     for (i = 0; i < 2; i++)
@@ -114,7 +119,7 @@ static int GetResources(Work *work, MATRIX *root)
     work->map = GM_CurrentMap;
     work->root = root;
 
-    work->prim = prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 2, lamp_position, &lamp_rect);
+    work->prim = prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 2, Vertices, &Rect);
     if (prim == NULL)
     {
         return -1;
@@ -131,20 +136,21 @@ static int GetResources(Work *work, MATRIX *root)
     return 0;
 }
 
-void *NewJeepLamp2(MATRIX *root)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepLamp2( MATRIX *root )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER2, sizeof(Work));
-    if (work)
+    work = GV_NewActor( GV_ACTOR_AFTER2, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "jlamp2.c");
-
-        if (GetResources(work, root) < 0)
+        GV_SetNamedActor( work, Act, Die, "jlamp2.c" );
+        if ( GetResources( work, root ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return work;
+    return (void *)work;
 }

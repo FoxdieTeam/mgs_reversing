@@ -5,18 +5,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2a[0x4C - 0x8];
-    int      field_4C;
-    int      field_50;
-    char     pad2b[0x60 - 0x50 - sizeof(int)];
-    OBJECT  *snake_body;
-    char     pad3[0x78 - 0x60 - sizeof(OBJECT *)];
-    int      field_78;
-} JEEP_SYSTEM;
+#include "overlays/s19b/takabe/jeep.h"
 
 typedef struct _Work
 {
@@ -63,8 +52,6 @@ typedef struct _Work
 
     SVECTOR        pos;               /* 0x958 */
 } Work;
-
-extern JEEP_SYSTEM Takabe_JeepSystem;
 
 /* gcc sinks a plain `work->field_928 = x` store into the branch-delay slot
    of the following GM_ call; routing the store through a char* alias keeps
@@ -141,7 +128,7 @@ static int GetResources(Work *work, int name)
 
     work->hp = GM_Vitality;
 
-    Takabe_JeepSystem.snake_body = body;
+    Takabe_JeepSystem.body = body;
     work->pos = Takabe_JeepSystem.control->mov;
     return 0;
 }

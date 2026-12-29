@@ -1846,12 +1846,12 @@ static int GetResources(Work *work, int name, int where)
 
     lifebar = &work->lifebar;
     lifebar->name = revolver_name;
-    lifebar->left[0] = 0x10;
-    lifebar->left[1] = 0x6F;
-    lifebar->left[2] = 0x9F;
-    lifebar->right[0] = 0x1F;
-    lifebar->right[1] = 0xDF;
-    lifebar->right[2] = 0x7F;
+    lifebar->color_l[0] = 0x10;
+    lifebar->color_l[1] = 0x6F;
+    lifebar->color_l[2] = 0x9F;
+    lifebar->color_r[0] = 0x1F;
+    lifebar->color_r[1] = 0xDF;
+    lifebar->color_r[2] = 0x7F;
 
     work->life_now = 1024;
     work->life_rest = 1024;
