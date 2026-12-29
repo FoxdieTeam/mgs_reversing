@@ -33,7 +33,7 @@ typedef struct _Work
     int            is_mp5;    // Use H&K MP5 (for VERY EASY)
 } Work;
 
-STATIC SVECTOR stru_800AB850 = { 5, -500, 80, 0 };
+static SVECTOR stru_800AB850 = { 5, -500, 80, 0 };
 
 /*---------------------------------------------------------------------------*/
 

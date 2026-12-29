@@ -7,8 +7,8 @@
 #include "game.h"
 #include "menu/menuman.h"
 
-STATIC RECT rect_800AB6C8 = {768, 256, 256, 4};
-STATIC RECT rect_800AB6D0 = {896, 336, 64, 96};
+static RECT rect_800AB6C8 = {768, 256, 256, 4};
+static RECT rect_800AB6D0 = {896, 336, 64, 96};
 
 void sub_800469F0(RADIO_T *pStru)
 {

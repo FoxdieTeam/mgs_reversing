@@ -8,7 +8,7 @@
 
 static short area_history[ MAX_HISTORY ];
 
-STATIC char GM_CurrentStageName[8] = {};
+static char GM_CurrentStageName[8] = {};
 
 short SECTION(".sbss") area_id;
 short SECTION(".sbss") pad3_;

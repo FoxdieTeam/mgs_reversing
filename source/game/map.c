@@ -8,12 +8,12 @@
 static DG_OBJS* SECTION(".bss") StageObjs[ 32 ];
 static MAP      SECTION(".bss") gMapRecs_800B7910[ 16 ];
 
-STATIC MAP* SECTION(".sbss") pHzdIter_800ABAA0;
-STATIC int  SECTION(".sbss") N_StageObjs;
-STATIC int  SECTION(".sbss") gMapCount_800ABAA8;
-STATIC int  SECTION(".sbss") gMapsChanged_800ABAAC;
+static MAP* SECTION(".sbss") pHzdIter_800ABAA0;
+static int  SECTION(".sbss") N_StageObjs;
+static int  SECTION(".sbss") gMapCount_800ABAA8;
+static int  SECTION(".sbss") gMapsChanged_800ABAAC;
 
-STATIC void GM_UpdateMapGroup( int preshade )
+static void GM_UpdateMapGroup( int preshade )
 {
     MAP      *map;
     int       group, hzd_group;
@@ -76,7 +76,7 @@ STATIC void GM_UpdateMapGroup( int preshade )
     HZD_BindMapChange( group );
 }
 
-STATIC MAP *GM_GetNextMap(int name)
+static MAP *GM_GetNextMap(int name)
 {
     int  i;
     MAP *map;
@@ -97,7 +97,7 @@ STATIC MAP *GM_GetNextMap(int name)
 
 #define MAP_FLAG (DG_FLAG_ONEPIECE | DG_FLAG_BOUND | DG_FLAG_TRANS | DG_FLAG_PAINT | DG_FLAG_TEXT)
 
-STATIC void GM_LoadMapModel(int name, MAP *map)
+static void GM_LoadMapModel(int name, MAP *map)
 {
     DG_DEF  *def;
     DG_OBJS *objs;
@@ -124,7 +124,7 @@ STATIC void GM_LoadMapModel(int name, MAP *map)
     N_StageObjs++;
 }
 
-STATIC HZD_HDL *GM_LoadHazard(int name, int area, int index, int dyn_walls, int dyn_floors)
+static HZD_HDL *GM_LoadHazard(int name, int area, int index, int dyn_walls, int dyn_floors)
 {
     HZD_DEF *def;
     HZD_HDL *hzd;
@@ -257,7 +257,7 @@ MAP *GM_CreateMap(void)
     return map;
 }
 
-STATIC void GM_SetMap(int area, int name)
+static void GM_SetMap(int area, int name)
 {
     MAP *map;
 

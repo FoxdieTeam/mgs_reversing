@@ -22,7 +22,7 @@ RadioCodecStru_800ABB98 *SECTION(".sbss") stru_800ABB98;
 short                    SECTION(".sbss") word_800ABB9C;
 short                    SECTION(".sbss") gRadioCodecFrequency_800ABB9E;
 
-STATIC int current_call = 0;
+static int current_call = 0;
 
 MENU_TRI stru_8009EC44 = {155, 125, 160, 120, 165, 125, 0x80808080};
 MENU_TRI stru_8009EC54 = {156, 212, 160, 216, 164, 212, 0x80808080};

@@ -33,7 +33,7 @@ int     SECTION(".bss") countdown_proc;
 DG_TEX *SECTION(".bss") warn1_texture;
 DG_TEX *SECTION(".bss") warn2_texture;
 
-STATIC void draw_image(MenuPrim *prim, int x, int y, char shade, DG_TEX *tex)
+static void draw_image(MenuPrim *prim, int x, int y, char shade, DG_TEX *tex)
 {
     POLY_FT4 *poly;
 

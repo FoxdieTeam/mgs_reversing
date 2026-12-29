@@ -17,7 +17,7 @@ void panel_move_plus(Menu_Item_Unknown *a1, int a2);
 
 // menu related?
 
-STATIC PANEL_CONF *dword_800AB584 = NULL;
+static PANEL_CONF *dword_800AB584 = NULL;
 
 extern int dword_8009E544[];
 
@@ -1047,7 +1047,7 @@ const char WP_MP5_80011B04[] = (const char[]){
     0x80,0x90,0x8C,0xD0,0x03,0x82,0x15,0x82,0x37,0x82,0x4C,0xC2,0x23,0x82,0x15,0xD0,
     0x06,0x90,0x93,0x90,0x94,0xD0,0x03,0x00};
 
-STATIC char *wpn_mp5_description_800AB5CC = (char *)WP_MP5_80011B04;
+static char *wpn_mp5_description_800AB5CC = (char *)WP_MP5_80011B04;
 
 void menu_weapon_printDescription_8003E030(int wpn_id)
 {
@@ -1200,8 +1200,8 @@ void menu_weapon_update_helper2_helper2_8003E3B0(MenuWork *work)
     GM_SeSet2(0, 0x3f, SE_ITEM_EQUIP);
 }
 
-STATIC int dword_800AB5E0 = 0;
-STATIC int dword_800AB5E4 = 0;
+static int dword_800AB5E0 = 0;
+static int dword_800AB5E4 = 0;
 
 int menu_weapon_update_helper_8003E4B8(MenuWork *work)
 {

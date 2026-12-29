@@ -9,10 +9,10 @@
 #include "game.h"
 #include "strcode.h"
 
-STATIC int     SECTION(".sbss") dword_800ABA84; // UNUSED
-STATIC SVECTOR SECTION(".sbss") svec_800ABA88;
-STATIC int     SECTION(".sbss") dword_800ABA90;
-STATIC int     SECTION(".sbss") dword_800ABA94;
+static int     SECTION(".sbss") dword_800ABA84; // UNUSED
+static SVECTOR SECTION(".sbss") svec_800ABA88;
+static int     SECTION(".sbss") dword_800ABA90;
+static int     SECTION(".sbss") dword_800ABA94;
 
 int SECTION(".sbss") GM_CameraShakeOffset;
 int SECTION(".sbss") GM_event_camera_flag;
@@ -21,10 +21,10 @@ int      GM_CameraTrackSave = 10000;
 SVECTOR  GM_CameraRotateSave = { 640, 2048, 0, 0 };
 int      GM_CameraTrackOrg = 10000;
 
-STATIC int      GM_CameraFirstPersonOrg = 0;
-STATIC int      GM_CameraFlagsOrg = 0;
-STATIC HZD_TRP *GM_800AB444 = NULL;
-STATIC int      GM_800AB448 = 0;
+static int      GM_CameraFirstPersonOrg = 0;
+static int      GM_CameraFlagsOrg = 0;
+static HZD_TRP *GM_800AB444 = NULL;
+static int      GM_800AB448 = 0;
 
 static GM_CameraSet SECTION(".bss") event_camera;
 
@@ -64,9 +64,9 @@ static void MakeRotate( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track );
 static void MakeTarget( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track );
 static void MakeCamera( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track );
 
-STATIC void sub_8002FAAC(SVECTOR *eye, SVECTOR *center, SVECTOR *rotate, int *track);
-STATIC void sub_8002FCF0(void);
-STATIC void sub_800303E0(SVECTOR *arg0);
+static void sub_8002FAAC(SVECTOR *eye, SVECTOR *center, SVECTOR *rotate, int *track);
+static void sub_8002FCF0(void);
+static void sub_800303E0(SVECTOR *arg0);
 
 static inline int Bound(int v, int l, int h)
 {
@@ -131,7 +131,7 @@ static void SaturatedSub( SVECTOR *vec1, SVECTOR *vec2, SVECTOR *vec3 )
     }
 }
 
-STATIC int camera_act_helper3_helper_8002ED3C(void)
+static int camera_act_helper3_helper_8002ED3C(void)
 {
     int uVar1;
     int uVar2;
@@ -146,7 +146,7 @@ STATIC int camera_act_helper3_helper_8002ED3C(void)
     return uVar1;
 }
 
-STATIC void sub_8002ED68(int arg0)
+static void sub_8002ED68(int arg0)
 {
     switch (event_camera.position.pad & 3)
     {
@@ -172,7 +172,7 @@ STATIC void sub_8002ED68(int arg0)
     }
 }
 
-STATIC void sub_8002EE04(void)
+static void sub_8002EE04(void)
 {
     GM_Camera.position = event_camera.position;
     GM_Camera.target = event_camera.target;
@@ -180,7 +180,7 @@ STATIC void sub_8002EE04(void)
     sub_8002ED68(0);
 }
 
-STATIC void sub_8002EE80(void)
+static void sub_8002EE80(void)
 {
     event_camera.target.vz = GM_SnakeCamera.target.vz;
     GM_Camera.position = event_camera.position;
@@ -189,7 +189,7 @@ STATIC void sub_8002EE80(void)
     GV_OriginPadSystem(0);
 }
 
-STATIC void sub_8002EF08(void)
+static void sub_8002EF08(void)
 {
     GM_Camera.position = event_camera.position;
     GM_Camera.target = GM_SnakeCamera.target;
@@ -197,7 +197,7 @@ STATIC void sub_8002EF08(void)
     sub_8002ED68(1);
 }
 
-STATIC void sub_8002EF88(void)
+static void sub_8002EF88(void)
 {
     int unused[2]; (void)unused;
     GM_Camera.target = GM_SnakeCamera.target;
@@ -207,7 +207,7 @@ STATIC void sub_8002EF88(void)
     GV_OriginPadSystem(0);
 }
 
-STATIC void camera_act_helper_helper_8002F008()
+static void camera_act_helper_helper_8002F008()
 {
     GM_Camera.position = GM_SnakeCamera.position;
     GM_Camera.track = 1000;
@@ -242,7 +242,7 @@ static void InterpIntoSubject( int time )
     GV_OriginPadSystem( 0 );
 }
 
-STATIC void camera_act_helper_8002F1C8(void)
+static void camera_act_helper_8002F1C8(void)
 {
     if (GM_Camera.flag & 0x100)
     {
@@ -268,7 +268,7 @@ STATIC void camera_act_helper_8002F1C8(void)
     GM_SnakeCamera.time++;
 }
 
-STATIC int sub_8002F274(void)
+static int sub_8002F274(void)
 {
     if (GM_Camera.pan.pad == 1)
     {
@@ -388,7 +388,7 @@ static int InterpOutSubject( int time )
     return ret;
 }
 
-STATIC int camera_act_helper2_8002F5C4(void)
+static int camera_act_helper2_8002F5C4(void)
 {
     int ret;
 
@@ -410,7 +410,7 @@ STATIC int camera_act_helper2_8002F5C4(void)
     return sub_8002F274();
 }
 
-STATIC void camera_act_helper3_8002F64C(void)
+static void camera_act_helper3_8002F64C(void)
 {
     if (GM_Camera.first_person != GM_CameraFirstPersonOrg)
     {
@@ -455,7 +455,7 @@ STATIC void camera_act_helper3_8002F64C(void)
     GM_CameraFlagsOrg = GM_Camera.flag;
 }
 
-STATIC void camera_act_helper4_8002F78C(void)
+static void camera_act_helper4_8002F78C(void)
 {
     SVECTOR vec;
 
@@ -532,7 +532,7 @@ STATIC void camera_act_helper4_8002F78C(void)
     }
 }
 
-STATIC void sub_8002FAAC( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track )
+static void sub_8002FAAC( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track )
 {
     if ( GM_RenderCamera.type == 0 )
     {
@@ -543,7 +543,7 @@ STATIC void sub_8002FAAC( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track )
     }
 }
 
-STATIC void camera_act_helper7_8002FB54()
+static void camera_act_helper7_8002FB54()
 {
     switch (GM_Camera.type)
     {
@@ -588,7 +588,7 @@ static void MakeCamera( SVECTOR *cam, SVECTOR *trg, SVECTOR *rot, int *track )
     SaturatedSub( trg, &tmp, cam );
 }
 
-STATIC void sub_8002FCF0(void)
+static void sub_8002FCF0(void)
 {
     if (!(GM_Camera.flag & 0x20))
     {
@@ -607,7 +607,7 @@ void GM_SetCameraCallbackFunc(int index, CAMERAFUNC func)
     GM_Camera.callback[index] = func;
 }
 
-STATIC void ChangeCamera(int new, int old)
+static void ChangeCamera(int new, int old)
 {
     GM_EventCamera *camera;
 
@@ -710,7 +710,7 @@ STATIC void ChangeCamera(int new, int old)
     }
 }
 
-STATIC void CheckMessage(GV_ACT *work)
+static void CheckMessage(GV_ACT *work)
 {
     GV_MSG *msg;
     int     n_msg;
@@ -766,7 +766,7 @@ STATIC void CheckMessage(GV_ACT *work)
     }
 }
 
-STATIC int CheckEvents(GV_ACT *work)
+static int CheckEvents(GV_ACT *work)
 {
     int event;
     int changed;
@@ -837,7 +837,7 @@ STATIC int CheckEvents(GV_ACT *work)
     return 1;
 }
 
-STATIC void sub_800303E0(SVECTOR *trg)
+static void sub_800303E0(SVECTOR *trg)
 {
     SVECTOR cushion;
     GM_SnakeCameraWork *cam;

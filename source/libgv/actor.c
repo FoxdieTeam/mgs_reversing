@@ -22,7 +22,7 @@
 // 0x1 codec
 // 0x2 game paused
 int SECTION(".sbss") GV_PauseLevel;
-STATIC int SECTION(".sbss") dword_800AB92C; //maybe unused
+static int SECTION(".sbss") dword_800AB92C; //maybe unused
 
 typedef struct {
     GV_ACT start;

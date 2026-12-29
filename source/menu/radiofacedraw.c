@@ -9,8 +9,8 @@
 #include "menu/menuman.h"
 #include "taskid.h"
 
-STATIC RECT rect_800AB6D8 = {1008, 432, 5, 20};
-STATIC int  dword_800AB6E0 = 0;
+static RECT rect_800AB6D8 = {1008, 432, 5, 20};
+static int  dword_800AB6E0 = 0;
 
 RADIO_T *dword_800ABB38;
 RADIO_T *SECTION(".sbss") dword_800ABB38; // force gp

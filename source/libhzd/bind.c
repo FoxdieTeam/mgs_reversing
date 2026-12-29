@@ -8,8 +8,8 @@
 #include "game/delay.h"
 #include "strcode.h"
 
-STATIC int dword_8009D548[] = {0, 0x20, 0x40, 8, 0x800, 0x10000, 0x20000, 0x1000, 4, 1};
-STATIC int dword_8009D570[] = {0x20, 0x80, 0x40, 0x10};
+static int dword_8009D548[] = {0, 0x20, 0x40, 8, 0x800, 0x10000, 0x20000, 0x1000, 4, 1};
+static int dword_8009D570[] = {0x20, 0x80, 0x40, 0x10};
 
 // TODO: These two shouldn't belong in libhzd...
 unsigned short GM_WeaponTypes[] = {
@@ -370,7 +370,7 @@ void HZD_ExecEvent(HZD_HDL *hzd, HZD_EVT *event, int mode)
 }
 
 //HZD_ExecEventSub ?
-STATIC void HZD_8002A090(HZD_HDL *hzd, HZD_EVT *event, int flags, int hash)
+static void HZD_8002A090(HZD_HDL *hzd, HZD_EVT *event, int flags, int hash)
 {
     HZD_BND     *pBinds;
     int             bindCount;

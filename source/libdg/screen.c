@@ -21,7 +21,7 @@ typedef struct
 #define ROOT    (&(SCRPAD->root))
 #define WORLD2  (&(SCRPAD->world2))
 
-STATIC void DG_ScreenModelsSingle( DG_OBJS *objs, int n_models )
+static void DG_ScreenModelsSingle( DG_OBJS *objs, int n_models )
 {
     DG_OBJ *obj;
 
@@ -57,7 +57,7 @@ void DG_ScreenModels( DG_OBJS *objs, int n_models )
 }
 
 #ifdef VRDISC
-STATIC void DG_ScreenModelsEnvmap( DG_OBJS *objs, int n_models )
+static void DG_ScreenModelsEnvmap( DG_OBJS *objs, int n_models )
 {
     MATRIX *screen;
     DG_OBJ *obj;
@@ -79,7 +79,7 @@ STATIC void DG_ScreenModelsEnvmap( DG_OBJS *objs, int n_models )
 }
 #endif
 
-STATIC void DG_ApplyMovs( DG_OBJS *objs, int n_models )
+static void DG_ApplyMovs( DG_OBJS *objs, int n_models )
 {
     SVECTOR *movs;
     MATRIX  *world;
@@ -113,7 +113,7 @@ STATIC void DG_ApplyMovs( DG_OBJS *objs, int n_models )
     }
 }
 
-STATIC void DG_ApplyRots( DG_OBJS *objs, int n_models )
+static void DG_ApplyRots( DG_OBJS *objs, int n_models )
 {
     MATRIX  *out;
     DG_OBJ  *obj;
@@ -216,7 +216,7 @@ STATIC void DG_ApplyRots( DG_OBJS *objs, int n_models )
     }
 }
 
-STATIC void DG_ScreenObjs( DG_OBJS *objs )
+static void DG_ScreenObjs( DG_OBJS *objs )
 {
     int n_models;
 

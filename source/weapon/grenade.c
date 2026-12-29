@@ -44,14 +44,14 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC unsigned short grenade_model_8009F3E4[] = {
+static unsigned short grenade_model_8009F3E4[] = {
     GRENADE_MODEL,      // 0: GRD_GRENADE
     CANISTER_MODEL,     // 1: GRD_STUN
     CANISTER_MODEL,     // 2: GRD_CHAFF
     C4BOMB_MODEL        // 3: GRD_TBOMB
 };
 
-STATIC SVECTOR dword_8009F3EC[] = {
+static SVECTOR dword_8009F3EC[] = {
     { 0, 128, 150, 0 }, // 0: GRD_GRENADE
     { 0,  50, 200, 0 }, // 1: GRD_STUN
     { 0,  32,  32, 0 }, // 2: GRD_CHAFF

@@ -5,11 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-STATIC int     SECTION(".sbss") song_status;
-STATIC int     SECTION(".sbss") dword_800ABA74; // padding
-STATIC int     SECTION(".sbss") song_codes[2];
-STATIC short   SECTION(".sbss") new_alert_mode;
-STATIC short   SECTION(".sbss") word_800ABA82;  // padding
+static int     SECTION(".sbss") song_status;
+static int     SECTION(".sbss") dword_800ABA74; // padding
+static int     SECTION(".sbss") song_codes[2];
+static short   SECTION(".sbss") new_alert_mode;
+static short   SECTION(".sbss") word_800ABA82;  // padding
 
 char alert_procs[] = {0, 0, 1, 2};
 
