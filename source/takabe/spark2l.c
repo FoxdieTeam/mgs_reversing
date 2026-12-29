@@ -43,10 +43,6 @@ typedef struct {
 
 /*---------------------------------------------------------------------------*/
 
-const SVECTOR LightPos = {0, 0, 500};
-
-/*---------------------------------------------------------------------------*/
-
 static void InitScratch( int count )
 {
     MATRIX *world;
@@ -218,7 +214,7 @@ static int GetResources( Work *work, MATRIX *world )
     DG_SetPos( world );
     DG_PutPrim( prim );
 
-    light_pos = LightPos;
+    light_pos = (SVECTOR){ 0, 0, 500 };
     DG_PutVector( &light_pos, &work->light_pos, 1 );
 
     InitPacks( prim->packs[ 0 ], 32 );

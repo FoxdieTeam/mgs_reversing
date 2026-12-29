@@ -40,8 +40,7 @@ typedef struct _Work
     int      f114;
 } Work;
 
-unsigned short s02c_dword_800C3714[] = {HASH_KILL, 0xDCFC, 0xE102};
-const SVECTOR  s02c_dword_800E3900 = {0, 512, 1024, 0};
+unsigned short mes_list[] = { HASH_KILL, 0xDCFC, 0xE102 };
 
 void IrCens_800D97E8(POLY_GT4 *poly, DG_TEX *tex, int arg2)
 {
@@ -289,7 +288,7 @@ void IrCensAct_800D9EF8(Work *work)
 
     GM_CurrentMap = work->map;
 
-    switch (THING_Msg_CheckMessage(work->name, 3, s02c_dword_800C3714))
+    switch (THING_Msg_CheckMessage(work->name, 3, mes_list))
     {
     case 0:
         GV_DestroyActor(&work->actor);
@@ -402,7 +401,7 @@ void IrCensAct_800D9EF8(Work *work)
 
     if (GM_Item == IT_Cigs && work->fF0 != 0)
     {
-        sp40 = s02c_dword_800E3900;
+        sp40 = (SVECTOR){ 0, 512, 1024 };
 
         DG_SetPos(&GM_PlayerBody->objs->objs[6].world);
         DG_PutVector(&sp40, &sp38, 1);

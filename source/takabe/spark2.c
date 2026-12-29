@@ -29,8 +29,6 @@ typedef struct _Spark2Prim
     short    x1, y1;
 } Spark2Prim;
 
-const SVECTOR spark2_light_pos = {0, 0, 500, 0};
-
 void s03e_spark2_800CA0E8(int count)
 {
     MATRIX  *rot;
@@ -216,7 +214,7 @@ int s03e_spark2_800CA55C(Spark2Work *work, MATRIX *world)
     DG_SetPos(world);
     DG_PutPrim(prim);
 
-    light_pos = spark2_light_pos;
+    light_pos = (SVECTOR){ 0, 0, 500 };
     DG_PutVector(&light_pos, &work->light_pos, 1);
 
     s03e_spark2_800CA3A8((Spark2Prim *)prim->packs[0], 32);

@@ -271,7 +271,6 @@ int s07c_meryl72_unk1_800C7D00( Meryl72Work* work ) ;
 int s07c_meryl72_unk1_800C7FCC( int dir, int dist ) ;
 void s07c_meryl72_unk1_800C80B4( Meryl72Work* work ) ;
 void ExecProc_800C7C58( Meryl72Work *work, int mode ) ;
-int AttackForce_800C80DC( Meryl72Work * work, int check ) ;
 
 //action funcs
 extern void s07c_meryl72_unk1_800C88EC( Meryl72Work *work, int time ) ;

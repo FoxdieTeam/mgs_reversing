@@ -439,7 +439,7 @@ int s00a_command_800C580C( int a, int b );
 int CheckDamage_800C5424( WatcherWork * work ) ;
 int CheckPad_800C5A60( WatcherWork *work ) ;
 void s00a_command_800C55B0( WatcherWork* work ) ;
-void s00a_command_800C5860( WatcherWork* work ) ;
+void ReviseReadyGun_800C5860( WatcherWork* work ) ;
 int  AttackForce_800C58E8( WatcherWork * work ) ;
 void s00a_command_800C59F8( WatcherWork *work ) ;
 int  s00a_command_800C513C( WatcherWork* work ) ;

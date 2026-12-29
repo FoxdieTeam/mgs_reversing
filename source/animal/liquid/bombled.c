@@ -76,9 +76,6 @@ static void Die(Work *work)
 {
 }
 
-const SVECTOR d18a_dword_800DA370 = {65436, 50, 65466};
-const SVECTOR d18a_dword_800DA378 = {100, 50, 65466};
-
 static int GetResources(Work *work, SVECTOR *pos)
 {
     MATRIX  rot;
@@ -86,8 +83,8 @@ static int GetResources(Work *work, SVECTOR *pos)
     SVECTOR svec2;
     SVECTOR svec3;
 
-    svec1 = d18a_dword_800DA370;
-    svec2 = d18a_dword_800DA378;
+    svec1 = (SVECTOR){ 65436, 50, 65466 };
+    svec2 = (SVECTOR){ 100, 50, 65466 };
     DG_SetPos2(pos, &DG_ZeroVector);
     DG_MovePos(&svec1);
 

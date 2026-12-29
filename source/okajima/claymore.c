@@ -310,13 +310,11 @@ static void claymore_loader_80073930(Work *work)
     pTarget->weapon = WP_Claymore;
 }
 
-static const SVECTOR svector_80012EDC = {0, 0, 1500, 0};
-
 static int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new_field_2C)
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
-    SVECTOR  new_field_34 = svector_80012EDC;
+    SVECTOR  new_field_34 = (SVECTOR){ 0, 0, 1500 };
     int      retval;
 
     work->field_10C = 0;
@@ -357,8 +355,6 @@ static int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new
 
 /*---------------------------------------------------------------------------*/
 
-static const SVECTOR stru_80012EEC = {200, 200, 200, 0};
-
 void *NewClaymore(SVECTOR *noise_position, SVECTOR *new_field_2C, int pCnt, int param_4)
 {
     int             i;
@@ -371,7 +367,7 @@ void *NewClaymore(SVECTOR *noise_position, SVECTOR *new_field_2C, int pCnt, int 
     work = NULL;
     dummy = NULL;
 
-    new_field_24 = stru_80012EEC;
+    new_field_24 = (SVECTOR){ 200, 200, 200 };
 
     vec2 = *noise_position;
     vec2.vx += GV_RandS(0x100);

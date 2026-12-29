@@ -23,7 +23,6 @@ typedef struct _Work
 /*---------------------------------------------------------------------------*/
 
 SVECTOR eyeflash_svec = {0, 80, 50, 0};
-const RECT eyeflash_rect = {175, 100, 350, 200};
 
 static void InitPacks(POLY_FT4 *poly, DG_TEX *tex)
 {
@@ -108,12 +107,10 @@ static void Die(Work *work)
 static int GetResources(Work *work, const char *texture)
 {
     DG_PRIM *prim;
-    RECT     unused;
+    RECT     rect;
     DG_TEX  *tex;
 
-    unused = eyeflash_rect; // let's waste cycles
-
-    work->rect = eyeflash_rect;
+    work->rect = rect = (RECT){ 175, 100, 350, 200 };
     work->prim = prim = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4, 1, &eyeflash_svec, &work->rect);
 
     if (prim)
