@@ -938,6 +938,7 @@ int s19b_spark2_m_800D9C90(CONTROL *ctl, VECTOR *world_pos, int *unused_arg, SVE
     MATRIX  m;
     int     len;
 
+    (void)unused;
     pos = ctl->mov;
     pos.vy += 250;
     if (HZD_NearHazardCheck(ctl->map->hzd, &pos, 0x1DB, 0xC, 0) > 0)
