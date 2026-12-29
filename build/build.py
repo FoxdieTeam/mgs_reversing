@@ -111,6 +111,7 @@ def ninja_run():
         r'memcard\.c:\d+: warning: `count\' might be used uninitialized in this function',
         r'memcard\.c:\d+: warning: `return\' with no value, in function returning non-void',
         # in menu
+        r'countdwn\.c:\d+: warning: `draw_image\' defined but not used',
         r'item\.c:\d+: warning: `state\' might be used uninitialized in this function',
         r'radar\.c:\d+: warning: `pWalls\' might be used uninitialized in this function',
         r'radar\.c:\d+: warning: `ppWalls\' might be used uninitialized in this function',
