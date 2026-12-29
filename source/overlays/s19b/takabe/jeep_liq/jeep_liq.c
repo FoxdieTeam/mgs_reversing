@@ -5,6 +5,8 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "overlays/s19b/takabe/jeep.h"
+
 typedef struct _Work
 {
     GV_ACT          actor;        /* 0x000 */
@@ -72,24 +74,6 @@ typedef struct _Work
     int             f940;         /* 0x940 */
     int            *f944;         /* 0x944 */
 } Work;
-
-typedef struct _JEEP_SYSTEM_S
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3a[0x24 - 0x18 - sizeof(SVECTOR)];
-    short    field_24;
-    char     pad3b[0x30 - 0x24 - sizeof(short)];
-    int      field_30;
-    char     pad3c[0x54 - 0x30 - sizeof(int)];
-    int      field_54;
-    char     pad5c[0x5C - 0x54 - sizeof(int)];
-    int      field_5C;
-} JEEP_SYSTEM_S;
-
-extern JEEP_SYSTEM_S Takabe_JeepSystem;
 
 extern int  s19b_dword_800C3AA0;
 extern int  s19b_dword_800C3AA8;

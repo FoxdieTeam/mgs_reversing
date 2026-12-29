@@ -1,3 +1,5 @@
+#define __TAKABE_JEEP_C__
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -5,8 +7,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _Work
-{
+#include "overlays/s19b/takabe/jeep.h"
+
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT         actor;
     void          *field_20;
     char           pad1[0x4];
@@ -21,9 +26,21 @@ typedef struct _Work
     char           pad3[0xBC];
 } Work;
 
+/*---------------------------------------------------------------------------*/
 
 extern SVECTOR s19b_dword_800C39BC;
 extern SVECTOR s19b_dword_800C39C4;
+
+int SECTION(".bss") s19b_dword_800DE648;
+int SECTION(".bss") s19b_dword_800DE64C;
+int SECTION(".bss") s19b_dword_800DE650;
+int SECTION(".bss") s19b_dword_800DE654;
+
+JEEP_SYSTEM SECTION(".bss") Takabe_JeepSystem;
+
+int SECTION(".bss") s19b_dword_800DE7C4;
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_jeep_800D2170(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, short *arg3)
 {
@@ -89,23 +106,24 @@ void s19b_jeep_800D2800(Work *work)
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_800D2880.s")
 int s19b_jeep_800D2880(Work *work, int, int);
 
+/*---------------------------------------------------------------------------*/
+
 extern const char s19b_aJeepc_800DDD8C[]; // = "jeep.c"
 
-void *NewJeep(int arg0, int arg1)
+void *NewJeep( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C);
+        GV_SetNamedActor( work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C );
 
-        if (s19b_jeep_800D2880(work, arg0, arg1) < 0)
+        if ( s19b_jeep_800D2880( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }

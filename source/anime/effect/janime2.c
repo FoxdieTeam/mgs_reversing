@@ -4,23 +4,10 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-
 #include "strcode.h"
+
 #include "anime/animconv/anime.h"
-
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3[0x40];
-    OBJECT  *body;
-    char     pad4[0x1C];
-    MATRIX   world;
-} JEEP_SYSTEM;
-
-extern JEEP_SYSTEM Takabe_JeepSystem;
+#include "overlays/s19b/takabe/jeep.h"
 
 extern ANIMATION anm_blast_mini_form;
 
