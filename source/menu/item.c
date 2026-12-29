@@ -499,8 +499,8 @@ void menu_item_close(MenuWork *work)
     GM_SeSet2(0, 63, SE_ITEM_EQUIP);
 }
 
-STATIC int dword_800AB574 = 0;
-STATIC int dword_800AB578 = 0;
+static int dword_800AB574 = 0;
+static int dword_800AB578 = 0;
 
 int menu_item_open(MenuWork *work)
 {

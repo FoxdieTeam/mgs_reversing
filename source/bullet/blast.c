@@ -39,7 +39,7 @@ BLAST_DATA blast_data_8009F4B8[8] = {
 
 /*---------------------------------------------------------------------------*/
 
-STATIC SVECTOR svector_8009F558[2] = {
+static SVECTOR svector_8009F558[2] = {
 #ifndef VRDISC
     {100, 0, 0, 0},
 #else

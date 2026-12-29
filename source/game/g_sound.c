@@ -32,7 +32,7 @@ static inline void GM_Sound( int pan, int vol, int se_id, int exclude )
     }
 }
 
-STATIC void get_eye_pos(SVECTOR *pos, int *dir)
+static void get_eye_pos(SVECTOR *pos, int *dir)
 {
     MATRIX *eye;
 
@@ -44,7 +44,7 @@ STATIC void get_eye_pos(SVECTOR *pos, int *dir)
 }
 
 // Get the pan amount based on the angle from forward to the sound position
-STATIC int get_pan(int angle, int scale)
+static int get_pan(int angle, int scale)
 {
     int pan;
 
@@ -58,7 +58,7 @@ STATIC int get_pan(int angle, int scale)
 }
 
 // Get the pan & vol relative to the world direction
-STATIC int get_pan_vol_world(SVECTOR *pos, int size, SEPARAM *param)
+static int get_pan_vol_world(SVECTOR *pos, int size, SEPARAM *param)
 {
     SVECTOR diff;
     int     dist;
@@ -104,7 +104,7 @@ STATIC int get_pan_vol_world(SVECTOR *pos, int size, SEPARAM *param)
 }
 
 // Get the pan & vol relative to the camera direction
-STATIC int get_pan_vol_camera(SVECTOR *pos, int size, SEPARAM *param)
+static int get_pan_vol_camera(SVECTOR *pos, int size, SEPARAM *param)
 {
     SVECTOR diff;
     SVECTOR eye;
@@ -158,7 +158,7 @@ STATIC int get_pan_vol_camera(SVECTOR *pos, int size, SEPARAM *param)
 }
 
 // Get the pan & vol relative to the world direction for explosions
-STATIC int get_pan_vol_bomb_world(SVECTOR *pos, int size, SEPARAM *param)
+static int get_pan_vol_bomb_world(SVECTOR *pos, int size, SEPARAM *param)
 {
     SVECTOR diff;
     int     dist;
@@ -204,7 +204,7 @@ STATIC int get_pan_vol_bomb_world(SVECTOR *pos, int size, SEPARAM *param)
 }
 
 // Get the pan & vol relative to the camera direction for explosions
-STATIC int get_pan_vol_bomb_camera(SVECTOR *pos, int size, SEPARAM *param)
+static int get_pan_vol_bomb_camera(SVECTOR *pos, int size, SEPARAM *param)
 {
     SVECTOR diff;
     SVECTOR eye;
@@ -260,7 +260,7 @@ STATIC int get_pan_vol_bomb_camera(SVECTOR *pos, int size, SEPARAM *param)
     return 0;
 }
 
-STATIC int get_pan_vol_size(SEPARAM *param, SVECTOR *pos, int size)
+static int get_pan_vol_size(SEPARAM *param, SVECTOR *pos, int size)
 {
     if (!(GM_GameStatus & STATE_CAM_CHANGE) && !GM_Camera.first_person)
     {
@@ -280,7 +280,7 @@ STATIC int get_pan_vol_size(SEPARAM *param, SVECTOR *pos, int size)
     return 0;
 }
 
-STATIC int get_sound_normal(SEPARAM *param, SVECTOR *pos)
+static int get_sound_normal(SEPARAM *param, SVECTOR *pos)
 {
     if (!(GM_GameStatus & STATE_CAM_CHANGE) && !GM_Camera.first_person)
     {
@@ -300,7 +300,7 @@ STATIC int get_sound_normal(SEPARAM *param, SVECTOR *pos)
     return 0;
 }
 
-STATIC int get_sound_bomb(SEPARAM *param, SVECTOR *pos)
+static int get_sound_bomb(SEPARAM *param, SVECTOR *pos)
 {
     if (!(GM_GameStatus & STATE_CAM_CHANGE) && !GM_Camera.first_person)
     {
@@ -321,7 +321,7 @@ STATIC int get_sound_bomb(SEPARAM *param, SVECTOR *pos)
 }
 
 
-STATIC int get_sound_real(SEPARAM *param, SVECTOR *pos)
+static int get_sound_real(SEPARAM *param, SVECTOR *pos)
 {
     if (!(GM_GameStatus & STATE_CAM_CHANGE) && !GM_Camera.first_person)
     {
@@ -336,7 +336,7 @@ STATIC int get_sound_real(SEPARAM *param, SVECTOR *pos)
     return 0;
 }
 
-STATIC int get_sound_camera(SEPARAM *param, SVECTOR *pos)
+static int get_sound_camera(SEPARAM *param, SVECTOR *pos)
 {
     if (get_pan_vol_camera(pos, 0, param) < 0)
     {

@@ -56,9 +56,9 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC short scope_created_8009F2C4 = FALSE;
+static short scope_created_8009F2C4 = FALSE;
 
-STATIC SVECTOR svecs_8009F2C8[2] = {
+static SVECTOR svecs_8009F2C8[2] = {
     { 0, 0,    0, 0 },
     { 0, 0, 3200, 0 }
 };

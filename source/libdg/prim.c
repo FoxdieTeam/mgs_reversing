@@ -15,7 +15,7 @@ typedef struct _DG_PRIM_INFO {
 } DG_PRIM_INFO;
 
 // psize, verts, voffset, vstep
-STATIC DG_PRIM_INFO DG_PrimInfos[DG_PRIM_MAX] = {
+static DG_PRIM_INFO DG_PrimInfos[DG_PRIM_MAX] = {
     { 16, 2, 8,  4 }, // DG_PRIM_LINE_F2
     { 24, 3, 8,  4 }, // DG_PRIM_LINE_F3
     { 28, 4, 8,  4 }, // DG_PRIM_LINE_F4
@@ -61,7 +61,7 @@ void DG_PrimStart( void )
     /* do nothing */
 }
 
-STATIC void DG_AdjustLaserPrim( DVECTOR *xy0, DVECTOR *xy1, DVECTOR *xy2, DVECTOR *xy3 )
+static void DG_AdjustLaserPrim( DVECTOR *xy0, DVECTOR *xy1, DVECTOR *xy2, DVECTOR *xy3 )
 {
     int x0 = xy0->vx;
     int x1 = xy1->vx;
@@ -97,7 +97,7 @@ STATIC void DG_AdjustLaserPrim( DVECTOR *xy0, DVECTOR *xy1, DVECTOR *xy2, DVECTO
     }
 }
 
-STATIC void DG_AdjustLaserPrims( DG_PRIM *prim, int type )
+static void DG_AdjustLaserPrims( DG_PRIM *prim, int type )
 {
     POLY_FT4 *ft2;
     POLY_GT4 *gt2;
@@ -126,7 +126,7 @@ STATIC void DG_AdjustLaserPrims( DG_PRIM *prim, int type )
 }
 
 // process vecs in spad
-STATIC SVECTOR *_RotTransPers( SVECTOR *in, int n_verts )
+static SVECTOR *_RotTransPers( SVECTOR *in, int n_verts )
 {
     SVECTOR *out;
 
@@ -144,7 +144,7 @@ STATIC SVECTOR *_RotTransPers( SVECTOR *in, int n_verts )
     return in;
 }
 
-STATIC char *_MakeXYZ( DG_PRIM *prim, char *out, int n_prims )
+static char *_MakeXYZ( DG_PRIM *prim, char *out, int n_prims )
 {
     int      psize;
     int      verts;
@@ -194,7 +194,7 @@ STATIC char *_MakeXYZ( DG_PRIM *prim, char *out, int n_prims )
     return out;
 }
 
-STATIC void MakePrims( DG_PRIM *prim )
+static void MakePrims( DG_PRIM *prim )
 {
     int      n_verts;
     int      vert_batch;
@@ -229,7 +229,7 @@ STATIC void MakePrims( DG_PRIM *prim )
     _MakeXYZ( prim, packs, n_prims );
 }
 
-STATIC char *_MakeXYZOneface( DG_PRIM *prim, char *out, int n_prims )
+static char *_MakeXYZOneface( DG_PRIM *prim, char *out, int n_prims )
 {
     int      psize;
     int      verts;
@@ -291,7 +291,7 @@ STATIC char *_MakeXYZOneface( DG_PRIM *prim, char *out, int n_prims )
     return out;
 }
 
-STATIC void MakePrimsOneface( DG_PRIM *prim )
+static void MakePrimsOneface( DG_PRIM *prim )
 {
     int      n_verts;
     int      vert_batch;
@@ -326,7 +326,7 @@ STATIC void MakePrimsOneface( DG_PRIM *prim )
     _MakeXYZOneface( prim, packs, n_prims );
 }
 
-STATIC char *_MakeXYZRectangleSingle( DG_PRIM *prim, char *out, int n_prims )
+static char *_MakeXYZRectangleSingle( DG_PRIM *prim, char *out, int n_prims )
 {
     RECT    *rect;
     int      psize;
@@ -354,7 +354,7 @@ STATIC char *_MakeXYZRectangleSingle( DG_PRIM *prim, char *out, int n_prims )
     return out;
 }
 
-STATIC void MakePrimsRectangleSingle( DG_PRIM *prim )
+static void MakePrimsRectangleSingle( DG_PRIM *prim )
 {
     SVECTOR *verts;
     char    *packs;
@@ -382,7 +382,7 @@ STATIC void MakePrimsRectangleSingle( DG_PRIM *prim )
     ((VECTOR *)(addr))->vz = *(int *)&(vec)->vz; \
     gte_SetTransVector( addr );
 
-STATIC char *_MakeXYZRectangle( DG_PRIM *prim, char *out, int n_prims )
+static char *_MakeXYZRectangle( DG_PRIM *prim, char *out, int n_prims )
 {
     SVECTOR  bound[2];
     RECT    *rect;
@@ -458,7 +458,7 @@ STATIC char *_MakeXYZRectangle( DG_PRIM *prim, char *out, int n_prims )
     return out;
 }
 
-STATIC void MakePrimsRectangle( DG_PRIM *prim )
+static void MakePrimsRectangle( DG_PRIM *prim )
 {
     SVECTOR *verts;
     char    *packs;
@@ -477,7 +477,7 @@ STATIC void MakePrimsRectangle( DG_PRIM *prim )
     _MakeXYZRectangle(prim, packs, n_prims);
 }
 
-STATIC void MakePrimsFreePacks( DG_PRIM *prim )
+static void MakePrimsFreePacks( DG_PRIM *prim )
 {
     int       prim_count;
     POLY_FT4 *packs;

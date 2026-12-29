@@ -5948,7 +5948,7 @@ void sna_anim_psg1_helper_80057FD4(SnaInitWork* work, int time)
     }
 }
 
-STATIC void OP_ShootStinger(SnaInitWork *work, int time)
+static void OP_ShootStinger(SnaInitWork *work, int time)
 {
     short *ws; // WATCH_SET *ws
     int    trg;

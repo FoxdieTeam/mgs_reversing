@@ -59,24 +59,24 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC SVECTOR stru_8009F630[4] = {
+static SVECTOR stru_8009F630[4] = {
     {  20,   0, 0, 0 },
     { -20,   0, 0, 0 },
     {   0,  20, 0, 0 },
     {   0, -20, 0, 0 }
 };
-STATIC SVECTOR stru_8009F650[2] = {
+static SVECTOR stru_8009F650[2] = {
     { 0, 0,   200, 0 },
     { 0, 0, 10000, 0 }
 };
-STATIC SVECTOR stru_8009F660 = { 100, 100, 100, 0 };
+static SVECTOR stru_8009F660 = { 100, 100, 100, 0 };
 
-STATIC void claymore_800731CC(SVECTOR *param_1)
+static void claymore_800731CC(SVECTOR *param_1)
 {
     DG_PutVector(stru_8009F630, param_1, 4); // 4 = sizeof?
 }
 
-STATIC void claymore_loader_helper2_800731F8(Work *work)
+static void claymore_loader_helper2_800731F8(Work *work)
 {
     // Perform copies:
     //   work->field_E8  = work->field_C8;
@@ -97,7 +97,7 @@ STATIC void claymore_loader_helper2_800731F8(Work *work)
     }
 }
 
-STATIC void claymore_act_helper_800732B0(Work *work)
+static void claymore_act_helper_800732B0(Work *work)
 {
     // Perform copies:
     //   work->field_E8  = work->field_C8;
@@ -118,7 +118,7 @@ STATIC void claymore_act_helper_800732B0(Work *work)
     claymore_800731CC(vec);
 }
 
-STATIC void claymore_act_helper_80073364(Work *work)
+static void claymore_act_helper_80073364(Work *work)
 {
     SVECTOR *pSrc;
     SVECTOR *pDst;
@@ -140,7 +140,7 @@ STATIC void claymore_act_helper_80073364(Work *work)
     }
 }
 
-STATIC void claymore_loader_helper_80073490(POLY_FT4 *pPoly, DG_TEX *pTex)
+static void claymore_loader_helper_80073490(POLY_FT4 *pPoly, DG_TEX *pTex)
 {
     int i, j;
     int shade;
@@ -174,7 +174,7 @@ STATIC void claymore_loader_helper_80073490(POLY_FT4 *pPoly, DG_TEX *pTex)
     }
 }
 
-STATIC int claymore_loader_helper_800735A0(Work *work, SVECTOR *arg1, SVECTOR *arg2)
+static int claymore_loader_helper_800735A0(Work *work, SVECTOR *arg1, SVECTOR *arg2)
 {
     SVECTOR  vec;
     SVECTOR  vec2;
@@ -215,7 +215,7 @@ STATIC int claymore_loader_helper_800735A0(Work *work, SVECTOR *arg1, SVECTOR *a
     return len;
 }
 
-STATIC void claymore_Act(Work *work)
+static void claymore_Act(Work *work)
 {
     SVECTOR vec;
     MATRIX  matrix;
@@ -292,12 +292,12 @@ STATIC void claymore_Act(Work *work)
     }
 }
 
-STATIC void claymore_Die(Work *work)
+static void claymore_Die(Work *work)
 {
     GM_FreePrim(work->field_84_pPrim);
 }
 
-STATIC void claymore_loader_80073930(Work *work)
+static void claymore_loader_80073930(Work *work)
 {
     SVECTOR vec;
 
@@ -310,9 +310,9 @@ STATIC void claymore_loader_80073930(Work *work)
     pTarget->weapon = WP_Claymore;
 }
 
-STATIC const SVECTOR svector_80012EDC = {0, 0, 1500, 0};
+static const SVECTOR svector_80012EDC = {0, 0, 1500, 0};
 
-STATIC int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new_field_2C)
+static int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new_field_2C)
 {
     DG_PRIM *prim;
     DG_TEX  *tex;
@@ -357,7 +357,7 @@ STATIC int claymore_GetResources(Work *work, SVECTOR *new_field_24, SVECTOR *new
 
 /*---------------------------------------------------------------------------*/
 
-STATIC const SVECTOR stru_80012EEC = {200, 200, 200, 0};
+static const SVECTOR stru_80012EEC = {200, 200, 200, 0};
 
 void *NewClaymore(SVECTOR *noise_position, SVECTOR *new_field_2C, int pCnt, int param_4)
 {

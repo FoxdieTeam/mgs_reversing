@@ -17,13 +17,13 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC const char *bodyarm_orig_tex[4] = {
+static const char *bodyarm_orig_tex[4] = {
     "sna_chest1",
     "sna_chest2",
     "sna_chest3",
     "sna_hip1"
 };
-STATIC const char *bodyarm_new_tex[4] = {
+static const char *bodyarm_new_tex[4] = {
     "sna_armer1",
     "sna_armer2",
     "sna_armer3",

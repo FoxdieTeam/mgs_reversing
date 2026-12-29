@@ -42,8 +42,8 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC RECT rect_8009F718 = {768, 226, 256, 2};
-STATIC RECT rect_8009F720 = {768, 196, 256, 2};
+static RECT rect_8009F718 = {768, 226, 256, 2};
+static RECT rect_8009F720 = {768, 196, 256, 2};
 
 // Uses RGBA5551 format
 static u_short PaletteConvert(u_short base)

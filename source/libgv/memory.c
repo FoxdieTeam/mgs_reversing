@@ -7,7 +7,7 @@
 M_Sys SECTION(".bss") MemorySystems[ MAX_MEMSYS ];
 
 /* Unused, does it really belong to memory.c ? */
-STATIC short SECTION(".sbss") dword_800AB93C;
+static short SECTION(".sbss") dword_800AB93C;
 
 /*---------------------------------------------------------------------------*/
 

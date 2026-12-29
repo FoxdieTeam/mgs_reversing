@@ -47,7 +47,7 @@ typedef struct _Work
     int      scan_timer;
 } Work;
 
-STATIC short word_8009F714[] = {0, 0};
+static short word_8009F714[] = {0, 0};
 
 /*---------------------------------------------------------------------------*/
 

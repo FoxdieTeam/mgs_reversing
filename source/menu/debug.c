@@ -15,7 +15,7 @@ unsigned char SECTION(".sbss") dword_800ABB21;
 short         SECTION(".sbss") word_800ABB22;
 DG_TEX       *SECTION(".sbss") dword_800ABB24;
 
-STATIC int menu_draw_mem_debug(MenuWork *work, u_long *ot)
+static int menu_draw_mem_debug(MenuWork *work, u_long *ot)
 {
     M_Sys   *sys;
     LINE_F2 *pLine;
@@ -120,15 +120,15 @@ STATIC int menu_draw_mem_debug(MenuWork *work, u_long *ot)
     return used;
 }
 
-STATIC short word_800AB660 = 0;
-STATIC short word_800AB662 = 0;
-STATIC int   dword_800AB664 = 0;
-STATIC int   dword_800AB668 = 0;
-STATIC short word_800AB66C = 0;
-STATIC short word_800AB66E = 0;
-STATIC int   dword_800AB670 = 0;
+static short word_800AB660 = 0;
+static short word_800AB662 = 0;
+static int   dword_800AB664 = 0;
+static int   dword_800AB668 = 0;
+static short word_800AB66C = 0;
+static short word_800AB66E = 0;
+static int   dword_800AB670 = 0;
 
-STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
+static int menu_draw_pow_debug(MenuWork *work, u_long *ot)
 {
     int             prims_used, left, right, bottom, idx, i;
     unsigned short *pCount;
@@ -266,7 +266,7 @@ STATIC int menu_draw_pow_debug(MenuWork *work, u_long *ot)
     return prims_used;
 }
 
-STATIC int menu_draw_ply_debug(MenuWork *work, u_long *ot)
+static int menu_draw_ply_debug(MenuWork *work, u_long *ot)
 {
     u_long       *chnlOt;
     int           numOTEntries;
@@ -356,7 +356,7 @@ STATIC int menu_draw_ply_debug(MenuWork *work, u_long *ot)
     return returnVal;
 }
 
-STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
+static int menu_draw_obj_debug(MenuWork *work, u_long *ot)
 {
     DG_OBJS **ppQueue;
     DG_OBJS  *pObjs;
@@ -473,7 +473,7 @@ STATIC int menu_draw_obj_debug(MenuWork *work, u_long *ot)
     return returnVal;
 }
 
-STATIC int menu_draw_tex_debug(MenuWork *work, u_long *ot)
+static int menu_draw_tex_debug(MenuWork *work, u_long *ot)
 {
     const int textureRecsCount = DG_MAX_TEXTURES;
     short     x0, y0;

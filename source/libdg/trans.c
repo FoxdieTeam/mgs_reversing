@@ -29,7 +29,7 @@ void DG_TransStart( void )
     /* do nothing */
 }
 
-STATIC unsigned int DG_WriteObjVerticesIndirect( unsigned int vidx, POLY_GT4 *packs )
+static unsigned int DG_WriteObjVerticesIndirect( unsigned int vidx, POLY_GT4 *packs )
 {
     int *pack_ptr;
     int a2, a3, t3, t5, num, stride;
@@ -99,7 +99,7 @@ STATIC unsigned int DG_WriteObjVerticesIndirect( unsigned int vidx, POLY_GT4 *pa
     return 0;
 }
 
-STATIC POLY_GT4 *DG_WriteObjVertices( unsigned int *vindices, POLY_GT4 *packs, int n_packs )
+static POLY_GT4 *DG_WriteObjVertices( unsigned int *vindices, POLY_GT4 *packs, int n_packs )
 {
     unsigned char bVar1;
     int area;
@@ -356,7 +356,7 @@ static inline void DG_TransVertices( PVECTOR *verts, int n_verts )
     }
 }
 
-STATIC void DG_TransObj( DG_OBJ *obj, int idx )
+static void DG_TransObj( DG_OBJ *obj, int idx )
 {
     POLY_GT4   *packs;
     DG_MDL     *model;

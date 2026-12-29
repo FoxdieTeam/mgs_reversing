@@ -11,11 +11,11 @@
 MENU_BAR_CONF gSnakeLifeBarConfig_8009E5F4 = {"LIFE", {0x10, 0x8F, 0x7F}, {0x1F, 0xDF, 0x3F}, 0};
 MENU_BAR_CONF gSnakeO2BarConfig_8009E600 = {"O2", {0x1F, 0x3F, 0xC0}, {0x1F, 0x7F, 0xFF}, 1};
 
-STATIC int gTakeDamageCounter_800AB5FC = 0;
+static int gTakeDamageCounter_800AB5FC = 0;
 
-STATIC RECT rect_800AB600 = {960, 256, 50, 80};
+static RECT rect_800AB600 = {960, 256, 50, 80};
 
-STATIC short coords_800AB600[2][2] = {{86, 72}, {44, 72}};
+static short coords_800AB600[2][2] = {{86, 72}, {44, 72}};
 
 int SECTION(".sbss") dword_800ABAEC;
 int SECTION(".sbss") gSnakeLifeYPos_800ABAF0;

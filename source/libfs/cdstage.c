@@ -39,7 +39,7 @@ typedef struct {
     STAGE_TABLE *table; // in-memory copy of the dir table
 } STAGE_TABLE_HEADER;
 
-STATIC STAGE_TABLE_HEADER fs_table_header = {};
+static STAGE_TABLE_HEADER fs_table_header = {};
 
 // NOTE: This code registers a single DIR-format archive and keeps it for
 // the full duration of the game's runtime. This is only cleared at shutdown,

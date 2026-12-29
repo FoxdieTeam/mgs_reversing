@@ -65,7 +65,7 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC char byte_8009F5F8[] = {0, 0, 0, 0};
+static char byte_8009F5F8[] = {0, 0, 0, 0};
 
 static void addPrimEX(u_long *ot, void *prim)
 {

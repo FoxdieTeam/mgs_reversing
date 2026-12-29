@@ -18,7 +18,7 @@ int    SECTION(".sbss")  GV_Clock;
 int    SECTION(".sbss")  GV_PassageTime;
 
 int GV_Time = 0;
-STATIC int GV_LastTickCount = 0;
+static int GV_LastTickCount = 0;
 
 typedef struct {
     GV_ACT actor;

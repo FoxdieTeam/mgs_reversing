@@ -16,16 +16,16 @@ int MENU_RadarScale = 13;
 int MENU_RadarRangeH = 21845;
 int MENU_RadarRangeV = 16383;
 
-STATIC TRadarFn_800AB48C gFn_radar_800AB48C = NULL;
-STATIC RECT              rect_800AB490 = {992, 382, 32, 2};
-STATIC short             gRadarClut_800AB498[4] = {0x5FBE, 0x5FBF, 0x5FFE, 0x5FFF};
+static TRadarFn_800AB48C gFn_radar_800AB48C = NULL;
+static RECT              rect_800AB490 = {992, 382, 32, 2};
+static short             gRadarClut_800AB498[4] = {0x5FBE, 0x5FBF, 0x5FFE, 0x5FFF};
 
 // The following two arrays are indexed by 3 - radarMode:
 // 0 -> alert, 1 -> evasion, 2 and 3 -> never used? See comment on their usage.
-STATIC short active7segmentColors_800AB4A0[4] = {0x8C91, 0x8D11, 0x8C91, 0x9A23};
-STATIC short inactive7segmentColors_800AB4A8[4] = {0x8023, 0x8023, 0x8023, 0x0000};
-STATIC int cons_current_y_800AB4B0 = 0;
-STATIC int cons_current_x_800AB4B4 = 0;
+static short active7segmentColors_800AB4A0[4] = {0x8C91, 0x8D11, 0x8C91, 0x9A23};
+static short inactive7segmentColors_800AB4A8[4] = {0x8023, 0x8023, 0x8023, 0x0000};
+static int cons_current_y_800AB4B0 = 0;
+static int cons_current_x_800AB4B4 = 0;
 
 RPK_ITEM *SECTION(".sbss") radar_tpk;
 int       SECTION(".sbss") dword_800ABACC;

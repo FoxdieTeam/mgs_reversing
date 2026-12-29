@@ -129,13 +129,6 @@
 
 /*---------------------------------------------------------------------------*/
 
-// #define USE_STATIC_KEYWORD
-#ifdef USE_STATIC_KEYWORD
-#define STATIC          static
-#else
-#define STATIC          /* fake keyword for documentation */
-#endif
-
 #define SECTION(x)      __attribute__((section(x)))
 #define BSS_SECTION     SECTION(".bss")
 #define SBSS_SECTION    SECTION(".sbss")
