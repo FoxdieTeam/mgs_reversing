@@ -89,24 +89,22 @@ static void Act(GV_ACT *work)
     /* do nothing */
 }
 
-void *NewCountdown(int time, int proc)
+void *NewCountdown( int time, int proc )
 {
     GV_ACT *work;
 
     countdown_time = time;
     countdown_proc = proc;
+    warn1_texture = DG_GetTexture( PCX_CD_WARN );
+    warn2_texture = DG_GetTexture( PCX_CD_KEIKOKU );
 
-    warn1_texture = DG_GetTexture(PCX_CD_WARN);
-    warn2_texture = DG_GetTexture(PCX_CD_KEIKOKU);
-
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(GV_ACT));
-    if (work)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(GV_ACT) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "countdwn.c");
-        MENU_SetRadarFunc(s19b_countdwn_800C3C90);
+        GV_SetNamedActor( work, Act, Die, "countdwn.c" );
+        MENU_SetRadarFunc( s19b_countdwn_800C3C90 );
     }
-
-    return work;
+    return (void *)work;
 }
 
 void NewCountdownGcl(void)

@@ -8,30 +8,36 @@
 
 #include "overlays/s19b/takabe/jeep.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT work;
-    char   pad1[0xC50 - 0x20];
+    char   pad1[0xC30];
     int    field_C50;
     int    field_C54;
     short *field_C58;
-    char   pad1b[0xC70 - 0xC58 - sizeof(short *)];
+    char   pad2[0x14];
     int    field_C70;
     int    field_C74;
-    char   pad2[0xC];
+    char   pad3[0xC];
 } Work;
+
+/*---------------------------------------------------------------------------*/
+
+extern void *NewJeepGate( int, SVECTOR *, int );
+extern void *NewJeepGlass( int, SVECTOR *, int );
+extern void *NewJeepLamp( SVECTOR *, int, int );
+extern void *NewJeep2( int, int );
+
+extern int s19b_dword_800C354C;
 
 const char s19b_aLightoverjeepsrlc_800DDC94[] = "<<<<< light over !!!!!!!(jeep.srl.c) >>>>>\n";
 const char s19b_aMaxlightd_800DDCC0[] = "max light:%d\n";
 const char s19b_aJsnake_800DDCD0[] = "j_snake";
 
-void *NewJeepGate(int name, SVECTOR *pos, int side);
-void *NewJeepGlass(int name, SVECTOR *pos, int side);
-void *NewJeepLamp(SVECTOR *root_pos, int tex_id, int unused);
-void *s19b_jeep2_800D6F24(int name, int map); // NewJeep2
+/*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_srl_800CD638.s")
-extern int s19b_dword_800C354C;
 
 void s19b_jeep_srl_800CD790(Work *work)
 {
@@ -40,6 +46,7 @@ void s19b_jeep_srl_800CD790(Work *work)
     work->field_C50 = p[1];
     work->field_C54 = p[6];
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_srl_800CD7B4.s")
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_srl_800CDAA4.s")
@@ -51,34 +58,39 @@ void s19b_jeep_srl_800CDF48(Work *work);
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_srl_800CE020.s")
 int s19b_jeep_srl_800CE020(Work *work, int name, int where);
 
-void *NewJeepScroll(int name, int where)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepScroll( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_PREV, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_PREV, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_srl_800CDAA4, s19b_jeep_srl_800CDF48, "jeep_srl.c");
-
-        if (s19b_jeep_srl_800CE020(work, name, where) < 0)
+        GV_SetNamedActor( work, s19b_jeep_srl_800CDAA4, s19b_jeep_srl_800CDF48, "jeep_srl.c" );
+        if ( s19b_jeep_srl_800CE020( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
+
+/*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CE400.s")
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CE52C.s")
+
 void s19b_jeep_gls_800CE5F8(DG_OBJS *objs)
 {
     DG_DequeueObjs(objs);
     objs->objs[0].rgbs = NULL;
     DG_FreeObjs(objs);
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CE628.s")
+
 void s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst)
 {
     dst[0].vx  = src->vx;
@@ -92,12 +104,14 @@ void s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst)
     dst[1].pad = src->pad;
     HZD_SetDynamicSegment((HZD_SEG *)dst, (HZD_SEG *)dst);
 }
+
 void s19b_jeep_gls_800CE8B8(SVECTOR *src, SVECTOR *dst)
 {
     dst->vx = src->vx;
     dst->vy = src->vz;
     dst->vz = src->vy;
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CE8DC.s")
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CEB2C.s")
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_gls_800CEC24.s")
@@ -151,7 +165,7 @@ void s19b_jeep_gls_800CEE7C(Work *work, int arg1, SVECTOR *pos)
     }
     else if (state == 5)
     {
-        s19b_jeep2_800D6F24(GV_StrCode("j_liquid"), GM_CurrentMap);
+        NewJeep2(GV_StrCode("j_liquid"), GM_CurrentMap);
     }
 }
 

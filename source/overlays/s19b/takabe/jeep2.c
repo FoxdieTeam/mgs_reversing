@@ -5,8 +5,9 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _Jeep2Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     /* +0x000 */ GV_ACT         actor;
     /* +0x020 */ void          *field_20;
     /* +0x024 */ CONTROL        control;
@@ -17,49 +18,56 @@ typedef struct _Jeep2Work
     /* +0x290 */ MATRIX         light[2];
     /* +0x2D0 */ OBJECT_NO_ROTS fhl;
     /* +0x2F4 */ OBJECT_NO_ROTS hl;
-} Jeep2Work;
+    /* +0x318 */ char           pad1[0xE4];
+} Work;
+
+/*---------------------------------------------------------------------------*/
+
+SVECTOR s19b_dword_800C3A7C = {0, 1435, -925};
+VECTOR s19b_dword_800C3A84 = {2048, 2048, 2048};
+static SVECTOR TargetSize = {365, 440, 677};
+
+/*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep2_800D667C.s")
+void s19b_jeep2_800D667C( Work *work ); // Act
 
-void s19b_jeep2_800D6A70(Jeep2Work *work)
+void s19b_jeep2_800D6A70( Work *work ) // Die
 {
-    GM_FreeControl(&work->control);
-    GM_FreeObject(&work->jeep_b);
-    GM_FreeObject(&work->jeep_t);
-    GM_FreeObject((OBJECT *)&work->gun);
-    GM_FreeObject((OBJECT *)&work->fhl);
-    GM_FreeObject((OBJECT *)&work->hl);
-    GM_FreeTarget(work->target);
-    GV_DestroyActor(work->field_20);
+    GM_FreeControl( &work->control );
+    GM_FreeObject( &work->jeep_b );
+    GM_FreeObject( &work->jeep_t );
+    GM_FreeObject( (OBJECT *)&work->gun );
+    GM_FreeObject( (OBJECT *)&work->fhl );
+    GM_FreeObject( (OBJECT *)&work->hl );
+    GM_FreeTarget (work->target );
+    GV_DestroyActor( work->field_20 );
 }
-extern int s19b_dword_800C3A94;
 
-void s19b_jeep2_800D6AD8(Jeep2Work *work)
+void s19b_jeep2_800D6AD8( Work *work ) // InitTarget
 {
-    TARGET *target = GM_AllocTarget();
-
-    work->target = target;
-    GM_SetTarget(target, TARGET_PUSH, NO_SIDE, (SVECTOR *)&s19b_dword_800C3A94);
+    work->target = GM_AllocTarget();
+    GM_SetTarget( work->target, TARGET_PUSH, NO_SIDE, &TargetSize );
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep2_800D6B18.s")
+int s19b_jeep2_800D6B18( Work *work, int name, int where ); // GetResources
 
-extern void s19b_jeep2_800D667C(Jeep2Work *work);
-extern int  s19b_jeep2_800D6B18(Jeep2Work *work, int arg0, int arg1);
-extern const char s19b_aJeepc_800DDE44[];
+/*---------------------------------------------------------------------------*/
 
-void *s19b_jeep2_800D6F24(int arg0, int arg1)
+void *NewJeep2( int name, int where )
 {
-    Jeep2Work *work = GV_NewActor(GV_ACTOR_USER, 0x3FC);
+    Work *work;
 
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep2_800D667C, s19b_jeep2_800D6A70,
-                         s19b_aJeepc_800DDE44);
-        if (s19b_jeep2_800D6B18(work, arg0, arg1) < 0)
+        GV_SetNamedActor( work, s19b_jeep2_800D667C, s19b_jeep2_800D6A70, "jeep2.c" );
+        if ( s19b_jeep2_800D6B18( work, name, where ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return work;
+    return (void *)work;
 }

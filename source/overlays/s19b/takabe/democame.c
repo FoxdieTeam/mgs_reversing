@@ -1,3 +1,5 @@
+#include "democame.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -5,52 +7,14 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _DemocameUnk
-{
-    int     f0;
-    int     f4;
-    int     f8;
-    SVECTOR fC;
-    SVECTOR f14;
-    int     f1C;
-} DemocameUnk;
+/*---------------------------------------------------------------------------*/
 
-typedef int  (*DemocameFn1)(int, int, int);
-typedef void (*DemocameFn2)(SVECTOR *, SVECTOR *, int);
+void s19b_democame_800DB578( SVECTOR *in, SVECTOR *out, SVECTOR *angle, int *length );
+void s19b_democame_800DB5C4( SVECTOR *out, SVECTOR *in, SVECTOR *angle, int *length );
 
-typedef struct _Work
-{
-    GV_ACT       actor;
-    SVECTOR      eye;
-    SVECTOR      center;
-    SVECTOR      rotate;
-    int          track;
-    int          type;
-    SVECTOR     *field_40;
-    SVECTOR     *field_44;
-    SVECTOR     *field_48;
-    int         *field_4C;
-    SVECTOR      field_50;
-    SVECTOR      field_58;
-    SVECTOR      field_60;
-    int          field_68;
-    int          field_6C;
-    int          field_70;
-    int          field_74;
-    DemocameFn1  field_78;
-    DemocameFn2  field_7C;
-    DemocameFn2  field_80;
-    DemocameUnk *field_84;
-    int          field_88;
-    int          field_8C;
-    int          field_90;
-    char         pad1[0x18];
-} Work;
+/*---------------------------------------------------------------------------*/
 
-void s19b_democame_800DB578(SVECTOR *in, SVECTOR *out, SVECTOR *angle, int *length);
-void s19b_democame_800DB5C4(SVECTOR *out, SVECTOR *in, SVECTOR *angle, int *length);
-
-void s19b_democame_800DB470(Work *work)
+void s19b_democame_800DB470(DemoCameraWork *work)
 {
     switch (work->type)
     {
@@ -153,64 +117,64 @@ void s19b_democame_800DB770(SVECTOR *from, SVECTOR *to, int interp)
     GV_NearTimePV((short *)from, (short *)to, interp, 3);
 }
 
-DemocameFn1 s19b_dword_800C3AE0[] = {
+INTERP1 s19b_dword_800C3AE0[] = {
     s19b_democame_800DB610,
     s19b_democame_800DB630,
     s19b_democame_800DB650,
     s19b_democame_800DB670
 };
 
-DemocameFn2 s19b_dword_800C3AF0[4] = {
+INTERP2 s19b_dword_800C3AF0[4] = {
     s19b_democame_800DB690,
     s19b_democame_800DB6B0,
     s19b_democame_800DB6D0,
     s19b_democame_800DB6F0
 };
 
-DemocameFn2 s19b_dword_800C3B00[4] = {
+INTERP2 s19b_dword_800C3B00[4] = {
     s19b_democame_800DB710,
     s19b_democame_800DB730,
     s19b_democame_800DB750,
     s19b_democame_800DB770
 };
 
-void s19b_democame_800DB790(Work *work, DemocameUnk *unk)
+void s19b_democame_800DB790(DemoCameraWork *work, DEMOCAMKEY *key)
 {
     int index;
 
-    switch (unk->f8)
+    switch (key->f8)
     {
     case 0:
-        work->field_50 = unk->fC;
-        work->field_58 = unk->f14;
+        work->field_50 = key->fC;
+        work->field_58 = key->f14;
         s19b_democame_800DB4E0(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
         work->type = 0;
         break;
 
     case 1:
-        work->field_50 = unk->fC;
-        work->field_60.vx = unk->f14.vx;
-        work->field_60.vy = unk->f14.vy;
+        work->field_50 = key->fC;
+        work->field_60.vx = key->f14.vx;
+        work->field_60.vy = key->f14.vy;
         work->field_60.vz = 0;
-        work->field_68 = unk->f14.vz;
+        work->field_68 = key->f14.vz;
         s19b_democame_800DB578(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
         work->type = 1;
         break;
 
     case 2:
-        work->field_58 = unk->fC;
-        work->field_60.vx = unk->f14.vx;
-        work->field_60.vy = unk->f14.vy;
+        work->field_58 = key->fC;
+        work->field_60.vx = key->f14.vx;
+        work->field_60.vy = key->f14.vy;
         work->field_60.vz = 0;
-        work->field_68 = unk->f14.vz;
+        work->field_68 = key->f14.vz;
         s19b_democame_800DB5C4(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
         work->type = 2;
         break;
     }
 
-    work->field_6C = unk->f0;
-    work->field_70 = unk->f4;
-    work->field_74 = unk->f1C;
+    work->field_6C = key->f0;
+    work->field_70 = key->f4;
+    work->field_74 = key->f1C;
 
     index = work->field_6C;
     work->field_78 = s19b_dword_800C3AE0[index];
@@ -219,34 +183,32 @@ void s19b_democame_800DB790(Work *work, DemocameUnk *unk)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_democame_800DB968.s")
-void s19b_democame_800DB968(Work *);
+void s19b_democame_800DB968(DemoCameraWork *);
 
 void s19b_democame_800DBD38(void)
 {
     /* do nothing */
 }
 
-void *NewDemoCamera(DemocameUnk *unk)
+/*---------------------------------------------------------------------------*/
+
+void *NewDemoCamera( DEMOCAMKEY *key )
 {
-    Work *work;
+    DemoCameraWork *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
-    if (work)
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(DemoCameraWork) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_democame_800DB968, s19b_democame_800DBD38, "democame.c");
-
+        GV_SetNamedActor( work, s19b_democame_800DB968, s19b_democame_800DBD38, "democame.c" );
         work->eye = GM_RenderCamera.position;
         work->center = GM_RenderCamera.target;
         work->rotate = GM_RenderCamera.rotate;
         work->track = GM_RenderCamera.track;
         work->type = GM_RenderCamera.type;
-
-        s19b_democame_800DB470(work);
-        s19b_democame_800DB790(work, unk);
-
-        work->field_84 = unk + 1;
+        s19b_democame_800DB470( work );
+        s19b_democame_800DB790( work, key );
+        work->field_84 = key + 1;
         work->field_8C = 1;
     }
-
-    return work;
+    return (void *)work;
 }
