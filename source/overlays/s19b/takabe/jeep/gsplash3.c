@@ -6,7 +6,7 @@
 #include "game.h"
 #include "strcode.h"
 
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -160,9 +160,9 @@ static void Act( Work *work )
         ShadePacks( prim->packs[ GV_Clock ], 24, bright );
     }
 
-    prim->world.t[ 0 ] += Takabe_JeepSystem.scroll.vx;
-    prim->world.t[ 1 ] += Takabe_JeepSystem.scroll.vy;
-    prim->world.t[ 2 ] += Takabe_JeepSystem.scroll.vz;
+    prim->world.t[ 0 ] += Takabe_JeepSystem.pos.vx;
+    prim->world.t[ 1 ] += Takabe_JeepSystem.pos.vy;
+    prim->world.t[ 2 ] += Takabe_JeepSystem.pos.vz;
 }
 
 static void Die( Work *work )

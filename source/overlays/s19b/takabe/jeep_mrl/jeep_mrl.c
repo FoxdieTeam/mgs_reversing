@@ -35,7 +35,7 @@ struct _Work
     short          se[4];                              /* 0x818 */
 };
 
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 
 extern SVECTOR s19b_dword_800C39E0;

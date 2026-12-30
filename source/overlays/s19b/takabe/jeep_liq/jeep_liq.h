@@ -2,7 +2,7 @@
 #define __MGS_TAKABE_JEEP_LIQ_H__
 
 #include "game.h"
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 /* Liquid standing in the second jeep (jeep2.c) */
 typedef struct _Work Work;

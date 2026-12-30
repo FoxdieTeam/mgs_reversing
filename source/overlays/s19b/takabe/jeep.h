@@ -2,96 +2,58 @@
 #define __MGS_TAKABE_JEEP_H__
 
 #include "game.h"
-#include "overlays/s19b/takabe/democame.h"
 
-/* The jeep Snake rides in (jeep.c); jeep_mrl.c holds its state handlers. */
-typedef struct _JeepWork JeepWork;
+struct _DemoCamera; // democame.c
 
-typedef void (*JeepFunc)(JeepWork *);
-
-struct _JeepWork
+typedef struct _JEEP_ATTACH
 {
-    /* +0x000 */ GV_ACT         actor;
-    /* +0x020 */ GV_ACT        *mrl;
-    /* +0x024 */ int            map;
-    /* +0x028 */ CONTROL        control;
-    /* +0x0A4 */ TARGET        *target;
-    /* +0x0A8 */ OBJECT         body;
-    /* +0x18C */ OBJECT         tyres;
-    /* +0x270 */ MATRIX         light[2];
-    /* +0x2B0 */ TARGET         target2;
-    /* +0x2F8 */ OBJECT_NO_ROTS front_headlights;
-    /* +0x31C */ OBJECT_NO_ROTS headlights;
-    /* +0x340 */ MATRIX         light2;
-    /* +0x360 */ char           pad_360[0x20];
-    /* +0x380 */ VECTOR         pos;
-    /* +0x390 */ VECTOR         old_pos;
-    /* +0x3A0 */ SVECTOR        speed;
-    /* +0x3A8 */ SVECTOR        field_3A8;
-    /* +0x3B0 */ SVECTOR        old_speed;
-    /* +0x3B8 */ SVECTOR        rot;
-    /* +0x3C0 */ SVECTOR        old_rot;
-    /* +0x3C8 */ short          lateral;
-    /* +0x3CA */ short          lateral_target;
-    /* +0x3CC */ int            field_3CC;
-    /* +0x3D0 */ int            velocity;
-    /* +0x3D4 */ int            target_velocity;
-    /* +0x3D8 */ int            field_3D8;
-    /* +0x3DC */ int            field_3DC;
-    /* +0x3E0 */ int            vibrate_timer;
-    /* +0x3E4 */ int            field_3E4;
-    /* +0x3E8 */ int            old_velocity;
-    /* +0x3EC */ int            steer;
-    /* +0x3F0 */ int            field_3F0;
-    /* +0x3F4 */ int            field_3F4;
-    /* +0x3F8 */ JeepFunc       func_3F8;
-};
+    MATRIX  *mtx;       // world matrix of the jeep object
+    SVECTOR  ofs;       // attach point in the jeep object's space
+} JEEP_ATTACH;
 
-#ifndef __S19B_JEEP_SYSTEM_H__
-typedef struct _JEEP_SYSTEM {
-    char            pad1[0x4];
-    CONTROL        *control;
-    char            pad2[0x10];
-    SVECTOR         pos;
-    char            pad3[0x4];
-    short           field_24;
-    char            pad4[0xA];
-    int             field_30;
-    char            pad5[0x4];
-    SVECTOR         field_38;
-    int             field_40;
-    char            pad6[0x8];
-    int             field_4C;
-    int             field_50;
-    int             field_54;
-    char            pad7[0x4];
-    int             field_5C;
-    OBJECT         *body;
-    char            pad8[0x8];
-    int            *field_6C;
-    int            *field_70;
-    char            pad9[0x4];
-    int             field_78;
-    int             field_7C;
-    MATRIX          world;
-    char            pad10[0x88];
-    int             field_128;
-    char            pad11[0x4];
-    int             field_130;
-    char            pad12[0x4];
-    SVECTOR         field_138;
-    SVECTOR         field_140;
-    SVECTOR         field_148;
-    int             field_150;
-    SVECTOR         field_154;
-    int             field_15C;
-    SVECTOR         field_160;
-    DemoCameraWork *democam;
-} JEEP_SYSTEM;
+/* State shared by all actors of the s19b jeep chase: the jeep Snake rides in
+ * (jeep.c), the second jeep (jeep2.c), the scroll actor (jeep_srl.c), the
+ * effects and the demo camera. Defined in jeep.c, cleared by jeep_srl.c. */
+typedef struct _JEEP_SYSTEM
+{
+    /* 0x00 */ char        pad_00[0x04];
+    /* 0x04 */ CONTROL    *control;         // set by jeep.c
+    /* 0x08 */ SVECTOR    *rot;             // set by jeep.c
+    /* 0x0C */ int         active2;         // set by jeep2.c
+    /* 0x10 */ CONTROL    *control2;        // set by jeep2.c
+    /* 0x14 */ SVECTOR    *rot2;            // set by jeep2.c
+    /* 0x18 */ SVECTOR     pos;             // this frame's scroll of the world, added to every object
+    /* 0x20 */ SVECTOR     offset;          // next frame's scroll (pushed by jeep.c, copied by jeep_srl.c)
+    /* 0x28 */ VECTOR      world_pos;       // world position of the jeep
+    /* 0x38 */ SVECTOR     field_38;        // position of the last road segment created (jeep_srl.c)
+    /* 0x40 */ int         seg_event;       // event of the road segment being entered (jeep_srl.c)
+    /* 0x44 */ int         field_44;        // decremented by jeep_srl.c, incremented by spark2_m.c
+    /* 0x48 */ int         otacon;          // 'c' option of the scroll: jeep_mrl.c loads Otacon instead of Meryl
+    /* 0x4C */ int         flags;
+    /* 0x50 */ int         mrl_flags;       // set by jeep.c, consumed by jeep_mrl.c
+    /* 0x54 */ int         liq_flags;       // set by jeep2.c / jeep_liq.c / jeepdemo.c, consumed by spark2_m.c
+    /* 0x58 */ char        pad_58[0x04];
+    /* 0x5C */ int         has_homing_target;
+    /* 0x60 */ OBJECT     *snake_body;
+    /* 0x64 */ OBJECT     *meryl_body;
+    /* 0x68 */ OBJECT     *liq_body;
+    /* 0x6C */ OBJECT     *body;            // set by jeep.c
+    /* 0x70 */ OBJECT     *body2;           // set by jeep2.c
+    /* 0x74 */ char        pad_74[0x04];
+    /* 0x78 */ int         field_78;        // 0x800 while the scroll actor is alive
+    /* 0x7C */ int         field_7C;
+    /* 0x80 */ MATRIX      world;
+    /* 0xA0 */ char        pad_A0[0x128 - 0xA0];
+    /* 0x128 */ SVECTOR    camera_pos;      // Snake's camera point
+    /* 0x130 */ SVECTOR    meryl_head;      // world position of Meryl's head (jeep_mrl.c)
+    /* 0x138 */ SVECTOR    liq_pos;         // world position of Liquid (jeep_liq.c)
+    /* 0x140 */ SVECTOR    attach_pos[2];   // world position of the attach points of the two jeeps
+    /* 0x150 */ JEEP_ATTACH attach[2];
+    /* 0x168 */ struct _DemoCamera *demo_camera;
+} JEEP_SYSTEM; /* 0x16C */
 
 #ifndef __TAKABE_JEEP_C__
 extern JEEP_SYSTEM Takabe_JeepSystem;
 #endif // __TAKABE_JEEP_C__
-#endif // __S19B_JEEP_SYSTEM_H__
 
 #endif // __MGS_TAKABE_JEEP_H__

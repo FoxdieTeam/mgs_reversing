@@ -8,7 +8,7 @@
 #include "anime/animconv/anime.h"
 #include "game/vibrate.h"
 #include "okajima/blood.h"
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 /* Snake standing in the jeep (created by jeep.c), shooting with the jeep's gun.
    Same actor as s19a pkjp_sne.c, plus the gun object, the camera follow and

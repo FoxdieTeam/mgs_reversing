@@ -5,7 +5,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 typedef struct _Work
 {
@@ -50,9 +50,9 @@ static void Act(Work *work)
 {
     GM_CurrentMap = work->map;
 
-    work->pos.vx += Takabe_JeepSystem.scroll.vx;
-    work->pos.vy += Takabe_JeepSystem.scroll.vy;
-    work->depth += Takabe_JeepSystem.scroll.vz;
+    work->pos.vx += Takabe_JeepSystem.pos.vx;
+    work->pos.vy += Takabe_JeepSystem.pos.vy;
+    work->depth += Takabe_JeepSystem.pos.vz;
 
     work->pos.vz = work->depth;
 

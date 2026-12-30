@@ -7,7 +7,7 @@
 
 #include "takabe/cinema.h"
 
-#include "../jeep_system.h"
+#include "../jeep.h"
 #include "../democame.h"
 
 #include "jeepdemo.h"

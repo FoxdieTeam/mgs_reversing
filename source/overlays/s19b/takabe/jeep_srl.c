@@ -10,7 +10,7 @@
 #include "takabe/fadeio.h"
 #include "takabe/thing.h"
 
-#include "jeep_system.h"
+#include "jeep.h"
 
 typedef struct _JeepSegDef
 {
@@ -293,7 +293,7 @@ void s19b_jeep_srl_800CDAA4(Work *work)
         }
         work->reshaded = 1;
     }
-    Takabe_JeepSystem.scroll = Takabe_JeepSystem.offset;
+    Takabe_JeepSystem.pos = Takabe_JeepSystem.offset;
     lits = work->lits;
     lits->n_lights = 0;
     vtx = lits->lights;
@@ -304,7 +304,7 @@ void s19b_jeep_srl_800CDAA4(Work *work)
     for (i = 0; i < 16; i++)
     {
         seg = &work->segs[i];
-        z = seg->pos.vz + Takabe_JeepSystem.scroll.vz;
+        z = seg->pos.vz + Takabe_JeepSystem.pos.vz;
         if (z >= 32000)
         {
             s19b_jeep_srl_800CD638(work, out);
@@ -325,8 +325,8 @@ void s19b_jeep_srl_800CDAA4(Work *work)
             seg->pos.vy += seg->dir.vy;
             if (k < i)
             {
-                seg->pos.vx -= Takabe_JeepSystem.scroll.vx;
-                seg->pos.vy -= Takabe_JeepSystem.scroll.vy;
+                seg->pos.vx -= Takabe_JeepSystem.pos.vx;
+                seg->pos.vy -= Takabe_JeepSystem.pos.vy;
             }
             work->head = i;
             s19b_jeep_gls_800CE5F8(seg->objs);
@@ -334,16 +334,16 @@ void s19b_jeep_srl_800CDAA4(Work *work)
             seg->lits = work->models[out[0]].lit;
             seg->def = work->models[out[0]].segdef;
             seg->pos.vz = z;
-            seg->pos.vx += Takabe_JeepSystem.scroll.vx;
-            seg->pos.vy += Takabe_JeepSystem.scroll.vy;
+            seg->pos.vx += Takabe_JeepSystem.pos.vx;
+            seg->pos.vy += Takabe_JeepSystem.pos.vy;
             s19b_jeep_gls_800CEE7C(work, out[3], &seg->pos);
             s19b_jeep_gls_800CEFE4(work, out[0], seg);
         }
         else
         {
             seg->pos.vz = z;
-            seg->pos.vx += Takabe_JeepSystem.scroll.vx;
-            seg->pos.vy += Takabe_JeepSystem.scroll.vy;
+            seg->pos.vx += Takabe_JeepSystem.pos.vx;
+            seg->pos.vy += Takabe_JeepSystem.pos.vy;
         }
     }
     SetSpadStack(SPAD_STACK_ADDR);
@@ -384,9 +384,9 @@ void s19b_jeep_srl_800CDAA4(Work *work)
             work->fade_time = 1;
         }
     }
-    Takabe_JeepSystem.world.t[0] += Takabe_JeepSystem.scroll.vx;
-    Takabe_JeepSystem.world.t[1] += Takabe_JeepSystem.scroll.vy;
-    Takabe_JeepSystem.world.t[2] += Takabe_JeepSystem.scroll.vz;
+    Takabe_JeepSystem.world.t[0] += Takabe_JeepSystem.pos.vx;
+    Takabe_JeepSystem.world.t[1] += Takabe_JeepSystem.pos.vy;
+    Takabe_JeepSystem.world.t[2] += Takabe_JeepSystem.pos.vz;
 }
 void s19b_jeep_srl_800CDAA4(Work *work);
 
@@ -443,7 +443,7 @@ int s19b_jeep_srl_800CE020(Work *work, int name, int where)
     work->reshaded = 0;
     work->head = 0;
     Takabe_JeepSystem.offset = DG_ZeroVector;
-    Takabe_JeepSystem.scroll = Takabe_JeepSystem.offset;
+    Takabe_JeepSystem.pos = Takabe_JeepSystem.offset;
     Takabe_JeepSystem.world_pos.vz = 0;
     Takabe_JeepSystem.world_pos.vy = 0;
     Takabe_JeepSystem.world_pos.vx = 0;
@@ -463,8 +463,8 @@ int s19b_jeep_srl_800CE020(Work *work, int name, int where)
         seg->pos.vz = z;
         seg->flags = 1;
         seg->event = 0;
-        Takabe_JeepSystem.seg_pos = seg->pos;
-        if (Takabe_JeepSystem.seg_pos.vz < 16000)
+        Takabe_JeepSystem.field_38 = seg->pos;
+        if (Takabe_JeepSystem.field_38.vz < 16000)
         {
             s19b_jeep_gls_800CEFE4(work, 0, seg);
         }
@@ -693,7 +693,7 @@ void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs
             s19b_jeep_gls_800CE8B8(&face->v[3], vec++);
             DG_PutVector(verts, verts, 4);
 
-            if (Takabe_JeepSystem.scroll.vz != 0)
+            if (Takabe_JeepSystem.pos.vz != 0)
             {
                 s19b_jeep_gls_800CE628(&road->pos, verts, work->face_cursor, road->flags & 2);
             }
@@ -723,7 +723,7 @@ void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs
                 verts[0].pad = line->v[0].pad / 2;
                 verts[1].pad = line->v[1].pad / 2;
 
-                if (Takabe_JeepSystem.scroll.vz != 0)
+                if (Takabe_JeepSystem.pos.vz != 0)
                 {
                     s19b_jeep_gls_800CE83C(vec, (SVECTOR *)work->seg_cursor);
                 }
@@ -807,10 +807,10 @@ void s19b_jeep_gls_800CEE7C(Work *work, int arg1, SVECTOR *pos)
     int      state;
     int      proc_id;
     
-    Takabe_JeepSystem.seg_pos = *pos;
+    Takabe_JeepSystem.field_38 = *pos;
     state = Takabe_JeepSystem.seg_event;
 
-    GV_SubVec3(pos, &Takabe_JeepSystem.scroll, &diff);
+    GV_SubVec3(pos, &Takabe_JeepSystem.pos, &diff);
 
     if (state == 2)
     {
@@ -857,7 +857,7 @@ void s19b_jeep_gls_800CEFE4(Work *work, int disable, JeepScrollSeg *seg)
     SVECTOR diff;
     SVECTOR pos;
 
-    GV_SubVec3(&Takabe_JeepSystem.seg_pos, &Takabe_JeepSystem.scroll, &diff);
+    GV_SubVec3(&Takabe_JeepSystem.field_38, &Takabe_JeepSystem.pos, &diff);
 
     if (disable == 0)
     {

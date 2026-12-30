@@ -8,7 +8,7 @@
 #include "strcode.h"
 #include "takabe/prim.h"
 
-#include "../jeep_system.h"
+#include "../jeep.h"
 
 typedef struct _Work
 {
@@ -34,9 +34,9 @@ void s19b_jdrumfir_800CA13C(Work *work)
 {
     GM_CurrentMap = work->map;
 
-    work->prim->world.t[0] += Takabe_JeepSystem.scroll.vx;
-    work->prim->world.t[1] += Takabe_JeepSystem.scroll.vy;
-    work->prim->world.t[2] += Takabe_JeepSystem.scroll.vz;
+    work->prim->world.t[0] += Takabe_JeepSystem.pos.vx;
+    work->prim->world.t[1] += Takabe_JeepSystem.pos.vy;
+    work->prim->world.t[2] += Takabe_JeepSystem.pos.vz;
 
     if (work->prim->world.t[2] > 32000)
     {
