@@ -31,7 +31,6 @@ static volatile long SECTION(".bss") gMemCard_io_size;
 static void memcard_hwcard_do_op(int op);
 static void memcard_swcard_do_op(int op);
 static int  memcard_dummy(int state);
-static void memcard_retry(int port);
 
 /*---------------------------------------------------------------------------*/
 
