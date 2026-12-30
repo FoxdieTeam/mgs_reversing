@@ -5,10 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "../jeep.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     SVECTOR  pos;
@@ -18,7 +19,11 @@ typedef struct _Work
     DG_PRIM *prim;
 } Work;
 
+/*---------------------------------------------------------------------------*/
+
 extern RECT s19b_dword_800C3988;
+
+/*---------------------------------------------------------------------------*/
 
 static void InitPacks(DG_PRIM *prim, DG_TEX *tex)
 {
@@ -104,21 +109,21 @@ static int GetResources(Work *work, SVECTOR *root_pos, int tex_id, int unused)
     return 0;
 }
 
-void *NewJeepLamp(SVECTOR *root_pos, int tex_id, int unused)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepLamp( SVECTOR *root_pos, int tex_id, int unused )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, Act, Die, "jlamp.c");
-
-        if (GetResources(work, root_pos, tex_id, unused) < 0)
+        GV_SetNamedActor( work, Act, Die, "jlamp.c" );
+        if ( GetResources( work, root_pos, tex_id, unused ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
