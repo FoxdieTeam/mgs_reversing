@@ -72,7 +72,7 @@ void M1E1Caterpiller(
 
         DG_PutVector(&svect1, &svect1, 1);
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         if(lpAct->bInitialize == TRUE)
             lpAct->svectLeftCater = svect1;
 
@@ -93,7 +93,7 @@ void M1E1Caterpiller(
             {
                 if((lpAct->nLeftCaterDirection != 1)
                     && (lpAct->nLeftCaterSmokeTCount == 0))
-// clang-format on
+/***** END MEMLEAK *****/
                 {
                     lpAct->nLeftCaterSmokeTCount = 6;
                     AN_CaterpillerSmoke2(&lpAct->lpTarget[4]->center, &svect3);
@@ -125,7 +125,7 @@ void M1E1Caterpiller(
             DG_VisibleObjs(lpAct->objLeftCater[lpAct->field_E74].objs);
 
             lpAct->svectLeftCater = svect1;
-// clang-format off
+/***** BEGIN MEMLEAK *****/
             if((nSound > 2) && (lpAct->nCaterSoundTCount <= 0))
             {
                 if(lpAct->nCaterSoundStartTCount == 0)
@@ -142,7 +142,7 @@ void M1E1Caterpiller(
     }
     else    /* 2 回に 1 回実行 */
     {
-// clang-format on
+/***** END MEMLEAK *****/
         memset(&svect1, 0x00, sizeof(SVECTOR));
 
         model2 = lpAct->objRightCater[0].objs->objs[0].model;

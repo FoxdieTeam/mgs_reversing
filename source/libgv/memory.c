@@ -723,7 +723,7 @@ void GV_CopyMemory( void *from, void *to, int size )
     }
 }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 void GV_ZeroMemory( void *to, int size )
 {
     typedef struct  { long d0, d1, d2, d3 ; } Unit ;
@@ -765,7 +765,7 @@ void GV_DelayedFree( void *addr )
 {
     GV_FreeMemory2( GV_NORMAL_MEMORY, &addr );
 }
-// clang-format on
+/***** END MEMLEAK *****/
 
 /**
  * @brief   Finds and allocates the largest contiguous free memory block

@@ -89,7 +89,7 @@ enum {
 #define STATE_PAUSE_ONLY    ( STATE_RADAR_OFF | STATE_MENU_DISABLE | STATE_LIFE_OFF | STATE_RADIO_OFF )                    // 0x4A2000
 
 /*---------------------------------------------------------------------------*/
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 enum {
     CTRL_SKIP_MESSAGE = 0x01,
@@ -155,7 +155,7 @@ enum {
 //  GM_DEBUGP2MODE_???
 };
 
-// clang-format on
+/***** END MEMLEAK *****/
 /*---------------------------------------------------------------------------*/
 
 // radar_attr

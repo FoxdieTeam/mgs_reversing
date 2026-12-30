@@ -442,7 +442,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     lpAct->nWeaponMaxLength = __max(lpAct->nWeaponMaxLength, lpAct->nATMLength);
 
     lpAct->nWeaponMeanLength = (lpAct->nWeaponMinLength + lpAct->nWeaponMaxLength) / 2;
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     lpAct->nWeaponDecayMinLength
         = lpAct->nBulletLength - lpAct->nDecayBulletLength;
     lpAct->nWeaponDecayMinLength = __min(lpAct->nWeaponDecayMinLength,
@@ -455,7 +455,7 @@ void *NewMGRex(int name, int where, int argc, char **argv)
         lpAct->nLaserLength - lpAct->nDecayLaserLength);
     lpAct->nWeaponDecayMaxLength = __max(lpAct->nWeaponDecayMaxLength,
         lpAct->nATMLength - lpAct->nDecayATMLength);
-// clang-format on
+/***** END MEMLEAK *****/
     lpAct->nWeaponDecayMeanLength = (lpAct->nWeaponDecayMinLength + lpAct->nWeaponDecayMaxLength) / 2;
 
     lpAct->nSizeZ = (lpAct->objLeftLeg.objs->objs[8].model->uz - lpAct->objLeftLeg.objs->objs[8].model->lz) / 2;

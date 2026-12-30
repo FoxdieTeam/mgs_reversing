@@ -18,7 +18,7 @@ typedef struct _Work
 } Work;
 
 /*---------------------------------------------------------------------------*/
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 static void s00a_ripple_800D7AC0( SVECTOR *pos, int n_vec, int scale )
 {
@@ -85,7 +85,7 @@ static void ShadePacks( POLY_FT4 *packs0, POLY_FT4 *packs1, int n_packs, short b
 }
 
 /*---------------------------------------------------------------------------*/
-// clang-format on
+/***** END MEMLEAK *****/
 
 static void Act( Work *work )
 {

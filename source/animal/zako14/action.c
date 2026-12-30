@@ -256,7 +256,7 @@ void ReviseReadyGun( Work *work )
     h2 = work->body.objs->objs[ 6 ].world.t[ 1 ];
     ang = ratan2( work->sn_dis, h1 - h2 ) & 4095;
     rotx = GV_NearExp8( work->adjust[ 2 ].vx, ang - 1024 );
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     work->adjust[2].vx = rotx ;             /* 右腕 */
     work->adjust[6].vx = rotx ;             /* 頭 */
     if ( rotx < 0 ) {                       /* 左腕 */
@@ -280,7 +280,7 @@ static int AttackForce( Work *work )
 
     target = &( work->punch ) ;
     GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
-// clang-format on
+/***** END MEMLEAK *****/
     DG_SetPos2( &work->control.mov, &work->control.rot );
 
     DG_RotVector( &force, &svec, 1 );

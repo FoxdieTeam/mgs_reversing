@@ -30,7 +30,7 @@ extern void AN_Smoke(SVECTOR *pos);
 /******************************************************************************
  */
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
                                             /*                  向レール終了稼動角度(160) */
 #define M1E1_GUNYNORAILCENTER       -1195   /* マシンガンの Y 方向レール無し    角度(105) */
 #define M1E1_GUNMOVESPEED            46     /* マシンガンの動く速度(4) */
@@ -39,7 +39,7 @@ extern void AN_Smoke(SVECTOR *pos);
 #define M1E1_GUNATTACKYANGLE         796    /* マシンガンを撃つ Y 角度誤差範囲(70) */
 #define M1E1_BULLETSIZE              40     /* マシンガンの弾の大きさ */
 #define M1E1_EXTRANCEANGLE           284    /* */
-// clang-format on
+/***** END MEMLEAK *****/
 
 /******************************************************************************
  */

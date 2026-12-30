@@ -10,7 +10,7 @@
 
 /*---------------------------------------------------------------------------*/
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 #define MES_LOOK        (45621)/* "視線変更" */
 #define MES_HEART       (40940)/* "ハート発生" */
 #define MES_PUNPUN      (56479)/* "プンプン発生" */
@@ -38,7 +38,7 @@
 #define HEAD2_OBJ_NAME  (work->model_name[9])/* "" */
 #define HEAD3_OBJ_NAME  (work->model_name[10])/* "" */
 #define HEAD4_OBJ_NAME  (work->model_name[11])/* "" */
-// clang-format on
+/***** END MEMLEAK *****/
 
 typedef struct _Work
 {
@@ -1535,7 +1535,7 @@ static void s12c_dog_800CC53C(Work *work, int i)
 
     case 17:
         GM_SeSetMode(&work->control[i].mov, 0xB5, GM_SEMODE_NORMAL);
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         if (work->field_15F8 != 1){
             work->think1[i]=TH_RETURN;
         }else{
@@ -1579,7 +1579,7 @@ static  void    BigJump2(  Work *work, int i  )
                     work->think2[i]=TH2_ACT2;
                 }
             }else{
-// clang-format on
+/***** END MEMLEAK *****/
                 if(work->count3[i]%8 == 0)
                     GM_SeSetMode(&work->control[i].mov, 0xA4, GM_SEMODE_NORMAL);
                 MotionCheckThink2(work, 0, 1, i);
@@ -2163,7 +2163,7 @@ static void s12c_dog_800CE034(Work *work, int i)
 
     switch (work->think2[i]) {
     case TH2_INIT :
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         work->think2[i]=TH2_ACT1;
         /* 匂いを嗅ぐ（前々処理） */
         work->count1[i]=0;
@@ -2209,7 +2209,7 @@ static  void    Happy(  Work *work, int i  )
     hzd = ctrl->map->hzd;
 
     if(work->happy_mes_flag==1){    /* メリル追従 */
-// clang-format on
+/***** END MEMLEAK *****/
         work->field_168C = KORE_GuestPosition;
         target_temp.vx = 8500;
         target_temp.vy = 0;

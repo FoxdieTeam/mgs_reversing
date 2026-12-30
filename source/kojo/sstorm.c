@@ -126,7 +126,7 @@ void* NewSnowStorm(int nName, int nMap)
             lpAct->svectPos.vz = svectPos.vz;
         }
     }
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     lpAct->animation.size_w = lpAct->svectMax.vx - lpAct->svectMin.vx;
     lpAct->animation.size_w = __max(
         lpAct->animation.size_w, lpAct->svectMax.vy - lpAct->svectMin.vy);
@@ -143,7 +143,7 @@ void* NewSnowStorm(int nName, int nMap)
     lpAct->animation.script     = lpAct->script;
     lpAct->animation.raise      = lpAct->nSStormRaise;  /* 表示優先 */
     lpAct->animation.size_h     = lpAct->animation.size_w;
-// clang-format on
+/***** END MEMLEAK *****/
     return (void*)lpAct;
 }
 

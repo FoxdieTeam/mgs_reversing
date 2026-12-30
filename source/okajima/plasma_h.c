@@ -38,7 +38,7 @@ static int DirVecXY( SVECTOR *from, SVECTOR *to, SVECTOR *rot )
     dy = (from->vy - to->vy) / 16;
     dz = (from->vz - to->vz) / 16;
     dis = SquareRoot0( dx * dx + dy * dy + dz * dz ) * 16;
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
     vec_vx  = (long)(to->vx - from->vx);
     vec_vy  = (long)(to->vy - from->vy);
@@ -84,7 +84,7 @@ static void PlasmaEdgeInit( Work *work, SVECTOR *pos1, SVECTOR *pos2 )
     work->len_g[12] = GV_RandU(1024) + 2048;
     work->len_l[12] = (limit * GV_RandU(4096)) / 4096;
     work->ang_l[16] = work->ang_l[12] + GV_RandS(512);
-// clang-format on
+/***** END MEMLEAK *****/
 
     if ( work->len_g[8] < work->len_g[4] ){
         work->len_g[4] = work->len_g[8];

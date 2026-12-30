@@ -6,7 +6,7 @@
 #include "game.h"
 #include "thing.h"
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 #define RevisionDir( a )  a &= 4095
 #define INIT_VEC(vec,xx,yy,zz) {(vec).vx = xx;(vec).vy = yy;(vec).vz = zz;}
@@ -43,7 +43,7 @@ static void Act( Work *work )
 
     trg = work->target ;
 
-// clang-format on
+/***** END MEMLEAK *****/
     if ( work->count )
     {
         work->count--;

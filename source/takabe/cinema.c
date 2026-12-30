@@ -41,7 +41,7 @@ typedef struct _Work
 
 static u_short mes_list[] = { 0xD420, 0x745D };
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 /*----------------------------------------------------------------*/
 /*----------------------------------------------------------------*/
 /*----------------------------------------------------------------*/
@@ -94,7 +94,7 @@ static void Act( Work *work )
         /*  */
         col = param->col * param->count / param->max_count;
         col += param->offset;
-// clang-format on
+/***** END MEMLEAK *****/
 
         if ( col >= 256 )
         {
@@ -262,7 +262,7 @@ static int GetResources( Work *work, int time, int type )
 }
 
 /*----------------------------------------------------------------*/
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 void *NewCinemaScreen( int time, int type )
 {
@@ -310,4 +310,4 @@ void *NewCinemaScreenSet( int name, int where, int argc, char **argv )
     return (void *)work ;
 }
 
-// clang-format on
+/***** END MEMLEAK *****/
