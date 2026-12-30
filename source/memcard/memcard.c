@@ -33,6 +33,8 @@ static void memcard_swcard_do_op(int op);
 static int  memcard_dummy(int state);
 static void memcard_retry(int port);
 
+/*---------------------------------------------------------------------------*/
+
 static inline void memcard_access_wait(void)
 {
     printf("[R]");
@@ -218,7 +220,7 @@ static int memcard_loaddir(int port, int *pUsedBlocksCount)
 }
 
 /**
- * Helper function for memcard_files().
+ * Helper function for memcard_get_files().
  *
  * This function fills all gMemCards[port] fields by setting the card
  * index, the number of files contained in the card, the number of free blocks,
@@ -255,7 +257,9 @@ static int memcard_dummy(int state)
     }
 }
 
-static void memcard_reset_status(void)
+/*---------------------------------------------------------------------------*/
+
+void memcard_reset_status(void)
 {
     gMemCards[0].last_op = 2;
     gMemCards[1].last_op = 2;
@@ -468,7 +472,7 @@ void memcard_exit(void)
     memcard_initialized = FALSE;
 }
 
-static void memcard_retry(int port)
+void memcard_retry(int port)
 {
     int op;
     int count;
@@ -529,7 +533,7 @@ static void memcard_retry(int port)
  * @return A pointer to gMemCards[port] containing the requested
  * information if the operation was performed, otherwise 0.
  */
-MEMCARD *memcard_files(int port)
+MEMCARD *memcard_get_files(int port)
 {
     MEMCARD *pCardBase = gMemCards;
     MEMCARD *pCard = &pCardBase[port];
@@ -670,7 +674,7 @@ void memcard_read(int port, const char *filename, int offset, char *buffer, int 
     printf("READING FILE %s...\n", filename);
 }
 
-int memcard_status(void)
+int memcard_get_status(void)
 {
     return gMemCard_io_size;
 }
