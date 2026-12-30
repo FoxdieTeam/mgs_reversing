@@ -236,12 +236,12 @@ static int menu_cardman_save_file(MEMCARD *card)
     for (retries = 4; retries > 0; retries--)
     {
         memcard_write(card->port, memoryCardFileName, 0, buffer, size);
-        while ((flags2 = memcard_status()) > 0)
+        while ((flags2 = memcard_get_status()) > 0)
         {
             mts_wait_vbl(2);
         }
 
-        if (memcard_status() == 0)
+        if (memcard_get_status() == 0)
         {
             // Mark successful write and stop retrying.
             success = 1;
@@ -326,12 +326,12 @@ static int menu_cardman_load_file(MEMCARD *card, int idx)
     {
         memcard_read(card->port, card->files[idx].name, 0, buf, MEMCARD_BLOCK_SIZE);
 
-        while (memcard_status() > 0)
+        while (memcard_get_status() > 0)
         {
             mts_wait_vbl(2);
         }
 
-        if (memcard_status() == 0)
+        if (memcard_get_status() == 0)
         {
             optionFlagTmp = GM_Configuration & ~GM_CONFIG_RADAR_OFF;
             optionFlag = optionFlagTmp;
@@ -594,7 +594,7 @@ block_40:
                 }
             }
 block_51:
-            card = memcard_files(dword_800AB6FC);
+            card = memcard_get_files(dword_800AB6FC);
             mcd_last_file_800ABB68[dword_800AB6FC] = card;
 
             if (card == NULL)
@@ -639,7 +639,7 @@ loop_52:
                         goto block_72;
                     }
 
-                    card = memcard_files(dword_800AB6FC);
+                    card = memcard_get_files(dword_800AB6FC);
                     mcd_last_file_800ABB68[dword_800AB6FC] = card;
                 }
 

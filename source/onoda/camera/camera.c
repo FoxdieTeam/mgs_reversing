@@ -741,12 +741,12 @@ static int jpeg_cardman_save_file(MEMCARD *card)
     for (retries = 4; retries > 0; retries--)
     {
         memcard_write(card->port, card_title, 0, buffer, size);
-        while ((i = memcard_status()) > 0)
+        while ((i = memcard_get_status()) > 0)
         {
             mts_wait_vbl(2);
         }
 
-        if (memcard_status() == 0)
+        if (memcard_get_status() == 0)
         {
             success = 1;
             break;
@@ -782,11 +782,11 @@ static int jpeg_cardman_load_file(MEMCARD *card, int index)
     for (; retries > 0; retries--) {
         memcard_read(card->port, card->files[index].name, 0, buffer, 0x4000);
 
-        while (memcard_status() > 0) {
+        while (memcard_get_status() > 0) {
             mts_wait_vbl(2);
         }
 
-        if (memcard_status() == 0)
+        if (memcard_get_status() == 0)
         {
             photo_card_no = card->port;
             for (i = 0; i < 24; i++) {
@@ -1075,7 +1075,7 @@ loop_3:
                 }
             }
         block_51:
-            pMemcard = memcard_files(card_sel);
+            pMemcard = memcard_get_files(card_sel);
             memcards[card_sel] = pMemcard;
 
             if (pMemcard == NULL)
@@ -1120,7 +1120,7 @@ loop_3:
                         goto block_72;
                     }
 
-                    pMemcard = memcard_files(card_sel);
+                    pMemcard = memcard_get_files(card_sel);
                     memcards[card_sel] = pMemcard;
                 }
 
@@ -5992,7 +5992,7 @@ void camera_800CDAB4(Work *work)
     if (ret & 0x1000000)
     {
         i = 0;
-        work->card = memcard_files(photo_card_no);
+        work->card = memcard_get_files(photo_card_no);
         found = i;
         if (work->card->file_count != 0)
         {
@@ -6089,7 +6089,7 @@ void camera_800CDCA4( Work *work )
         {
             printf( "delete success\n" );
             printf( "new memdata get\n" );
-            work->card = memcard_files( photo_card_no );
+            work->card = memcard_get_files( photo_card_no );
             work->field_49C8 = 2;
         }
         else
@@ -6108,12 +6108,12 @@ void camera_800CDCA4( Work *work )
         printf( "new data write\n" );
         memcard_write( work->card->port, photo_file_name, 0, photo_buffer, 16384 );
 
-        while ( memcard_status() > 0 )
+        while ( memcard_get_status() > 0 )
         {
             mts_wait_vbl( 2 );
         }
 
-        if ( memcard_status() == 0 )
+        if ( memcard_get_status() == 0 )
         {
             printf( "new data write ok\n" );
             work->field_49C8 = 4;
