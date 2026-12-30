@@ -19,15 +19,14 @@ typedef struct _DEMOCAM_KEY
 
 typedef DEMOCAM_KEY DEMOCAMKEY;
 
-typedef struct _DemoCamera DemoCamera;
-typedef DemoCamera DemoCameraWork;
+typedef struct _DemoCameraWork DemoCameraWork;
 
 /* Script of a demo camera: fn is called once the camera has run 'frame'
  * frames, the list ends with frame == -1 (set up by jeepdemo.c) */
 typedef struct _DEMOCAM_CMD
 {
     int  frame;
-    void (*fn)(DemoCamera *cam);
+    void (*fn)(DemoCameraWork *cam);
 } DEMOCAM_CMD;
 
 typedef int  (*INTERP1)(int, int, int);
@@ -35,7 +34,7 @@ typedef void (*INTERP2)(SVECTOR *, SVECTOR *, int);
 typedef INTERP1 DemocameFn1;
 typedef INTERP2 DemocameFn2;
 
-struct _DemoCamera
+struct _DemoCameraWork
 {
     GV_ACT       actor;
     SVECTOR      eye;          /* 0x20 */

@@ -14,7 +14,7 @@ void s19b_democame_800DB5C4( SVECTOR *out, SVECTOR *in, SVECTOR *angle, int *len
 
 /*---------------------------------------------------------------------------*/
 
-void s19b_democame_800DB470(DemoCamera *work)
+void s19b_democame_800DB470(DemoCameraWork *work)
 {
     switch (work->type)
     {
@@ -138,7 +138,7 @@ INTERP2 s19b_dword_800C3B00[4] = {
     s19b_democame_800DB770
 };
 
-void s19b_democame_800DB790(DemoCamera *work, DEMOCAM_KEY *key)
+void s19b_democame_800DB790(DemoCameraWork *work, DEMOCAM_KEY *key)
 {
     int index;
 
@@ -182,7 +182,7 @@ void s19b_democame_800DB790(DemoCamera *work, DEMOCAM_KEY *key)
     work->near_rot_fn = s19b_dword_800C3B00[index];
 }
 
-void s19b_democame_800DB968(DemoCamera *work)
+void s19b_democame_800DB968(DemoCameraWork *work)
 {
     SVECTOR *dst;
     SVECTOR *vec;
@@ -359,9 +359,9 @@ void s19b_democame_800DBD38(void)
 
 void *NewDemoCamera( DEMOCAM_KEY *keys )
 {
-    DemoCamera *work;
+    DemoCameraWork *work;
 
-    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(DemoCamera) );
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(DemoCameraWork) );
     if ( work != NULL )
     {
         GV_SetNamedActor( work, s19b_democame_800DB968, s19b_democame_800DBD38, "democame.c" );

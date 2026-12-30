@@ -18,8 +18,8 @@ typedef struct _JeepSegDef
     short    n_lines;  /* 0x02 */
     short    n_faces;  /* 0x04 */
     short    field_6;
-    void    *lines;    /* 0x08: JeepSegLine[] */
-    void    *faces;    /* 0x0C: JeepSegFace[] */
+    void    *lines;    /* 0x08: HZD_SEG[] */
+    void    *faces;    /* 0x0C: HZD_FLR[] */
     int      field_10;
     u_char  *flags;    /* 0x14: n_lines bytes, twice */
 } JeepSegDef;
@@ -39,24 +39,6 @@ typedef struct _JeepScrollSeg
     int         flags;    /* 0x24 */
     int         event;    /* 0x28 */
 } JeepScrollSeg; /* 0x2C */
-
-typedef struct _JeepSegLine
-{
-    SVECTOR v[2]; /* pad words hold a radius */
-} JeepSegLine; /* 0x10 */
-
-typedef struct _JeepSegFace
-{
-    char    pad_0[0x10];
-    SVECTOR v[4]; /* 0x10 */
-} JeepSegFace; /* 0x30 */
-
-typedef struct _JeepHzdFace
-{
-    SVECTOR min;  /* 0x00 */
-    SVECTOR max;  /* 0x08 */
-    SVECTOR v[4]; /* 0x10 */
-} JeepHzdFace; /* 0x30 */
 
 /* A road piece model and its resources */
 typedef struct _JeepModel
@@ -91,8 +73,8 @@ typedef struct _Work
     JeepScrollSeg segs[16];      /* 0x1B4 */
     DG_OBJS      *field_474[16]; /* 0x474: model 12, shown instead of far model 0 pieces */
     HZD_HDL      *hzd;           /* 0x4B4 */
-    JeepHzdFace  *face_cursor;   /* 0x4B8: cursor into faces */
-    JeepHzdFace   faces[24];     /* 0x4BC */
+    HZD_FLR      *face_cursor;   /* 0x4B8: cursor into faces */
+    HZD_FLR       faces[24];     /* 0x4BC */
     HZD_SEG      *seg_cursor;    /* 0x93C: cursor into hzd_segs */
     HZD_SEG       hzd_segs[48];  /* 0x940 */
     int           max_lights;    /* 0xC40 */
@@ -124,9 +106,9 @@ void *NewJeep2(int name, int map);
 void  s19b_jeep_800D2170(SVECTOR *col0, SVECTOR *col1, SVECTOR *col2, MATRIX *mtx);
 void  s19b_jeep_800D21DC(int ang, MATRIX *mat, SVECTOR *out);
 void  s19b_jeep_gls_800CE5F8(DG_OBJS *objs);
-void  s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, JeepHzdFace *face, int flag);
+void  s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, HZD_FLR *face, int flag);
 void  s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst);
-void  s19b_jeep_gls_800CE8B8(SVECTOR *src, SVECTOR *dst);
+void  s19b_jeep_gls_800CE8B8(HZD_VEC *src, SVECTOR *dst);
 void  s19b_jeep_gls_800CEFE4(Work *work, int disable, JeepScrollSeg *seg);
 void  s19b_jeep_gls_800CE400(Work *work);
 DG_OBJS *s19b_jeep_gls_800CE52C(int idx, Work *work);
@@ -229,13 +211,13 @@ void s19b_jeep_srl_800CD7B4(Work *work, JeepScrollSeg *unused, DG_LIT *out)
             work->field_474[i]->root = &seg->objs->world;
             if (seg->objs->def == work->models[0].def && abs(seg->pos.vz) >= 0x1771)
             {
-                work->field_474[i]->flag &= ~0x80;
-                seg->objs->flag |= 0x80;
+                DG_VisibleObjs(work->field_474[i]);
+                DG_InvisibleObjs(seg->objs);
             }
             else
             {
-                seg->objs->flag &= ~0x80;
-                work->field_474[i]->flag |= 0x80;
+                DG_VisibleObjs(seg->objs);
+                DG_InvisibleObjs(work->field_474[i]);
             }
             n = seg->lits->n_lights;
             vtx = seg->lits->lights;
@@ -536,7 +518,7 @@ void s19b_jeep_gls_800CE400(Work *work)
 
         light->hzd     = hzd = GV_GetCache(GV_CacheID(s19b_dword_800C3530[i], 'h'));
         light->segdef = (JeepSegDef *)hzd[4];
-        light->objs    = objs = DG_MakeObjs(def, 'W', 0);
+        light->objs    = objs = DG_MakeObjs(def, DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS | DG_FLAG_BOUND | DG_FLAG_ONEPIECE, 0);
 
         if (lit != NULL)
         {
@@ -547,7 +529,7 @@ void s19b_jeep_gls_800CE400(Work *work)
             DG_MakePreshade(objs, NULL, NULL);
         }
 
-        light->objs->flag |= 0x80;
+        DG_InvisibleObjs(light->objs);
     }
 }
 DG_OBJS *s19b_jeep_gls_800CE52C(int idx, Work *work)
@@ -561,7 +543,7 @@ DG_OBJS *s19b_jeep_gls_800CE52C(int idx, Work *work)
     int        i;
     int        map;
 
-    objs = DG_MakeObjs(lights[idx].def, 'W', 0);
+    objs = DG_MakeObjs(lights[idx].def, DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS | DG_FLAG_BOUND | DG_FLAG_ONEPIECE, 0);
     next_dst = objs->objs;
     next_src = lights[idx].objs->objs;
     for (i = objs->n_models; i > 0; i--)
@@ -590,7 +572,7 @@ void s19b_jeep_gls_800CE5F8(DG_OBJS *objs)
     objs->objs[0].rgbs = NULL;
     DG_FreeObjs(objs);
 }
-void s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, JeepHzdFace *face, int flag)
+void s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, HZD_FLR *face, int flag)
 {
     VECTOR   d2;
     VECTOR   d1;
@@ -598,24 +580,24 @@ void s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, JeepHzdFace *face, int f
     SVECTOR  nrm;
     SVECTOR *p = src;
 
-    face->v[0].vx = p->vx;
-    face->v[0].vz = p->vy;
-    face->v[0].vy = p->vz;
+    face->p1.x = p->vx;
+    face->p1.y = p->vy;
+    face->p1.z = p->vz;
     p++;
-    face->v[1].vx = p->vx;
-    face->v[1].vz = p->vy;
-    face->v[1].vy = p->vz;
+    face->p2.x = p->vx;
+    face->p2.y = p->vy;
+    face->p2.z = p->vz;
     p++;
-    face->v[2].vx = p->vx;
-    face->v[2].vz = p->vy;
-    face->v[2].vy = p->vz;
+    face->p3.x = p->vx;
+    face->p3.y = p->vy;
+    face->p3.z = p->vz;
     p++;
-    face->v[3].vx = p->vx;
-    face->v[3].vz = p->vy;
-    face->v[3].vy = p->vz;
-    if (face->v[3].vy < face->v[0].vy)
+    face->p4.x = p->vx;
+    face->p4.y = p->vy;
+    face->p4.z = p->vz;
+    if (face->p4.z < face->p1.z)
     {
-        face->v[0].vy = face->v[1].vy = face->v[2].vy = face->v[3].vy = pos->vz;
+        face->p1.z = face->p2.z = face->p3.z = face->p4.z = pos->vz;
     }
     if (flag)
     {
@@ -627,17 +609,17 @@ void s19b_jeep_gls_800CE628(SVECTOR *pos, SVECTOR *src, JeepHzdFace *face, int f
         d2.vz = src[2].vz - src[1].vz;
         OuterProduct12(&d2, &d1, &cross);
         VectorNormalS(&cross, &nrm);
-        face->v[0].pad = nrm.vx >> 4;
-        face->v[1].pad = nrm.vz >> 4;
-        face->v[2].pad = nrm.vy >> 4;
+        face->p1.h = nrm.vx >> 4;
+        face->p2.h = nrm.vz >> 4;
+        face->p3.h = nrm.vy >> 4;
     }
-    face->min.vy = pos->vz - 2000;
-    face->max.vy = pos->vz + 2000;
-    face->min.vx = pos->vx - 8000;
-    face->max.vx = pos->vx + 8000;
-    face->min.vz = pos->vy - 8000;
-    face->max.vz = pos->vy + 8000;
-    face->min.pad = 0;
+    face->b1.z = pos->vz - 2000;
+    face->b2.z = pos->vz + 2000;
+    face->b1.x = pos->vx - 8000;
+    face->b2.x = pos->vx + 8000;
+    face->b1.y = pos->vy - 8000;
+    face->b2.y = pos->vy + 8000;
+    face->b1.h = 0;
 }
 void s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst)
 {
@@ -653,11 +635,11 @@ void s19b_jeep_gls_800CE83C(SVECTOR *src, SVECTOR *dst)
     HZD_SetDynamicSegment((HZD_SEG *)dst, (HZD_SEG *)dst);
 }
 
-void s19b_jeep_gls_800CE8B8(SVECTOR *src, SVECTOR *dst)
+void s19b_jeep_gls_800CE8B8(HZD_VEC *src, SVECTOR *dst)
 {
-    dst->vx = src->vx;
-    dst->vy = src->vz;
-    dst->vz = src->vy;
+    dst->vx = src->x;
+    dst->vy = src->y;
+    dst->vz = src->z;
 }
 /* Queues the dynamic floors and (if do_segs) walls of a road piece in the hazard.
  * The wall loop has its own def and cnt: with variables shared by both loops they are
@@ -665,13 +647,13 @@ void s19b_jeep_gls_800CE8B8(SVECTOR *src, SVECTOR *dst)
  * which changes the registers. */
 void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs)
 {
-    JeepSegLine *line;
+    HZD_SEG     *line;
     JeepSegDef  *def;
     JeepSegDef  *def2;
     u_char      *flags1;
     u_char      *flags2;
     SVECTOR     *vec;
-    JeepSegFace *face;
+    HZD_FLR     *face;
     short       *cnt;
     short       *cnt2;
     int          i;
@@ -687,10 +669,10 @@ void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs
         if (*cnt < 24)
         {
             vec = verts;
-            s19b_jeep_gls_800CE8B8(&face->v[0], vec++);
-            s19b_jeep_gls_800CE8B8(&face->v[1], vec++);
-            s19b_jeep_gls_800CE8B8(&face->v[2], vec++);
-            s19b_jeep_gls_800CE8B8(&face->v[3], vec++);
+            s19b_jeep_gls_800CE8B8(&face->p1, vec++);
+            s19b_jeep_gls_800CE8B8(&face->p2, vec++);
+            s19b_jeep_gls_800CE8B8(&face->p3, vec++);
+            s19b_jeep_gls_800CE8B8(&face->p4, vec++);
             DG_PutVector(verts, verts, 4);
 
             if (Takabe_JeepSystem.pos.vz != 0)
@@ -699,7 +681,7 @@ void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs
             }
 
             face++;
-            HZD_QueueDynamicFloor(work->hzd, (HZD_FLR *)work->face_cursor++);
+            HZD_QueueDynamicFloor(work->hzd, work->face_cursor++);
         }
     }
 
@@ -716,12 +698,12 @@ void s19b_jeep_gls_800CE8DC(struct _Work *work, JeepScrollSeg *road, int do_segs
             if (*cnt2 < 48)
             {
                 vec = verts;
-                s19b_jeep_gls_800CE8B8(&line->v[0], vec);
-                s19b_jeep_gls_800CE8B8(&line->v[1], &verts[1]);
+                s19b_jeep_gls_800CE8B8(&line->p1, vec);
+                s19b_jeep_gls_800CE8B8(&line->p2, &verts[1]);
                 DG_PutVector(vec, vec, 2);
 
-                verts[0].pad = line->v[0].pad / 2;
-                verts[1].pad = line->v[1].pad / 2;
+                verts[0].pad = line->p1.h / 2;
+                verts[1].pad = line->p2.h / 2;
 
                 if (Takabe_JeepSystem.pos.vz != 0)
                 {

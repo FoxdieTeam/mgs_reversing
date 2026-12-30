@@ -3,7 +3,7 @@
 
 #include "game.h"
 
-struct _DemoCamera; // democame.c
+struct _DemoCameraWork; // democame.c
 
 typedef struct _JEEP_ATTACH
 {
@@ -49,7 +49,7 @@ typedef struct _JEEP_SYSTEM
     /* 0x138 */ SVECTOR    liq_pos;         // world position of Liquid (jeep_liq.c)
     /* 0x140 */ SVECTOR    attach_pos[2];   // world position of the attach points of the two jeeps
     /* 0x150 */ JEEP_ATTACH attach[2];
-    /* 0x168 */ struct _DemoCamera *demo_camera;
+    /* 0x168 */ struct _DemoCameraWork *demo_camera;
 } JEEP_SYSTEM; /* 0x16C */
 
 #ifndef __TAKABE_JEEP_C__

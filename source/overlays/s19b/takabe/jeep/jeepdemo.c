@@ -55,14 +55,14 @@ void s19b_jlamp_800D0648(SVECTOR *from, SVECTOR *to, SVECTOR *ang, int *len)
     ang->vx = ratan2(-diff.vy, SquareRoot0(diff.vx * diff.vx + diff.vz * diff.vz));
 }
 
-void s19b_jlamp_800D06E0(DemoCamera *work)
+void s19b_jlamp_800D06E0(DemoCameraWork *work)
 {
     NewCinemaScreen(300, 0);
     work->center_src = &Takabe_JeepSystem.camera_pos;
     Takabe_JeepSystem.liq_flags |= 0x10000000;
 }
 
-void s19b_jlamp_800D072C(DemoCamera *work)
+void s19b_jlamp_800D072C(DemoCameraWork *work)
 {
     Takabe_JeepSystem.flags |= 0x10000;
     work->eye_src = &Takabe_JeepSystem.attach_pos[0];
@@ -74,7 +74,7 @@ void s19b_jlamp_800D072C(DemoCamera *work)
     GM_SeSet(NULL, 0xC4);
 }
 
-void s19b_jlamp_800D07EC(DemoCamera *work)
+void s19b_jlamp_800D07EC(DemoCameraWork *work)
 {
     Voicesys_800CE2D0();
     work->center_src = &Takabe_JeepSystem.liq_pos;
@@ -91,7 +91,7 @@ void s19b_jlamp_800D087C(void)
     Takabe_JeepSystem.flags = (Takabe_JeepSystem.flags & ~0x10000) | 0x20000;
 }
 
-void s19b_jlamp_800D08C8(DemoCamera *work)
+void s19b_jlamp_800D08C8(DemoCameraWork *work)
 {
     work->center_src = &Takabe_JeepSystem.camera_pos;
     Voicesys_800CE2D0();
@@ -103,7 +103,7 @@ void s19b_jlamp_800D08F0(void)
     Takabe_JeepSystem.liq_flags &= ~0x10000000;
 }
 
-void s19b_jlamp_800D0928(DemoCamera *work)
+void s19b_jlamp_800D0928(DemoCameraWork *work)
 {
     work->center_src = &Takabe_JeepSystem.meryl_head;
     Takabe_JeepSystem.flags |= 0x40000;
@@ -119,13 +119,13 @@ void s19b_jlamp_800D0970(void)
     Voicesys_800CE2D0();
 }
 
-void s19b_jlamp_800D0990(DemoCamera *work)
+void s19b_jlamp_800D0990(DemoCameraWork *work)
 {
     work->center_src = &Takabe_JeepSystem.liq_pos;
     Voicesys_800CE2D0();
 }
 
-void s19b_jlamp_800D09B8(DemoCamera *work)
+void s19b_jlamp_800D09B8(DemoCameraWork *work)
 {
     work->center_src = NULL;
     Takabe_JeepSystem.flags &= ~0x40000;
@@ -161,7 +161,7 @@ void s19b_jlamp_800D0A20( int arg0 )
 
 void s19b_jlamp_800D0ABC(void)
 {
-    DemoCamera *cam;
+    DemoCameraWork *cam;
 
     cam = Takabe_JeepSystem.demo_camera;
     if (cam == NULL)

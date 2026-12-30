@@ -14,6 +14,17 @@
    Same actor as s19a pkjp_sne.c, plus the gun object, the camera follow and
    the scripted aim flags of Takabe_JeepSystem. */
 
+/*---------------------------------------------------------------------------*/
+
+#define SNAKE_NAME  0x21CA // GV_StrCode("スネーク")
+
+#define MOTION_DATA GV_StrCode("sne_19b")
+#define BODY_DATA   GV_StrCode("snake")
+#define WEAPON_DATA GV_StrCode("jeep_gun")
+
+#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
+#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+
 typedef struct _Work Work;
 
 typedef void (*ACTION)(Work *, int);
@@ -59,17 +70,7 @@ struct _Work
     SVECTOR        pos;                 // 0x958
 };
 
-
-#define EXEC_LEVEL GV_ACTOR_AFTER
-
-#define SNAKE_NAME 0x21CA // GV_StrCode("スネーク")
-
-#define MOTION_DATA GV_StrCode("sne_19b")
-#define BODY_DATA   GV_StrCode("snake")
-#define WEAPON_DATA GV_StrCode("jeep_gun")
-
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+/*---------------------------------------------------------------------------*/
 
 extern void *NewJeepBlood(MATRIX *world, int count, MATRIX *root);
 extern void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2);
@@ -222,7 +223,7 @@ static void Act(Work *work)
     if (work->blink == 0)
     {
         work->target->class = TARGET_SEEK | TARGET_POWER;
-        work->body.objs->flag &= ~DG_FLAG_INVISIBLE;
+        DG_VisibleObjs(work->body.objs);
     }
     else
     {
@@ -230,11 +231,11 @@ static void Act(Work *work)
 
         if ((work->blink & 3) == 1)
         {
-            work->body.objs->flag |= DG_FLAG_INVISIBLE;
+            DG_InvisibleObjs(work->body.objs);
         }
         else
         {
-            work->body.objs->flag &= ~DG_FLAG_INVISIBLE;
+            DG_VisibleObjs(work->body.objs);
         }
 
         work->blink--;
@@ -242,15 +243,15 @@ static void Act(Work *work)
 
     if (work->hide)
     {
-        work->body.objs->flag |= DG_FLAG_INVISIBLE;
+        DG_InvisibleObjs(work->body.objs);
     }
     else if (GM_GameStatus & STATE_PADDEMO)
     {
-        work->body.objs->flag &= ~DG_FLAG_INVISIBLE;
+        DG_VisibleObjs(work->body.objs);
     }
 }
 
-void JeepSnakeInitTarget(Work *work)
+static void InitTarget(Work *work)
 {
     TARGET *target;
     int     vitality;
@@ -299,7 +300,7 @@ static int GetResources(Work *work, int name)
 
     work->target = GM_AllocTarget();
 
-    JeepSnakeInitTarget(work);
+    InitTarget(work);
 
     control->r_sphere = -2;
 
@@ -313,37 +314,39 @@ static int GetResources(Work *work, int name)
     return 0;
 }
 
-static void Die(Work *work)
+static void Die( Work *work )
 {
-    GM_FreeTarget(work->target);
-    GM_FreeControl(&work->control);
-    GM_FreeObject(&work->weapon);
-    GM_FreeObject(&work->body);
+    GM_FreeTarget( work->target );
+    GM_FreeControl( &work->control );
+    GM_FreeObject( &work->weapon );
+    GM_FreeObject( &work->body );
     GM_PlayerControl = NULL;
     GM_PlayerBody = NULL;
 }
 
-void *NewJeepSnake(CONTROL *root_ctrl, MATRIX *root_mat)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepSnake( CONTROL *root_ctrl, MATRIX *root_mat )
 {
     Work *work;
 
-    work = GV_NewActor(EXEC_LEVEL, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(&work->actor, Act, Die, "jeep_sne.c");
-
+        GV_SetNamedActor( work, Act, Die, "jeep_sne.c" );
         work->root_ctrl = root_ctrl;
         work->root_mat = root_mat;
-
-        if (GetResources(work, GV_StrCode("スネーク")) < 0)
+        if ( GetResources( work, GV_StrCode( "スネーク" ) ) < 0 )
         {
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
     return (void *)work;
 }
+
+/*---------------------------------------------------------------------------*/
+/* action.c */
 
 static void PutBlood(Work *work, int obj, int count)
 {
@@ -438,15 +441,17 @@ void Shoot(Work *work)
     pos.vz = world.t[2];
     if (Takabe_JeepSystem.field_78 == 0)
     {
-        GM_SeSet(&pos, 0x2E);
+        GM_SeSet(&pos, SE_GUNCAM_SHOT);
         AN_FamasFlash(&world);
     }
     else
     {
-        GM_SeSet(&pos, 0x2E);
+        GM_SeSet(&pos, SE_GUNCAM_SHOT);
         s19b_jblood_800C8070(&world);
     }
 }
+
+/*---------------------------------------------------------------------------*/
 
 static void StateNormal(Work *work, int time)
 {

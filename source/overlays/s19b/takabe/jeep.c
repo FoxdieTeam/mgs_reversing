@@ -11,11 +11,11 @@
 #include "jeep.h"
 
 /* The jeep Snake rides in (jeep.c). */
-typedef struct _JeepWork JeepWork;
+typedef struct _Work Work;
 
-typedef void (*JeepFunc)(JeepWork *);
+typedef void (*JeepFunc)(Work *);
 
-struct _JeepWork
+struct _Work
 {
     /* +0x000 */ GV_ACT         actor;
     /* +0x020 */ GV_ACT        *mrl;
@@ -55,8 +55,42 @@ struct _JeepWork
 
 extern SVECTOR s19b_dword_800C39BC;
 extern SVECTOR s19b_dword_800C39C4;
+extern const VECTOR s19b_dword_800DDD7C;
+extern u_char s19b_dword_800C3990[];
+extern u_char s19b_dword_800C3994[];
+extern unsigned char s19b_dword_800C399C[];
+extern unsigned char s19b_dword_800C39A0[];
+extern unsigned char s19b_dword_800C39B0[];
+extern int s19b_dword_800C39CC;
+extern SVECTOR s19b_dword_800C39D0[];
+extern SVECTOR s19b_dword_800C39E0;
+extern const char s19b_aJeepc_800DDD8C[]; // = "jeep.c"
+
+extern int     s19b_spark2_m_800D9C90(CONTROL *control, VECTOR *pos, int *unused, SVECTOR *out);
+extern int     s19b_spark2_m_800D9EC0(SVECTOR *mov, SVECTOR *rot, SVECTOR *speed, SVECTOR *out);
+extern void    s19b_spark2_m_800DA0B4(SVECTOR *rots, int param, SVECTOR *rot, SVECTOR *out);
+extern GV_ACT *s19b_jeep_mrl_800D40D4(CONTROL *root_ctrl, MATRIX *root_mat, int otacon);
+extern void   *NewJeepSnake(CONTROL *control, MATRIX *root);
+extern void    NewJeepLamp2(MATRIX *root);
+extern int     s19b_jeep_gls_800CEDFC(int, int);
+extern void    s19b_jeep_gls_800CEC24(int arg0, SVECTOR *out);
+extern void    s19b_jlamp_800D0FE4(int);
+extern void    s19b_jblood_800C850C(MATRIX *world, MATRIX *world2);
+extern void    Voicesys_800CE2D0(void);
+extern void    Voicesys_800CE5F8(int, int);
+extern void    Voicesys_800CE6AC(int);
+
+void s19b_jeep_800D2E78(Work *work);
+void s19b_jeep_800D2F54(Work *work);
+void s19b_jeep_800D32C4(Work *work);
+void s19b_jeep_800D36A4(Work *work);
+void s19b_jeep_800D37D0(Work *work);
+void s19b_jeep_800D3928(Work *work);
+void s19b_jeep_800D3CA8(Work *work, int arg1);
+void s19b_jeep_800D3A54(SVECTOR *pos, short *dir, int angle, int len);
+int  s19b_jeep_800D39F0(void);
 int SECTION(".bss") s19b_dword_800DE648;
-JeepWork *SECTION(".bss") s19b_dword_800DE64C;
+Work *SECTION(".bss") s19b_dword_800DE64C;
 int SECTION(".bss") s19b_dword_800DE650;
 int SECTION(".bss") s19b_dword_800DE654;
 
@@ -99,16 +133,7 @@ void s19b_jeep_800D21DC(int ang, MATRIX *mat, SVECTOR *out)
     ApplyMatrixSV(mat, &vec, out);
 }
 
-extern const VECTOR s19b_dword_800DDD7C;
-extern u_char s19b_dword_800C3990[];
-extern u_char s19b_dword_800C3994[];
-
-extern int  s19b_spark2_m_800D9C90(CONTROL *control, VECTOR *pos, int *unused, SVECTOR *out);
-extern int  s19b_spark2_m_800D9EC0(SVECTOR *mov, SVECTOR *rot, SVECTOR *speed, SVECTOR *out);
-extern void s19b_spark2_m_800DA0B4(SVECTOR *rots, int param, SVECTOR *rot, SVECTOR *out);
-extern void s19b_jeep_800D3928(JeepWork *work);
-
-void s19b_jeep_800D2258(JeepWork *work)
+void s19b_jeep_800D2258(Work *work)
 {
     CONTROL *control;
     TARGET  *target;
@@ -257,7 +282,7 @@ void s19b_jeep_800D2258(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D2790(JeepWork *work)
+void s19b_jeep_800D2790(Work *work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
@@ -269,7 +294,7 @@ void s19b_jeep_800D2790(JeepWork *work)
     GM_SetSound(SE_JOUCHUU_OFF, 0);
 }
 
-void s19b_jeep_800D2800(JeepWork *work)
+void s19b_jeep_800D2800(Work *work)
 {
     TARGET *trg;
 
@@ -281,12 +306,7 @@ void s19b_jeep_800D2800(JeepWork *work)
     GM_SetPowerTarget(trg, POWER_DECREASE | POWER_EXPLODE, 2, 8, 0, &DG_ZeroVector);
 }
 
-extern void s19b_jeep_800D2E78(JeepWork *work);
-extern GV_ACT *s19b_jeep_mrl_800D40D4(CONTROL *root_ctrl, MATRIX *root_mat, int otacon);
-extern void *NewJeepSnake(CONTROL *control, MATRIX *root);
-extern void NewJeepLamp2(MATRIX *root);
-
-int s19b_jeep_800D2880(JeepWork *work, int name, int map)
+int s19b_jeep_800D2880(Work *work, int name, int map)
 {
     CONTROL         *control;
     OBJECT          *body;
@@ -379,13 +399,12 @@ int s19b_jeep_800D2880(JeepWork *work, int name, int map)
 
 /*---------------------------------------------------------------------------*/
 
-extern const char s19b_aJeepc_800DDD8C[]; // = "jeep.c"
 
 void *NewJeep( int name, int where )
 {
-    JeepWork *work;
+    Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(JeepWork));
+    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
     if (work != NULL)
     {
         GV_SetNamedActor( work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C );
@@ -399,35 +418,7 @@ void *NewJeep( int name, int where )
     return (void *)work;
 }
 
-extern int       s19b_dword_800C39CC;
-
-extern unsigned char s19b_dword_800C39A0[];
-extern unsigned char s19b_dword_800C39B0[];
-extern SVECTOR s19b_dword_800C39D0[];
-extern unsigned char s19b_dword_800C399C[];
-extern unsigned char s19b_dword_800C3994[];
-extern SVECTOR s19b_dword_800C39E0;
-
-extern int  s19b_jeep_gls_800CEDFC(int, int);
-extern void s19b_jeep_gls_800CEC24(int arg0, SVECTOR *out);
-extern void s19b_jlamp_800D0FE4(int);
-extern void s19b_jblood_800C850C(MATRIX *world, MATRIX *world2);
-extern void Voicesys_800CE2D0(void);
-extern void Voicesys_800CE5F8(int, int);
-extern void Voicesys_800CE6AC(int);
-
-
-void s19b_jeep_800D2E78(JeepWork *work);
-void s19b_jeep_800D2F54(JeepWork *work);
-void s19b_jeep_800D32C4(JeepWork *work);
-void s19b_jeep_800D36A4(JeepWork *work);
-void s19b_jeep_800D37D0(JeepWork *work);
-void s19b_jeep_800D3928(JeepWork *work);
-void s19b_jeep_800D3CA8(JeepWork *work, int arg1);
-void s19b_jeep_800D3A54(SVECTOR *pos, short *dir, int angle, int len);
-int  s19b_jeep_800D39F0(void);
-
-void s19b_jeep_800D2CE8(JeepWork *work)
+void s19b_jeep_800D2CE8(Work *work)
 {
     if (work->vibrate_timer == 0)
     {
@@ -439,7 +430,7 @@ void s19b_jeep_800D2CE8(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D2D3C(JeepWork *work)
+void s19b_jeep_800D2D3C(Work *work)
 {
     CONTROL *ctl = &work->control;
     SVECTOR  rot;
@@ -461,7 +452,7 @@ void s19b_jeep_800D2D3C(JeepWork *work)
     work->target_velocity = GV_NearSpeed(work->target_velocity, 0x190, 0xa);
 }
 
-void s19b_jeep_800D2E78(JeepWork *work)
+void s19b_jeep_800D2E78(Work *work)
 {
     s19b_jeep_800D2CE8(work);
     s19b_jeep_800D2D3C(work);
@@ -492,7 +483,7 @@ void s19b_jeep_800D2E78(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D2F54(JeepWork *work)
+void s19b_jeep_800D2F54(Work *work)
 {
     CONTROL *ctl = &work->control;
     SVECTOR  rot;
@@ -583,7 +574,7 @@ void s19b_jeep_800D2F54(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D32C4(JeepWork *work)
+void s19b_jeep_800D32C4(Work *work)
 {
     CONTROL *ctl = &work->control;
     SVECTOR  vec;
@@ -678,7 +669,7 @@ void s19b_jeep_800D32C4(JeepWork *work)
     s19b_jeep_800D3CA8(work, 0);
 }
 
-void s19b_jeep_800D36A4(JeepWork *work)
+void s19b_jeep_800D36A4(Work *work)
 {
     CONTROL *ctl = &work->control;
 
@@ -716,7 +707,7 @@ void s19b_jeep_800D36A4(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D37D0(JeepWork *work)
+void s19b_jeep_800D37D0(Work *work)
 {
     CONTROL *ctl = &work->control;
 
@@ -757,7 +748,7 @@ void s19b_jeep_800D37D0(JeepWork *work)
     }
 }
 
-void s19b_jeep_800D3928(JeepWork *work)
+void s19b_jeep_800D3928(Work *work)
 {
     s19b_jeep_800D2CE8(work);
     s19b_jeep_800D2D3C(work);
@@ -788,7 +779,7 @@ int s19b_jeep_800D39F0(void)
     for (n = GM_N_WhereList; n > 0; n--)
     {
         CONTROL *control = *where;
-        if ((control->radar_atr & 1) && control->map == map)
+        if ((control->radar_atr & RADAR_VISIBLE) && control->map == map)
         {
             count++;
         }
@@ -831,7 +822,7 @@ void s19b_jeep_800D3A54(SVECTOR *pos, short *dir, int angle, int len)
     *dir = ratan2(front.vx, front.vz);
 }
 
-void s19b_jeep_800D3CA8(JeepWork *work, int arg1)
+void s19b_jeep_800D3CA8(Work *work, int arg1)
 {
     DG_SetPos2(&work->control.mov, &work->control.rot);
     DG_PutVector(&s19b_dword_800C39D0[arg1], &work->target2.center, 1);

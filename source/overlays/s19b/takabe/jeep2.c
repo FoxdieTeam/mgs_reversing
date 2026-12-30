@@ -4,16 +4,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "psxdefs.h"
 
 #include "jeep.h"
 
 /* The jeep Liquid drives (jeep2.c). */
-typedef struct _Jeep2Work Jeep2Work;
+typedef struct _Work Work;
 
-typedef void (*Jeep2Func)(Jeep2Work *work);
+typedef void (*Jeep2Func)(Work *work);
 
-struct _Jeep2Work
+struct _Work
 {
     /* +0x000 */ GV_ACT         actor;
     /* +0x020 */ GV_ACT        *liquid;          // jeep_liq.c actor
@@ -61,7 +60,7 @@ struct _Jeep2Work
 
 extern void    s19b_jeep_gls_800CEC24(int arg0, SVECTOR *out);
 extern void   *NewJeepLamp2(MATRIX *root);
-extern void    s19b_jeep2_800D6AD8(Jeep2Work *work);
+static void InitTarget(Work *work);
 extern int     s19b_jeep_gls_800CEDFC(int arg0, int arg1);
 extern int     s19b_spark2_m_800D9C90(CONTROL *control, VECTOR *pos, int *unused, SVECTOR *out);
 extern int     s19b_spark2_m_800D9EC0(SVECTOR *pos, SVECTOR *rot, SVECTOR *cur, SVECTOR *prev);
@@ -72,28 +71,28 @@ extern int     s19b_jeep_800D39B4(SVECTOR *dst);
 extern void    s19b_jlamp_800D0A20(int arg0);
 extern u_char  s19b_dword_800C3A9C[];
 
-void s19b_jeep_liq_800D6FB8(Jeep2Work *work);
-void s19b_jeep_liq_800D7114(Jeep2Work *work);
-void s19b_jeep_liq_800D7200(Jeep2Work *work);
-void s19b_jeep_liq_800D7330(Jeep2Work *work);
-void s19b_jeep_liq_800D7468(Jeep2Work *work);
-void s19b_jeep_liq_800D76B0(Jeep2Work *work);
-void s19b_jeep_liq_800D76F8(Jeep2Work *work, Jeep2Func func);
+void s19b_jeep_liq_800D6FB8(Work *work);
+void s19b_jeep_liq_800D7114(Work *work);
+void s19b_jeep_liq_800D7200(Work *work);
+void s19b_jeep_liq_800D7330(Work *work);
+void s19b_jeep_liq_800D7468(Work *work);
+void s19b_jeep_liq_800D76B0(Work *work);
+void s19b_jeep_liq_800D76F8(Work *work, Jeep2Func func);
 int  s19b_jeep_liq_800D771C(int center, int from, int to);
-void s19b_jeep_liq_800D77F0(Jeep2Work *work);
-void s19b_jeep_liq_800D7860(Jeep2Work *work);
-void s19b_jeep_liq_800D797C(Jeep2Work *work);
-void s19b_jeep_liq_800D7A5C(Jeep2Work *work);
-void s19b_jeep_liq_800D7ACC(Jeep2Work *work);
-void s19b_jeep_liq_800D7B3C(Jeep2Work *work, Jeep2Func func);
-void s19b_jeep_liq_800D7BB0(Jeep2Work *work);
-void s19b_jeep_liq_800D7C0C(Jeep2Work *work);
-void s19b_jeep_liq_800D7CBC(Jeep2Work *work);
-void s19b_jeep_liq_800D7D68(Jeep2Work *work);
-void s19b_jeep_liq_800D8014(Jeep2Work *work, Jeep2Func func);
-void s19b_jeep_liq_800D8044(Jeep2Work *work);
-void s19b_jeep_liq_800D8118(Jeep2Work *work);
-void s19b_jeep_liq_800D81A8(Jeep2Work *work);
+void s19b_jeep_liq_800D77F0(Work *work);
+void s19b_jeep_liq_800D7860(Work *work);
+void s19b_jeep_liq_800D797C(Work *work);
+void s19b_jeep_liq_800D7A5C(Work *work);
+void s19b_jeep_liq_800D7ACC(Work *work);
+void s19b_jeep_liq_800D7B3C(Work *work, Jeep2Func func);
+void s19b_jeep_liq_800D7BB0(Work *work);
+void s19b_jeep_liq_800D7C0C(Work *work);
+void s19b_jeep_liq_800D7CBC(Work *work);
+void s19b_jeep_liq_800D7D68(Work *work);
+void s19b_jeep_liq_800D8014(Work *work, Jeep2Func func);
+void s19b_jeep_liq_800D8044(Work *work);
+void s19b_jeep_liq_800D8118(Work *work);
+void s19b_jeep_liq_800D81A8(Work *work);
 
 /*---------------------------------------------------------------------------*/
 
@@ -103,7 +102,7 @@ static SVECTOR TargetSize = {365, 440, 677};
 
 /*---------------------------------------------------------------------------*/
 
-void s19b_jeep2_800D667C(Jeep2Work *work)
+static void Act(Work *work)
 {
     CONTROL *control;
     TARGET  *target;
@@ -153,7 +152,7 @@ void s19b_jeep2_800D667C(Jeep2Work *work)
     work->flags &= ~0xC;
 
     target = work->target;
-    if (target->damaged & 8)
+    if (target->damaged & TARGET_PUSH)
     {
         control->mov.vx += target->offset.vx;
         control->mov.vz += target->offset.vz;
@@ -184,7 +183,7 @@ void s19b_jeep2_800D667C(Jeep2Work *work)
         }
     }
 
-    target->damaged &= ~8;
+    target->damaged &= ~TARGET_PUSH;
     target->offset = DG_ZeroVector;
 
     if (work->se_timer != 0)
@@ -228,7 +227,7 @@ void s19b_jeep2_800D667C(Jeep2Work *work)
     GM_MoveTarget(work->target, &control->mov);
 }
 
-void s19b_jeep2_800D6A70( Jeep2Work *work ) // Die
+static void Die( Work *work )
 {
     GM_FreeControl( &work->control );
     GM_FreeObject( &work->jeep_b );
@@ -240,13 +239,13 @@ void s19b_jeep2_800D6A70( Jeep2Work *work ) // Die
     GV_DestroyActor( work->liquid );
 }
 
-void s19b_jeep2_800D6AD8( Jeep2Work *work ) // InitTarget
+static void InitTarget( Work *work )
 {
     work->target = GM_AllocTarget();
     GM_SetTarget( work->target, TARGET_PUSH, NO_SIDE, &TargetSize );
 }
 
-int s19b_jeep2_800D6B18(Jeep2Work *work, int name, int where)
+static int GetResources(Work *work, int name, int where)
 {
     CONTROL        *control = &work->control;
     SVECTOR        *rot;
@@ -296,7 +295,7 @@ int s19b_jeep2_800D6B18(Jeep2Work *work, int name, int where)
     work->light2.t[1] = 0x80;
     work->light2.t[2] = 0x80;
 
-    s19b_jeep2_800D6AD8(work);
+    InitTarget(work);
 
     work->rot = work->control.rot;
 
@@ -352,13 +351,13 @@ int s19b_jeep2_800D6B18(Jeep2Work *work, int name, int where)
 
 void *NewJeep2( int name, int where )
 {
-    Jeep2Work *work;
+    Work *work;
 
-    work = GV_NewActor( GV_ACTOR_USER, sizeof(Jeep2Work) );
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, s19b_jeep2_800D667C, s19b_jeep2_800D6A70, "jeep2.c" );
-        if ( s19b_jeep2_800D6B18( work, name, where ) < 0 )
+        GV_SetNamedActor( work, Act, Die, "jeep2.c" );
+        if ( GetResources( work, name, where ) < 0 )
         {
             GV_DestroyActor( work );
             return NULL;
@@ -369,7 +368,7 @@ void *NewJeep2( int name, int where )
 
 /*---------------------------------------------------------------------------*/
 
-void s19b_jeep_liq_800D6FB8(Jeep2Work *work)
+void s19b_jeep_liq_800D6FB8(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
     SVECTOR  rot;
@@ -391,7 +390,7 @@ void s19b_jeep_liq_800D6FB8(Jeep2Work *work)
     work->time++;
     work->old_velocity = work->velocity;
 }
-void s19b_jeep_liq_800D7114(Jeep2Work *work)
+void s19b_jeep_liq_800D7114(Work *work)
 {
     int state;
 
@@ -425,7 +424,7 @@ void s19b_jeep_liq_800D7114(Jeep2Work *work)
         work->step = 0;
     }
 }
-void s19b_jeep_liq_800D7200(Jeep2Work *work)
+void s19b_jeep_liq_800D7200(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
 
@@ -462,7 +461,7 @@ void s19b_jeep_liq_800D7200(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7330(Jeep2Work *work)
+void s19b_jeep_liq_800D7330(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
 
@@ -499,7 +498,7 @@ void s19b_jeep_liq_800D7330(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7468(Jeep2Work *work)
+void s19b_jeep_liq_800D7468(Work *work)
 {
     SVECTOR *pos = &work->control.mov;
     SVECTOR  rot;
@@ -557,7 +556,7 @@ void s19b_jeep_liq_800D7468(Jeep2Work *work)
     }
     work->time++;
 }
-void s19b_jeep_liq_800D76B0(Jeep2Work *work)
+void s19b_jeep_liq_800D76B0(Work *work)
 {
     work->speed_func(work);
     work->lateral = 0;
@@ -565,7 +564,7 @@ void s19b_jeep_liq_800D76B0(Jeep2Work *work)
     s19b_jeep_liq_800D6FB8(work);
 }
 
-void s19b_jeep_liq_800D76F8(Jeep2Work *work, Jeep2Func func)
+void s19b_jeep_liq_800D76F8(Work *work, Jeep2Func func)
 {
     if (work->speed_func != func)
     {
@@ -612,14 +611,14 @@ int s19b_jeep_liq_800D771C(int center, int from, int to)
     }
     return center;
 }
-void s19b_jeep_liq_800D77F0(Jeep2Work *work)
+void s19b_jeep_liq_800D77F0(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     s19b_jeep_800D399C();
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0x753, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
-void s19b_jeep_liq_800D7860(Jeep2Work *work)
+void s19b_jeep_liq_800D7860(Work *work)
 {
     int s1 = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     int a1 = s19b_jeep_800D399C();
@@ -650,28 +649,28 @@ void s19b_jeep_liq_800D7860(Jeep2Work *work)
     }
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
-void s19b_jeep_liq_800D797C(Jeep2Work *work)
+void s19b_jeep_liq_800D797C(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     s19b_jeep_800D399C();
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
-void s19b_jeep_liq_800D79EC(Jeep2Work *work)
+void s19b_jeep_liq_800D79EC(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     s19b_jeep_800D399C();
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, -0x177, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
-void s19b_jeep_liq_800D7A5C(Jeep2Work *work)
+void s19b_jeep_liq_800D7A5C(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     s19b_jeep_800D399C();
     work->target_velocity = s19b_jeep_liq_800D771C(work->target_velocity, 0xbb8, v);
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
-void s19b_jeep_liq_800D7ACC(Jeep2Work *work)
+void s19b_jeep_liq_800D7ACC(Work *work)
 {
     int v = work->pos.vz - (Takabe_JeepSystem.world_pos.vz - Takabe_JeepSystem.offset.vz);
     s19b_jeep_800D399C();
@@ -679,7 +678,7 @@ void s19b_jeep_liq_800D7ACC(Jeep2Work *work)
     work->velocity = GV_NearSpeed(work->velocity, work->target_velocity, 5);
 }
 
-void s19b_jeep_liq_800D7B3C(Jeep2Work *work, Jeep2Func func)
+void s19b_jeep_liq_800D7B3C(Work *work, Jeep2Func func)
 {
     if (work->steer_func != func)
     {
@@ -693,7 +692,7 @@ int s19b_jeep_liq_800D7B60(int center, int range)
 {
     return (rand() * range >> 15) - range / 2 + center;
 }
-void s19b_jeep_liq_800D7BB0(Jeep2Work *work)
+void s19b_jeep_liq_800D7BB0(Work *work)
 {
     if (++work->sub_time == 0x1e)
     {
@@ -702,7 +701,7 @@ void s19b_jeep_liq_800D7BB0(Jeep2Work *work)
     }
     work->lateral = GV_NearSpeed(work->lateral, work->lateral_target, 0x1e);
 }
-void s19b_jeep_liq_800D7C0C(Jeep2Work *work)
+void s19b_jeep_liq_800D7C0C(Work *work)
 {
     int n = work->sub_time + 1;
     work->sub_time = n;
@@ -728,7 +727,7 @@ void s19b_jeep_liq_800D7C0C(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7CBC(Jeep2Work *work)
+void s19b_jeep_liq_800D7CBC(Work *work)
 {
     int n = work->sub_time + 1;
     work->sub_time = n;
@@ -754,7 +753,7 @@ void s19b_jeep_liq_800D7CBC(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7D68(Jeep2Work *work)
+void s19b_jeep_liq_800D7D68(Work *work)
 {
     int n = work->sub_time + 1;
     work->sub_time = n;
@@ -787,7 +786,7 @@ void s19b_jeep_liq_800D7D68(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7E2C(Jeep2Work *work)
+void s19b_jeep_liq_800D7E2C(Work *work)
 {
     int n = work->sub_time + 1;
     work->sub_time = n;
@@ -827,7 +826,7 @@ void s19b_jeep_liq_800D7E2C(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D7F20(Jeep2Work *work)
+void s19b_jeep_liq_800D7F20(Work *work)
 {
     int n = work->sub_time + 1;
     work->sub_time = n;
@@ -868,7 +867,7 @@ void s19b_jeep_liq_800D7F20(Jeep2Work *work)
         break;
     }
 }
-void s19b_jeep_liq_800D8014(Jeep2Work *work, Jeep2Func func)
+void s19b_jeep_liq_800D8014(Work *work, Jeep2Func func)
 {
     if (work->mode_func != func)
     {
@@ -878,7 +877,7 @@ void s19b_jeep_liq_800D8014(Jeep2Work *work, Jeep2Func func)
         work->flags &= ~2;
     }
 }
-void s19b_jeep_liq_800D8044(Jeep2Work *work)
+void s19b_jeep_liq_800D8044(Work *work)
 {
     SVECTOR sp10;
 
@@ -902,7 +901,7 @@ void s19b_jeep_liq_800D8044(Jeep2Work *work)
         work->field_3F0++;
     }
 }
-void s19b_jeep_liq_800D8118(Jeep2Work *work)
+void s19b_jeep_liq_800D8118(Work *work)
 {
     SVECTOR dst;
     int     d;
@@ -922,7 +921,7 @@ void s19b_jeep_liq_800D8118(Jeep2Work *work)
         s19b_jeep_liq_800D7B3C(work, s19b_jeep_liq_800D7F20);
     }
 }
-void s19b_jeep_liq_800D81A8(Jeep2Work *work)
+void s19b_jeep_liq_800D81A8(Work *work)
 {
     int n = work->field_3F0;
     work->field_3F0 = n + 1;

@@ -4,9 +4,12 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "../jeep.h"
+
+/*---------------------------------------------------------------------------*/
 
 typedef struct _Work Work;
-typedef void (*MrlStateFunc)(Work *work, int time);
+typedef void (*ACTION)(Work *work, int time);
 
 /* Meryl (or Otacon) sitting in the jeep Snake rides in, spawned by jeep.c */
 struct _Work
@@ -25,22 +28,34 @@ struct _Work
     int            name_id;                            /* 0x7E0: GV_StrCode of the character's name */
     int            head_turn;                          /* 0x7E4: target head rotation */
     TARGET        *target;                             /* 0x7E8 */
-    MrlStateFunc   state;                              /* 0x7EC */
+    ACTION         action;                             /* 0x7EC */
     char           pad_7F0[0x4];
     int            time;                               /* 0x7F4: frames in the current state */
     char           pad_7F8[0x4];
-    int            action;                             /* 0x7FC */
+    int            motion;                             /* 0x7FC */
     int            flags;                              /* 0x800: mrl_flags of the jeep system */
     char           pad_804[0x818 - 0x804];
     short          se[4];                              /* 0x818 */
 };
 
-#include "../jeep.h"
-
+/*---------------------------------------------------------------------------*/
 
 extern SVECTOR s19b_dword_800C39E0;
-extern void s19b_jeep_mrl_800D47B8(Work *work);
 extern void sna_act_helper2_helper2_80033054(int id, SVECTOR *vec);
+
+void s19b_jeep_mrl_800D424C(Work *work, int time);
+void s19b_jeep_mrl_800D4290(Work *work, int time);
+void s19b_jeep_mrl_800D43AC(Work *work, int time);
+void s19b_jeep_mrl_800D4414(Work *work, int time);
+void s19b_jeep_mrl_800D4488(Work *work, int time);
+void s19b_jeep_mrl_800D4500(Work *work, int time);
+void s19b_jeep_mrl_800D4574(Work *work, int time);
+void s19b_jeep_mrl_800D45E8(Work *work, int time);
+void s19b_jeep_mrl_800D4660(Work *work, int time);
+void s19b_jeep_mrl_800D46D4(Work *work, int time);
+void s19b_jeep_mrl_800D47B8(Work *work);
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_jeep_mrl_800D3D30(Work *work)
 {
@@ -120,31 +135,28 @@ void s19b_jeep_mrl_800D4098(Work *work)
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
 }
-GV_ACT *s19b_jeep_mrl_800D40D4(CONTROL *root_ctrl, MATRIX *root_mat, int otacon)
-{
-    Work *work = GV_NewActor(GV_ACTOR_AFTER, 0x820);
+/*---------------------------------------------------------------------------*/
 
-    if (work != NULL)
+void *s19b_jeep_mrl_800D40D4( CONTROL *root_ctrl, MATRIX *root_mat, int otacon )
+{
+    Work *work;
+
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_mrl_800D3D30, s19b_jeep_mrl_800D4098,
-                         "jeep_mrl.c");
+        GV_SetNamedActor( work, s19b_jeep_mrl_800D3D30, s19b_jeep_mrl_800D4098, "jeep_mrl.c" );
         work->root_ctrl = root_ctrl;
         work->root_mat = root_mat;
-        if (s19b_jeep_mrl_800D3E98(work, GV_StrCode("meryl"), otacon) < 0)
+        if ( s19b_jeep_mrl_800D3E98( work, GV_StrCode( "meryl" ), otacon ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return &work->actor;
+    return (void *)work;
 }
 
-extern void s19b_jeep_mrl_800D424C(Work *work, int time);
-extern void s19b_jeep_mrl_800D4290(Work *work, int time);
-extern void s19b_jeep_mrl_800D43AC(Work *work, int time);
-extern void s19b_jeep_mrl_800D4414(Work *work, int time);
-extern void s19b_jeep_mrl_800D4574(Work *work, int time);
-extern void s19b_jeep_mrl_800D46D4(Work *work, int time);
+/*---------------------------------------------------------------------------*/
 
 int s19b_jeep_mrl_800D4188(Work *work)
 {
@@ -152,7 +164,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
 
     if (flags & 2)
     {
-        work->state = s19b_jeep_mrl_800D46D4;
+        work->action = s19b_jeep_mrl_800D46D4;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -160,7 +172,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
     }
     if (flags & 1)
     {
-        work->state = s19b_jeep_mrl_800D424C;
+        work->action = s19b_jeep_mrl_800D424C;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -168,7 +180,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
     }
     if (flags & 0x20)
     {
-        work->state = s19b_jeep_mrl_800D4414;
+        work->action = s19b_jeep_mrl_800D4414;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -176,7 +188,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
     }
     if (flags & 0x200)
     {
-        work->state = s19b_jeep_mrl_800D4574;
+        work->action = s19b_jeep_mrl_800D4574;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -184,7 +196,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
     }
     if (flags & 0x1000)
     {
-        work->state = s19b_jeep_mrl_800D43AC;
+        work->action = s19b_jeep_mrl_800D43AC;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -192,7 +204,7 @@ int s19b_jeep_mrl_800D4188(Work *work)
     }
     if ((flags & 0x10000) == 0)
     {
-        work->state = s19b_jeep_mrl_800D4290;
+        work->action = s19b_jeep_mrl_800D4290;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
@@ -205,7 +217,7 @@ void s19b_jeep_mrl_800D424C(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 0;
+        work->motion = 0;
         GM_ConfigObjectAction(&work->body, 0, 0, 4);
     }
     s19b_jeep_mrl_800D4188(work);
@@ -217,7 +229,7 @@ void s19b_jeep_mrl_800D4290(Work *work, int time)
 
     if (time == 0)
     {
-        work->action = 0;
+        work->motion = 0;
         GM_ConfigObjectAction(&work->body, 0, 0, 4);
     }
     if ((Takabe_JeepSystem.flags & 1) && GV_RandU(0x100) < 0x14)
@@ -247,7 +259,7 @@ void s19b_jeep_mrl_800D4290(Work *work, int time)
         work->head_turn = 0;
         if (s19b_jeep_mrl_800D4188(work) == 0)
         {
-            work->state = s19b_jeep_mrl_800D424C;
+            work->action = s19b_jeep_mrl_800D424C;
             work->time = 0;
             work->control.turn.vz = 0;
             work->control.turn.vx = 0;
@@ -258,32 +270,29 @@ void s19b_jeep_mrl_800D43AC(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 7;
+        work->motion = 7;
         GM_ConfigObjectAction(&work->body, 7, 0, 4);
     }
     if (work->flags & 0x10000)
     {
-        work->state = s19b_jeep_mrl_800D424C;
+        work->action = s19b_jeep_mrl_800D424C;
         work->time = 0;
         work->control.turn.vz = 0;
         work->control.turn.vx = 0;
     }
 }
-extern void s19b_jeep_mrl_800D4488(Work *work, int time);
-extern void s19b_jeep_mrl_800D4500(Work *work, int time);
-extern void s19b_jeep_mrl_800D45E8(Work *work, int time);
-extern void s19b_jeep_mrl_800D4660(Work *work, int time);
+/*---------------------------------------------------------------------------*/
 
 void s19b_jeep_mrl_800D4414(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 7;
+        work->motion = 7;
         GM_ConfigObjectAction(&work->body, 7, 0, 4);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->body.is_end == 0) return;
-    work->state = s19b_jeep_mrl_800D4488;
+    work->action = s19b_jeep_mrl_800D4488;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -293,12 +302,12 @@ void s19b_jeep_mrl_800D4488(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 8;
+        work->motion = 8;
         GM_ConfigObjectAction(&work->body, 8, 0, 0);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->flags & 0x20000) return;
-    work->state = s19b_jeep_mrl_800D4500;
+    work->action = s19b_jeep_mrl_800D4500;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -308,12 +317,12 @@ void s19b_jeep_mrl_800D4500(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 9;
+        work->motion = 9;
         GM_ConfigObjectAction(&work->body, 9, 0, 4);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->body.is_end == 0) return;
-    work->state = s19b_jeep_mrl_800D424C;
+    work->action = s19b_jeep_mrl_800D424C;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -323,12 +332,12 @@ void s19b_jeep_mrl_800D4574(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 1;
+        work->motion = 1;
         GM_ConfigObjectAction(&work->body, 1, 0, 4);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->body.is_end == 0) return;
-    work->state = s19b_jeep_mrl_800D45E8;
+    work->action = s19b_jeep_mrl_800D45E8;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -338,12 +347,12 @@ void s19b_jeep_mrl_800D45E8(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 2;
+        work->motion = 2;
         GM_ConfigObjectAction(&work->body, 2, 0, 0);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->flags & 0x20000) return;
-    work->state = s19b_jeep_mrl_800D4660;
+    work->action = s19b_jeep_mrl_800D4660;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -353,12 +362,12 @@ void s19b_jeep_mrl_800D4660(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 3;
+        work->motion = 3;
         GM_ConfigObjectAction(&work->body, 3, 0, 4);
     }
     if (s19b_jeep_mrl_800D4188(work) != 0) return;
     if (work->body.is_end == 0) return;
-    work->state = s19b_jeep_mrl_800D424C;
+    work->action = s19b_jeep_mrl_800D424C;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
@@ -367,28 +376,28 @@ void s19b_jeep_mrl_800D46D4(Work *work, int time)
 {
     if (time == 0)
     {
-        work->action = 0xD;
+        work->motion = 0xD;
         GM_ConfigObjectAction(&work->body, 0xD, 0, 4);
         GM_SeSet(&work->control.mov, work->se[0]);
     }
     if (work->body.is_end == 0) return;
-    work->state = s19b_jeep_mrl_800D424C;
+    work->action = s19b_jeep_mrl_800D424C;
     work->time = 0;
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
 }
 void s19b_jeep_mrl_800D4744(Work *work)
 {
-    MrlStateFunc fn;
-    int          old = work->time;
+    ACTION fn;
+    int    old = work->time;
 
     work->time = old + 1;
-    fn = work->state;
+    fn = work->action;
     if (fn == 0)
     {
         fn = s19b_jeep_mrl_800D424C;
-        work->state = fn;
-        work->action = 0;
+        work->action = fn;
+        work->motion = 0;
         GM_ConfigObjectAction(&work->body, 0, 0, 4);
     }
     fn(work, old);

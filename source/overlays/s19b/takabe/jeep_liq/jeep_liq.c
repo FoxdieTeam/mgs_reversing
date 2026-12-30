@@ -4,11 +4,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-#include "psxdefs.h"
-
+#include "chara/snake/sna_init.h"
 #include "jeep_liq.h"
 
-extern void  sna_act_helper2_helper2_80033054(int id, SVECTOR *vec);
+#define BODY_DATA   GV_StrCode("liquid")
+#define MOTION_DATA GV_StrCode("lqd_19b")
+#define WEAPON_DATA GV_StrCode("famas")
+
+#define BODY_FLAG   (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND)
+#define WEAPON_FLAG (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE)
 
 const SVECTOR s19b_dword_800DDE60 = {0x15E, 0x3CF, -0x15E, 0};
 
@@ -51,7 +55,7 @@ int s19b_jeep_liq_800D8420(Work *work, int name)
 {
     CONTROL *ctl = &work->control;
     OBJECT  *body;
-    OBJECT  *gun;
+    OBJECT  *weapon;
     HOMING  *homing;
 
     if (GM_InitControl(ctl, name, GM_CurrentMap) < 0)
@@ -64,17 +68,17 @@ int s19b_jeep_liq_800D8420(Work *work, int name)
     GM_ConfigControlInterp(ctl, 4);
 
     body = &work->body;
-    gun = &work->gun;
-    GM_InitObject(body, GV_StrCode("liquid"), 0x2D, GV_StrCode("lqd_19b"));
+    weapon = &work->weapon;
+    GM_InitObject(body, BODY_DATA, BODY_FLAG, MOTION_DATA);
     GM_ConfigObjectJoint(body);
-    GM_ConfigMotionControl(body, &work->m_ctrl, GV_StrCode("lqd_19b"), work->m_segs1, work->m_segs2, ctl,
+    GM_ConfigMotionControl(body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2, ctl,
                            work->rots);
     GM_ConfigObjectLight(body, &work->light[0]);
     GM_ConfigObjectAction(body, 0, 0, 0);
     GM_ConfigMotionAdjust(body, work->adjust);
-    GM_InitObject(gun, GV_StrCode("famas"), 0x6D, 0);
-    GM_ConfigObjectLight(gun, &work->light[0]);
-    GM_ConfigObjectRoot(gun, body, 4);
+    GM_InitObject(weapon, WEAPON_DATA, WEAPON_FLAG, 0);
+    GM_ConfigObjectLight(weapon, &work->light[0]);
+    GM_ConfigObjectRoot(weapon, body, 4);
     work->target = GM_AllocTarget();
     homing = GM_SetHomingTarget(&work->body.objs->objs[5].world, ctl);
     work->homing = homing;
@@ -84,38 +88,38 @@ int s19b_jeep_liq_800D8420(Work *work, int name)
     }
     Takabe_JeepSystem.liq_body = body;
     ctl->r_sphere = -2;
-    work->ai_off = 0;
-    work->ai_mode = 0;
-    work->ai_state = 0;
+    work->think1 = 0;
+    work->think2 = 0;
+    work->think3 = 0;
     return 0;
 }
 void s19b_spark2_m_800D8620(Work *work)
 {
     GM_FreeTarget(work->target);
     GM_ResetHomingTarget(work->homing);
-    GM_FreeObject(&work->gun);
+    GM_FreeObject(&work->weapon);
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
 }
-extern void s19b_jeep_liq_800D8250(Work *work);
-extern int  s19b_jeep_liq_800D8420(Work *work, int name);
 
-GV_ACT *s19b_spark2_m_800D8670(CONTROL *root_ctrl, MATRIX *root_mat, int *hit)
+/*---------------------------------------------------------------------------*/
+
+void *s19b_spark2_m_800D8670( CONTROL *root_ctrl, MATRIX *root_mat, int *hit )
 {
-    Work *work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
+    Work *work;
 
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_liq_800D8250, s19b_spark2_m_800D8620,
-                         "jeep_liq.c");
+        GV_SetNamedActor( work, s19b_jeep_liq_800D8250, s19b_spark2_m_800D8620, "jeep_liq.c" );
         work->root_ctrl = root_ctrl;
         work->root_mat = root_mat;
         work->hit = hit;
-        if (s19b_jeep_liq_800D8420(work, GV_StrCode("liqiud")) < 0)
+        if ( s19b_jeep_liq_800D8420( work, GV_StrCode( "liqiud" ) ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return &work->actor;
+    return (void *)work;
 }
