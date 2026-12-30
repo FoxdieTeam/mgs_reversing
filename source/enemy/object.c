@@ -447,11 +447,11 @@ static void s01a_object_800DA08C(Work *work)
     work->field_180 = target = GM_AllocTarget();
     if (work->field_28C == 1)
     {
-        GM_SetTarget(target, 0x18, 0, &object_svec2_800C3CB4);
+        GM_SetTarget(target, (TARGET_PUSH | TARGET_SEEK), NO_SIDE, &object_svec2_800C3CB4);
     }
     else
     {
-        GM_SetTarget(target, 0x18, 0, &object_svec1_800C3CAC);
+        GM_SetTarget(target, (TARGET_PUSH | TARGET_SEEK), NO_SIDE, &object_svec1_800C3CAC);
     }
 
     target->flag = 1;

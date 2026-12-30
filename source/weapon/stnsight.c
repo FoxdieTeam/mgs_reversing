@@ -83,7 +83,7 @@ typedef struct _Work
     int      enable_time;
 } Work;
 
-STATIC short word_800AB8EC = 0;
+static short word_800AB8EC = 0;
 
 /*---------------------------------------------------------------------------*/
 

@@ -5,27 +5,22 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _JEEP_SYSTEM_S
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-} JEEP_SYSTEM_S;
+#include "overlays/s19b/takabe/jeep.h"
 
-extern JEEP_SYSTEM_S Takabe_JeepSystem;
+/*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     DG_PRIM *prim;
     MATRIX   world;
     SVECTOR  speeds[16];
     SVECTOR  verts[32];
-    char     unused[0x28];
+    char     unused[40];
     int      time;
 } Work;
+
+/*---------------------------------------------------------------------------*/
 
 static void InitVerts(SVECTOR *speeds, SVECTOR *verts, int count)
 {
@@ -179,31 +174,29 @@ static int GetResources(Work *work, MATRIX *world)
     return -1;
 }
 
-void *NewSpark2M(MATRIX *world)
+/*---------------------------------------------------------------------------*/
+
+void *NewSpark2M( MATRIX *world )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(&work->actor, Act, Die, "spark2_m.c");
-
-        SetSpadStack(SPAD_STACK_ADDR);
-
-        if (GetResources(work, world) < 0)
+        GV_SetNamedActor( work, Act, Die, "spark2_m.c" );
+        SetSpadStack( SPAD_STACK_ADDR );
+        if ( GetResources(work, world ) < 0 )
         {
             ResetSpadStack();
-
-            GV_DestroyActor(&work->actor);
+            GV_DestroyActor(work);
             return NULL;
         }
-
         ResetSpadStack();
     }
     return (void *)work;
 }
 
-void s19b_fadeio_800DA784(void)
+void s19b_fadeio_800DA784( void )
 {
-    GV_ZeroMemory(&Takabe_JeepSystem, 0x16C);
+    GV_ZeroMemory( &Takabe_JeepSystem, sizeof(Takabe_JeepSystem) );
 }

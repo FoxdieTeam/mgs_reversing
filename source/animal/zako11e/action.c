@@ -44,7 +44,6 @@ extern void s11e_zk11ecom_800D5360( ZakoWork *work, int time );
 extern void s11e_zk11ecom_800D5410( ZakoWork *work, int time );
 extern void ActGrenade_800D54C8( ZakoWork *work, int time );
 extern void s11e_zk11ecom_800D5620( ZakoWork *work, int time );
-extern int AttackForce_800D48B0( ZakoWork * work );
 extern void s11e_zk11ecom_800D603C( ZakoWork *work, int time );
 extern void s11e_zk11ecom_800D6BD8( ZakoWork *work, int time );
 extern void s11e_zk11ecom_800D49C0( ZakoWork *work );
@@ -315,18 +314,16 @@ void ReviseReadyGun_800D4828( ZakoWork *work )
     int rotx;
 
     trans = ( ( GM_PlayerBody->objs->objs[6].world.t[1] - work->body.objs->objs[6].world.t[1] ) );
-    trans = ratan2( work->sn_dis, trans  )  & 0xFFF;
+    trans = ratan2( work->sn_dis, trans ) & 4095;
 
-    rotx = GV_NearExp8( work->adjust[2].vx, trans - 0x400 );
-    work->adjust[2].vx = rotx;  /* 右腕 */
-    work->adjust[6].vx = rotx;  /* 頭 */
-    if ( rotx < 0 )             /* 左腕 */
-    {
+    rotx = GV_NearExp8( work->adjust[2].vx, trans - 1024 );
+// clang-format off
+    work->adjust[2].vx = rotx ;             /* 右腕 */
+    work->adjust[6].vx = rotx ;             /* 頭 */
+    if ( rotx < 0 ) {                       /* 左腕 */
         work->adjust[7].vx = rotx * 3 ;
-    }
-    else
-    {
-        work->adjust[7].vx = ( rotx * 3 ) / 2 ;
+    } else {
+        work->adjust[7].vx = rotx * 3 / 2 ;
     }
 }
 
@@ -334,20 +331,23 @@ void ReviseReadyGun_800D4828( ZakoWork *work )
     打撃攻撃
     ヒットすれば１を返す
     */
-int AttackForce_800D48B0( ZakoWork * work )
+static int AttackForce( ZakoWork *work )
 {
-    TARGET *target;
-    SVECTOR svec;
-    SVECTOR rp_shift  = {-200, 1000, 600}; /* 右パンチ */
-    SVECTOR force     = {5, 0, 100};
-    SVECTOR size      = {400, 1000, 400};
+    TARGET      *target ;
+    SVECTOR     svec ;
+    SVECTOR     rp_shift = { -200, 1000, 600 } ;/* 右パンチ */
+    SVECTOR     force = { 5, 0, 100 } ;
+    SVECTOR     size = { 400, 1000, 400 } ;
 
-    target = &work->punch;
+    target = &( work->punch ) ;
     GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
+// clang-format on
     DG_SetPos2( &work->control.mov, &work->control.rot );
+
     DG_RotVector( &force, &svec, 1 );
     GM_SetPowerTarget( target, POWER_ONCE, 2, 32, 1, &svec );
     DG_PutVector( &rp_shift, &work->punch.center, 1 );
+
     return GM_PowerTarget( target );
 }
 
@@ -820,7 +820,7 @@ void s11e_zk11ecom_800D5620( ZakoWork *work, int time )
 
     if ( time == 3 )
     {
-        if ( AttackForce_800D48B0( work ) )
+        if ( AttackForce( work ) )
         {
             GM_SeSet( &( work->control.mov ), SE_HIT );
         }

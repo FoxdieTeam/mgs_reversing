@@ -132,7 +132,7 @@ void s11a_800D0490( Work *work )
     GM_SetC4Target( trg, &work->body.objs->objs[ 1 ].world );
 
     attack = &work->attack;
-    GM_SetTarget( attack, TARGET_POWER, 1, &AttackSize );
+    GM_SetTarget( attack, TARGET_POWER, PLAYER_SIDE, &AttackSize );
     GM_SetPowerTarget( attack, POWER_CONST | POWER_EXPLODE, 5, 0, 0, &AttackForce );
 }
 

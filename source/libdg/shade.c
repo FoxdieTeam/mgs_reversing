@@ -38,7 +38,7 @@ static inline void DG_ShadePack( unsigned int *nindices, POLY_GT4 *packs, char *
     LCOPY2( (void *)f2, &packs->r2, (void *)f3, &packs->r3 );
 }
 
-STATIC POLY_GT4 *DG_ShadePacks( unsigned int *nindices, POLY_GT4 *packs, int n_packs )
+static POLY_GT4 *DG_ShadePacks( unsigned int *nindices, POLY_GT4 *packs, int n_packs )
 {
     void *colors;
 
@@ -58,7 +58,7 @@ STATIC POLY_GT4 *DG_ShadePacks( unsigned int *nindices, POLY_GT4 *packs, int n_p
     return packs;
 }
 
-STATIC POLY_GT4 *DG_ShadePacksIndirect( unsigned int *nindices, POLY_GT4 *packs, int n_packs, unsigned int *vindices )
+static POLY_GT4 *DG_ShadePacksIndirect( unsigned int *nindices, POLY_GT4 *packs, int n_packs, unsigned int *vindices )
 {
     void        *colors;
     unsigned int mask;
@@ -150,7 +150,7 @@ STATIC POLY_GT4 *DG_ShadePacksIndirect( unsigned int *nindices, POLY_GT4 *packs,
     return packs;
 }
 
-STATIC void DG_ShadeObj( DG_OBJ *obj, int idx )
+static void DG_ShadeObj( DG_OBJ *obj, int idx )
 {
     typedef struct { int d0, d1, d2; } Unit;
 

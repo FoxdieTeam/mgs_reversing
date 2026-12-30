@@ -24,8 +24,8 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC int gSparkRandomTableIndex = -1;
-STATIC int gSparkRandomTableIndex2 = 0;
+static int gSparkRandomTableIndex = -1;
+static int gSparkRandomTableIndex2 = 0;
 
 void InitRandamTable(void)
 {

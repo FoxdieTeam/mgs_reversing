@@ -456,13 +456,13 @@ int rank_800CC260( MEMCARD *card )
 
     memcard_write( card->port, rank_dword_800C3260, 0, (char *)pocket_image, pocket_image_size );
 
-    while ( memcard_status() > 0 )
+    while ( memcard_get_status() > 0 )
     {
-        rank_dword_800E0F60 = ( pocket_image_size - memcard_status() ) * 100 / pocket_image_size;
+        rank_dword_800E0F60 = ( pocket_image_size - memcard_get_status() ) * 100 / pocket_image_size;
         mts_wait_vbl( 2 );
     }
 
-    if ( memcard_status() != 0 )
+    if ( memcard_get_status() != 0 )
     {
         return 0;
     }
@@ -567,12 +567,12 @@ int rank_800CC658( MEMCARD *card, char *name )
 
     memcard_read( card->port, name, pocket_image_size - 256, (char *)&rank_dword_800E0F64[ 3 ], 256 );
 
-    while ( memcard_status() > 0 )
+    while ( memcard_get_status() > 0 )
     {
         mts_wait_vbl( 2 );
     }
 
-    if ( memcard_status() == 0 )
+    if ( memcard_get_status() == 0 )
     {
         return rank_800CC3D4();
     }
@@ -659,7 +659,7 @@ loop_3:
                 }
                 else
                 {
-                    memcard_files( port );
+                    memcard_get_files( port );
                 }
             }
         }
@@ -806,7 +806,7 @@ loop_3:
         }
 
 block_51:
-        pMem = memcard_files( rank_dword_800C327C );
+        pMem = memcard_get_files( rank_dword_800C327C );
         pMemcard = pMem;
         rank_dword_800E1888[ rank_dword_800C327C ] = pMem;
 
@@ -846,7 +846,7 @@ block_51:
                     goto block_72;
                 }
 
-                pMemcard = memcard_files( rank_dword_800C327C );
+                pMemcard = memcard_get_files( rank_dword_800C327C );
                 rank_dword_800E1888[ rank_dword_800C327C ] = pMemcard;
             }
 

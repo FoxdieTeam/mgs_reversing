@@ -323,39 +323,39 @@ void* NewHindBoss(int nName, int nMap)
         default:
         case GM_LEVEL_VERYEASY:
         case GM_LEVEL_EASY:
-            GM_SetTarget(lpAct->target1, 20, 2, &svect1);
-            GM_SetTarget(lpAct->target2, 20, 2, &svect1);
-            GM_SetTarget(lpAct->target3, 20, 2, &svect1);
+            GM_SetTarget(lpAct->target1, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
+            GM_SetTarget(lpAct->target2, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
+            GM_SetTarget(lpAct->target3, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
             break;
         case GM_LEVEL_NORMAL:
         case GM_LEVEL_HARD:
             svect1.vx = svect1.vx / 2;
             svect1.vy = svect1.vy / 2;
             svect1.vz = svect1.vz / 2;
-            GM_SetTarget(lpAct->target1, 20, 2, &svect1);
-            GM_SetTarget(lpAct->target2, 20, 2, &svect1);
-            GM_SetTarget(lpAct->target3, 20, 2, &svect1);
+            GM_SetTarget(lpAct->target1, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
+            GM_SetTarget(lpAct->target2, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
+            GM_SetTarget(lpAct->target3, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
             break;
         case GM_LEVEL_EXTREME:
             svect1.vx = svect1.vx / 2;
             svect1.vy = svect1.vy / 2;
             svect1.vz = svect1.vz / 2;
-            GM_SetTarget(lpAct->target1, 20, 2, &svect1);
-            GM_SetTarget(lpAct->target2, 20, 2, &DG_ZeroVector);
-            GM_SetTarget(lpAct->target3, 20, 2, &DG_ZeroVector);
+            GM_SetTarget(lpAct->target1, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &svect1);
+            GM_SetTarget(lpAct->target2, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &DG_ZeroVector);
+            GM_SetTarget(lpAct->target3, (TARGET_POWER|TARGET_SEEK), ENEMY_SIDE, &DG_ZeroVector);
 
-            lpAct->target2->class &= ~(TARGET_POWER | TARGET_SEEK);
+            lpAct->target2->class &= ~(TARGET_POWER|TARGET_SEEK);
             lpAct->target2->class |= TARGET_AVAIL;
-            lpAct->target3->class &= ~(TARGET_POWER | TARGET_SEEK);
+            lpAct->target3->class &= ~(TARGET_POWER|TARGET_SEEK);
             lpAct->target3->class |= TARGET_AVAIL;
             break;
         }
     }
     else
     {
-        GM_SetTarget(lpAct->target1, 0, 2, &svect1);
-        GM_SetTarget(lpAct->target2, 0, 2, &svect1);
-        GM_SetTarget(lpAct->target3, 0, 2, &svect1);
+        GM_SetTarget(lpAct->target1, TARGET_STALE, ENEMY_SIDE, &svect1);
+        GM_SetTarget(lpAct->target2, TARGET_STALE, ENEMY_SIDE, &svect1);
+        GM_SetTarget(lpAct->target3, TARGET_STALE, ENEMY_SIDE, &svect1);
 
         lpAct->target1->damaged |= TARGET_POWER;
         lpAct->target2->damaged |= TARGET_POWER;
@@ -560,5 +560,5 @@ void* NewHindBoss(int nName, int nMap)
 
     lpAct->field_A74 = 0;
 
-    return (void *)lpAct;
+    return (void*)lpAct;
 }

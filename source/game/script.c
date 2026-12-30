@@ -18,9 +18,9 @@ extern SVECTOR svector_8009F478;
 
 /*---------------------------------------------------------------------------*/
 
-STATIC char SECTION(".sbss") dword_800ABA58[8];
-STATIC int  SECTION(".sbss") GM_ScriptCurrentMap;
-STATIC int  SECTION(".sbss") gBindsCount_800ABA64;
+static char SECTION(".sbss") dword_800ABA58[8];
+static int  SECTION(".sbss") GM_ScriptCurrentMap;
+static int  SECTION(".sbss") gBindsCount_800ABA64;
 
 extern char *GM_StageName;
 char         SECTION(".sbss") * GM_StageName;
@@ -29,24 +29,22 @@ char         SECTION(".sbss") * GM_StageName;
 
 static int LightCmd(char *top)
 {
-    char *light_dir;
-    char *light_col;
-    char *light_ambient;
+    char    *opt;
     SVECTOR vec;
 
-    if ((light_dir = GCL_GetOption('d')))
+    if ((opt = GCL_GetOption('d'))) // dir
     {
-        GCL_StrToSV(light_dir, (short *)&vec);
+        GCL_StrToSV(opt, (short *)&vec);
         DG_SetMainLightDir(vec.vx, vec.vy, vec.vz);
     }
-    if ((light_col = GCL_GetOption('c')))
+    if ((opt = GCL_GetOption('c'))) // color
     {
-        GCL_StrToSV(light_col, (short *)&vec);
+        GCL_StrToSV(opt, (short *)&vec);
         DG_SetMainLightCol(vec.vx, vec.vy, vec.vz);
     }
-    if ((light_ambient = GCL_GetOption('a')))
+    if ((opt = GCL_GetOption('a'))) // ambient
     {
-        GCL_StrToSV(light_ambient, (short *)&vec);
+        GCL_StrToSV(opt, (short *)&vec);
         DG_SetAmbient(vec.vx, vec.vy, vec.vz);
     }
     return GCL_OK;
@@ -65,17 +63,17 @@ proc AGL_FIRST_VF {
 
 static int CameraCmd(char *top)
 {
-    int     isEnabled, param_p, camera_id;
-    SVECTOR vec1, vec2;
+    int            isEvent, pad, set_index;
+    SVECTOR        vec1, vec2;
     GM_EventCamera *cam;
 
-    isEnabled = GCL_GetOption('e') != 0; // enabled
+    isEvent = GCL_GetOption('e') != 0; // event
 
     if (GCL_GetOption('b')) // bound
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec1);
         GCL_StrToSV(GCL_NextStr(), (short *)&vec2);
-        GM_SetCameraBound(&vec1, &vec2, isEnabled);
+        GM_SetCameraBound(&vec1, &vec2, isEvent);
     }
 
     if (GCL_GetOption('t')) // track
@@ -87,7 +85,7 @@ static int CameraCmd(char *top)
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec1);
         GCL_StrToSV(GCL_NextStr(), (short *)&vec2);
-        GM_SetCameraLimit(&vec1, &vec2, isEnabled);
+        GM_SetCameraLimit(&vec1, &vec2, isEvent);
     }
 
     if (GCL_GetOption('r')) // rotate
@@ -96,20 +94,30 @@ static int CameraCmd(char *top)
         GM_SetCameraRotate(&vec1);
     }
 
-    param_p = GCL_GetOption('p') != 0;
+    pad = GCL_GetOption('p') != 0; // pad
 
+    //	 サブカメラはset0～set7まで。番号の大きいほうが優先さ
+	//	 れる。ビハインドは3番なので、3番は使っては行けない。
+	//	 3番以外は重複してもかまわない。
+	//	 どのサブカメラにも入っていない場合はメインカメラにな
+	//	 る。
+    //   -----------------------------------------------
+    //   Sub-cameras are set0 through set7. Higher numbers take priority.
+    //   The "behind" position is set 3, so set 3 cannot be used.
+    //   Other sets can be duplicated.
+    //   If a camera is not assigned to any sub-camera, it becomes the main camera.
     if (GCL_GetOption('s')) // set
     {
-        camera_id = GCL_GetNextInt();
-        if (camera_id < 8)
+        set_index = GCL_GetNextInt();
+        if (set_index < 8)
         {
-            printf("set camera %d\n", camera_id);
-            cam = &GM_CameraList[camera_id];
+            printf("set camera %d\n", set_index);
+            cam = &GM_CameraList[set_index];
 
             cam->flag = GCL_GetNextInt();
             cam->mode = GCL_GetNextInt();
             cam->type = GCL_GetNextInt();
-            cam->pad_type = param_p;
+            cam->pad_type = pad;
 
             GCL_StrToSV(GCL_NextStr(), (short *)&cam->pos);
             GCL_StrToSV(GCL_NextStr(), (short *)&cam->trg);
@@ -123,16 +131,16 @@ static int CameraCmd(char *top)
                 cam->trg.pad = 0;
             }
 
-            GM_CameraSetAlertMask(camera_id, cam->trg.pad);
+            GM_CameraSetAlertMask(set_index, cam->trg.pad);
         }
     }
 
-    if (GCL_GetOption('a'))
+    if (GCL_GetOption('a')) // alert
     {
         GM_Camera.alert_mask = GCL_GetNextInt();
     }
 
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // cut_in
     {
         if (GCL_GetNextInt() == 0)
         {
@@ -154,12 +162,12 @@ static int MapCmd(char *top)
     MAP *pMapRecord;
     SVECTOR       colorVec;
 
-    if (GCL_GetOption('d'))
+    if (GCL_GetOption('d')) // define
     {
         GM_DefineMap();
     }
 
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // shade
     {
         GM_ReloadMap(1);
         if (!(GM_GameStatus & STATE_DEMO))
@@ -168,13 +176,13 @@ static int MapCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // clear
     {
         GM_ReloadMap(0);
 
         if (!(GM_GameStatus & STATE_DEMO))
         {
-            if (GCL_GetOption('u'))
+            if (GCL_GetOption('u')) // undraw
             {
                 DG_UnDrawFrameCount = 4;
             }
@@ -185,7 +193,7 @@ static int MapCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('a'))
+    if (GCL_GetOption('a')) // area
     {
         GM_ScriptCurrentMap = 0;
         while (GCL_NextStr())
@@ -199,7 +207,7 @@ static int MapCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('p'))
+    if (GCL_GetOption('p')) // plus
     {
         while (GCL_NextStr())
         {
@@ -207,7 +215,7 @@ static int MapCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('m'))
+    if (GCL_GetOption('m')) // minus
     {
         while (GCL_NextStr())
         {
@@ -215,7 +223,7 @@ static int MapCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('b'))
+    if (GCL_GetOption('b')) // background
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&colorVec);
         DG_SetBackGroundColor(colorVec.vx, colorVec.vy, colorVec.vz);
@@ -240,10 +248,10 @@ static int MapdefCmd(char *top)
 static int TrapCmd(char *top)
 {
     HZD_BND *bnd;
-    int         i, arg, code, value;
-    int         tmp;
+    int     i, arg, code, value;
+    int     tmp;
 
-    if (0x7f < gBindsCount_800ABA64)
+    if (gBindsCount_800ABA64 > 127)
     {
         printf("binds over\n");
     }
@@ -293,17 +301,15 @@ static int TrapCmd(char *top)
 
 static int NTrapCmd(char *top)
 {
-    // int bindIdx;
     HZD_BND *bnd;
-    int         flags;
-    int         arg;
-    int         tmp;
+    int     flags;
+    int     arg;
+    int     tmp;
 
-    if (gBindsCount_800ABA64 > 127) // 780 gp
+    if (gBindsCount_800ABA64 > 127)
     {
         printf("binds over\n");
     }
-    // bindIdx = gBindsCount_800ABA64; // 780 gp
     bnd = gBindsArray_800b58e0 + gBindsCount_800ABA64;
     arg = GCL_GetNextInt();
     if (arg == HASH_TRAP_ALL)
@@ -317,9 +323,9 @@ static int NTrapCmd(char *top)
         arg = 0;
     }
     bnd->field_0 = arg;
-    bnd->field_8_param_i_c_flags = 0; // v0
-    flags = 0;                          // still s1
-    if (GCL_GetOption('m'))             // mask
+    bnd->field_8_param_i_c_flags = 0;
+    flags = 0;
+    if (GCL_GetOption('m')) // mask
     {
         arg = GCL_GetNextInt();
         if (arg == HASH_TRAP_ALL)
@@ -360,11 +366,11 @@ static int NTrapCmd(char *top)
     {
         flags |= 0x40;
     }
-    if (GCL_GetOption('i'))
+    if (GCL_GetOption('i')) // item
     {
         bnd->field_8_param_i_c_flags |= 1;
     }
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // camera
     {
         bnd->field_8_param_i_c_flags |= 2;
     }
@@ -423,7 +429,7 @@ static int DelayCmd(char *top)
         GCL_GetNextValue(GCL_NextStr(), &code, &value);
         proc = value;
     }
-    if (GCL_GetOption('g'))
+    if (GCL_GetOption('g')) // game over
     {
         time = -time;
     }
@@ -460,9 +466,9 @@ static int MesgCmd(char *top)
 
 static int CharaCmd(int argc, char **argv)
 {
-    int         ret;
-    int         name;
-    NEWCHARA   *func;
+    int      ret;
+    int      name;
+    NEWCHARA *func;
 
     func = GM_GetChara(GCL_NextStr());
     if (func != NULL)
@@ -482,7 +488,7 @@ static int CharaCmd(int argc, char **argv)
 
 static int StartCmd(char *top)
 {
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // status
     {
         GM_InitReadError();
     }
@@ -498,7 +504,7 @@ static int StartCmd(char *top)
         font_load();
     }
 
-    if (GCL_GetOption('v'))
+    if (GCL_GetOption('v')) // vars init
     {
         GCL_InitVar();
         MENU_InitRadioMemory();
@@ -510,7 +516,7 @@ static int StartCmd(char *top)
         GCL_ChangeSenerioCode(GCL_GetNextInt());
     }
 
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // clear vars
     {
         GCL_InitClearVar();
         MENU_InitRadioMemory();
@@ -523,7 +529,7 @@ static int StartCmd(char *top)
 
 static int LoadCmd(char *top)
 {
-    char *stage;
+    char    *stage;
     SVECTOR vec;
 
     stage = GCL_GetString(GCL_NextStr());
@@ -533,11 +539,11 @@ static int LoadCmd(char *top)
         return GCL_OK;
     }
 
-    if (GCL_GetOption('r'))
+    if (GCL_GetOption('r')) // restart
     {
         if (!GCL_GetNextInt())
         {
-            // Hard restart?
+            // Restart defined stage
             strcpy(dword_800ABA58, GM_GetArea((int)stage));
             GV_InitResidentMemory();
             GV_InitCacheSystem();
@@ -546,7 +552,7 @@ static int LoadCmd(char *top)
         }
         else
         {
-            // Soft restart?
+            // Restart current stage
             stage = dword_800ABA58;
             GM_SetArea(GM_SaveArea, stage);
         }
@@ -572,7 +578,8 @@ static int LoadCmd(char *top)
         GM_PlayerPosZ = vec.vz;
     }
 
-    if (GCL_GetOption('s'))
+    // Set controller vibration when stage starts
+    if (GCL_GetOption('s')) // shake (1=normal, 2=elevator, 3=box truck)
     {
         GM_LoadRequest = GCL_GetNextInt();
         if (GM_LoadRequest)
@@ -585,7 +592,7 @@ static int LoadCmd(char *top)
         GM_LoadRequest = 1;
     }
 
-    if (!GCL_GetOption('n'))
+    if (!GCL_GetOption('n')) // no save
     {
         GM_LoadRequest |= 0x10;
     }
@@ -600,7 +607,7 @@ static int RadioCmd(char *top)
     int contactFrequency;
     int radioTableCode;
 
-    if (GCL_GetOption('b'))
+    if (GCL_GetOption('b')) // bind
     {
         while (GCL_NextStr())
         {
@@ -609,7 +616,7 @@ static int RadioCmd(char *top)
             MENU_SetRadioBaseCall(contactFrequency, radioTableCode);
         }
     }
-    if (GCL_GetOption('o'))
+    if (GCL_GetOption('o')) // over (assign a radio call to a trap)
     {
         int hash = GCL_GetNextInt();
         if (hash == HASH_ENTER)
@@ -654,15 +661,15 @@ static int RadioCmd(char *top)
         MENU_SetRadioMesg(GCL_GetNextInt(), // contactFrequency
                             GCL_GetString(GCL_NextStr())); // string
     }
-    if (GCL_GetOption('d')) // disable?
+    if (GCL_GetOption('d')) // disable
     {
         GM_GameStatus |= STATE_RADIO_OFF;
     }
-    if (GCL_GetOption('e')) // enable?
+    if (GCL_GetOption('e')) // enable
     {
         GM_GameStatus &= ~STATE_RADIO_OFF;
     }
-    if (GCL_GetOption('a'))
+    if (GCL_GetOption('a')) // abort
     {
         MENU_ClearRadioTable();
     }
@@ -706,11 +713,13 @@ static int VarSaveCmd(char *top)
     unsigned char *param;
 
     param = GCL_NextStr();
-    if (GCL_GetOption('a'))
+    // Save all variables
+    if (GCL_GetOption('a')) // all
     {
         GCL_SaveVar();
         return GCL_OK;
     }
+    // Save variables passed as arguments
     while (*param)
     {
         if ( GCL_TAG( *param ) != GCL_VAR )
@@ -726,6 +735,8 @@ static int VarSaveCmd(char *top)
 
 static int SystemCmd(char *top)
 {
+    // Set system callback procedures for various events:
+    // g = game over, c = continue, a = alert, w = weapon, i = item
     static char options[5] = "gcawi";
 
     int i, proc;
@@ -743,7 +754,7 @@ static int SystemCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // stage name string
     {
         GM_StageName = GCL_GetString(GCL_NextStr());
     }
@@ -757,7 +768,7 @@ static int DemoCmd(char *top)
     int   code, cb_proc;
     char  *msg;
 
-    if ( !GCL_GetOption( 's' ) ) // scene ?
+    if ( !GCL_GetOption( 's' ) ) // scene
     {
         printf( "DEMO:NO CODE\n" );
     }
@@ -808,12 +819,12 @@ static int DemoCmd(char *top)
 
 static int PadCmd(char *top)
 {
-    if (GCL_GetOption('m'))
+    if (GCL_GetOption('m')) // mask
     {
         GV_PadMask = GCL_GetNextInt();
         GM_GameStatus |= STATE_PADMASK;
     }
-    if (GCL_GetOption('r')) // resume
+    if (GCL_GetOption('r')) // release
     {
         GM_GameStatus |= STATE_PADRELEASE;
     }
@@ -829,7 +840,7 @@ static int PadCmd(char *top)
 
 static int SoundCmd(char *top)
 {
-    GM_AlertSound();
+    GM_SoundCommand();
     return GCL_OK;
 }
 
@@ -857,7 +868,7 @@ static unsigned int GetNextBit(void)
 
 static int MenuCmd(char *top)
 {
-    if (GCL_GetOption('j'))
+    if (GCL_GetOption('j')) // jamming
     {
         if (GCL_GetNextInt() & 1)
         {
@@ -869,7 +880,7 @@ static int MenuCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('n'))
+    if (GCL_GetOption('n')) // no equip
     {
         if (GCL_GetNextInt() & 1)
         {
@@ -881,7 +892,7 @@ static int MenuCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('m'))
+    if (GCL_GetOption('m')) // menu
     {
         if (!(GCL_GetNextInt() & 1))
         {
@@ -910,7 +921,7 @@ static int MenuCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('r'))
+    if (GCL_GetOption('r')) // radar
     {
         switch (GCL_GetNextInt())
         {
@@ -929,7 +940,7 @@ static int MenuCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('p'))
+    if (GCL_GetOption('p')) // pause
     {
         if (GCL_GetNextInt() & 1)
         {
@@ -941,7 +952,7 @@ static int MenuCmd(char *top)
         }
     }
 
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // scale
     {
         MENU_SetRadarScale(GCL_GetNextInt());
     }
@@ -975,17 +986,17 @@ static int RandCmd(char *top)
 
 static int FuncCmd(char *top)
 {
-    SVECTOR     vec;
-    CONTROL    *control;
-    int         param;
-    MAP        *map;
+    SVECTOR vec;
+    CONTROL *control;
+    int     param;
+    MAP     *map;
 
-    if (GCL_GetOption('v')) // vector
+    if (GCL_GetOption('v')) // visible point check (used to spawn ammo offscreen)
     {
         GCL_StrToSV(GCL_NextStr(), (short *)&vec);
         GM_Result = DG_PointCheckOne((DVECTOR *)&vec);
     }
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // save player pos (checkpoint)
     {
         control = GM_PlayerControl;
         GM_PlayerPosX = control->mov.vx;
@@ -1019,12 +1030,14 @@ static int FuncCmd(char *top)
             GM_Result = 0;
         }
     }
-    if (GCL_GetOption('c'))
+    if (GCL_GetOption('c')) // check stream status (0=init, 1=ready, 2=playing)
     {
         GM_Result = GM_StreamStatus();
     }
-    if (GCL_GetOption('n'))
+    if (GCL_GetOption('n')) // nikita
     {
+        // Check if a nikita missile is alive
+        // Also saves last nikita missile position as player checkpoint (why??)
         GM_Result = dword_8009F46C;
         GM_PlayerPosX = svector_8009F478.vx;
         GM_PlayerPosY = svector_8009F478.vy;
@@ -1050,19 +1063,19 @@ static int DemoDebugCmd(char *top)
     {
         flags |= DMT_WRITEFILEAVI;
     }
-    if (GCL_GetOption('v'))
+    if (GCL_GetOption('v')) // view
     {
         flags |= DMT_STATEVIEWLOAD;
     }
-    if (GCL_GetOption('s'))
+    if (GCL_GetOption('s')) // scene
     {
         ivar = GCL_StrToInt(GCL_NextStr());
     }
-    if (GCL_GetOption('f'))
+    if (GCL_GetOption('f')) // file
     {
         filename = GCL_GetString(GCL_NextStr());
     }
-    if (GCL_GetOption('p'))
+    if (GCL_GetOption('p')) // proc
     {
         demodebug_finish_proc = GCL_GetNextInt();
     }
@@ -1122,7 +1135,7 @@ static int JimakuCmd(char *top)
 
 /*---------------------------------------------------------------------------*/
 
-STATIC GCL_COMMANDLIST Commands[] = {
+static GCL_COMMANDLIST Commands[] = {
     { 0x22ff, MesgCmd },        // GV_StrCode("mesg")
     { 0xd4cb, TrapCmd },        // GV_StrCode("trap")
 
@@ -1154,7 +1167,7 @@ STATIC GCL_COMMANDLIST Commands[] = {
     { 0xec9d, JimakuCmd },      // GV_StrCode("jimaku")
 };
 
-STATIC GCL_COMMANDDEF script_commands = GCL_COMMANDS(Commands);
+static GCL_COMMANDDEF script_commands = GCL_COMMANDS(Commands);
 
 int GM_ResetScript(void)
 {

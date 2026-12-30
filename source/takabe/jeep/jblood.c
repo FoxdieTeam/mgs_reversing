@@ -5,8 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _Work
-{
+#include "overlays/s19b/takabe/jeep.h"
+
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     DG_PRIM *prim;
@@ -14,14 +17,14 @@ typedef struct _Work
     SVECTOR  vertices[64];
     int      time;
     MATRIX   world;
-    MATRIX  *root;
+    MATRIX  *root_mat;
 } Work;
 
-RECT s19b_dword_800C348C = {50, 50, 100, 100};
+extern void s19b_jblood_800C8448( SVECTOR *, SVECTOR *, MATRIX * );
 
-extern SVECTOR Takabe_JeepSystem[];
+static RECT Rect = {50, 50, 100, 100};
 
-void s19b_jblood_800C8448(SVECTOR *pos, SVECTOR *speed, MATRIX *world);
+/*---------------------------------------------------------------------------*/
 
 static void InitVerts(Work *work, MATRIX *arg1, int count, int mode)
 {
@@ -102,12 +105,12 @@ static void InitVerts(Work *work, MATRIX *arg1, int count, int mode)
             speed->vy /= 4;
             speed->vz /= 4;
 
-            if (work->root)
+            if (work->root_mat)
             {
-                diff.vx = vert->vx - work->root->t[0];
-                diff.vy = vert->vy - work->root->t[1];
-                diff.vz = vert->vz - work->root->t[2];
-                s19b_jblood_800C8448(&diff, speed, work->root);
+                diff.vx = vert->vx - work->root_mat->t[0];
+                diff.vy = vert->vy - work->root_mat->t[1];
+                diff.vz = vert->vz - work->root_mat->t[2];
+                s19b_jblood_800C8448(&diff, speed, work->root_mat);
             }
             else
             {
@@ -207,9 +210,9 @@ static void Act(Work *work)
     ShadePacks(prim->packs[0], 16, time * 16);
     ShadePacks(prim->packs[1], 16, time * 16);
 
-    work->world.t[0] += Takabe_JeepSystem[3].vx;
-    work->world.t[1] += Takabe_JeepSystem[3].vy;
-    work->world.t[2] += Takabe_JeepSystem[3].vz;
+    work->world.t[0] += Takabe_JeepSystem.pos.vx;
+    work->world.t[1] += Takabe_JeepSystem.pos.vy;
+    work->world.t[2] += Takabe_JeepSystem.pos.vz;
 
     DG_SetPos(&work->world);
     DG_PutPrim(work->prim);
@@ -225,12 +228,12 @@ static int GetResources(Work *work, MATRIX *world, MATRIX *root, int count)
     DG_PRIM *prim;
     DG_TEX *tex;
 
-    work->root = root;
+    work->root_mat = root;
     work->map = GM_CurrentMap;
 
     InitVerts(work, world, 16, count);
 
-    work->prim = prim = GM_MakePrim(DG_PRIM_POLY_FT4, 16, work->vertices, &s19b_dword_800C348C);
+    work->prim = prim = GM_MakePrim(DG_PRIM_POLY_FT4, 16, work->vertices, &Rect);
     if (!prim)
     {
         return -1;
@@ -249,6 +252,8 @@ static int GetResources(Work *work, MATRIX *world, MATRIX *root, int count)
     work->world = DG_ZeroMatrix;
     return 0;
 }
+
+/*---------------------------------------------------------------------------*/
 
 void *NewJeepBlood(MATRIX *world, int count, MATRIX *root)
 {

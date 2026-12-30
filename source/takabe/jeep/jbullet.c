@@ -5,45 +5,47 @@
 #include <libgpu.h>
 #include "game.h"
 
-// TODO: This type of struct is seen in other places that make use of HZD_FLR.
-typedef struct _BULLET_VECS
-{
-    SVECTOR vecs[4];
-} BULLET_VECS;
+/*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
-    GV_ACT      actor;
-    int         map;
-    MATRIX      world;
-    TARGET      target;
-    DG_PRIM    *prim;
-    SVECTOR     vertices[8];
-    BULLET_VECS vecs[2];
-    SVECTOR     pos;
-    SVECTOR     hit_point;
-    SVECTOR     step;
-    SVECTOR     normal;
-    void       *hit_surface;
-    int         mode;
-    int         hit_dist;
-    int         range;
-    int         hit;
-    int         mode2;
-    int         side;
-    int         spark_flag;
-    int         size;
-    int         life;
-    int         max_dist;
-    int         range_step;
-    int         range_scale;
-    int         hit_type;
-    int         hit_test;
-    int         hit_flag;
+typedef struct _TRAIL {
+    SVECTOR vecs[4];
+} TRAIL;
+
+typedef struct _Work {
+    GV_ACT   actor;
+    int      map;
+    MATRIX   world;
+    TARGET   target;
+    DG_PRIM *prim;
+    SVECTOR  vertices[8];
+    TRAIL    trail[2];
+    SVECTOR  pos;
+    SVECTOR  hit_point;
+    SVECTOR  step;
+    SVECTOR  normal;
+    void    *hit_surface;
+    int      mode;
+    int      hit_dist;
+    int      range;
+    int      hit;
+    int      mode2;
+    int      side;
+    int      spark_flag;
+    int      size;
+    int      life;
+    int      max_dist;
+    int      range_step;
+    int      range_scale;
+    int      hit_type;
+    int      hit_test;
+    int      hit_flag;
 } Work;
 
-static SVECTOR s19b_dword_800C3380[4] =
-{
+/*---------------------------------------------------------------------------*/
+
+extern void NewJeepSpark( MATRIX *, int );
+
+static SVECTOR s19b_dword_800C3380[4] = {
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0},
@@ -57,7 +59,7 @@ static SVECTOR s19b_dword_800C33C0 = {100, 100, 100};
 static SVECTOR s19b_dword_800C33C8 = {0, 0, 0};
 static SVECTOR s19b_dword_800C33D0 = {0, 400, 0};
 
-void NewJeepSpark(MATRIX *, int);
+/*---------------------------------------------------------------------------*/
 
 static void InitVertices(SVECTOR *vecs, int scale)
 {
@@ -71,12 +73,12 @@ static void InitVertices(SVECTOR *vecs, int scale)
 
 static void PushVertices(Work *work)
 {
-    BULLET_VECS *vecs;
+    TRAIL *vecs;
     int          i;
 
-    InitVertices(work->vecs[0].vecs, work->size);
+    InitVertices(work->trail[0].vecs, work->size);
 
-    vecs = &work->vecs[0];
+    vecs = &work->trail[0];
     for (i = 1; i > 0; i--)
     {
         vecs[1] = vecs[0];
@@ -86,10 +88,10 @@ static void PushVertices(Work *work)
 
 static void PopVertices(Work *work)
 {
-    BULLET_VECS *vecs;
+    TRAIL *vecs;
     int          i;
 
-    vecs = &work->vecs[1];
+    vecs = &work->trail[1];
     for (i = 1; i > 0; i--)
     {
         if (work->mode != 2)
@@ -106,10 +108,10 @@ static void PopVertices(Work *work)
 static void UpdateVertices(Work *work)
 {
     int          i;
-    BULLET_VECS *vecs;
+    TRAIL *vecs;
     SVECTOR     *verts;
 
-    vecs = &work->vecs[0];
+    vecs = &work->trail[0];
     verts = work->vertices;
     for (i = 1; i > 0; i--)
     {
@@ -423,6 +425,8 @@ static int GetResources(Work *work, MATRIX *world, int mode, int mode2, int side
 
     return 0;
 }
+
+/*---------------------------------------------------------------------------*/
 
 void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2)
 {

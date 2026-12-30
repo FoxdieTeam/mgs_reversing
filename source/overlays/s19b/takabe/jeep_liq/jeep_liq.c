@@ -5,8 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _Work
-{
+#include "overlays/s19b/takabe/jeep.h"
+
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT          actor;        /* 0x000 */
     CONTROL        *control;      /* 0x020 */
     DG_PRIM        *prim;         /* 0x024 */
@@ -73,46 +76,53 @@ typedef struct _Work
     int            *f944;         /* 0x944 */
 } Work;
 
-typedef struct _JEEP_SYSTEM_S
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3a[0x24 - 0x18 - sizeof(SVECTOR)];
-    short    field_24;
-    char     pad3b[0x30 - 0x24 - sizeof(short)];
-    int      field_30;
-    char     pad3c[0x54 - 0x30 - sizeof(int)];
-    int      field_54;
-    char     pad5c[0x5C - 0x54 - sizeof(int)];
-    int      field_5C;
-} JEEP_SYSTEM_S;
+/*---------------------------------------------------------------------------*/
 
-extern JEEP_SYSTEM_S Takabe_JeepSystem;
+extern void *NewJeepBlood( MATRIX *, int, MATRIX * );
+extern void *NewJeepBullet( MATRIX *, int, int, int );
+extern void s19b_jblood_800C7FB8( MATRIX * );
+extern int s19b_jeep_mrl_800D399C( void );
+extern int s19b_jeep_mrl_800D39B4( SVECTOR * );
+extern void s19b_jlamp_800D0A20( int );
 
-extern int  s19b_dword_800C3AA0;
-extern int  s19b_dword_800C3AA8;
-extern int  s19b_dword_800C3AB0;
-extern int  s19b_dword_800C3AB8;
-extern int  s19b_dword_800C3AC0;
-extern int  s19b_dword_800C3AC8;
-extern int  s19b_dword_800DE650;
+void s19b_spark2_m_800D8BC8( Work *work, int time );
+void s19b_spark2_m_800D8CEC( Work *work, int time );
+void s19b_spark2_m_800D8E10( Work *work, int time );
+void s19b_spark2_m_800D8F34( Work *work, int time );
+void s19b_spark2_m_800D8FB0( Work *work, int time );
+void s19b_spark2_m_800D902C( Work *work, int time );
+void s19b_spark2_m_800D90A8( Work *work, int time );
+void s19b_spark2_m_800D9148( Work *work, int time );
+void s19b_spark2_m_800D92C8( Work *work, int time );
+void s19b_spark2_m_800D932C( Work *work, int time );
 
-extern void *NewJeepBlood(MATRIX *world, int count, MATRIX *root);
-extern void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2);
-extern void  s19b_jblood_800C7FB8(MATRIX *world);
-extern void  ReadRotMatrix(MATRIX *m);
+void s19b_spark2_m_800D9C04( Work *work );
 
-extern int   s19b_jeep_mrl_800D399C(void);
-extern int   s19b_jeep_liq_800D771C(int center, int from, int to);
-extern void  s19b_jeep_liq_800D6FB8(Work *work);
+extern int s19b_dword_800C3AA0;
+extern int s19b_dword_800C3AA8;
+extern int s19b_dword_800C3AB0;
+extern int s19b_dword_800C3AB8;
+extern int s19b_dword_800C3AC0;
+extern int s19b_dword_800C3AC8;
+
+extern int s19b_dword_800DE650;
+
+extern unsigned char s19b_dword_800C3A9C[];
+extern const char s19b_aJeepliqc_800DDE80[];
+extern const char s19b_dword_800DDE8C[];
+
+/*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D6FB8.s")
+void s19b_jeep_liq_800D6FB8( Work *work );
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D7114.s")
+void s19b_jeep_liq_800D7114( Work *work );
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D7200.s")
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D7330.s")
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D769C.s")
+
 void s19b_jeep_liq_800D76B0(Work *work)
 {
     ((void (*)(void))work->field_3DC)();
@@ -132,6 +142,8 @@ void s19b_jeep_liq_800D76F8(Work *work, int arg1)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D771C.s")
+int s19b_jeep_liq_800D771C( int center, int from, int to );
+
 void s19b_jeep_liq_800D77F0(Work *work)
 {
     int v = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -139,6 +151,7 @@ void s19b_jeep_liq_800D77F0(Work *work)
     work->field_3B0 = s19b_jeep_liq_800D771C(work->field_3B0, 0x753, v);
     work->field_3A8 = GV_NearSpeed(work->field_3A8, work->field_3B0, 5);
 }
+
 void s19b_jeep_liq_800D7860(Work *work)
 {
     int s1 = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -170,6 +183,7 @@ void s19b_jeep_liq_800D7860(Work *work)
     }
     work->field_3A8 = GV_NearSpeed(work->field_3A8, work->field_3B0, 5);
 }
+
 void s19b_jeep_liq_800D797C(Work *work)
 {
     int v = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -177,6 +191,7 @@ void s19b_jeep_liq_800D797C(Work *work)
     work->field_3B0 = s19b_jeep_liq_800D771C(work->field_3B0, 0, v);
     work->field_3A8 = GV_NearSpeed(work->field_3A8, work->field_3B0, 5);
 }
+
 void s19b_jeep_liq_800D79EC(Work *work)
 {
     int v = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -184,6 +199,7 @@ void s19b_jeep_liq_800D79EC(Work *work)
     work->field_3B0 = s19b_jeep_liq_800D771C(work->field_3B0, -0x177, v);
     work->field_3A8 = GV_NearSpeed(work->field_3A8, work->field_3B0, 5);
 }
+
 void s19b_jeep_liq_800D7A5C(Work *work)
 {
     int v = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -191,6 +207,7 @@ void s19b_jeep_liq_800D7A5C(Work *work)
     work->field_3B0 = s19b_jeep_liq_800D771C(work->field_3B0, 0xbb8, v);
     work->field_3A8 = GV_NearSpeed(work->field_3A8, work->field_3B0, 5);
 }
+
 void s19b_jeep_liq_800D7ACC(Work *work)
 {
     int v = work->field_360 - (Takabe_JeepSystem.field_30 - Takabe_JeepSystem.field_24);
@@ -213,6 +230,7 @@ int s19b_jeep_liq_800D7B60(int center, int range)
 {
     return (rand() * range >> 15) - range / 2 + center;
 }
+
 void s19b_jeep_liq_800D7BB0(Work *work)
 {
     if (++work->field_3E0 == 0x1e)
@@ -222,6 +240,7 @@ void s19b_jeep_liq_800D7BB0(Work *work)
     }
     work->field_3A0 = GV_NearSpeed(work->field_3A0, work->field_3A4, 0x1e);
 }
+
 void s19b_jeep_liq_800D7C0C(Work *work)
 {
     int n = work->field_3E0 + 1;
@@ -248,6 +267,7 @@ void s19b_jeep_liq_800D7C0C(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7CBC(Work *work)
 {
     int n = work->field_3E0 + 1;
@@ -274,6 +294,7 @@ void s19b_jeep_liq_800D7CBC(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7D68(Work *work)
 {
     int n = work->field_3E0 + 1;
@@ -307,6 +328,7 @@ void s19b_jeep_liq_800D7D68(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7E2C(Work *work)
 {
     int n = work->field_3E0 + 1;
@@ -347,6 +369,7 @@ void s19b_jeep_liq_800D7E2C(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D7F20(Work *work)
 {
     int n = work->field_3E0 + 1;
@@ -388,6 +411,7 @@ void s19b_jeep_liq_800D7F20(Work *work)
         break;
     }
 }
+
 void s19b_jeep_liq_800D8014(Work *work, int arg1)
 {
     if (work->field_3F8 != arg1)
@@ -398,8 +422,6 @@ void s19b_jeep_liq_800D8014(Work *work, int arg1)
         work->field_3B4 &= ~2;
     }
 }
-extern unsigned char s19b_dword_800C3A9C[];
-extern int s19b_jeep_mrl_800D39B4(SVECTOR *dst);
 
 void s19b_jeep_liq_800D8044(Work *work)
 {
@@ -425,6 +447,7 @@ void s19b_jeep_liq_800D8044(Work *work)
         work->field_3F0++;
     }
 }
+
 void s19b_jeep_liq_800D8118(Work *work)
 {
     SVECTOR dst;
@@ -445,8 +468,6 @@ void s19b_jeep_liq_800D8118(Work *work)
         s19b_jeep_liq_800D7B3C(work, (int)s19b_jeep_liq_800D7F20);
     }
 }
-extern void s19b_jlamp_800D0A20(int arg0);
-extern void s19b_jeep_liq_800D7114(Work *work);
 
 void s19b_jeep_liq_800D81A8(Work *work)
 {
@@ -465,8 +486,13 @@ void s19b_jeep_liq_800D81A8(Work *work)
         work->field_3D0 = (int)s19b_jeep_liq_800D7114;
     }
 }
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D8250.s")
+extern void s19b_jeep_liq_800D8250( Work *work );
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_liq_800D8420.s")
+extern int s19b_jeep_liq_800D8420( Work *work, int name );
+
 void s19b_spark2_m_800D8620(Work *work)
 {
     GM_FreeTarget(work->f8E4);
@@ -475,30 +501,31 @@ void s19b_spark2_m_800D8620(Work *work)
     GM_FreeControl((CONTROL *)&work->world);
     GM_FreeObject(&work->obj);
 }
-extern void s19b_jeep_liq_800D8250(Work *work);
-extern int  s19b_jeep_liq_800D8420(Work *work, int name);
-extern const char s19b_aJeepliqc_800DDE80[];
-extern const char s19b_dword_800DDE8C[];
 
-void *s19b_spark2_m_800D8670(CONTROL *arg0, DG_PRIM *arg1, int *arg2)
+/*---------------------------------------------------------------------------*/
+
+void *s19b_spark2_m_800D8670( CONTROL *root_ctrl, DG_PRIM *arg1, int *arg2 )
 {
-    Work *work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
+    Work *work;
 
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_liq_800D8250, s19b_spark2_m_800D8620,
-                         s19b_aJeepliqc_800DDE80);
-        work->control = arg0;
+        GV_SetNamedActor( work, s19b_jeep_liq_800D8250, s19b_spark2_m_800D8620, s19b_aJeepliqc_800DDE80 );
+        work->control = root_ctrl;
         work->prim = arg1;
         work->f944 = arg2;
-        if (s19b_jeep_liq_800D8420(work, GV_StrCode(s19b_dword_800DDE8C)) < 0)
+        if ( s19b_jeep_liq_800D8420( work, GV_StrCode( s19b_dword_800DDE8C ) ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-    return work;
+    return (void *)work;
 }
+
+/*---------------------------------------------------------------------------*/
+/* action.c */
 
 void s19b_spark2_m_800D8724(Work *work, int arg1, int arg2)
 {
@@ -513,7 +540,7 @@ void s19b_spark2_m_800D8724(Work *work, int arg1, int arg2)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_spark2_m_800D87A4.s")
-extern int s19b_spark2_m_800D87A4(Work *work);
+extern int s19b_spark2_m_800D87A4( Work *work );
 
 int s19b_spark2_m_800D88D8(Work *work)
 {
@@ -540,15 +567,9 @@ void s19b_spark2_m_800D8918(Work *work)
         vital = 0xBF;
     }
 
-    GM_SetTarget(target, 20, 2, (SVECTOR *)&s19b_dword_800C3AB0);
+    GM_SetTarget(target, (TARGET_POWER | TARGET_SEEK), ENEMY_SIDE, (SVECTOR *)&s19b_dword_800C3AB0);
     GM_SetPowerTarget(target, 1, -1, vital, 7, (SVECTOR *)&s19b_dword_800C3AB8);
 }
-
-extern void s19b_spark2_m_800D8BC8();
-extern void s19b_spark2_m_800D8CEC();
-extern void s19b_spark2_m_800D8E10();
-extern void s19b_spark2_m_800D90A8();
-extern void s19b_spark2_m_800D92C8();
 
 int s19b_spark2_m_800D899C(Work *work)
 {
@@ -638,9 +659,9 @@ void s19b_spark2_m_800D8AEC(Work *work)
     s19b_jblood_800C7FB8(&m);
 }
 
-void s19b_spark2_m_800D8B54(Work *work, int mode)
+void s19b_spark2_m_800D8B54(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 0;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 0, 0, 4);
@@ -654,13 +675,11 @@ void s19b_spark2_m_800D8B54(Work *work, int mode)
     }
 }
 
-extern void s19b_spark2_m_800D8F34(Work *work, int mode);
-
-void s19b_spark2_m_800D8BC8(Work *work, int mode)
+void s19b_spark2_m_800D8BC8(Work *work, int time)
 {
     int f900 = work->f900;
 
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 1;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 1, 0, 4);
@@ -692,13 +711,11 @@ void s19b_spark2_m_800D8BC8(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-extern void s19b_spark2_m_800D8FB0(Work *work, int mode);
-
-void s19b_spark2_m_800D8CEC(Work *work, int mode)
+void s19b_spark2_m_800D8CEC(Work *work, int time)
 {
     int f900 = work->f900;
 
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 3;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 3, 0, 4);
@@ -730,13 +747,11 @@ void s19b_spark2_m_800D8CEC(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-extern void s19b_spark2_m_800D902C(Work *work, int mode);
-
-void s19b_spark2_m_800D8E10(Work *work, int mode)
+void s19b_spark2_m_800D8E10(Work *work, int time)
 {
     int f900 = work->f900;
 
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 2;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 2, 0, 4);
@@ -768,9 +783,9 @@ void s19b_spark2_m_800D8E10(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-void s19b_spark2_m_800D8F34(Work *work, int mode)
+void s19b_spark2_m_800D8F34(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         s19b_spark2_m_800D8AEC(work);
     }
@@ -778,7 +793,7 @@ void s19b_spark2_m_800D8F34(Work *work, int mode)
     {
         return;
     }
-    if (mode == 1)
+    if (time == 1)
     {
         work->f8EC = (void *)s19b_spark2_m_800D8BC8;
         work->f8F4 = 0;
@@ -788,9 +803,9 @@ void s19b_spark2_m_800D8F34(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-void s19b_spark2_m_800D8FB0(Work *work, int mode)
+void s19b_spark2_m_800D8FB0(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         s19b_spark2_m_800D8AEC(work);
     }
@@ -798,7 +813,7 @@ void s19b_spark2_m_800D8FB0(Work *work, int mode)
     {
         return;
     }
-    if (mode == 1)
+    if (time == 1)
     {
         work->f8EC = (void *)s19b_spark2_m_800D8CEC;
         work->f8F4 = 0;
@@ -808,9 +823,9 @@ void s19b_spark2_m_800D8FB0(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-void s19b_spark2_m_800D902C(Work *work, int mode)
+void s19b_spark2_m_800D902C(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         s19b_spark2_m_800D8AEC(work);
     }
@@ -818,7 +833,7 @@ void s19b_spark2_m_800D902C(Work *work, int mode)
     {
         return;
     }
-    if (mode == 1)
+    if (time == 1)
     {
         work->f8EC = (void *)s19b_spark2_m_800D8E10;
         work->f8F4 = 0;
@@ -828,11 +843,9 @@ void s19b_spark2_m_800D902C(Work *work, int mode)
     work->f8E4->class |= 0x14;
 }
 
-extern void s19b_spark2_m_800D9148(Work *work);
-
-void s19b_spark2_m_800D90A8(Work *work, int mode)
+void s19b_spark2_m_800D90A8(Work *work, int time)
 {
-    if (mode < 8)
+    if (time < 8)
     {
         work->f8E4->class |= 0x14;
     }
@@ -840,7 +853,7 @@ void s19b_spark2_m_800D90A8(Work *work, int mode)
     {
         return;
     }
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 0x10;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 0x10, 0, 4);
@@ -856,9 +869,9 @@ void s19b_spark2_m_800D90A8(Work *work, int mode)
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_spark2_m_800D9148.s")
 
-void s19b_spark2_m_800D91DC(Work *work, int mode)
+void s19b_spark2_m_800D91DC(Work *work, int time)
 {
-    if (mode < 8 && (work->f900 & 0x10))
+    if (time < 8 && (work->f900 & 0x10))
     {
         work->f8EC = (void *)s19b_spark2_m_800D9148;
         work->f8F4 = 0;
@@ -867,7 +880,7 @@ void s19b_spark2_m_800D91DC(Work *work, int mode)
         return;
     }
 
-    if (mode >= 8)
+    if (time >= 8)
     {
         work->f8E4->class |= 0x14;
     }
@@ -877,7 +890,7 @@ void s19b_spark2_m_800D91DC(Work *work, int mode)
         return;
     }
 
-    if (work->f93C != 0 && mode >= 0xB)
+    if (work->f93C != 0 && time >= 0xB)
     {
         work->f8EC = (void *)s19b_spark2_m_800D8B54;
         work->f8F4 = 0;
@@ -886,7 +899,7 @@ void s19b_spark2_m_800D91DC(Work *work, int mode)
         work->f93C = 0;
     }
 
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 0x12;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 0x12, 0, 4);
@@ -903,11 +916,9 @@ void s19b_spark2_m_800D91DC(Work *work, int mode)
     work->vecs[5].vz = 0;
 }
 
-void s19b_spark2_m_800D932C(Work *work, int mode);
-
-void s19b_spark2_m_800D92C8(Work *work, int mode)
+void s19b_spark2_m_800D92C8(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 10;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 10, 0, 4);
@@ -921,9 +932,9 @@ void s19b_spark2_m_800D92C8(Work *work, int mode)
     }
 }
 
-void s19b_spark2_m_800D932C(Work *work, int mode)
+void s19b_spark2_m_800D932C(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 10;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 10, 0, 4);
@@ -937,9 +948,9 @@ void s19b_spark2_m_800D932C(Work *work, int mode)
     }
 }
 
-void s19b_spark2_m_800D9390(Work *work, int mode)
+void s19b_spark2_m_800D9390(Work *work, int time)
 {
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 20;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 20, 0, 4);
@@ -958,19 +969,19 @@ void s19b_spark2_m_800D9390(Work *work, int mode)
     }
 }
 
-void s19b_spark2_m_800D9434(Work *work, int mode)
+void s19b_spark2_m_800D9434(Work *work, int time)
 {
     if (s19b_spark2_m_800D899C(work) != 0)
     {
         return;
     }
-    if (mode == 0)
+    if (time == 0)
     {
         GM_SeSet((SVECTOR *)&work->world, 0x81);
         s19b_spark2_m_800D8724(work, 5, 1);
         *work->f944 |= 1;
     }
-    if (mode < 0x11)
+    if (time < 0x11)
     {
         return;
     }
@@ -980,14 +991,14 @@ void s19b_spark2_m_800D9434(Work *work, int mode)
     work->vecs[5].vz = 0;
 }
 
-void s19b_spark2_m_800D94C8(Work *work, int mode)
+void s19b_spark2_m_800D94C8(Work *work, int time)
 {
     work->f8E4->class |= 0x14;
     if (s19b_spark2_m_800D88D8(work) != 0)
     {
         return;
     }
-    if (mode == 0)
+    if (time == 0)
     {
         work->f8FC = 0x13;
         GM_ConfigObjectAction((OBJECT *)&work->obj, 0x13, 0, 4);
@@ -1000,6 +1011,8 @@ void s19b_spark2_m_800D94C8(Work *work, int mode)
         work->vecs[5].vz = 0;
     }
 }
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_spark2_m_800D9558(Work *work)
 {
@@ -1028,6 +1041,9 @@ void s19b_spark2_m_800D9558(Work *work)
     }
 }
 
+/*---------------------------------------------------------------------------*/
+/* jlq_act.c */
+
 void s19b_spark2_m_800D95FC(Work *work)
 {
     SVECTOR diff;
@@ -1038,14 +1054,15 @@ void s19b_spark2_m_800D95FC(Work *work)
     work->f934 = GV_VecLen3(&diff);
 }
 
-extern void s19b_spark2_m_800D9C04(Work *work);
-
 void s19b_spark2_m_800D964C(Work *work)
 {
     s19b_spark2_m_800D95FC(work);
     s19b_spark2_m_800D9C04(work);
     s19b_spark2_m_800D9558(work);
 }
+
+/*---------------------------------------------------------------------------*/
+/* think.c */
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_spark2_m_800D9680.s")
 extern int s19b_spark2_m_800D9680(Work *work);

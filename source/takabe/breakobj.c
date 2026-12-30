@@ -8,9 +8,7 @@
 
 #include "anime/animconv/anime.h"
 #include "takabe/thing.h"
-
-void     Takabe_FreeObjs(DG_OBJS *objs);
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
+#include "takabe/object.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -105,7 +103,7 @@ static void InitBreakTarget(Work *work)
     if (work->flag2)
     {
         work->target = target = GM_AllocTarget();
-        GM_SetTarget(target, 4, 2, &breakobj_svec_800C36EC);
+        GM_SetTarget(target, TARGET_POWER, ENEMY_SIDE, &breakobj_svec_800C36EC);
         GM_SetPowerTarget(target, POWER_DECREASE, -1, 0, 0, &DG_ZeroVector);
         target->damaged = 0;
     }

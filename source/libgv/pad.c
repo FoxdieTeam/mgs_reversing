@@ -17,11 +17,11 @@ GV_PAD SECTION(".bss") GV_PadData[ 4 ];
 #define ANALOG_MARGIN 64
 
 int GV_PadMask = 0;
-STATIC int PadOrg = 0;
-STATIC int GV_800AB37C = 0;
+static int PadOrg = 0;
+static int GV_800AB37C = 0;
 
-STATIC int SECTION(".sbss") dword_800AB950;
-STATIC int SECTION(".sbss") dword_800AB954;
+static int SECTION(".sbss") dword_800AB950;
+static int SECTION(".sbss") dword_800AB954;
 u_long SECTION(".sbss") GV_DemoPadStatus;
 u_long SECTION(".sbss") GV_DemoPadAnalog;
 

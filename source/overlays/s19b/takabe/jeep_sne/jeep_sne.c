@@ -4,22 +4,28 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "vibrate.h"
 
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2a[0x4C - 0x8];
-    int      field_4C;
-    int      field_50;
-    char     pad2b[0x60 - 0x50 - sizeof(int)];
-    OBJECT  *snake_body;
-    char     pad3[0x78 - 0x60 - sizeof(OBJECT *)];
-    int      field_78;
-} JEEP_SYSTEM;
+#include "anime/animconv/anime.h"
+#include "okajima/blood.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+#define MOTION_DATA GV_StrCode( "sne_19b" )
+#define BODY_DATA   GV_StrCode( "snake" )
+#define WEAPON_DATA GV_StrCode( "jeep_gun" )
+
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND)
+#define WEAPON_FLAG (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE)
+
+/* gcc sinks a plain `work->field_928 = x` store into the branch-delay slot
+   of the following GM_ call; routing the store through a char* alias keeps
+   it in source order, matching the original. */
+#define SET_WEAPON_ACTION(work, val) (*(int *)((char *)&(work)->field_928) = (val))
+
+typedef struct _Work {
     GV_ACT         actor;
     CONTROL       *root_ctrl;
     MATRIX        *root_mat;
@@ -64,21 +70,32 @@ typedef struct _Work
     SVECTOR        pos;               /* 0x958 */
 } Work;
 
-extern JEEP_SYSTEM Takabe_JeepSystem;
+/*---------------------------------------------------------------------------*/
 
-/* gcc sinks a plain `work->field_928 = x` store into the branch-delay slot
-   of the following GM_ call; routing the store through a char* alias keeps
-   it in source order, matching the original. */
-#define SET_WEAPON_ACTION(work, val) (*(int *)((char *)&(work)->field_928) = (val))
+extern void Voicesys_800CE310( void );
+extern void Voicesys_800CE5F8( int, int );
+extern void Voicesys_800CE734( void );
+
+extern void s19b_jblood_800C8070( MATRIX *world );
+
+extern void *NewJeepBlood( MATRIX *, int, DG_OBJ * );
+extern void *NewJeepBullet( MATRIX *, int, int, int );
+
+extern int s19b_dword_800C3A00;
+extern int s19b_dword_800C3A08;
+extern int s19b_dword_800C3A10;
+extern int s19b_dword_800C3A14;
+extern int s19b_dword_800C3A18;
+extern int s19b_dword_800C3A20;
+extern int s19b_dword_800C3A24;
+extern SVECTOR s19b_dword_800C3A28;
+extern SVECTOR s19b_dword_800C3A30;
+extern SVECTOR s19b_dword_800C3A38;
+extern SVECTOR s19b_dword_800C3A40;
 
 extern SVECTOR s19b_dword_800C39F8;
 
-#define MOTION_DATA GV_StrCode("sne_19b")
-#define BODY_DATA   GV_StrCode("snake")
-#define WEAPON_DATA GV_StrCode("jeep_gun")
-
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+/*---------------------------------------------------------------------------*/
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jeep_sne_800D47F8.s")
 void s19b_jeep_sne_800D47F8(Work *); // Act
@@ -141,48 +158,50 @@ static int GetResources(Work *work, int name)
 
     work->hp = GM_Vitality;
 
-    Takabe_JeepSystem.snake_body = body;
+    Takabe_JeepSystem.body = body;
     work->pos = Takabe_JeepSystem.control->mov;
     return 0;
 }
 
-static void Die(Work *work)
+static void Die( Work *work )
 {
-    GM_FreeTarget(work->target);
-    GM_FreeControl(&work->control);
-    GM_FreeObject(&work->weapon);
-    GM_FreeObject(&work->body);
+    GM_FreeTarget( work->target );
+    GM_FreeControl( &work->control );
+    GM_FreeObject( &work->weapon );
+    GM_FreeObject( &work->body );
     GM_PlayerControl = NULL;
     GM_PlayerBody = NULL;
 }
 
-void *NewJeepSnake(CONTROL *root_ctrl, MATRIX *root_mat)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepSnake( CONTROL *root_ctrl, MATRIX *root_mat )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
-    if (work != NULL)
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(Work) );
+    if ( work != NULL )
     {
-        GV_SetNamedActor(work, s19b_jeep_sne_800D47F8, Die, "jeep_sne.c");
-
+        GV_SetNamedActor( work, s19b_jeep_sne_800D47F8, Die, "jeep_sne.c" );
         work->root_ctrl = root_ctrl;
         work->root_mat = root_mat;
-
-        if (GetResources(work, GV_StrCode("スネーク")) < 0)
+        if ( GetResources( work, GV_StrCode( "スネーク" ) ) < 0 )
         {
-            GV_DestroyActor(work);
+            GV_DestroyActor( work );
             return NULL;
         }
     }
-
-    return work;
+    return (void *)work;
 }
 
-extern void DG_SetPos(MATRIX *);
-extern void NewBlood(MATRIX *, int);
-extern void *NewJeepBlood(MATRIX *, int, DG_OBJ *);
-extern SVECTOR s19b_dword_800C3A28;
-extern SVECTOR s19b_dword_800C3A30;
+/*---------------------------------------------------------------------------*/
+/* action.c */
+
+void s19b_jlamp2_800D5484( Work *work, int time );
+void s19b_jlamp2_800D571C( Work *work, int time );
+void s19b_jlamp2_800D5820( Work *work, int time );
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_jlamp2_800D5054(Work *work, int model, int arg2)
 {
@@ -202,10 +221,6 @@ void s19b_jlamp2_800D5054(Work *work, int model, int arg2)
         NewJeepBlood(&mtx, arg2, obj);
     }
 }
-void s19b_jlamp2_800D5484(Work *work, int arg1);
-extern void *NewPadVibration(unsigned char *, int);
-extern int s19b_dword_800C3A14;
-extern int s19b_dword_800C3A18;
 
 int s19b_jlamp2_800D50F4(Work *work)
 {
@@ -228,11 +243,7 @@ int s19b_jlamp2_800D50F4(Work *work)
 }
 
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jlamp2_800D519C.s")
-extern void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2);
-extern void AN_FamasFlash(MATRIX *world);
-extern void s19b_jblood_800C8070(MATRIX *world);
-extern SVECTOR s19b_dword_800C3A40;
-extern SVECTOR s19b_dword_800C3A38;
+int s19b_jlamp2_800D519C( Work *work );
 
 void s19b_jlamp2_800D5260(Work *work)
 {
@@ -259,10 +270,8 @@ void s19b_jlamp2_800D5260(Work *work)
         s19b_jblood_800C8070(&mtx);
     }
 }
-extern int  s19b_jlamp2_800D519C(Work *work);
-extern int  s19b_dword_800C3A00;
 
-void s19b_jlamp2_800D5328(Work *work, int arg1)
+void s19b_jlamp2_800D5328(Work *work, int time)
 {
     int flags = work->field_92C;
 
@@ -274,7 +283,7 @@ void s19b_jlamp2_800D5328(Work *work, int arg1)
     {
         s19b_jlamp2_800D5260(work);
     }
-    if (arg1 == 0)
+    if (time == 0)
     {
         if (work->field_928 != 0)
         {
@@ -311,15 +320,11 @@ void s19b_jlamp2_800D5328(Work *work, int arg1)
         }
     }
 }
-extern void s19b_jlamp2_800D5054(Work *work, int arg1, int arg2);
-extern void s19b_jlamp2_800D5328(Work *work, int arg1);
-extern void s19b_jlamp2_800D571C(Work *work, int arg1);
-extern int  s19b_dword_800C3A00;
 
-void s19b_jlamp2_800D5484(Work *work, int arg1)
+void s19b_jlamp2_800D5484(Work *work, int time)
 {
     work->field_944 = 4;
-    if (arg1 == 0)
+    if (time == 0)
     {
         work->field_940 = 1;
         if (work->field_928 != 1)
@@ -361,11 +366,8 @@ void s19b_jlamp2_800D5484(Work *work, int arg1)
         }
     }
 }
-extern int  s19b_jlamp2_800D50F4(Work *work);
-extern int  GV_RandS(int);
-extern int  s19b_dword_800C3A10;
 
-void s19b_jlamp2_800D55E8(Work *work, int arg1)
+void s19b_jlamp2_800D55E8(Work *work, int time)
 {
     if (s19b_jlamp2_800D50F4(work) != 0)
     {
@@ -374,7 +376,7 @@ void s19b_jlamp2_800D55E8(Work *work, int arg1)
         work->field_908 += GV_RandS(0x200);
         return;
     }
-    if (arg1 == 0)
+    if (time == 0)
     {
         if (work->field_928 != 8)
         {
@@ -384,7 +386,7 @@ void s19b_jlamp2_800D55E8(Work *work, int arg1)
         }
         GM_SeSet(&work->control.mov, 0x88);
     }
-    if (arg1 >= 0x15)
+    if (time >= 0x15)
     {
         work->field_918 = (void *)s19b_jlamp2_800D5328;
         work->field_920 = 0;
@@ -398,19 +400,10 @@ void s19b_jlamp2_800D55E8(Work *work, int arg1)
         }
     }
 }
-extern void s19b_jlamp2_800D5820(Work *work, int arg1);
-extern void Voicesys_800CE310(void);
-extern void Voicesys_800CE5F8(int, int);
-extern void Voicesys_800CE734(void);
-extern void *NewPadVibration(unsigned char *, int);
-extern int  GM_GameOverTimer;
-extern int  s19b_dword_800C3A08;
-extern int  s19b_dword_800C3A20;
-extern int  s19b_dword_800C3A24;
 
-void s19b_jlamp2_800D571C(Work *work, int arg1)
+void s19b_jlamp2_800D571C(Work *work, int time)
 {
-    if (arg1 == 0)
+    if (time == 0)
     {
         if (work->field_928 != 4)
         {
@@ -422,7 +415,7 @@ void s19b_jlamp2_800D571C(Work *work, int arg1)
         Voicesys_800CE5F8(0xF, 1);
         Voicesys_800CE734();
     }
-    if (arg1 == 0x3D)
+    if (time == 0x3D)
     {
         NewPadVibration((unsigned char *)&s19b_dword_800C3A20, 1);
         NewPadVibration((unsigned char *)&s19b_dword_800C3A24, 2);
@@ -437,12 +430,10 @@ void s19b_jlamp2_800D571C(Work *work, int arg1)
         work->control.turn.vx = 0;
     }
 }
-extern int s19b_dword_800C3A00;
-extern int s19b_dword_800C3A08;
 
-void s19b_jlamp2_800D5820(Work *work, int arg1)
+void s19b_jlamp2_800D5820(Work *work, int time)
 {
-    if (arg1 == 0 && work->field_928 != 5)
+    if (time == 0 && work->field_928 != 5)
     {
         /* the char* launder keeps the store ahead of the call; a plain
            work->field_928 = 5 sinks it into the delay slot and diverges */
@@ -452,7 +443,6 @@ void s19b_jlamp2_800D5820(Work *work, int arg1)
         work->field_7E0 = DG_ZeroVector;
     }
 }
-extern void s19b_jlamp2_800D5328(Work *work, int arg1);
 
 void s19b_jlamp2_800D5894(Work *work)
 {
@@ -481,8 +471,14 @@ void s19b_jlamp2_800D5894(Work *work)
         work->target->class = 1;
     }
 }
+
+/*---------------------------------------------------------------------------*/
+
 #pragma INCLUDE_ASM("asm/overlays/s19b/s19b_jlamp2_800D596C.s")
 extern void s19b_jlamp2_800D596C(void *work);
+
+/*---------------------------------------------------------------------------*/
+/* jsn_act.c */
 
 void s19b_jlamp2_800D613C(void *work)
 {

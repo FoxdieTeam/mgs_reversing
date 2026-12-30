@@ -112,7 +112,7 @@ int HindBullet(
 
     rot.vx = angle.vx - angle2.vx;
 
-    if ((ABS(rot.vx) > lpAct->field_44C + lpAct->field_454)
+    if((ABS(rot.vx) > lpAct->field_44C + lpAct->field_454)
         || (ABS(rot.vy) > lpAct->field_450 + lpAct->field_458))
     {
         ret = 0;
@@ -128,7 +128,9 @@ int HindBullet(
         rot.vy = __max(rot.vy, -lpAct->field_450);
     }
 
-    len = SquareRoot0(mat.m[0][0] * mat.m[0][0] + mat.m[1][0] * mat.m[1][0] + mat.m[2][0] * mat.m[2][0]);
+    len = SquareRoot0((mat.m[0][0] * mat.m[0][0])
+                    + (mat.m[1][0] * mat.m[1][0])
+                    + (mat.m[2][0] * mat.m[2][0]));
     if(len == 0)
         return 1;
 

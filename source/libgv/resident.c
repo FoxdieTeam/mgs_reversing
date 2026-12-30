@@ -7,7 +7,7 @@
 extern unsigned char *StageCharacterEntries;
 
 unsigned char *SECTION(".sbss") GV_ResidentMemoryBottom;
-STATIC int     SECTION(".sbss") dword_800AB944;
+static int     SECTION(".sbss") dword_800AB944;
 
 void *GV_ResidentAreaBottom = RESIDENT_BOTTOM;
 

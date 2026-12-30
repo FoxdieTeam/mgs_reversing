@@ -6,6 +6,7 @@
 #include "game.h"
 
 #include "takabe/thing.h"
+#include "takabe/object.h"
 
 typedef struct _Work
 {
@@ -40,9 +41,6 @@ typedef struct _Work
 } Work;
 
 unsigned short shuter_msgs_800C3738[] = {0x418B, 0x3A02};
-
-DG_OBJS * Takabe_MakePreshade(int model, DG_LITS *lit);
-void      Takabe_FreeObjs(DG_OBJS *objs);
 
 void Shuter_800DFBD8(Work *);
 void Shuter_800DFC30(Work *work);
@@ -187,7 +185,7 @@ void ShuterDie_800DF774(Work *work)
 void Shuter_800DF7B8(Work *work)
 {
     work->target = GM_AllocTarget();
-    GM_SetTarget(work->target, 8, NO_SIDE, &work->target_size);
+    GM_SetTarget(work->target, TARGET_PUSH, NO_SIDE, &work->target_size);
 }
 
 int ShuterGetResources_800DF7F4(Work *work, int name, int map)

@@ -25,7 +25,7 @@ int DG_FrameRate = 2;
 int DG_HikituriFlag = 0;        // 引きつり = twitching
 int DG_HikituriFlagOld = 0;     //   〃          〃
 
-STATIC int DG_TickCount = -1;
+static int DG_TickCount = -1;
 
 /*---------------------------------------------------------------------------*/
 

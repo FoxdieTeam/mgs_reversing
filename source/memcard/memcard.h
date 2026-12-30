@@ -20,15 +20,16 @@ typedef struct _MEMCARD {
     MEMCARD_FILE files[ MEMCARD_BLOCK_MAX ];
 } MEMCARD;
 
-void memcard_init(void);
-void memcard_exit(void);
-int  memcard_status(void);
-int  memcard_check(int port);
-int  memcard_format(int port);
-int  memcard_delete(int port, const char *filename);
-void memcard_write(int port, const char *filename, int offset, char *buffer, int size);
-void memcard_read(int port, const char *filename, int offset, char *buffer, int size);
-
-MEMCARD *memcard_files(int port);
+extern void memcard_reset_status(void);
+extern int memcard_check(int port);
+extern void memcard_init(void);
+extern void memcard_exit(void);
+extern void memcard_retry(int port);
+extern MEMCARD *memcard_get_files(int port);
+extern int memcard_delete(int port, const char *filename);
+extern void memcard_write(int port, const char *filename, int offset, char *buffer, int size);
+extern void memcard_read(int port, const char *filename, int offset, char *buffer, int size);
+extern int memcard_get_status(void);
+extern int memcard_format(int port);
 
 #endif // __MGS_MEMCARD_H__

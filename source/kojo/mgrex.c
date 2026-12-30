@@ -474,9 +474,9 @@ void *NewMGRex(int name, int where, int argc, char **argv)
     size.vy = lpAct->nSizeZ * 2;
     lpAct->field_1948 = GM_AllocTarget();
     lpAct->field_194C = GM_AllocTarget();
-    GM_SetTarget(lpAct->field_1948, TARGET_AVAIL | TARGET_PUSH, NO_SIDE, &size);
+    GM_SetTarget(lpAct->field_1948, (TARGET_AVAIL|TARGET_PUSH), NO_SIDE, &size);
     GM_SetPowerTarget(lpAct->field_1948, POWER_CONST, -1, 0, 0, &DG_ZeroVector);
-    GM_SetTarget(lpAct->field_194C, TARGET_AVAIL | TARGET_PUSH, NO_SIDE, &size);
+    GM_SetTarget(lpAct->field_194C, (TARGET_AVAIL|TARGET_PUSH), NO_SIDE, &size);
     GM_SetPowerTarget(lpAct->field_194C, POWER_CONST, -1, 0, 0, &DG_ZeroVector);
 
     lpAct->field_06B8.vx = (lpAct->objWaist.objs->objs[2].model->ux - lpAct->objWaist.objs->objs[2].model->lx) * 5 / 16;
@@ -548,12 +548,12 @@ void *NewMGRex(int name, int where, int argc, char **argv)
 
     lpAct->life_conf.name = LifebarName;
     bar = &lpAct->life_conf;
-    bar->left[0] = 0x10;
-    bar->left[1] = 0x6F;
-    bar->left[2] = 0x9F;
-    bar->right[0] = 0x1A;
-    bar->right[1] = 0xBB;
-    bar->right[2] = 0x8A;
+    bar->color_l[0] = 0x10;
+    bar->color_l[1] = 0x6F;
+    bar->color_l[2] = 0x9F;
+    bar->color_r[0] = 0x1A;
+    bar->color_r[1] = 0xBB;
+    bar->color_r[2] = 0x8A;
 
     GM_InitObjectNoRots(&lpAct->objCockpit, GV_StrCode("pit_t"), 0x15D, 0);
     GM_ConfigObjectLight((OBJECT *)&lpAct->objCockpit, lpAct->light);

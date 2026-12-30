@@ -32,9 +32,9 @@ typedef struct _Work
     int            bright; // state of the blinking light
 } Work;
 
-STATIC SVECTOR stru_800AB870 = {-100, -800, 80, 0};
-STATIC RECT    rect_800AB878 = {100, 100, 200, 200};
-STATIC SVECTOR svector_800AB880 = {-50, -300, 100, 0};
+static SVECTOR stru_800AB870 = {-100, -800, 80, 0};
+static RECT    rect_800AB878 = {100, 100, 200, 200};
+static SVECTOR svector_800AB880 = {-50, -300, 100, 0};
 
 /*---------------------------------------------------------------------------*/
 

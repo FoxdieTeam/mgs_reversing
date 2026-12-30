@@ -4,9 +4,9 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
-
-#include "vibrate.h"
 #include "strcode.h"
+#include "vibrate.h"
+
 #include "anime/animconv/anime.h"
 #include "chara/snake/shadow.h"
 #include "equip/equip.h"
@@ -14,18 +14,29 @@
 #include "okajima/d_blood.h"
 #include "takabe/goggle.h"
 #include "takabe/goggleir.h"
+
+#define __SNAKE18_HACK__
+#include "bullet/bullet.h"
 #include "weapon/weapon.h"
 
-#define TARGET_FLAG ( TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
+#ifdef __SNAKE18_HACK__
+// BUG: Called with too few arguments.
+extern void *NewBakudan();
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+#define MOTION_DATA GV_StrCode( "sne_18vs" )
 #define BODY_DATA   GV_StrCode( "sne_nude" )
 #define BODY_DATA2  GV_StrCode( "ippanhei" )
-#define MOTION_DATA GV_StrCode( "sne_18vs" )
+
+#define TARGET_FLAG (TARGET_CAPTURE|TARGET_POWER|TARGET_PUSH|TARGET_SEEK\
+                    |TARGET_TOUCH)
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_AMBIENT|DG_FLAG_IRTEXTURE)
 
 
-/* motion number tables (indices into the oar motion file), see sna_init.c */
-typedef struct _ACTSTILL18
-{
+typedef struct {
     u_char stand;
     u_char setup;
     u_char squat;
@@ -34,10 +45,9 @@ typedef struct _ACTSTILL18
     u_char squat_against_wall;
     u_char tap_wall_r;
     u_char tap_wall_l;
-} ACTSTILL18;
+} ACTSTILL;
 
-typedef struct _ACTMOVE18
-{
+typedef struct {
     u_char stand;
     u_char setup;
     u_char squat;
@@ -50,24 +60,33 @@ typedef struct _ACTMOVE18
     u_char aim;
     u_char turn_l;
     u_char turn_r;
-    u_char pad[4];
-} ACTMOVE18;
+    u_char field_C;
+} ACTMOVE;
 
-typedef struct _ACTTRANS18
-{
+typedef struct {
     u_char crouch;
     u_char squat;
     u_char stand;
-    u_char pad;
-} ACTTRANS18;
+} ACTTRANS;
 
-typedef struct _ACTDAMAGE18
-{
-    u_char field_0[16];
-} ACTDAMAGE18;
+typedef struct {
+    unsigned char field_0;
+    unsigned char field_1;
+    unsigned char field_2;
+    unsigned char field_3;
+    unsigned char field_4;
+    unsigned char field_5;
+    unsigned char field_6;
+    unsigned char field_7;
+    unsigned char field_8;
+    unsigned char field_9;
+    unsigned char field_A;
+    unsigned char field_B;
+    unsigned char field_C;
+    unsigned char field_D;
+} ACTDAMAGE;
 
-typedef struct _ACTATTACK18
-{
+typedef struct {
     u_char aim;
     u_char reload;
     u_char punch;
@@ -77,285 +96,270 @@ typedef struct _ACTATTACK18
     u_char field_6;
     u_char field_7;
     u_char field_8;
-    u_char field_9;
-    u_char field_A;
-    u_char field_B;
-} ACTATTACK18;
+} ACTATTACK;
 
-typedef struct _ACTPACK18
-{
-    ACTSTILL18   *still;
-    ACTMOVE18    *move;
-    ACTTRANS18   *trans;
-    ACTDAMAGE18  *damage;
-    ACTATTACK18  *attack;
-    u_char       *special1;
-    u_char       *special2;
-} ACTPACK18;
+typedef struct {
+    ACTSTILL  *still;
+    ACTMOVE   *move;
+    ACTTRANS  *trans;
+    ACTDAMAGE *damage;
+    ACTATTACK *attack;
+    u_char    *special1;
+    u_char    *special2;
+} ACTPACK;
 
-/* camera/turn parameters (word_8009EFC0 in sna_init.c) */
-typedef struct _WATCH_SET
-{
-    short type;      // 0x0
-    short field_2;   // 0x2
-    short field_4;   // 0x4
-    short look_min;  // 0x6
-    short look_max;  // 0x8
-    short look_up;   // 0xA
-    short look_down; // 0xC
-    short turn_r;    // 0xE
-    short turn_l;    // 0x10
-    short field_12;  // 0x12
+typedef struct {
+    short type;
+    short field_2;
+    short field_4;
+    short look_min;
+    short look_max;
+    short look_up;
+    short look_down;
+    short turn_r;
+    short turn_l;
+    short field_12;
 } WATCH_SET;
 
-/* queue of forced actions (message from the script) */
-typedef struct _Snake18Queue
-{
-    u_short n_acts;     // 0x8D8
-    u_short action[4];  // 0x8DA: motion numbers
-    short   dir[4];     // 0x8E2
-    short   end_dir;    // 0x8EA
-    short   end_stance; // 0x8EC
-} Snake18Queue;
+typedef struct {
+    u_short n_acts;
+    u_short action[4];
+    short   dir[4];
+    short   end_dir;
+    short   end_stance;
+} ACT;
 
-typedef struct _Snake18Work Snake18Work;
+typedef struct {
+    DG_TEX  *tex;
+    DG_PRIM *prim;
+    SVECTOR  vertices[4];
+} LSIGHT;
 
-typedef void (*ACTION)(Snake18Work *work, int time);
-typedef void *(*Snake18EquipFn)(CONTROL *, OBJECT *, int);
+struct _Work;
 
-struct _Snake18Work
-{
-    GV_ACT         actor;            // 0x000
-    CONTROL        control;          // 0x020
-    OBJECT         body;             // 0x09C
-    MOTION_CONTROL m_ctrl;           // 0x180
-    MOTION_SEGMENT m_segs1[17];      // 0x1D0
-    MOTION_SEGMENT m_segs2[17];      // 0x434
-    SVECTOR        rots[16];         // 0x698
-    SVECTOR        adjust[16];       // 0x718
-    int            hzd_address;      // 0x798
-    MATRIX         light[2];         // 0x79C
-    void          *shadow;           // 0x7DC
-    int           *enable_shadow;    // 0x7E0
-    int            flags;            // 0x7E4
-    TARGET        *target;           // 0x7E8
-    TARGET         attack;           // 0x7EC: punch / capture
-    TARGET        *victim;           // 0x834: target being held or punched
-    SVECTOR        f838;             // 0x838
-    int            f840;             // 0x840
-    char           pad_844[0x4];
-    SVECTOR        f848;             // 0x848
-    void          *subweapon;     // 0x850
-    ACTION    weapon_action;     // 0x854
-    int            weapon_time;      // 0x858
-    u_long         trigger;          // 0x85C
-    short         *n_bullets;        // 0x860
-    int            weapon;           // 0x864
-    int            weapon_flags;     // 0x868
-    short          f86C;             // 0x86C
-    short          f86E;             // 0x86E
-    DG_TEX        *lsight_tex;       // 0x870
-    DG_PRIM       *lsight_prim;      // 0x874
-    SVECTOR        lsight_verts[4];  // 0x878
-    void          *subitem;       // 0x898
-    int            item;             // 0x89C
-    int            item_flags;       // 0x8A0
-    GV_PAD        *pad;              // 0x8A4
-    ACTPACK18     *actpack;          // 0x8A8
-    ACTION    action;             // 0x8AC
-    int            time;        // 0x8B0
-    ACTION    action2;             // 0x8B4
-    int            time2;             // 0x8B8: frame counter of action2
-    ACTION    update_3p;        // 0x8BC
-    ACTION    update_1p;        // 0x8C0: first person
-    WATCH_SET    f8C4;             // 0x8C4
-    Snake18Queue   force_act;        // 0x8D8
-    short          f8EE;             // 0x8EE
-    int            f8F0;             // 0x8F0
-    int            f8F4;             // 0x8F4
-    short          f8F8;             // 0x8F8
-    short          last_vital;       // 0x8FA
-    u_char         invuln;           // 0x8FC: invincibility frames
-    u_char         f8FD;             // 0x8FD
-    short          stance;           // 0x8FE
-    short          r_sphere;         // 0x900
-    short          f902;             // 0x902
-    SVECTOR        f904;             // 0x904
-    char           vib1;             // 0x90C: frames of pad vibration 1
-    char           vib2;             // 0x90D: frames of pad vibration 2
-    char           f90E;             // 0x90E
-    char           pad_90F;
-    short          local_data;       // 0x910
-    short          local_data2;      // 0x912
-    SVECTOR        f914;             // 0x914 (peek target position)
-    SVECTOR        f91C;             // 0x91C (saved control.mov)
-    short          global_data;             // 0x924
-    short          f926;             // 0x926
-    short          f928;             // 0x928
-    u_short f92A;             // 0x92A
-    u_short f92C;             // 0x92C
-    short          f92E;             // 0x92E
-    int            side;             // 0x930
-    int            f934;             // 0x934
-    SVECTOR        f938;             // 0x938
-}; /* 0x940 */
+typedef void (*ACTION)(struct _Work *, int);
+typedef void *(*EQUIP)(CONTROL *, OBJECT *, int);
 
-typedef struct _PUNCH
-{
-    SVECTOR field_0;
+typedef struct _Work {
+    GV_ACT         actor;
+    CONTROL        control;
+    OBJECT         body;
+    MOTION_CONTROL m_ctrl;
+    MOTION_SEGMENT m_segs1[17];
+    MOTION_SEGMENT m_segs2[17];
+    SVECTOR        rots[16];
+    SVECTOR        adjust[16];
+    int            hzd_addr;
+    MATRIX         light[2];
+    void          *shadow;
+    int           *enable_shadow;
+    int            flag;
+    TARGET        *target;
+    TARGET         attack;
+    TARGET        *victim;
+    SVECTOR        field_838;
+    int            field_840[2];
+    SVECTOR        field_848;
+    void          *subweapon;
+    ACTION         weapon_action;
+    int            weapon_time;
+    u_long         trigger;
+    short         *n_bullets;
+    int            weapon;
+    int            weapon_type;
+    short          weapon_data;
+    short          weapon_data2;
+    LSIGHT         lsight;
+    void          *subitem;
+    int            item;
+    int            item_type;
+    GV_PAD        *pad;
+    ACTPACK       *actpack;
+    ACTION         action;
+    int            time;
+    ACTION         action2;
+    int            time2;
+    ACTION         operate;
+    ACTION         operate2;
+    WATCH_SET      watch_set;
+    ACT            act;
+    short          height;
+    int            field_8F0;
+    int            actend;
+    short          field_8F8;
+    short          life_prev;
+    u_char         invuln_time;
+    u_char         field_8FD;
+    short          stance;
+    short          r_sphere;
+    short          field_902;
+    SVECTOR        gravity;
+    char           vibtime;
+    char           vibtime2;
+    char           field_90E;
+    short          local_data;
+    short          local_data2;
+    SVECTOR        field_914;
+    SVECTOR        field_91C;
+    short          global_data;
+    short          field_926;
+    short          field_928;
+    u_short        motion_name;
+    u_short        field_92C;
+    short          field_92E;
+    int            side;
+    int            field_934;
+    SVECTOR        field_938;
+} Work;
+
+typedef struct {
+    SVECTOR pos;
     SVECTOR size;
-    SVECTOR field_10;
+    SVECTOR force;
     int     life;
     int     faint;
 } PUNCH;
 
-typedef struct WeaponCreateEntry
-{
-    void       *(*mCreateActorFn)(CONTROL *, OBJECT *, int, u_long *, int);
+typedef struct WeaponCreateEntry {
+    void *(*mCreateActorFn)(CONTROL *, OBJECT *, int, u_long *, int);
     ACTION mStateFn;
 } WeaponCreateEntry;
 
-extern int counter_8009F448;
-extern void *NewBakudan(); /* called with 4 arguments here */
-extern SVECTOR svector_8009F478;
-extern int dword_8009F46C[];
-
-/* function prototypes */
-void d18a_snake18_800CBD34();
-void d18a_snake18_800CD64C(Snake18Work *work, int time);
-void d18a_snake18_800CD768(Snake18Work *work, int time);
-void d18a_snake18_800CD808(Snake18Work *work, int time);
-void d18a_snake18_800CD9A8(Snake18Work *work, int time);
-void d18a_snake18_800CDC3C(Snake18Work *work, int time);
-void d18a_snake18_800CDD4C(Snake18Work *work, int time);
-void d18a_snake18_800CDE8C(Snake18Work *work, int time);
-void d18a_snake18_800CDFC8(Snake18Work *work, int time);
-void d18a_snake18_800CE09C(Snake18Work *work, int time);
-void d18a_snake18_800CE210(Snake18Work *work, int time);
-void d18a_snake18_800CE38C(Snake18Work *work, int time);
-void d18a_snake18_800CE4E4(Snake18Work *work, int time);
-void d18a_snake18_800CE6B0(Snake18Work *work, int time);
-void d18a_snake18_800CE7BC(Snake18Work *work, int time);
-void d18a_snake18_800CE7C4(Snake18Work *work, int time);
-void d18a_snake18_800CE834(Snake18Work *work, int time);
-void d18a_snake18_800CE8E0(Snake18Work *work, int time);
-void d18a_snake18_800CE998(Snake18Work *work, int time);
-void d18a_snake18_800CEB78(Snake18Work *work, int time);
-void d18a_snake18_800CEC68(Snake18Work *work, int time);
-void d18a_snake18_800CECE0(Snake18Work *work, int time);
-void d18a_snake18_800CED2C(Snake18Work *work, int time);
-void d18a_snake18_800CEDB0(Snake18Work *work, int time);
-void d18a_snake18_800CEEAC(Snake18Work *work, int time);
-void d18a_snake18_800CEF0C(Snake18Work *work, int time);
-void d18a_snake18_800CEF44(Snake18Work *work, int time);
-void d18a_snake18_800CF03C(Snake18Work *work, int time);
-void d18a_snake18_800CF198(Snake18Work *work, int time);
-void d18a_snake18_800CF39C(Snake18Work *work, int time);
-void d18a_snake18_800CF718(Snake18Work *work, int time);
-void d18a_snake18_800CF744(Snake18Work *work, int time);
-void d18a_snake18_800CF990(Snake18Work *work, int time);
-void d18a_snake18_800CFB04(Snake18Work *work, int time);
-void d18a_snake18_800CFD18(Snake18Work *work, int time);
-void d18a_snake18_800CFEE8(Snake18Work *work, int time);
-void d18a_snake18_800CFF5C(Snake18Work *work, int time);
-void d18a_snake18_800D00E0(Snake18Work *work, int time);
-void d18a_snake18_800D01D8(Snake18Work *work, int time);
-void d18a_snake18_800D09B4(Snake18Work *work, int time);
-void d18a_snake18_800D0A10(Snake18Work *work, int time);
-void d18a_snake18_800D0AF8(Snake18Work *work, int time);
-void d18a_snake18_800D0B4C(Snake18Work *work, int time);
-void d18a_snake18_800D0B84(Snake18Work *work, int time);
-void d18a_snake18_800D1424(Snake18Work *work, int time);
-void d18a_snake18_800D1598(Snake18Work *work, int time);
-void d18a_snake18_800D1750(Snake18Work *work, int time);
-void d18a_snake18_800D1814(Snake18Work *work, int time);
-void d18a_snake18_800D18EC(Snake18Work *work, int time);
-void d18a_snake18_800D198C(Snake18Work *work, int amount);
-void d18a_snake18_800D1A6C(Snake18Work *work, int time);
-void d18a_snake18_800D1B3C(Snake18Work *work, int time);
-void d18a_snake18_800D1CE8(Snake18Work *work, int time);
-void d18a_snake18_800D1F90(Snake18Work *work, int time);
-void d18a_snake18_800D200C(Snake18Work *work, int time);
-void d18a_snake18_800D20EC(Snake18Work *work, int time);
-void d18a_snake18_800D22C8(Snake18Work *work, int a1);
-void d18a_snake18_800D23F0(Snake18Work *work, int time);
-void d18a_snake18_800D24CC(Snake18Work *work, int time);
-void d18a_snake18_800D2660(Snake18Work *work, int time);
-void d18a_snake18_800D26E4(Snake18Work *work, int time);
-void d18a_snake18_800D28CC(Snake18Work *work, int time);
-void d18a_snake18_800D2A80(Snake18Work *work, int time);
-void d18a_snake18_800D2D88(Snake18Work *work, int time);
-void d18a_snake18_800D2F70(Snake18Work *work, int time);
-void d18a_snake18_800D3024(Snake18Work *work, int time);
-void d18a_snake18_800D3218(Snake18Work *work, int time);
-void d18a_snake18_800D3330(Snake18Work *work, int time);
-void d18a_snake18_800D3508(Snake18Work *work, int time);
-void d18a_snake18_800D3774(Snake18Work *work, int time);
-void d18a_snake18_800D37FC(Snake18Work *work, int time);
-void d18a_snake18_800D3A1C(Snake18Work *work, int time);
-void d18a_snake18_800D3D0C(Snake18Work *work, int time);
-void d18a_snake18_800D3ED0(Snake18Work *work, int time);
-void d18a_snake18_800D3FE8(Snake18Work *work, int time);
-
-static inline void SetAction(Snake18Work *work, int action, int interp)
+static inline void SetAction( Work *work, int action, int interp )
 {
     if (work->body.action != action)
     {
-        GM_ConfigObjectAction(&work->body, action, 0, interp);
+        GM_ConfigObjectAction( &work->body, action, 0, interp );
     }
 }
 
-static inline void SetAction2(Snake18Work *work, int action, int interp, int mask)
+static inline void SetAction2( Work *work, int action, int interp, int mask )
 {
-    if (work->body.action2 != action)
+    if ( work->body.action2 != action )
     {
-        GM_ConfigObjectOverride(&work->body, action, 0, interp, mask);
+        GM_ConfigObjectOverride( &work->body, action, 0, interp, mask );
     }
 }
 
-static inline void SetMode(Snake18Work *work, ACTION func)
+static inline void SetMode(Work *work, ACTION action)
 {
-    work->action = func;
+    work->action = action;
     work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
+    work->local_data = work->local_data2 = 0;
+    work->control.turn.vx = work->control.turn.vz = 0;
 }
 
-extern int bakudan_count_8009F42C;
+/*---------------------------------------------------------------------------*/
 
-ACTSTILL18 snake18_none_still = {2, 6, 16, 22, 26, 32, 112, 113};
-ACTSTILL18 snake18_socom_still = {0, 0, 15, 22, 25, 31, 55, 56};
-ACTSTILL18 snake18_famas_still = {1, 5, 15, 22, 25, 31, 55, 56};
-ACTSTILL18 snake18_grenade_still = {3, 3, 16, 22, 26, 32, 55, 56};
-ACTSTILL18 snake18_c4_still = {114, 114, 16, 22, 58, 32, 55, 56};
-ACTSTILL18 snake18_nikita_still = {91, 91, 93, 107, 25, 109, 55, 56};
-ACTSTILL18 snake18_claymore_still = {119, 119, 123, 124, 26, 126, 112, 113};
+extern int dword_8009F46C[];
+extern SVECTOR svector_8009F478;
 
-ACTMOVE18 snake18_none_move = {12, 104, 19, 23, 24, 29, 30, 35, 36, 12, 0, 0, {0, 0, 0, 0}};
-ACTMOVE18 snake18_socom_move = {10, 8, 17, 23, 24, 27, 28, 33, 34, 95, 132, 133, {0, 0, 0, 0}};
-ACTMOVE18 snake18_famas_move = {11, 9, 18, 23, 24, 27, 28, 33, 34, 88, 136, 137, {0, 0, 0, 0}};
-ACTMOVE18 snake18_nikita_move = {90, 92, 94, 23, 24, 27, 28, 33, 34, 90, 0, 0, {0, 0, 0, 0}};
-ACTMOVE18 snake18_c4_move = {116, 115, 117, 23, 24, 29, 30, 110, 111, 116, 0, 0, {0, 0, 0, 0}};
-ACTMOVE18 snake18_claymore_move = {121, 120, 122, 125, 24, 29, 30, 127, 128, 121, 0, 0, {0, 0, 0, 0}};
-ACTMOVE18 snake18_grenade_move = {130, 129, 19, 23, 24, 29, 30, 35, 36, 130, 0, 0, {0, 0, 0, 0}};
+static void d18a_snake18_800CD64C(Work *work, int time);
+static void d18a_snake18_800CD768(Work *work, int time);
+static void d18a_snake18_800CD808(Work *work, int time);
+static void d18a_snake18_800CD9A8(Work *work, int time);
+static void d18a_snake18_800CDC3C(Work *work, int time);
+static void d18a_snake18_800CDD4C(Work *work, int time);
+static void d18a_snake18_800CDE8C(Work *work, int time);
+static void d18a_snake18_800CDFC8(Work *work, int time);
+static void d18a_snake18_800CE09C(Work *work, int time);
+static void d18a_snake18_800CE210(Work *work, int time);
+static void d18a_snake18_800CE38C(Work *work, int time);
+static void d18a_snake18_800CE4E4(Work *work, int time);
+static void d18a_snake18_800CE6B0(Work *work, int time);
+static void OP_None(Work *work, int time);
+static void d18a_snake18_800CE7C4(Work *work, int time);
+static void d18a_snake18_800CE834(Work *work, int time);
+static void d18a_snake18_800CE8E0(Work *work, int time);
+static void d18a_snake18_800CE998(Work *work, int time);
+static void UpdateWeapon(Work *work, int time);
+static void UpdateBomb(Work *work, int time);
+static void UpdateMelee(Work *work, int time);
+static void d18a_snake18_800CED2C(Work *work, int time);
+static void d18a_snake18_800CEDB0(Work *work, int time);
+static void d18a_snake18_800CEEAC(Work *work, int time);
+static void d18a_snake18_800CEF0C(Work *work, int time);
+static void d18a_snake18_800CEF44(Work *work, int time);
+static void d18a_snake18_800CF03C(Work *work, int time);
+static void d18a_snake18_800CF198(Work *work, int time);
+static void d18a_snake18_800CF39C(Work *work, int time);
+static void d18a_snake18_800CF718(Work *work, int time);
+static void d18a_snake18_800CF744(Work *work, int time);
+static void d18a_snake18_800CF990(Work *work, int time);
+static void d18a_snake18_800CFB04(Work *work, int time);
+static void d18a_snake18_800CFD18(Work *work, int time);
+static void d18a_snake18_800CFEE8(Work *work, int time);
+static void d18a_snake18_800CFF5C(Work *work, int time);
+static void d18a_snake18_800D00E0(Work *work, int time);
+static void d18a_snake18_800D01D8(Work *work, int time);
+static void d18a_snake18_800D09B4(Work *work, int time);
+static void d18a_snake18_800D0A10(Work *work, int time);
+static void d18a_snake18_800D0AF8(Work *work, int time);
+static void d18a_snake18_800D0B4C(Work *work, int time);
+static void d18a_snake18_800D0B84(Work *work, int time);
+static void d18a_snake18_800D1424(Work *work, int time);
+static void d18a_snake18_800D1598(Work *work, int time);
+static void d18a_snake18_800D1750(Work *work, int time);
+static void d18a_snake18_800D1814(Work *work, int time);
+static void d18a_snake18_800D18EC(Work *work, int time);
+static void d18a_snake18_800D198C(Work *work, int time);
+static void d18a_snake18_800D1A6C(Work *work, int time);
+static void d18a_snake18_800D1B3C(Work *work, int time);
+static void UpdateRifle(Work *work, int time);
+static void UpdateAAM(Work *work, int time);
+static void d18a_snake18_800D200C(Work *work, int time);
+static void d18a_snake18_800D20EC(Work *work, int time);
+static void d18a_snake18_800D22C8(Work *work, int time);
+static void UpdateMine(Work *work, int time);
+static void d18a_snake18_800D24CC(Work *work, int time);
+static void d18a_snake18_800D2660(Work *work, int time);
+static void d18a_snake18_800D26E4(Work *work, int time);
+static void d18a_snake18_800D28CC(Work *work, int time);
+static void d18a_snake18_800D2A80(Work *work, int time);
+static void OP_ShootRifle(Work *work, int time);
+static void OP_ShootStinger(Work *work, int time);
+static void UpdateGrenade(Work *work, int time);
+static void d18a_snake18_800D3218(Work *work, int time);
+static void d18a_snake18_800D3330(Work *work, int time);
+static void d18a_snake18_800D3508(Work *work, int time);
+static void d18a_snake18_800D3774(Work *work, int time);
+static void d18a_snake18_800D37FC(Work *work, int time);
+static void d18a_snake18_800D3A1C(Work *work, int time);
+static void d18a_snake18_800D3D0C(Work *work, int time);
+static void d18a_snake18_800D3ED0(Work *work, int time);
+static void OP_Choke(Work *work, int time);
 
-ACTTRANS18 snake18_all_trans = {20, 21, 106, 0};
+ACTSTILL snake18_none_still = {2, 6, 16, 22, 26, 32, 112, 113};
+ACTSTILL snake18_socom_still = {0, 0, 15, 22, 25, 31, 55, 56};
+ACTSTILL snake18_famas_still = {1, 5, 15, 22, 25, 31, 55, 56};
+ACTSTILL snake18_grenade_still = {3, 3, 16, 22, 26, 32, 55, 56};
+ACTSTILL snake18_c4_still = {114, 114, 16, 22, 58, 32, 55, 56};
+ACTSTILL snake18_nikita_still = {91, 91, 93, 107, 25, 109, 55, 56};
+ACTSTILL snake18_claymore_still = {119, 119, 123, 124, 26, 126, 112, 113};
 
-ACTDAMAGE18 snake18_none_damage = {{78, 80, 82, 83, 84, 85, 86, 87, 81, 153, 154, 155, 156, 157, 0, 0}};
-ACTDAMAGE18 snake18_socom_damage = {{76, 79, 82, 83, 84, 85, 86, 87, 81, 153, 0, 0, 0, 0, 0, 0}};
-ACTDAMAGE18 snake18_famas_damage = {{77, 105, 82, 83, 84, 85, 86, 87, 81, 153, 0, 0, 0, 0, 0, 0}};
+ACTMOVE snake18_none_move = {12, 104, 19, 23, 24, 29, 30, 35, 36, 12, 0, 0, 0};
+ACTMOVE snake18_socom_move = {10, 8, 17, 23, 24, 27, 28, 33, 34, 95, 132, 133, 0};
+ACTMOVE snake18_famas_move = {11, 9, 18, 23, 24, 27, 28, 33, 34, 88, 136, 137, 0};
+ACTMOVE snake18_nikita_move = {90, 92, 94, 23, 24, 27, 28, 33, 34, 90, 0, 0, 0};
+ACTMOVE snake18_c4_move = {116, 115, 117, 23, 24, 29, 30, 110, 111, 116, 0, 0, 0};
+ACTMOVE snake18_claymore_move = {121, 120, 122, 125, 24, 29, 30, 127, 128, 121, 0, 0, 0};
+ACTMOVE snake18_grenade_move = {130, 129, 19, 23, 24, 29, 30, 35, 36, 130, 0, 0, 0};
 
-ACTATTACK18 snake18_none_attack = {158, 158, 48, 158, 49, 50, 51, 52, 0, 0, 0, 0};
-ACTATTACK18 snake18_socom_attack = {57, 66, 48, 60, 62, 0, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_famas_attack = {5, 67, 47, 61, 63, 0, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_stinger_attack = {89, 158, 158, 158, 131, 0, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_nikita_attack = {89, 158, 47, 61, 96, 0, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_c4_attack = {58, 158, 158, 158, 68, 70, 64, 69, 71, 0, 0, 0};
-ACTATTACK18 snake18_claymore_attack = {72, 158, 158, 158, 73, 74, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_grenade_attack = {75, 158, 48, 158, 65, 0, 0, 0, 0, 0, 0, 0};
-ACTATTACK18 snake18_psg1_attack = {59, 158, 158, 158, 158, 0, 0, 0, 0, 0, 0, 0};
+ACTTRANS snake18_all_trans = {20, 21, 106};
+
+ACTDAMAGE snake18_none_damage = {78, 80, 82, 83, 84, 85, 86, 87, 81, 153, 154, 155, 156, 157};
+ACTDAMAGE snake18_socom_damage = {76, 79, 82, 83, 84, 85, 86, 87, 81, 153, 0, 0, 0, 0};
+ACTDAMAGE snake18_famas_damage = {77, 105, 82, 83, 84, 85, 86, 87, 81, 153, 0, 0, 0, 0};
+
+ACTATTACK snake18_none_attack = {158, 158, 48, 158, 49, 50, 51, 52, 0};
+ACTATTACK snake18_socom_attack = {57, 66, 48, 60, 62, 0, 0, 0, 0};
+ACTATTACK snake18_famas_attack = {5, 67, 47, 61, 63, 0, 0, 0, 0};
+ACTATTACK snake18_stinger_attack = {89, 158, 158, 158, 131, 0, 0, 0, 0};
+ACTATTACK snake18_nikita_attack = {89, 158, 47, 61, 96, 0, 0, 0, 0};
+ACTATTACK snake18_c4_attack = {58, 158, 158, 158, 68, 70, 64, 69, 71};
+ACTATTACK snake18_claymore_attack = {72, 158, 158, 158, 73, 74, 0, 0, 0};
+ACTATTACK snake18_grenade_attack = {75, 158, 48, 158, 65, 0, 0, 0, 0};
+ACTATTACK snake18_psg1_attack = {59, 158, 158, 158, 158, 0, 0, 0, 0};
 
 u_char snake18_special1[8][4] = {
     {141, 0, 0, 0},
@@ -370,9 +374,9 @@ u_char snake18_special1[8][4] = {
 
 u_char snake18_special2[] = {7, 13, 4, 14, 37, 53, 54, 145};
 
-ACTPACK18 snake18_actions_no_weapon = {&snake18_none_still, &snake18_none_move, &snake18_all_trans, &snake18_none_damage, &snake18_none_attack, snake18_special1[0], snake18_special2};
+ACTPACK snake18_actions_no_weapon = {&snake18_none_still, &snake18_none_move, &snake18_all_trans, &snake18_none_damage, &snake18_none_attack, snake18_special1[0], snake18_special2};
 
-ACTPACK18 snake18_weapon_actions[10] = {
+ACTPACK snake18_weapon_actions[10] = {
     {&snake18_socom_still, &snake18_socom_move, &snake18_all_trans, &snake18_socom_damage, &snake18_socom_attack, snake18_special1[1], snake18_special2},
     {&snake18_famas_still, &snake18_famas_move, &snake18_all_trans, &snake18_famas_damage, &snake18_famas_attack, snake18_special1[2], snake18_special2},
     {&snake18_grenade_still, &snake18_grenade_move, &snake18_all_trans, &snake18_none_damage, &snake18_grenade_attack, snake18_special1[7], snake18_special2},
@@ -388,41 +392,44 @@ ACTPACK18 snake18_weapon_actions[10] = {
 int d18a_dword_800C37E0 = 980;
 
 ACTION d18a_dword_800C37E4[] = {d18a_snake18_800CD64C, d18a_snake18_800CD768, d18a_snake18_800CD808};
-void *d18a_dword_800C37F0[] = {d18a_snake18_800CD9A8, d18a_snake18_800CDC3C};
+ACTION d18a_dword_800C37F0[] = {d18a_snake18_800CD9A8, d18a_snake18_800CDC3C};
 
-short d18a_dword_800C37F8[] = {750, 250, 250, 0};
+short HzdHeights[] = {750, 250, 250};
 
 char d18a_dword_800C3800[] = {127, 4, 0, 0};
-char d18a_dword_800C3804[] = {225, 1, 255, 2, 0, 0, 0, 0};
+char d18a_dword_800C3804[] = {225, 1, 255, 2, 0, 0};
+
 char d18a_dword_800C380C[] = {127, 6, 0, 0};
-char d18a_dword_800C3810[] = {225, 1, 255, 4, 225, 2, 75, 8, 0, 0, 0, 0};
-char d18a_dword_800C381C[] = {0, 11, 127, 1, 0, 0, 0, 0};
+char d18a_dword_800C3810[] = {225, 1, 255, 4, 225, 2, 75, 8, 0, 0};
+
+char d18a_dword_800C381C[] = {0, 11, 127, 1, 0, 0};
 char d18a_dword_800C3824[] = {85, 4, 45, 6, 165, 1, 0, 0};
-char d18a_dword_800C382C[] = {0, 25, 127, 2, 0, 0, 0, 0};
+
+char d18a_dword_800C382C[] = {0, 25, 127, 2, 0, 0};
 char d18a_dword_800C3834[] = {120, 6, 0, 19, 120, 4, 0, 0};
 
 WATCH_SET d18a_dword_800C383C = {0, 500, 0, 320, 400, 320, 400, 32, 32, 0};
 
-SVECTOR d18a_dword_800C3850 = {0, 0, 100, 0};
-SVECTOR d18a_dword_800C3858 = {-1024, 0, 0, 0};
+SVECTOR d18a_dword_800C3850 = {0, 0, 100};
+SVECTOR d18a_dword_800C3858 = {-1024, 0, 0};
 
 char d18a_dword_800C3860[] = {1, 1, 0, 0};
 char d18a_dword_800C3864[] = {255, 1, 0, 0};
 
-SVECTOR d18a_dword_800C3868 = {2500, 10000, 500, 0};
+SVECTOR d18a_dword_800C3868 = {2500, 10000, 500};
 
 WeaponCreateEntry d18a_dword_800C3870[] = {
-    {NULL, d18a_snake18_800CECE0},
-    {NewSOCOM, d18a_snake18_800CEB78},
-    {NewFAMAS, d18a_snake18_800CEB78},
-    {NewGrenade, d18a_snake18_800D3024},
-    {NewRCM, d18a_snake18_800CEB78},
-    {NewAAM, d18a_snake18_800D1F90},
-    {NewMine, d18a_snake18_800D23F0},
-    {NewBomb, d18a_snake18_800CEC68},
-    {NewStanGrenade, d18a_snake18_800D3024},
-    {NewChaffGrenade, d18a_snake18_800D3024},
-    {NewRifle, d18a_snake18_800D1CE8},
+    {NULL, UpdateMelee},
+    {NewSOCOM, UpdateWeapon},
+    {NewFAMAS, UpdateWeapon},
+    {NewGrenade, UpdateGrenade},
+    {NewRCM, UpdateWeapon},
+    {NewAAM, UpdateAAM},
+    {NewMine, UpdateMine},
+    {NewBomb, UpdateBomb},
+    {NewStanGrenade, UpdateGrenade},
+    {NewChaffGrenade, UpdateGrenade},
+    {NewRifle, UpdateRifle},
 };
 
 void *d18a_dword_800C38C8[] = {
@@ -442,31 +449,31 @@ void *d18a_dword_800C38C8[] = {
     NULL,
 };
 
-PUNCH d18a_dword_800C3900 = {{0, 0, 300, 0}, {400, 600, 400, 0}, {0, 0, 0, 0}, 64, 0};
+PUNCH d18a_dword_800C3900 = {{0, 0, 300}, {400, 600, 400}, {0, 0, 0}, 64, 0};
 
-short d18a_dword_800C3920[] = {1104, 469, 139, 0};
+short d18a_dword_800C3920[] = {1104, 469, 139};
 
-SVECTOR d18a_dword_800C3928[2] = {{1024, 0, 0, 0}, {-1024, 0, 0, 0}};
-SVECTOR d18a_dword_800C3938 = {5, -500, 80, 0};
-SVECTOR d18a_dword_800C3940 = {0, 0, 300, 0};
-SVECTOR d18a_dword_800C3948 = {0, 100, -300, 0};
+SVECTOR d18a_dword_800C3928[2] = {{1024, 0, 0}, {-1024, 0, 0}};
+SVECTOR d18a_dword_800C3938 = {5, -500, 80};
+SVECTOR d18a_dword_800C3940 = {0, 0, 300};
+SVECTOR d18a_dword_800C3948 = {0, 100, -300};
 
 PUNCH d18a_dword_800C3950[2] = {
-    {{-400, 0, 600, 0}, {400, 600, 400, 0}, {0, 0, 0, 0}, 36, 5},
-    {{400, 0, 600, 0}, {400, 600, 400, 0}, {0, 0, 0, 0}, 36, 5},
+    {{-400, 0, 600}, {400, 600, 400}, {0, 0, 0}, 36, 5},
+    {{400, 0, 600}, {400, 600, 400}, {0, 0, 0}, 36, 5},
 };
 
-PUNCH d18a_dword_800C3990 = {{0, 0, 0, 0}, {400, 600, 400, 0}, {0, 0, 0, 0}, 7, 0};
+PUNCH d18a_dword_800C3990 = {{0, 0, 0}, {400, 600, 400}, {0, 0, 0}, 7, 0};
 
-SVECTOR d18a_dword_800C39B0 = {0, 0, 0, 0};
+SVECTOR d18a_dword_800C39B0 = {0, 0, 0};
 
 PUNCH d18a_dword_800C39B8[3] = {
-    {{-200, 200, 500, 0}, {300, 400, 400, 0}, {5, 0, 50, 0}, 0, 1},
-    {{200, 200, 500, 0}, {300, 400, 400, 0}, {-5, 0, 50, 0}, 0, 1},
-    {{0, 200, 600, 0}, {500, 400, 500, 0}, {0, 0, 100, 0}, 0, 3},
+    {{-200, 200, 500}, {300, 400, 400}, {5, 0, 50}, 0, 1},
+    {{200, 200, 500}, {300, 400, 400}, {-5, 0, 50}, 0, 1},
+    {{0, 200, 600}, {500, 400, 500}, {0, 0, 100}, 0, 3},
 };
 
-GV_PAD d18a_dword_800C3A18 = {0, 0, 0, 0, -1, 0, 0, 0, 0, 0};
+GV_PAD DummyPad = {0, 0, 0, 0, -1, 0, 0, 0, 0, 0};
 
 SVECTOR d18a_dword_800C3A28 = {300, 750, 300, 0};
 
@@ -480,14 +487,15 @@ int      SECTION(".bss") d18a_dword_800DAF08;
 int      SECTION(".bss") d18a_dword_800DAF0C;
 void    *SECTION(".bss") d18a_dword_800DAF10;
 
+/*---------------------------------------------------------------------------*/
 
-void d18a_snake18_800CABEC( Snake18Work *work )
+static void d18a_snake18_800CABEC( Work *work )
 {
     GV_PAD *pad;
     u_char *analog;
     int i;
 
-    work->flags &= ~0x4000;
+    work->flag &= ~0x4000;
 
     pad = work->pad;
     if ( pad->analog != 0 && ( pad->status & PAD_UDLR ) != 0 )
@@ -497,7 +505,7 @@ void d18a_snake18_800CABEC( Snake18Work *work )
         {
             if ( (u_char)( *analog - 80 ) > 96 )
             {
-                work->flags |= 0x4000;
+                work->flag |= 0x4000;
                 return;
             }
             analog++;
@@ -505,7 +513,7 @@ void d18a_snake18_800CABEC( Snake18Work *work )
     }
 }
 
-int d18a_snake18_800CAC68(int from, int to)
+static int d18a_snake18_800CAC68(int from, int to)
 {
     int diff;
 
@@ -544,7 +552,7 @@ int d18a_snake18_800CAC68(int from, int to)
     }
 }
 
-void d18a_snake18_800CACD0(Snake18Work *work)
+static void d18a_snake18_800CACD0(Work *work)
 {
     int dir;
     int n_touches;
@@ -623,7 +631,8 @@ void d18a_snake18_800CACD0(Snake18Work *work)
         }
     }
 }
-int d18a_snake18_800CAEC0(Snake18Work *work, int dir)
+
+static int d18a_snake18_800CAEC0(Work *work, int dir)
 {
     int diff;
 
@@ -647,7 +656,7 @@ int d18a_snake18_800CAEC0(Snake18Work *work, int dir)
     return dir;
 }
 
-int d18a_snake18_800CAF20(Snake18Work *work)
+static int d18a_snake18_800CAF20(Work *work)
 {
     int      levels[2];
     SVECTOR  sp18;
@@ -687,7 +696,7 @@ int d18a_snake18_800CAF20(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800CB030(Snake18Work *work)
+static void d18a_snake18_800CB030(Work *work)
 {
     SVECTOR  vec;
     SVECTOR  sp18;
@@ -699,7 +708,7 @@ void d18a_snake18_800CB030(Snake18Work *work)
     temp_s1 = work->stance;
     if (temp_s1 != 2)
     {
-        work->f902 = 0;
+        work->field_902 = 0;
         return;
     }
 
@@ -712,7 +721,7 @@ void d18a_snake18_800CB030(Snake18Work *work)
 
     if ((temp_a1 == NULL) || (temp_a1->b1.h == temp_s1))
     {
-        work->f902 = 0;
+        work->field_902 = 0;
         if (!(GM_PlayerStatus & PLAYER_WATCH))
         {
             work->control.turn.vx = 0;
@@ -730,7 +739,7 @@ void d18a_snake18_800CB030(Snake18Work *work)
             var_v1 += 0x1000;
         }
 
-        work->f902 = var_v1;
+        work->field_902 = var_v1;
 
         if (!(GM_PlayerStatus & PLAYER_WATCH))
         {
@@ -739,7 +748,7 @@ void d18a_snake18_800CB030(Snake18Work *work)
     }
 }
 
-int d18a_snake18_800CB134(Snake18Work *work)
+static int d18a_snake18_800CB134(Work *work)
 {
     int temp_s0;
     int temp_s0_2;
@@ -765,7 +774,7 @@ int d18a_snake18_800CB134(Snake18Work *work)
     return 0;
 }
 
-int d18a_snake18_800CB1C8(Snake18Work *work)
+static int d18a_snake18_800CB1C8(Work *work)
 {
     char    *p;
     HZD_FLR *floor;
@@ -791,7 +800,7 @@ int d18a_snake18_800CB1C8(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CB228(Snake18Work *work, int time)
+static void d18a_snake18_800CB228(Work *work, int time)
 {
     int var_v1;
 
@@ -809,17 +818,17 @@ void d18a_snake18_800CB228(Snake18Work *work, int time)
     work->control.turn.vz = var_v1;
 }
 
-int d18a_snake18_800CB280(Snake18Work *work, int arg1)
+static int d18a_snake18_800CB280(Work *work, int stance)
 {
-    if (arg1 == 0)
+    if (stance == STAND)
     {
         return work->actpack->still->stand;
     }
-    else if (arg1 == 1)
+    else if (stance == CROUCH)
     {
         return work->actpack->still->squat;
     }
-    else if (arg1 == 2)
+    else if (stance == GROUND)
     {
         return work->actpack->still->crouch;
     }
@@ -827,68 +836,70 @@ int d18a_snake18_800CB280(Snake18Work *work, int arg1)
     return -1;
 }
 
-void d18a_snake18_800CB2EC(Snake18Work *work)
+static void ResetWatchSet(Work *work)
 {
-    work->f8C4 = d18a_dword_800C383C;
+    work->watch_set = d18a_dword_800C383C;
 }
 
-void d18a_snake18_800CB34C( Snake18Work *work )
+static void d18a_snake18_800CB34C( Work *work )
 {
     GM_Camera.first_person = 1;
-    work->f926 = 0;
-    work->f8F8 = -4;
+    work->field_926 = 0;
+    work->field_8F8 = -4;
     GM_PlayerStatus |= ( PLAYER_WATCH | PLAYER_MENU_DISABLE );
 }
-void d18a_snake18_800CB378(Snake18Work *work)
+
+static void d18a_snake18_800CB378(Work *work)
 {
     GM_Camera.first_person = 0;
-    work->f8F8 = 4;
-    work->f926 = 0;
-    GM_PlayerStatus &= ~1;
-    if (work->flags & 0x8000)
+    work->field_8F8 = 4;
+    work->field_926 = 0;
+    GM_PlayerStatus &= ~PLAYER_WATCH;
+    if (work->flag & 0x8000)
     {
-        work->flags &= ~0x8000;
-        work->control.mov = work->f91C;
+        work->flag &= ~0x8000;
+        work->control.mov = work->field_91C;
     }
 }
 
-void d18a_snake18_800CB3E8(Snake18Work *work)
+static void d18a_snake18_800CB3E8(Work *work)
 {
-    work->flags |= 0x800;
+    work->flag |= 0x800;
     work->r_sphere = 450;
     GM_Camera.first_person = 1;
-    work->f8F8 = -4;
-    work->f8C4.look_max = d18a_dword_800C37E0;
-    work->f8C4.look_down = d18a_dword_800C37E0;
-    work->f8C4.field_4 = 0x140;
+    work->field_8F8 = -4;
+    work->watch_set.look_max = d18a_dword_800C37E0;
+    work->watch_set.look_down = d18a_dword_800C37E0;
+    work->watch_set.field_4 = 0x140;
 }
 
-void d18a_snake18_800CB42C(Snake18Work *work)
+static void d18a_snake18_800CB42C(Work *work)
 {
     work->r_sphere = 450;
-    work->flags &= ~0x800;
+    work->flag &= ~0x800;
     GM_Camera.first_person = 0;
-    work->f8F8 = 4;
-    d18a_snake18_800CB2EC(work);
+    work->field_8F8 = 4;
+    ResetWatchSet(work);
 }
-void d18a_snake18_800CB470(Snake18Work *work)
+
+static void d18a_snake18_800CB470(Work *work)
 {
-    if (work->f8F8 == 0)
+    if (work->field_8F8 == 0)
     {
         return;
     }
-    if (work->f8F8 > 0)
+    if (work->field_8F8 > 0)
     {
         if (GM_Camera.first_person != 0)
         {
             return;
         }
-        work->f8F8 -= 1;
-        if (work->f8F8 != 0)
+        work->field_8F8 -= 1;
+        if (work->field_8F8 != 0)
         {
             return;
         }
-        GM_PlayerStatus &= ~0x8000;
+        GM_PlayerStatus &= ~PLAYER_MENU_DISABLE;
         work->body.objs->flag &= ~DG_FLAG_INVISIBLE;
     }
     else
@@ -897,15 +908,16 @@ void d18a_snake18_800CB470(Snake18Work *work)
         {
             return;
         }
-        work->f8F8 += 1;
-        if (work->f8F8 != 0)
+        work->field_8F8 += 1;
+        if (work->field_8F8 != 0)
         {
             return;
         }
         work->body.objs->flag |= DG_FLAG_INVISIBLE;
     }
 }
-void d18a_snake18_800CB514(Snake18Work *work)
+
+static void d18a_snake18_800CB514(Work *work)
 {
     MATRIX   sp10;
     MATRIX   sp30;
@@ -929,7 +941,7 @@ void d18a_snake18_800CB514(Snake18Work *work)
     GM_SnakeCamera.subject_rotate.vx = angle;
 }
 
-void d18a_snake18_800CB59C(Snake18Work *work)
+static void d18a_snake18_800CB59C(Work *work)
 {
     short temp_s0;
 
@@ -944,44 +956,38 @@ void d18a_snake18_800CB59C(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CB60C(Snake18Work *work)
+static void d18a_snake18_800CB60C( Work *work )
 {
-    int turn;
-    int diff;
-    int action;
+    int turn, diff, action;
 
     turn = work->control.turn.vy;
-    diff = GV_DiffDirS(turn, d18a_dword_800DAEF0);
+    diff = GV_DiffDirS( turn, d18a_dword_800DAEF0 );
 
-    if (diff == 0)
+    if ( diff == 0 )
     {
         GM_PlayerStatus &= ~PLAYER_MOVE;
-        action = work->actpack->still->setup;
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
+        SetAction( work, work->actpack->still->setup, 4 );
         return;
-    }
-    else if (diff < 0)
-    {
-        action = work->actpack->move->turn_l;
     }
     else
     {
-        action = work->actpack->move->turn_r;
+        if ( diff < 0 )
+        {
+            action = work->actpack->move->turn_l;
+        }
+        else
+        {
+            action = work->actpack->move->turn_r;
+        }
+
+        SetAction( work, action, 4 );
     }
 
-    if (work->body.action != action)
-    {
-        GM_ConfigObjectAction(&work->body, action, 0, 4);
-    }
-
-    turn = GV_NearPhase(turn, d18a_dword_800DAEF0);
-    work->control.turn.vy = GV_NearSpeed(turn, d18a_dword_800DAEF0, 0x40);
+    turn = GV_NearPhase( turn, d18a_dword_800DAEF0 );
+    work->control.turn.vy = GV_NearSpeed( turn, d18a_dword_800DAEF0, 64 );
 }
 
-int d18a_snake18_800CB710( Snake18Work *work, int a1 )
+static int d18a_snake18_800CB710( Work *work, int a1 )
 {
     MOTION_INFO *info;
     int action;
@@ -997,14 +1003,14 @@ int d18a_snake18_800CB710( Snake18Work *work, int a1 )
     return -1;
 }
 
-void d18a_snake18_800CB760( Snake18Work *work, int arg1 )
+static void d18a_snake18_800CB760( Work *work, int mask )
 {
-    if ( arg1 != work->m_ctrl.info1.mask )
+    if ( mask != work->m_ctrl.info1.mask )
     {
-        work->m_ctrl.info2.mask = ~arg1;
-        work->m_ctrl.info1.mask = arg1;
+        work->m_ctrl.info2.mask = ~mask;
+        work->m_ctrl.info1.mask = mask;
 
-        if ( ( arg1 == 0xFFFF ) && ( d18a_snake18_800CB710( work, 2 ) >= 0 ) )
+        if ( ( mask == 0xFFFF ) && ( d18a_snake18_800CB710( work, 2 ) >= 0 ) )
         {
             work->m_ctrl.interp = 4;
             work->m_ctrl.info2.field_14 = 2;
@@ -1012,15 +1018,15 @@ void d18a_snake18_800CB760( Snake18Work *work, int arg1 )
     }
 }
 
-void d18a_snake18_800CB7BC(Snake18Work *work, ACTION func)
+static void d18a_snake18_800CB7BC(Work *work, ACTION func)
 {
     work->weapon_action = func;
     work->weapon_time = 0;
-    work->f86E = 0;
-    work->f86C = 0;
+    work->weapon_data2 = 0;
+    work->weapon_data = 0;
 }
 
-void d18a_snake18_800CB7D0(Snake18Work *work, int time)
+static void d18a_snake18_800CB7D0(Work *work, int time)
 {
     MATRIX *mat;
     MATRIX  sp10;
@@ -1034,66 +1040,71 @@ void d18a_snake18_800CB7D0(Snake18Work *work, int time)
     NewBlood(&sp10, 1);
 }
 
-void d18a_snake18_800CB838(Snake18Work *work)
+static void d18a_snake18_800CB838(Work *work)
 {
-    if (!(work->weapon_flags & 4) && (GM_PlayerStatus & PLAYER_ATTACK) && (work->f86C != 3))
+    if (!(work->weapon_type & 4) && (GM_PlayerStatus & PLAYER_ATTACK) && (work->weapon_data != 3))
     {
         work->trigger |= 9;
     }
 }
 
-void d18a_snake18_800CB888(Snake18Work *work)
+static void d18a_snake18_800CB888(Work *work)
 {
-    if (work->vib1 != 0)
+    if (work->vibtime != 0)
     {
         NewPadVibration(d18a_dword_800C3860, 1);
-        work->vib1--;
+        work->vibtime--;
     }
 
-    if (work->vib2 != 0)
+    if (work->vibtime2 != 0)
     {
         NewPadVibration(d18a_dword_800C3864, 2);
-        work->vib2--;
+        work->vibtime2--;
         return;
     }
 
-    work->f90E = 0;
+    work->field_90E = 0;
 }
 
-int d18a_snake18_800CB908(Snake18Work *work, PUNCH *arg1)
+static int d18a_snake18_800CB908( Work *work, PUNCH *punch )
 {
-    TARGET *t = &work->attack;
-    SVECTOR sp18;
-    int     mode;
+    SVECTOR tmp;
+    TARGET *trg;
 
-    GM_SetTarget(t, TARGET_POWER, work->side, &arg1->size);
-    DG_RotVector(&arg1->field_10, &sp18, 1);
+    trg = &work->attack;
+    GM_SetTarget( trg, TARGET_POWER, work->side, &punch->size );
+    DG_RotVector( &punch->force, &tmp, 1 );
 
-    mode = arg1->faint;
-    if (mode == 1)
-        GM_SetPowerTarget(t, POWER_CONST, 3, arg1->life, mode, &sp18);
+    if ( punch->faint == 1 )
+    {
+        GM_SetPowerTarget( trg, POWER_CONST, 3, punch->life, punch->faint, &tmp );
+    }
     else
-        GM_SetPowerTarget(t, POWER_CONST, 4, arg1->life, mode, &sp18);
+    {
+        GM_SetPowerTarget( trg, POWER_CONST, 4, punch->life, punch->faint, &tmp );
+    }
 
-    DG_PutVector(&arg1->field_0, &sp18, 1);
-    GM_MoveTarget(t, &sp18);
-    return GM_PowerTarget(t);
+    DG_PutVector( &punch->pos, &tmp, 1 );
+    GM_MoveTarget( trg, &tmp );
+
+    return GM_PowerTarget( trg );
 }
 
-int d18a_snake18_800CB9CC(Snake18Work *work, PUNCH *punch)
+static int d18a_snake18_800CB9CC(Work *work, PUNCH *punch)
 {
     SVECTOR sp18;
     TARGET *temp_s1;
 
     temp_s1 = &work->attack;
     GM_SetTarget(temp_s1, TARGET_CAPTURE, work->side, &punch->size);
-    GM_SetCaptureTarget(temp_s1, punch->life, punch->faint, &work->f840, &work->f848);
-    DG_PutVector(&punch->field_0, &sp18, 1);
+    GM_SetCaptureTarget(temp_s1, punch->life, punch->faint, work->field_840, &work->field_848);
+    DG_PutVector(&punch->pos, &sp18, 1);
     GM_MoveTarget(temp_s1, &sp18);
     work->victim = GM_CaptureTarget(temp_s1);
     return work->victim != NULL;
 }
-int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *punch)
+
+static int d18a_snake18_800CBA64(Work *work, PUNCH *punch)
 {
     TARGET *target;
     SVECTOR vec;
@@ -1101,8 +1112,8 @@ int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *punch)
 
     target = &work->attack;
     GM_SetTarget(target, TARGET_C4, work->side, &punch->size);
-    GM_SetCaptureTarget(target, punch->life, 0, &work->f840, &work->f848);
-    DG_PutVector(&punch->field_0, &vec, 1);
+    GM_SetCaptureTarget(target, punch->life, 0, work->field_840, &work->field_848);
+    DG_PutVector(&punch->pos, &vec, 1);
     GM_MoveTarget(target, &vec);
     t = GM_C4Target(target);
     work->victim = t;
@@ -1118,28 +1129,29 @@ int d18a_snake18_800CBA64(Snake18Work *work, PUNCH *punch)
     }
     return 1;
 }
-static inline int d18a_snake18_CanWatch(Snake18Work *work, int flags)
+
+static inline int CanWatch(Work *work, int flags)
 {
-    if (work->update_1p == d18a_snake18_800CE7BC || (GM_PlayerStatus & flags) || (work->flags & 4) || dword_8009F46C[0])
+    if (work->operate2 == OP_None || (GM_PlayerStatus & flags) || (work->flag & 4) || dword_8009F46C[0])
     {
         return 0;
     }
     return 1;
 }
 
-void d18a_snake18_800CBB34(Snake18Work *work)
+static void d18a_snake18_800CBB34(Work *work)
 {
     if ((work->pad->press & PAD_TRIANGLE) &&
-        d18a_snake18_CanWatch(work, PLAYER_WATCH | PLAYER_ACT_ONLY | PLAYER_ATTACK))
+        CanWatch(work, PLAYER_WATCH | PLAYER_ACT_ONLY | PLAYER_ATTACK))
     {
         d18a_snake18_800CB34C(work);
     }
 }
 
-int d18a_snake18_800CBBC8(Snake18Work *work)
+static int d18a_snake18_800CBBC8(Work *work)
 {
     u_short press = work->pad->press;
-    int            tbl = work->weapon_flags;
+    int            tbl = work->weapon_type;
     u_short input = press;
 
     if (!(tbl & 0x100))
@@ -1152,7 +1164,7 @@ int d18a_snake18_800CBBC8(Snake18Work *work)
         if ((work->actpack->attack->punch ^ 0x9E) != 0)
         {
             SetMode(work, d18a_snake18_800D3774);
-            work->flags |= 4;
+            work->flag |= 4;
         }
         return 1;
     }
@@ -1169,7 +1181,7 @@ int d18a_snake18_800CBBC8(Snake18Work *work)
         if (tbl & 0x10)
         {
             SetMode(work, work->weapon_action);
-            work->flags |= 4;
+            work->flag |= 4;
             return 1;
         }
 
@@ -1189,18 +1201,18 @@ int d18a_snake18_800CBBC8(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CBD34( work )
-Snake18Work *work;
+static void d18a_snake18_800CBD34( work )
+Work *work;
 {
     if ( work->weapon != WP_C4 && work->pad->press & PAD_CIRCLE )
     {
         work->action2 = d18a_snake18_800CF990;
         work->time2 = 0;
-        work->flags |= 0x100;
+        work->flag |= 0x100;
     }
 }
 
-void d18a_snake18_800CBD80(Snake18Work *work)
+static void d18a_snake18_800CBD80(Work *work)
 {
     if (work->weapon != WP_C4)
     {
@@ -1210,11 +1222,11 @@ void d18a_snake18_800CBD80(Snake18Work *work)
     {
         return;
     }
-    if (bakudan_count_8009F42C >= 0x10)
+    if (GM_N_C4Bombs >= GM_C4_MAX)
     {
         return;
     }
-    if (!(GM_PlayerStatus & 0x10))
+    if (!(GM_PlayerStatus & PLAYER_MOVE))
     {
         work->control.turn.vy = d18a_dword_800DAEF4;
     }
@@ -1234,10 +1246,10 @@ void d18a_snake18_800CBD80(Snake18Work *work)
     work->r_sphere = 450;
     work->action2 = d18a_snake18_800D22C8;
     work->time2 = 0;
-    work->flags |= 0x100;
+    work->flag |= 0x100;
 }
 
-void d18a_snake18_800CBE58(Snake18Work *work)
+static void d18a_snake18_800CBE58(Work *work)
 {
     int state = work->weapon;
     if (state == WP_Claymore || state == WP_C4 || state == WP_Grenade || state == WP_StunGrenade || state == WP_ChaffGrenade)
@@ -1252,7 +1264,7 @@ void d18a_snake18_800CBE58(Snake18Work *work)
     }
 }
 
-static inline int d18a_snake18_CBEC0_check(Snake18Work *work)
+static inline int d18a_snake18_CBEC0_check(Work *work)
 {
     u_int i;
 
@@ -1272,50 +1284,45 @@ static inline int d18a_snake18_CBEC0_check(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CBEC0(Snake18Work *work)
+static void d18a_snake18_800CBEC0(Work *work)
 {
     if (d18a_snake18_CBEC0_check(work))
     {
-        work->f92C++;
-        if ((u_short)work->f92C >= 0x78)
+        work->field_92C++;
+        if ((u_short)work->field_92C >= 0x78)
         {
-            work->f92C = 0;
-            work->action = d18a_snake18_800CFB04;
-            work->time = 0;
-            work->local_data2 = 0;
-            work->local_data = 0;
-            work->control.turn.vz = 0;
-            work->control.turn.vx = 0;
+            work->field_92C = 0;
+            SetMode(work, d18a_snake18_800CFB04);
         }
     }
 }
 
-void d18a_snake18_800CBF98(Snake18Work *work)
+static void d18a_snake18_800CBF98(Work *work)
 {
     u_short counter;
     if (!(GM_StatusEvent & 2)) return;
     if (GM_PlayerStatus & PLAYER_ACT_ONLY) return;
 
-    counter = work->f92E + 1;
-    work->f92E = counter;
+    counter = work->field_92E + 1;
+    work->field_92E = counter;
     if (counter < 300) return;
 
-    work->f92E = 0;
+    work->field_92E = 0;
     work->action2 = d18a_snake18_800CFD18;
     work->time2 = 0;
-    work->flags |= 0x100;
+    work->flag |= 0x100;
 }
 
-void d18a_snake18_800CC008(Snake18Work *work)
+static void d18a_snake18_800CC008(Work *work)
 {
     /* do nothing */
 }
 
-static inline int IsCrouching(Snake18Work *work)
+static inline int IsCrouching(Work *work)
 {
     int action;
 
-    if (work->flags & 0x200)
+    if (work->flag & 0x200)
     {
         return 0;
     }
@@ -1330,12 +1337,11 @@ static inline int IsCrouching(Snake18Work *work)
     return 0;
 }
 
-void d18a_snake18_800CC010(Snake18Work *work)
+static void d18a_snake18_800CC010(Work *work)
 {
     u_short *names;
-    int             i;
-    int             status;
-    int             action;
+    int i;
+    int status;
 
     if (!IsCrouching(work))
     {
@@ -1364,21 +1370,18 @@ void d18a_snake18_800CC010(Snake18Work *work)
         return;
     }
 
-    if (work->body.action == work->actpack->trans->crouch)
+    if ( work->body.action == work->actpack->trans->crouch )
     {
-        action = work->actpack->move->crouch;
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
+        SetAction( work, work->actpack->move->crouch, 4 );
     }
 
     GM_PlayerStatus |= PLAYER_INTRUDE;
     SetMode(work, d18a_snake18_800CE998);
 }
-void d18a_snake18_800CC174(Snake18Work *work, GV_MSG *msg)
+
+static void d18a_snake18_800CC174(Work *work, GV_MSG *msg)
 {
-    Snake18Queue *queue;
+    ACT *queue;
     int           len;
     int           n;
     int           a;
@@ -1390,7 +1393,7 @@ void d18a_snake18_800CC174(Snake18Work *work, GV_MSG *msg)
         return;
     }
 
-    if (work->f92A == 0)
+    if (work->motion_name == 0)
     {
         return;
     }
@@ -1401,7 +1404,7 @@ void d18a_snake18_800CC174(Snake18Work *work, GV_MSG *msg)
         return;
     }
 
-    queue = &work->force_act;
+    queue = &work->act;
     n = queue->n_acts;
     if (n == 4)
     {
@@ -1440,7 +1443,7 @@ void d18a_snake18_800CC174(Snake18Work *work, GV_MSG *msg)
     queue->end_stance = b;
 }
 
-int d18a_snake18_800CC288(SVECTOR *pos, short *out)
+static int d18a_snake18_800CC288(SVECTOR *pos, short *out)
 {
     int vz = pos->vz;
     int vx = pos->vx;
@@ -1494,7 +1497,8 @@ int d18a_snake18_800CC288(SVECTOR *pos, short *out)
         return 5;
     }
 }
-int d18a_snake18_800CC3C8(int area)
+
+static int d18a_snake18_800CC3C8(int area)
 {
     switch (area)
     {
@@ -1516,7 +1520,7 @@ int d18a_snake18_800CC3C8(int area)
     return 0;
 }
 
-int d18a_snake18_800CC410(Snake18Work *work)
+static int d18a_snake18_800CC410(Work *work)
 {
     SVECTOR near;
 
@@ -1542,7 +1546,8 @@ int d18a_snake18_800CC410(Snake18Work *work)
     }
     return 1;
 }
-int d18a_snake18_800CC490(Snake18Work *work)
+
+static int d18a_snake18_800CC490(Work *work)
 {
     SVECTOR  near[2];
     short    dir;
@@ -1563,7 +1568,7 @@ int d18a_snake18_800CC490(Snake18Work *work)
     if (d18a_snake18_800CC410(work))
     {
         area = d18a_snake18_800CC288(&control->mov, &dir);
-        work->f8F0 = d18a_snake18_800CC3C8(area);
+        work->field_8F0 = d18a_snake18_800CC3C8(area);
 
         seg_flag = (area & 1) ? HZD_SEG_NO_BULLET : HZD_SEG_NO_HARITSUKI;
         if (!HZD_NearHazardCheck(control->map->hzd, &control->mov, 5000, HZD_CHK_F_SEGMENT, seg_flag))
@@ -1578,7 +1583,7 @@ int d18a_snake18_800CC490(Snake18Work *work)
         control->mov.vx += near[0].vx;
         control->mov.vy += near[0].vy;
         control->mov.vz += near[0].vz;
-        work->f938 = control->mov;
+        work->field_938 = control->mov;
 
         control->step.vx = 0;
         control->step.vz = 0;
@@ -1594,12 +1599,12 @@ int d18a_snake18_800CC490(Snake18Work *work)
         }
 
         target = work->target;
-        work->f8F4 = 0;
+        work->actend = 0;
         target->class &= ~TARGET_PUSH;
 
         msg->message_len = 5;
         msg->message[0] = HASH_MOTION;
-        msg->message[1] = work->f8F0 * 3 + 2;
+        msg->message[1] = work->field_8F0 * 3 + 2;
         msg->message[2] = dir;
         msg->message[3] = dir;
         msg->message[4] = 0;
@@ -1607,7 +1612,7 @@ int d18a_snake18_800CC490(Snake18Work *work)
 
         msg->message_len = 5;
         msg->message[0] = HASH_MOTION;
-        msg->message[1] = work->f8F0 * 3 + 1;
+        msg->message[1] = work->field_8F0 * 3 + 1;
         msg->message[2] = dir;
         msg->message[3] = dir;
         msg->message[4] = 0;
@@ -1615,7 +1620,7 @@ int d18a_snake18_800CC490(Snake18Work *work)
 
         msg->message_len = 5;
         msg->message[0] = HASH_MOTION;
-        msg->message[1] = work->f8F0 * 3;
+        msg->message[1] = work->field_8F0 * 3;
         msg->message[2] = dir;
         msg->message[3] = dir;
         msg->message[4] = 0;
@@ -1625,9 +1630,8 @@ int d18a_snake18_800CC490(Snake18Work *work)
 
     return 0;
 }
-#define HASH_TURN_SPEED    0xC77A
 
-void d18a_snake18_800CC6CC(Snake18Work *work)
+static void d18a_snake18_800CC6CC(Work *work)
 {
     GV_MSG *msg;
     int     n;
@@ -1650,64 +1654,58 @@ void d18a_snake18_800CC6CC(Snake18Work *work)
         len = msg->message_len;
         switch (msg->message[0])
         {
-        case HASH_TURN_SPEED:
+        case 0xC77A:
             if (len >= 2 && (GM_PlayerStatus & PLAYER_INTRUDE))
             {
                 d18a_dword_800C37E0 = msg->message[1];
-                work->f8C4.look_max = d18a_dword_800C37E0;
-                work->f8C4.look_down = d18a_dword_800C37E0;
+                work->watch_set.look_max = d18a_dword_800C37E0;
+                work->watch_set.look_down = d18a_dword_800C37E0;
             }
             break;
-
-        case 0xa7de: // GV_StrCode("destroy")
+        case 0xA7DE /* destroy */:
             GV_DestroyActor(work);
             break;
-
         case HASH_MOTION:
             d18a_snake18_800CC174(work, msg);
             break;
         }
     }
 }
-void d18a_snake18_800CC7F4(Snake18Work *work)
+
+static void d18a_snake18_800CC7F4(Work *work)
 {
-    if (GM_PlayerStatus & 4)
+    if (GM_PlayerStatus & PLAYER_ACT_ONLY)
     {
         return;
     }
-    if (work->f92A == 0)
+    if (work->motion_name == 0)
     {
         return;
     }
-    if (work->force_act.n_acts == 0)
+    if (work->act.n_acts == 0)
     {
         return;
     }
 
-    GM_ConfigMotionControl(&work->body, &work->m_ctrl, work->f92A,
+    GM_ConfigMotionControl(&work->body, &work->m_ctrl, work->motion_name,
                            work->m_segs1, work->m_segs2, &work->control, work->rots);
 
-    work->action = d18a_snake18_800D01D8;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
-    work->f8EE = work->control.height;
-    GM_PlayerStatus |= 4;
+    SetMode(work, d18a_snake18_800D01D8);
+    work->height = work->control.height;
+    GM_PlayerStatus |= PLAYER_ACT_ONLY;
     d18a_snake18_800CB378(work);
 }
 
-void d18a_snake18_800CC8B0(Snake18Work *work, char arg1)
+static void d18a_snake18_800CC8B0(Work *work, char time)
 {
     int     mask = PLAYER_INVINCIBLE;
     TARGET *target = work->target;
     GM_PlayerStatus |= mask;
-    work->invuln = arg1;
+    work->invuln_time = time;
     target->class &= ~TARGET_FLAG;
 }
 
-void d18a_snake18_800CC8E0(Snake18Work *arg0)
+static void d18a_snake18_800CC8E0(Work *arg0)
 {
     TARGET *target = arg0->target;
     short   class = target->class;
@@ -1715,9 +1713,9 @@ void d18a_snake18_800CC8E0(Snake18Work *arg0)
     target->class = class | TARGET_FLAG;
 }
 
-static inline int d18a_snake18_CanBlink(Snake18Work *work)
+static inline int d18a_snake18_CanBlink(Work *work)
 {
-    if ((work->flags & 1) || (GM_PlayerStatus & (PLAYER_WATCH | PLAYER_INTRUDE)))
+    if ((work->flag & 1) || (GM_PlayerStatus & (PLAYER_WATCH | PLAYER_INTRUDE)))
     {
         return 0;
     }
@@ -1725,9 +1723,9 @@ static inline int d18a_snake18_CanBlink(Snake18Work *work)
     return 1;
 }
 
-static inline int d18a_snake18_NoShake(Snake18Work *work)
+static inline int d18a_snake18_NoShake(Work *work)
 {
-    if ((work->flags & 2) || (GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_INTRUDE)) || (work->weapon_flags & 0x200) ||
+    if ((work->flag & 2) || (GM_PlayerStatus & (PLAYER_CB_BOX | PLAYER_INTRUDE)) || (work->weapon_type & 0x200) ||
         (work->item == IT_Scope))
     {
         return 0;
@@ -1736,11 +1734,11 @@ static inline int d18a_snake18_NoShake(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800CC90C(Snake18Work *work)
+static void d18a_snake18_800CC90C(Work *work)
 {
     int iframes;
 
-    iframes = work->invuln;
+    iframes = work->invuln_time;
     if (iframes != 0)
     {
         if (--iframes > 0)
@@ -1762,13 +1760,13 @@ void d18a_snake18_800CC90C(Snake18Work *work)
                 GM_SnakeCamera.position.vy += GV_RandU(16) * iframes;
             }
         }
-        else if (!(work->flags & 0x10000))
+        else if (!(work->flag & 0x10000))
         {
             d18a_snake18_800CC8E0(work);
-            work->flags &= ~1;
+            work->flag &= ~1;
         }
 
-        work->invuln = iframes;
+        work->invuln_time = iframes;
     }
     else if (GM_Camera.first_person != 0)
     {
@@ -1779,20 +1777,20 @@ void d18a_snake18_800CC90C(Snake18Work *work)
         DG_VisibleObjs(work->body.objs);
     }
 
-    iframes = work->f8FD;
+    iframes = work->field_8FD;
     if (iframes != 0)
     {
         if (--iframes == 0)
         {
             d18a_snake18_800CC8E0(work);
-            work->flags &= ~0x10000;
+            work->flag &= ~0x10000;
         }
 
-        work->f8FD = iframes;
+        work->field_8FD = iframes;
     }
 }
 
-void d18a_snake18_800CCB0C(TARGET *target)
+static void d18a_snake18_800CCB0C(TARGET *target)
 {
     target->damaged &= ~(TARGET_CAPTURE | TARGET_POWER | TARGET_TOUCH);
     target->damage = 0;
@@ -1800,7 +1798,7 @@ void d18a_snake18_800CCB0C(TARGET *target)
     target->force = DG_ZeroVector;
 }
 
-void d18a_snake18_800CCB50(Snake18Work *work)
+static void d18a_snake18_800CCB50(Work *work)
 {
     TARGET *target;
     int     damaged;
@@ -1831,7 +1829,7 @@ void d18a_snake18_800CCB50(Snake18Work *work)
             }
 
             d18a_snake18_800CB838(work);
-            DG_InvisiblePrim(work->lsight_prim);
+            DG_InvisiblePrim(work->lsight.prim);
             GM_ConfigMotionAdjust(&work->body, NULL);
             GM_ExitBehindCamera();
 
@@ -1846,7 +1844,7 @@ void d18a_snake18_800CCB50(Snake18Work *work)
             else if (a_mode == 1 || a_mode == 3)
             {
                 SetMode(work, d18a_snake18_800CF03C);
-                GM_SeSet(&work->control.mov, 0x26);
+                GM_SeSet(&work->control.mov, SE_ENEMY_DAMAGE);
 
                 if (!(GM_GameStatus & STATE_STUN))
                 {
@@ -1854,15 +1852,15 @@ void d18a_snake18_800CCB50(Snake18Work *work)
                     NewPadVibration(d18a_dword_800C3804, 2);
                 }
 
-                work->flags &= ~4;
+                work->flag &= ~4;
             }
             else
             {
-                work->f904 = target->force;
+                work->gravity = target->force;
                 SetMode(work, d18a_snake18_800CF198);
                 d18a_snake18_800CB378(work);
-                work->flags |= 4;
-                GM_SeSet(&work->control.mov, 0x19);
+                work->flag |= 4;
+                GM_SeSet(&work->control.mov, SE_PLAYER_DAMAGE2);
 
                 if (!(GM_GameStatus & STATE_STUN))
                 {
@@ -1875,16 +1873,13 @@ void d18a_snake18_800CCB50(Snake18Work *work)
             GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_SQUAT | PLAYER_ATTACK | PLAYER_MENU_DISABLE |
                                  PLAYER_CAUTION | PLAYER_CHECK_WALL);
 
-            if (work->body.action2 != 0)
-            {
-                GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-            }
+            SetAction2( work, 0, 4, 0 );
         }
         else
         {
             d18a_snake18_800CC8B0(work, 0x20);
             d18a_snake18_800CB7D0(work, 6);
-            GM_SeSet(&work->control.mov, 0x26);
+            GM_SeSet(&work->control.mov, SE_ENEMY_DAMAGE);
 
             if (!(GM_GameStatus & STATE_STUN))
             {
@@ -1906,20 +1901,20 @@ void d18a_snake18_800CCB50(Snake18Work *work)
             }
         }
 
-        work->f90E = 0xFF;
-        work->vib2 = 8;
+        work->field_90E = 0xFF;
+        work->vibtime2 = 8;
         d18a_snake18_800CCB0C(target);
     }
     else if (damaged & TARGET_TOUCH)
     {
         d18a_snake18_800CC8B0(work, 0x20);
         d18a_snake18_800CCB0C(target);
-        work->f90E = 0xFF;
-        work->vib2 = 8;
+        work->field_90E = 0xFF;
+        work->vibtime2 = 8;
     }
 }
 
-void d18a_snake18_800CCF30(Snake18Work *work)
+static void d18a_snake18_800CCF30(Work *work)
 {
     WeaponCreateEntry *e;
     void *(*fn)(CONTROL *, OBJECT *, int, u_long *, int);
@@ -1934,7 +1929,7 @@ void d18a_snake18_800CCF30(Snake18Work *work)
     actor = NULL;
     work->weapon = GM_Weapon;
     wid = GM_Weapon;
-    work->weapon_flags = GM_WeaponTypes[wid + 1];
+    work->weapon_type = GM_WeaponTypes[wid + 1];
 
     e = &d18a_dword_800C3870[wid + 1];
     if (GM_Weapon >= 0)
@@ -1952,7 +1947,8 @@ void d18a_snake18_800CCF30(Snake18Work *work)
 
     work->actpack = &snake18_weapon_actions[GM_Weapon];
 }
-static inline int CanSwitchWeapon(Snake18Work *work)
+
+static inline int CanSwitchWeapon(Work *work)
 {
     int status = GM_PlayerStatus;
 
@@ -1961,12 +1957,12 @@ static inline int CanSwitchWeapon(Snake18Work *work)
         return 0;
     }
 
-    if (work->flags & 0x10)
+    if (work->flag & 0x10)
     {
         return 0;
     }
 
-    if (!(work->weapon_flags & 0x200) && (status & PLAYER_WATCH))
+    if (!(work->weapon_type & 0x200) && (status & PLAYER_WATCH))
     {
         return 0;
     }
@@ -1997,7 +1993,7 @@ static inline int CanSwitchWeapon(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800CD040(Snake18Work *work)
+static void d18a_snake18_800CD040(Work *work)
 {
     int flags;
 
@@ -2014,7 +2010,7 @@ void d18a_snake18_800CD040(Snake18Work *work)
     GM_WeaponChanged = 0;
     d18a_snake18_800CCF30(work);
 
-    flags = work->weapon_flags;
+    flags = work->weapon_type;
     if (flags & 0x200)
     {
         d18a_snake18_800CB34C(work);
@@ -2043,9 +2039,9 @@ void d18a_snake18_800CD040(Snake18Work *work)
 
     GM_PlayerStatus &= ~(PLAYER_CHECK_WALL | PLAYER_ATTACK | PLAYER_MOVE);
     SetAction2(work, 0, 4, 0);
-    DG_InvisiblePrim(work->lsight_prim);
-    work->flags &= ~4;
-    work->flags &= ~2;
+    DG_InvisiblePrim(work->lsight.prim);
+    work->flag &= ~4;
+    work->flag &= ~2;
 
     if (work->victim)
     {
@@ -2060,12 +2056,12 @@ void d18a_snake18_800CD040(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CD2C4(Snake18Work *work, int item)
+static void d18a_snake18_800CD2C4(Work *work, int item)
 {
     GV_ACT        *actor;
     int            type;
-    Snake18EquipFn equip;
-    Snake18EquipFn *pfn;
+    EQUIP equip;
+    EQUIP *pfn;
 
     actor = work->subitem;
     if (actor)
@@ -2074,8 +2070,8 @@ void d18a_snake18_800CD2C4(Snake18Work *work, int item)
     }
 
     work->item = item;
-    pfn = (Snake18EquipFn *)&d18a_dword_800C38C8[item];
-    type = work->item_flags = GM_ItemTypes[item + 1];
+    pfn = (EQUIP *)&d18a_dword_800C38C8[item];
+    type = work->item_type = GM_ItemTypes[item + 1];
     GM_PlayerStatus &= ~PLAYER_CB_BOX;
     actor = NULL;
 
@@ -2106,7 +2102,7 @@ void d18a_snake18_800CD2C4(Snake18Work *work, int item)
             SetMode(work, d18a_snake18_800CFF5C);
         }
     }
-    else if (!(work->weapon_flags & 0x200))
+    else if (!(work->weapon_type & 0x200))
     {
         if (GM_PlayerStatus & PLAYER_INTRUDE)
         {
@@ -2126,14 +2122,15 @@ void d18a_snake18_800CD2C4(Snake18Work *work, int item)
     {
         d18a_snake18_800CB34C(work);
     }
-    else if (!(work->weapon_flags & 0x200) && !(GM_PlayerStatus & PLAYER_INTRUDE))
+    else if (!(work->weapon_type & 0x200) && !(GM_PlayerStatus & PLAYER_INTRUDE))
     {
         d18a_snake18_800CB378(work);
     }
 }
-static inline int d18a_snake18_CanSwitchItem(Snake18Work *work)
+
+static inline int d18a_snake18_CanSwitchItem(Work *work)
 {
-    if ((GM_PlayerStatus & (PLAYER_DAMAGED | PLAYER_ACT_ONLY)) || (work->flags & 0x20))
+    if ((GM_PlayerStatus & (PLAYER_DAMAGED | PLAYER_ACT_ONLY)) || (work->flag & 0x20))
     {
         return 0;
     }
@@ -2143,7 +2140,7 @@ static inline int d18a_snake18_CanSwitchItem(Snake18Work *work)
         return 0;
     }
 
-    if ((GM_Item == IT_Scope || GM_Item == IT_Box1 || GM_Item == IT_Box2 || GM_Item == IT_Box3) && ((work->weapon_flags & 0x200) || dword_8009F46C[0]))
+    if ((GM_Item == IT_Scope || GM_Item == IT_Box1 || GM_Item == IT_Box2 || GM_Item == IT_Box3) && ((work->weapon_type & 0x200) || dword_8009F46C[0]))
     {
         return 0;
     }
@@ -2151,7 +2148,7 @@ static inline int d18a_snake18_CanSwitchItem(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800CD4C0(Snake18Work *work)
+static void d18a_snake18_800CD4C0(Work *work)
 {
     if (!d18a_snake18_CanSwitchItem(work))
     {
@@ -2166,10 +2163,7 @@ void d18a_snake18_800CD4C0(Snake18Work *work)
     d18a_snake18_800CD2C4(work, GM_Item);
     GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK | PLAYER_CHECK_WALL);
 
-    if (work->body.action2 != 0)
-    {
-        GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-    }
+    SetAction2( work, 0, 4, 0 );
 
     if (work->victim)
     {
@@ -2178,9 +2172,9 @@ void d18a_snake18_800CD4C0(Snake18Work *work)
         work->global_data = 0;
     }
 
-    work->flags &= ~4;
-    work->flags &= ~2;
-    DG_InvisiblePrim(work->lsight_prim);
+    work->flag &= ~4;
+    work->flag &= ~2;
+    DG_InvisiblePrim(work->lsight.prim);
 
     if (!(GM_PlayerStatus & PLAYER_CAUTION))
     {
@@ -2188,41 +2182,29 @@ void d18a_snake18_800CD4C0(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CD64C(Snake18Work *work, int time)
+static void d18a_snake18_800CD64C(Work *work, int time)
 {
-    int   new_action;
-    ACTSTILL18 *still;
-
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CDD4C;
+        work->operate = d18a_snake18_800CDD4C;
         work->stance = STAND;
-        work->update_1p = d18a_snake18_800D1424;
+        work->operate2 = d18a_snake18_800D1424;
 
         if (GM_AlertMode == ALERT_ACTIVE || GM_AlertMode == 4)
         {
-            new_action = work->actpack->still->setup;
+            SetAction( work, work->actpack->still->setup, 4 );
         }
         else
         {
-            new_action = work->actpack->still->stand;
-        }
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
+            SetAction( work, work->actpack->still->stand, 4 );
         }
     }
 
-    still = work->actpack->still;
-    if (work->body.action == still->stand)
+    if (work->body.action == work->actpack->still->stand)
     {
         if (GM_AlertMode == ALERT_ACTIVE || GM_AlertMode == 4)
         {
-            new_action = still->setup;
-            if (work->body.action != new_action)
-            {
-                GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-            }
+            SetAction( work, work->actpack->still->setup, 4 );
         }
     }
 
@@ -2234,129 +2216,91 @@ void d18a_snake18_800CD64C(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CD768(Snake18Work *work, int time)
+static void d18a_snake18_800CD768( Work *work, int time )
 {
-    int new_action;
-
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
-    }
-
-    if (work->stance == STAND)
-    {
-        GM_SeSet(&work->control.mov, 8);
-    }
-    work->stance = CROUCH;
-
-    work->update_3p = d18a_snake18_800CDE8C;
-    work->update_1p = d18a_snake18_800D1424;
-    GM_PlayerStatus |= 0x20;
-
-    new_action = work->actpack->still->squat;
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-
-    work->f904.vy = -0x80;
-}
-
-void d18a_snake18_800CD808(Snake18Work *work, int time)
-{
-    int new_action;
-    if (time != 0)
-    {
-        return;
-    }
-    work->stance = GROUND;
-    work->r_sphere = 450;
-    work->update_3p = d18a_snake18_800CDFC8;
-    work->update_1p = d18a_snake18_800D1424;
-    GM_PlayerStatus |= PLAYER_GROUND;
-    new_action = work->actpack->still->crouch;
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-}
-
-void d18a_snake18_800CD888(Snake18Work *work, int time)
-{
-    int new_action;
-
-    if (time != 0)
-    {
-        return;
-    }
-
-    work->update_3p = d18a_snake18_800CE09C;
-    work->update_1p = d18a_snake18_800D1424;
-    GM_PlayerStatus |= 0x10;
-
-    if (GM_AlertMode == ALERT_ACTIVE)
-    {
-        new_action = work->actpack->move->aim;
-    }
-    else
-    {
-        new_action = work->actpack->move->stand;
-    }
-
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-}
-
-void d18a_snake18_800CD930(Snake18Work *work, int time)
-{
-    int new_action;
-    if (time != 0)
-    {
-        return;
-    }
-    work->r_sphere = 450;
-    work->update_3p = d18a_snake18_800CE210;
-    work->update_1p = d18a_snake18_800D1424;
-    GM_PlayerStatus |= PLAYER_MOVE;
-    new_action = work->actpack->move->crouch;
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-}
-
-void d18a_snake18_800CD9A8(Snake18Work *work, int time)
-{
-    int action;
-
-    if (time == 0)
-    {
-        work->update_3p = d18a_snake18_800CE38C;
-        work->update_1p = d18a_snake18_800D1598;
-        GM_PlayerStatus |= PLAYER_CAUTION;
-        work->stance = STAND;
-
-        action = work->actpack->still->against_wall;
-        if (work->body.action != action)
+        if ( work->stance == STAND )
         {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            GM_SeSet( &work->control.mov, SE_CHANGE_STANCE );
         }
 
+        work->stance = CROUCH;
+        work->operate = d18a_snake18_800CDE8C;
+        work->operate2 = d18a_snake18_800D1424;
+        GM_PlayerStatus |= PLAYER_SQUAT;
+        SetAction( work, work->actpack->still->squat, 4 );
+        work->gravity.vy = -128;
+    }
+}
+
+static void d18a_snake18_800CD808( Work *work, int time )
+{
+    if ( time == 0 )
+    {
+        work->stance = GROUND;
+        work->r_sphere = 450;
+        work->operate = d18a_snake18_800CDFC8;
+        work->operate2 = d18a_snake18_800D1424;
+        GM_PlayerStatus |= PLAYER_GROUND;
+        SetAction( work, work->actpack->still->crouch, 4 );
+    }
+}
+
+static void d18a_snake18_800CD888( Work *work, int time )
+{
+    if ( time == 0 )
+    {
+        work->operate = d18a_snake18_800CE09C;
+        work->operate2 = d18a_snake18_800D1424;
+        GM_PlayerStatus |= PLAYER_MOVE;
+
+        if ( GM_AlertMode == ALERT_ACTIVE )
+        {
+            SetAction( work, work->actpack->move->aim, 4 );
+        }
+        else
+        {
+            SetAction( work, work->actpack->move->stand, 4 );
+        }
+    }
+}
+
+static void d18a_snake18_800CD930( Work *work, int time )
+{
+    if ( time == 0 )
+    {
+        work->r_sphere = 450;
+        work->operate = d18a_snake18_800CE210;
+        work->operate2 = d18a_snake18_800D1424;
+        GM_PlayerStatus |= PLAYER_MOVE;
+        SetAction( work, work->actpack->move->crouch, 4 );
+    }
+}
+
+static void d18a_snake18_800CD9A8( Work *work, int time )
+{
+    if ( time == 0 )
+    {
+        work->operate = d18a_snake18_800CE38C;
+        work->operate2 = d18a_snake18_800D1598;
+        GM_PlayerStatus |= PLAYER_CAUTION;
+        work->stance = STAND;
+        SetAction( work, work->actpack->still->against_wall, 4 );
         work->r_sphere = 300;
-        work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
+        work->control.turn.vy = d18a_dword_800DAEF4 - 2048;
     }
 
-    if (!(GM_GameStatus & STATE_BEHIND_CAMERA) && (d18a_dword_800DAEF4 - 0x800) != work->control.rot.vy)
+    if ( !(GM_GameStatus & STATE_BEHIND_CAMERA)
+         && ( d18a_dword_800DAEF4 - 2048 ) != work->control.rot.vy )
     {
         work->local_data2 = 0;
-        work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
+        work->control.turn.vy = d18a_dword_800DAEF4 - 2048;
     }
 
-    GM_CheckBehindCamera(work->control.map->hzd, &work->control);
+    GM_CheckBehindCamera( work->control.map->hzd, &work->control );
 
-    if (work->local_data2 < 8 && d18a_dword_800DAEF8 != NULL)
+    if ( work->local_data2 < 8 && d18a_dword_800DAEF8 != NULL )
     {
         work->control.step.vx += d18a_dword_800DAEF8->vx / 8;
         work->control.step.vz += d18a_dword_800DAEF8->vz / 8;
@@ -2364,32 +2308,30 @@ void d18a_snake18_800CD9A8(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CDB04(Snake18Work *work, int time)
+static void d18a_snake18_800CDB04(Work *work, int time)
 {
     int action;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE4E4;
+        work->operate = d18a_snake18_800CE4E4;
         GM_PlayerStatus |= PLAYER_MOVE | PLAYER_CAUTION;
-        work->update_1p = d18a_snake18_800D1598;
+        work->operate2 = d18a_snake18_800D1598;
 
-        if (work->global_data == 2)
+        if ( work->global_data == 2 )
         {
             action = work->actpack->move->against_wall_r;
+            work->global_data = 0;
+            SetAction( work, action, 4 );
         }
         else
         {
             action = work->actpack->move->against_wall_l;
+            work->global_data = 0;
+            SetAction( work, action, 4 );
         }
 
-        work->global_data = 0;
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
-
-        work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
+        work->control.turn.vy = d18a_dword_800DAEF4 - 2048;
     }
 
     if (time < 8 && d18a_dword_800DAEF8 != NULL)
@@ -2399,23 +2341,15 @@ void d18a_snake18_800CDB04(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CDC3C(Snake18Work *work, int time)
+static void d18a_snake18_800CDC3C(Work *work, int time)
 {
-    int action;
-
     if (time == 0)
     {
         work->stance = CROUCH;
-        work->update_3p = d18a_snake18_800CE6B0;
-        work->update_1p = d18a_snake18_800D1598;
+        work->operate = d18a_snake18_800CE6B0;
+        work->operate2 = d18a_snake18_800D1598;
         GM_PlayerStatus |= PLAYER_SQUAT | PLAYER_CAUTION;
-
-        action = work->actpack->still->squat_against_wall;
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
-
+        SetAction( work, work->actpack->still->squat_against_wall, 4 );
         work->r_sphere = 300;
     }
 
@@ -2427,10 +2361,9 @@ void d18a_snake18_800CDC3C(Snake18Work *work, int time)
         work->control.step.vz += d18a_dword_800DAEF8->vz / 8;
     }
 }
-void d18a_snake18_800CDD4C(Snake18Work *work, int time)
-{
-    int action;
 
+static void d18a_snake18_800CDD4C(Work *work, int time)
+{
     if (d18a_snake18_800CBBC8(work))
     {
         return;
@@ -2460,30 +2393,25 @@ void d18a_snake18_800CDD4C(Snake18Work *work, int time)
 
     if (GM_AlertMode == ALERT_ACTIVE)
     {
-        action = work->actpack->still->setup;
+        SetAction( work, work->actpack->still->setup, 4 );
     }
     else
     {
-        action = work->actpack->still->stand;
-    }
-
-    if (work->body.action != action)
-    {
-        GM_ConfigObjectAction(&work->body, action, 0, 4);
+        SetAction( work, work->actpack->still->stand, 4 );
     }
 
     work->control.turn.vy = d18a_dword_800DAEF0;
     SetMode(work, d18a_snake18_800CE7C4);
 }
 
-void d18a_snake18_800CDE8C(Snake18Work *work, int time)
+static void d18a_snake18_800CDE8C(Work *work, int time)
 {
     int dir;
     int diff;
 
     if (work->pad->press & PAD_CROSS)
     {
-        GM_SeSet(&work->control.mov, 8);
+        GM_SeSet(&work->control.mov, SE_CHANGE_STANCE);
         SetMode(work, d18a_snake18_800CD64C);
         GM_PlayerStatus &= ~PLAYER_SQUAT;
         return;
@@ -2525,7 +2453,7 @@ void d18a_snake18_800CDE8C(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CDFC8(Snake18Work *work, int time)
+static void d18a_snake18_800CDFC8(Work *work, int time)
 {
     if ((work->pad->press & PAD_CROSS) && !d18a_snake18_800CAF20(work))
     {
@@ -2549,9 +2477,9 @@ void d18a_snake18_800CDFC8(Snake18Work *work, int time)
 
     SetMode(work, d18a_snake18_800CD930);
 }
-void d18a_snake18_800CE09C(Snake18Work *work, int time)
+
+static void d18a_snake18_800CE09C(Work *work, int time)
 {
-    int action;
     int dir;
 
     if (d18a_snake18_800CBBC8(work))
@@ -2591,16 +2519,11 @@ void d18a_snake18_800CE09C(Snake18Work *work, int time)
 
     if (GM_AlertMode == ALERT_ACTIVE)
     {
-        action = work->actpack->move->aim;
+        SetAction( work, work->actpack->move->aim, 4 );
     }
     else
     {
-        action = work->actpack->move->stand;
-    }
-
-    if (work->body.action != action)
-    {
-        GM_ConfigObjectAction(&work->body, action, 0, 4);
+        SetAction( work, work->actpack->move->stand, 4 );
     }
 
     if (d18a_dword_800DAEF0 < 0)
@@ -2616,7 +2539,7 @@ void d18a_snake18_800CE09C(Snake18Work *work, int time)
     d18a_snake18_800CB228(work, dir);
 }
 
-void d18a_snake18_800CE210(Snake18Work *work, int time)
+static void d18a_snake18_800CE210(Work *work, int time)
 {
     int dir;
     int backwards;
@@ -2659,23 +2582,24 @@ void d18a_snake18_800CE210(Snake18Work *work, int time)
 
     if (d18a_snake18_800CAC68(work->control.turn.vy, dir) == 3)
     {
-        dir += 0x800;
-        action = forwards;
-        if (work->body.action == action)
+        dir += 2048;
+
+        if (work->body.action == forwards)
         {
             action = backwards;
         }
-
-        if (work->body.action != action)
+        else
         {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            action = forwards;
         }
+
+        SetAction( work, action, 4 );
     }
 
     work->control.turn.vy = d18a_snake18_800CAEC0(work, dir);
 }
 
-void d18a_snake18_800CE38C(Snake18Work *work, int time)
+static void d18a_snake18_800CE38C(Work *work, int time)
 {
     if (work->local_data != 0)
     {
@@ -2707,10 +2631,9 @@ void d18a_snake18_800CE38C(Snake18Work *work, int time)
     d18a_snake18_800CBD34(work);
     d18a_snake18_800CBD80(work);
 }
-void d18a_snake18_800CE4E4(Snake18Work *work, int time)
-{
-    int action;
 
+static void d18a_snake18_800CE4E4(Work *work, int time)
+{
     if (work->local_data != 0)
     {
         work->local_data--;
@@ -2741,115 +2664,92 @@ void d18a_snake18_800CE4E4(Snake18Work *work, int time)
         return;
     }
 
-    work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
+    work->control.turn.vy = d18a_dword_800DAEF4 - 2048;
     d18a_snake18_800CBD34(work);
     d18a_snake18_800CBD80(work);
 
     if (d18a_dword_800DAF0C == 2)
     {
-        action = work->actpack->move->against_wall_r;
+        SetAction( work, work->actpack->move->against_wall_r, 4 );
     }
     else
     {
-        action = work->actpack->move->against_wall_l;
-    }
-
-    if (work->body.action != action)
-    {
-        GM_ConfigObjectAction(&work->body, action, 0, 4);
+        SetAction( work, work->actpack->move->against_wall_l, 4 );
     }
 }
-void d18a_snake18_800CE6B0(Snake18Work *work, int time)
+
+static void d18a_snake18_800CE6B0( Work *work, int time )
 {
-    if (work->local_data != 0)
+    if ( work->local_data != 0 )
     {
         work->local_data--;
     }
 
-    if (d18a_dword_800DAF0C == 0 && work->local_data == 0)
+    if ( d18a_dword_800DAF0C == 0 && work->local_data == 0 )
     {
         work->r_sphere = 450;
         GM_PlayerStatus &= ~PLAYER_CAUTION;
-        SetMode(work, d18a_snake18_800CD768);
+        SetMode( work, d18a_snake18_800CD768 );
         GM_ExitBehindCamera();
         return;
     }
 
-    if (work->pad->press & PAD_CROSS)
+    if ( work->pad->press & PAD_CROSS )
     {
-        SetMode(work, d18a_snake18_800CD9A8);
         GM_PlayerStatus &= ~PLAYER_SQUAT;
+        SetMode( work, d18a_snake18_800CD9A8 );
     }
 
-    work->control.turn.vy = d18a_dword_800DAEF4 - 0x800;
-    d18a_snake18_800CBD34(work, time);
-    d18a_snake18_800CBD80(work);
+    work->control.turn.vy = d18a_dword_800DAEF4 - 2048;
+
+    /* BUG: retail passes time as a second argument, but other uses of this function don't */
+    d18a_snake18_800CBD34( work, time );
+    d18a_snake18_800CBD80( work );
 }
 
-void d18a_snake18_800CE7BC(Snake18Work *work, int time)
+static void OP_None( Work *work, int time )
 {
     /* do nothing */
 }
 
-void d18a_snake18_800CE7C4(Snake18Work *work, int time)
+static void d18a_snake18_800CE7C4(Work *work, int time)
 {
-    int new_action;
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CED2C;
-        work->update_1p = d18a_snake18_800D1424;
+        work->operate = d18a_snake18_800CED2C;
+        work->operate2 = d18a_snake18_800D1424;
         GM_PlayerStatus |= PLAYER_MOVE;
-        new_action = work->actpack->move->setup;
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        SetAction( work, work->actpack->move->setup, 4 );
     }
 }
-void d18a_snake18_800CE834(Snake18Work *work, int time)
-{
-    int new_action;
 
+static void d18a_snake18_800CE834(Work *work, int time)
+{
     if (time == 0)
     {
-        GM_SeSet(&work->control.mov, 8);
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        GM_PlayerStatus |= 0x40;
-        new_action = work->actpack->trans->crouch;
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        GM_SeSet(&work->control.mov, SE_CHANGE_STANCE);
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        GM_PlayerStatus |= PLAYER_GROUND;
+        SetAction( work, work->actpack->trans->crouch, 4 );
         work->stance = GROUND;
     }
 
     if (work->body.is_end != 0)
     {
-        work->action = d18a_snake18_800CD808;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CD808);
     }
 }
 
-void d18a_snake18_800CE8E0(Snake18Work *work, int time)
+static void d18a_snake18_800CE8E0(Work *work, int time)
 {
-    int new_action;
-
     if (time == 0)
     {
-        GM_SeSet(&work->control.mov, 8);
+        GM_SeSet(&work->control.mov, SE_CHANGE_STANCE);
         work->stance = STAND;
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        new_action = work->actpack->trans->stand;
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        SetAction( work, work->actpack->trans->stand, 4 );
     }
 
     if (time == 2)
@@ -2859,23 +2759,18 @@ void d18a_snake18_800CE8E0(Snake18Work *work, int time)
 
     if (work->body.is_end != 0)
     {
-        work->action = d18a_snake18_800CD64C;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CD64C);
     }
 }
 
-void d18a_snake18_800CE998(Snake18Work *work, int time)
+static void d18a_snake18_800CE998(Work *work, int time)
 {
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CEDB0;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800CEDB0;
+        work->operate2 = OP_None;
         d18a_snake18_800CC8B0(work, 0);
-        work->flags |= 0x232;
+        work->flag |= 0x232;
         if (GM_PlayerStatus & PLAYER_INTRUDE)
         {
             d18a_snake18_800CB3E8(work);
@@ -2893,139 +2788,112 @@ void d18a_snake18_800CE998(Snake18Work *work, int time)
 
     printf(" kore5 \n ");
     d18a_snake18_800CC8E0(work);
-    work->flags &= ~0x232;
+    work->flag &= ~0x232;
 
     if (GM_PlayerStatus & PLAYER_INTRUDE)
     {
-        work->action = d18a_snake18_800CEF0C;
+        SetMode(work, d18a_snake18_800CEF0C);
     }
     else
     {
-        work->action = d18a_snake18_800CD930;
+        SetMode(work, d18a_snake18_800CD930);
     }
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
 }
 
-void d18a_snake18_800CEA84(Snake18Work *work, int time)
+static void d18a_snake18_800CEA84(Work *work, int time)
 {
-    int            new_action;
-    u_short save_924;
-
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        new_action = work->actpack->attack->setup;
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 2);
-        }
-
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        SetAction( work, work->actpack->attack->setup, 2 );
         work->m_ctrl.info2.mask = -1;
-        work->flags |= 6;
-        save_924 = work->global_data;
+        work->flag |= 6;
         work->m_ctrl.info1.mask = 0;
+        GM_PlayerStatus &= ~PLAYER_ATTACK;
+        work->control.turn.vy = work->global_data;
         work->global_data = 0;
-        GM_PlayerStatus &= ~0x800;
-        work->control.turn.vy = save_924;
     }
 
     if (work->body.is_end != 0)
     {
         work->weapon_time = 0;
-        GM_PlayerStatus |= 0x800;
-        work->flags &= ~6;
+        GM_PlayerStatus |= PLAYER_ATTACK;
+        work->flag &= ~6;
         GM_SeSet(&work->control.mov, SE_RELOAD);
-
-        work->action = d18a_snake18_800D1A6C;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800D1A6C);
     }
 }
 
-void d18a_snake18_800CEB78(Snake18Work *work, int time)
+static void UpdateWeapon( Work *work, int time )
 {
-    int mask;
-    int new_action;
+    int mask, action;
 
-    if (time == 0)
+    if ( time == 0 )
     {
-        mask = (GM_PlayerStatus & 0x10) ? 0x3FE : 0xFFFF;
-        new_action = work->actpack->attack->aim;
-        if (work->body.action2 != new_action)
-        {
-            GM_ConfigObjectOverride(&work->body, new_action, 0, 4, mask);
-        }
+        mask = ( GM_PlayerStatus & PLAYER_MOVE ) ? 0x3FE : 0xFFFF;
+        action = work->actpack->attack->aim;
+        SetAction2( work, action, 4, mask );
         work->local_data = 0;
     }
 
-    if (work->pad->release & 0x80)
+    if ( work->pad->release & PAD_SQUARE )
     {
         work->local_data = 1;
     }
 
-    if (work->pad->status & 0x80)
+    if ( work->pad->status & PAD_SQUARE )
     {
-        work->f86E += 1;
+        work->weapon_data2++;
     }
     else
     {
-        work->f86E = 0;
+        work->weapon_data2 = 0;
     }
 
-    if (time == 4)
+    if ( time == 4 )
     {
-        d18a_snake18_800CB7BC(work, d18a_snake18_800D2A80);
+        d18a_snake18_800CB7BC( work, d18a_snake18_800D2A80 );
     }
 }
-void d18a_snake18_800CEC68(Snake18Work *work, int time)
+
+static void UpdateBomb( Work *work, int time )
 {
-    GM_PlayerStatus &= ~PLAYER_NORMAL; /* no-op, but generates a load */
-    work->update_3p = d18a_snake18_800CE7BC;
-    work->update_1p = d18a_snake18_800CE7BC;
+    GM_PlayerStatus &= ~PLAYER_NORMAL;
 
-    if (d18a_snake18_800CBA64(work, &d18a_dword_800C3900))
+    work->operate = OP_None;
+    work->operate2 = OP_None;
+
+    if (d18a_snake18_800CBA64( work, &d18a_dword_800C3900 ) )
     {
-        SetMode(work, d18a_snake18_800D20EC);
+        SetMode( work, d18a_snake18_800D20EC );
     }
     else
     {
-        SetMode(work, d18a_snake18_800D200C);
+        SetMode( work, d18a_snake18_800D200C );
     }
 }
 
-void d18a_snake18_800CECE0(Snake18Work *work, int time)
+static void UpdateMelee( Work *work, int time )
 {
-    work->update_3p = d18a_snake18_800CE7BC;
-    work->update_1p = d18a_snake18_800CE7BC;
+    work->operate = OP_None;
+    work->operate2 = OP_None;
 
-    if (d18a_dword_800DAEF0 >= 0)
+    if ( d18a_dword_800DAEF0 >= 0 )
     {
-        SetMode(work, d18a_snake18_800D3508);
+        SetMode( work, d18a_snake18_800D3508 );
     }
     else
     {
-        SetMode(work, d18a_snake18_800D37FC);
+        SetMode( work, d18a_snake18_800D37FC );
     }
 }
 
-void d18a_snake18_800CED2C(Snake18Work *work, int time)
+static void d18a_snake18_800CED2C(Work *work, int time)
 {
     if (time == 2 && d18a_dword_800DAEF0 >= 0)
     {
-        work->action = d18a_snake18_800CD888;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CD888);
         return;
     }
 
@@ -3034,16 +2902,11 @@ void d18a_snake18_800CED2C(Snake18Work *work, int time)
         return;
     }
 
-    work->action = d18a_snake18_800CD64C;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
+    SetMode(work, d18a_snake18_800CD64C);
     GM_PlayerStatus &= ~PLAYER_MOVE;
 }
 
-void d18a_snake18_800CEDB0(Snake18Work *work, int time)
+static void d18a_snake18_800CEDB0(Work *work, int time)
 {
     if (GM_PlayerStatus & PLAYER_INTRUDE)
     {
@@ -3059,19 +2922,15 @@ void d18a_snake18_800CEDB0(Snake18Work *work, int time)
     }
     work->r_sphere = 450;
     d18a_snake18_800CC8E0(work);
-    work->action = d18a_snake18_800CE8E0;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
+    SetMode(work, d18a_snake18_800CE8E0);
     GM_PlayerStatus &= ~(PLAYER_GROUND | PLAYER_MOVE);
-    work->flags &= ~0x212;
+    work->flag &= ~0x212;
 }
-void d18a_snake18_800CEE60(Snake18Work *work)
+
+static void d18a_snake18_800CEE60(Work *work)
 {
     int arg;
-    if (((u_char *)&work->flags)[1] & 1)
+    if (((u_char *)&work->flag)[1] & 1)
     {
         arg = work->time2;
         work->time2 = arg + 1;
@@ -3079,81 +2938,66 @@ void d18a_snake18_800CEE60(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800CEEAC(Snake18Work *work, int time)
+static void d18a_snake18_800CEEAC(Work *work, int time)
 {
-    ACTPACK18 *t;
-    int new_act;
-
     if (time == 0)
     {
-        t = work->actpack;
-        work->update_3p = d18a_snake18_800D09B4;
-        work->update_1p = d18a_snake18_800D1750;
-        new_act = t->still->crouch;
-        if (work->body.action != new_act)
-        {
-            GM_ConfigObjectAction(&work->body, new_act, 0, 4);
-        }
+        work->operate = d18a_snake18_800D09B4;
+        work->operate2 = d18a_snake18_800D1750;
+        SetAction( work, work->actpack->still->crouch, 4 );
     }
 }
 
-void d18a_snake18_800CEF0C(Snake18Work *work, int time)
+static void d18a_snake18_800CEF0C(Work *work, int time)
 {
     int status;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800D0A10;
+        work->operate = d18a_snake18_800D0A10;
         status = GM_PlayerStatus;
-        work->update_1p = d18a_snake18_800D1750;
+        work->operate2 = d18a_snake18_800D1750;
         GM_PlayerStatus = status | PLAYER_MOVE;
     }
 }
 
-void d18a_snake18_800CEF44(Snake18Work *work, int time)
+static void d18a_snake18_800CEF44(Work *work, int time)
 {
-    int new_action;
-
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         d18a_snake18_800CC8B0(work, 0);
-        new_action = work->actpack->damage->field_0[9];
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        SetAction( work, work->actpack->damage->field_9, 4 );
     }
-    if (time == 0x14)
+
+    if (time == 20)
     {
-        GM_SeSet(&work->control.mov, 0x26);
+        GM_SeSet(&work->control.mov, SE_ENEMY_DAMAGE);
     }
-    if (time == 0x2D)
+
+    if (time == 45)
     {
-        GM_SeSet(&work->control.mov, 0x33);
+        GM_SeSet(&work->control.mov, SE_HIT_FLOOR);
     }
+
     if (work->body.is_end != 0)
     {
         d18a_snake18_800CC8B0(work, 0x20);
         work->global_data = 2;
-        work->action = d18a_snake18_800CF744;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CF744);
         GM_PlayerStatus &= ~PLAYER_DAMAGED;
     }
 }
-void d18a_snake18_800CF03C(Snake18Work *work, int time)
+
+static void d18a_snake18_800CF03C(Work *work, int time)
 {
     int action;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800D1814;
+        work->operate = OP_None;
+        work->operate2 = d18a_snake18_800D1814;
 
         if (work->target->vital <= 0)
         {
@@ -3163,25 +3007,21 @@ void d18a_snake18_800CF03C(Snake18Work *work, int time)
 
         if (work->stance == GROUND)
         {
-            action = work->actpack->damage->field_0[8];
+            action = work->actpack->damage->field_8;
         }
         else if (GV_Time & 1)
         {
-            action = work->actpack->damage->field_0[0];
+            action = work->actpack->damage->field_0;
             work->stance = STAND;
         }
         else
         {
-            action = work->actpack->damage->field_0[1];
+            action = work->actpack->damage->field_1;
             work->stance = STAND;
         }
 
         work->body.action = -1;
-        if (action != work->body.action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
-
+        SetAction( work, action, 4 );
         d18a_snake18_800CB7D0(work, 6);
     }
 
@@ -3200,7 +3040,8 @@ void d18a_snake18_800CF03C(Snake18Work *work, int time)
         }
     }
 }
-void d18a_snake18_800CF198(Snake18Work *work, int time)
+
+static void d18a_snake18_800CF198(Work *work, int time)
 {
     int action;
 
@@ -3222,26 +3063,22 @@ void d18a_snake18_800CF198(Snake18Work *work, int time)
             return;
         }
 
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800D1814;
+        work->operate = OP_None;
+        work->operate2 = d18a_snake18_800D1814;
         d18a_snake18_800CC8B0(work, 0);
 
         if (GV_Time & 1)
         {
-            action = work->actpack->damage->field_0[2];
+            action = work->actpack->damage->field_2;
             work->global_data = 1;
         }
         else
         {
-            action = work->actpack->damage->field_0[3];
+            action = work->actpack->damage->field_3;
             work->global_data = 2;
         }
 
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
-
+        SetAction( work, action, 4 );
         d18a_snake18_800CB7D0(work, 6);
     }
 
@@ -3260,7 +3097,7 @@ void d18a_snake18_800CF198(Snake18Work *work, int time)
 
     if (time > 16)
     {
-        GV_NearExp8V(&work->f904.vx, &DG_ZeroVector.vx, 3);
+        GV_NearExp8V(&work->gravity.vx, &DG_ZeroVector.vx, 3);
     }
 
     if (time == 24 && work->stance == STAND)
@@ -3268,10 +3105,11 @@ void d18a_snake18_800CF198(Snake18Work *work, int time)
         GM_SeSetMode(&work->control.mov, 0x33, GM_SEMODE_BOMB);
     }
 
-    work->control.step.vx = work->f904.vx;
-    work->control.step.vz = work->f904.vz;
+    work->control.step.vx = work->gravity.vx;
+    work->control.step.vz = work->gravity.vz;
 }
-void d18a_snake18_800CF39C(Snake18Work *work, int time)
+
+static void d18a_snake18_800CF39C(Work *work, int time)
 {
     int action;
 
@@ -3279,7 +3117,7 @@ void d18a_snake18_800CF39C(Snake18Work *work, int time)
     {
         GM_SeSet(&work->control.mov, SE_PLAYEROUT);
         GM_GameStatus |= STATE_PADRELEASE;
-        work->flags |= 0x12;
+        work->flag |= 0x12;
 
         if (work->global_data != 1 && work->global_data != 2)
         {
@@ -3290,24 +3128,20 @@ void d18a_snake18_800CF39C(Snake18Work *work, int time)
         {
             if (work->global_data == 1)
             {
-                action = work->actpack->damage->field_0[10];
+                action = work->actpack->damage->field_A;
             }
             else
             {
-                action = work->actpack->damage->field_0[12];
+                action = work->actpack->damage->field_C;
             }
         }
         else
         {
             work->global_data = 1;
-            action = work->actpack->damage->field_0[13];
+            action = work->actpack->damage->field_D;
         }
 
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
-        }
-
+        SetAction( work, action, 4 );
         d18a_snake18_800CC8B0(work, 0);
 
         if (GM_GameOverTimer == 0)
@@ -3323,16 +3157,11 @@ void d18a_snake18_800CF39C(Snake18Work *work, int time)
 
         if (work->global_data == 1)
         {
-            action = work->actpack->damage->field_0[4];
+            SetAction( work, work->actpack->damage->field_4, 4 );
         }
         else
         {
-            action = work->actpack->damage->field_0[5];
-        }
-
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, work->actpack->damage->field_5, 4 );
         }
 
         SetMode(work, d18a_snake18_800CF718);
@@ -3343,15 +3172,14 @@ void d18a_snake18_800CF39C(Snake18Work *work, int time)
         }
     }
 }
-void d18a_snake18_800CF574(Snake18Work *work, int time)
-{
-    int action;
 
+static void d18a_snake18_800CF574(Work *work, int time)
+{
     if (time == 0)
     {
         d18a_snake18_800CC8B0(work, 0);
         GM_GameStatus |= STATE_PADRELEASE;
-        work->flags |= 0x12;
+        work->flag |= 0x12;
 
         if (work->global_data != 1 && work->global_data != 2)
         {
@@ -3360,16 +3188,11 @@ void d18a_snake18_800CF574(Snake18Work *work, int time)
 
         if (work->global_data == 1)
         {
-            action = work->actpack->damage->field_0[11];
+            SetAction( work, work->actpack->damage->field_B, 4 );
         }
         else
         {
-            action = work->actpack->damage->field_0[12];
-        }
-
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, work->actpack->damage->field_C, 4 );
         }
 
         if (GM_GameOverTimer == 0)
@@ -3388,23 +3211,18 @@ void d18a_snake18_800CF574(Snake18Work *work, int time)
     {
         if (work->global_data == 1)
         {
-            action = work->actpack->damage->field_0[4];
+            SetAction( work, work->actpack->damage->field_4, 4 );
         }
         else
         {
-            action = work->actpack->damage->field_0[5];
-        }
-
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, work->actpack->damage->field_5, 4 );
         }
 
         SetMode(work, d18a_snake18_800CF718);
     }
 }
 
-void d18a_snake18_800CF718(Snake18Work *work, int time)
+static void d18a_snake18_800CF718(Work *work, int time)
 {
     if (time == 600)
     {
@@ -3413,14 +3231,12 @@ void d18a_snake18_800CF718(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CF744(Snake18Work *work, int time)
+static void d18a_snake18_800CF744(Work *work, int time)
 {
-    int action;
-
     if (time == 0)
     {
         work->stance = GROUND;
-        work->flags |= 0x12;
+        work->flag |= 0x12;
         GM_PlayerStatus |= PLAYER_GROUND | PLAYER_DOWNED;
 
         if (work->global_data != 1 && work->global_data != 2)
@@ -3430,16 +3246,11 @@ void d18a_snake18_800CF744(Snake18Work *work, int time)
 
         if (work->global_data == 1)
         {
-            action = work->actpack->damage->field_0[4];
+            SetAction( work, work->actpack->damage->field_4, 4 );
         }
         else
         {
-            action = work->actpack->damage->field_0[5];
-        }
-
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, work->actpack->damage->field_5, 4 );
         }
 
         if (work->target->vital <= 0)
@@ -3448,34 +3259,27 @@ void d18a_snake18_800CF744(Snake18Work *work, int time)
             return;
         }
 
-        work->update_3p = d18a_snake18_800D0AF8;
-        work->update_1p = d18a_snake18_800D1814;
+        work->operate = d18a_snake18_800D0AF8;
+        work->operate2 = d18a_snake18_800D1814;
     }
 }
 
-void d18a_snake18_800CF850(Snake18Work *work, int time)
+static void d18a_snake18_800CF850(Work *work, int time)
 {
-    int action;
-
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800D1814;
+        work->operate = OP_None;
+        work->operate2 = d18a_snake18_800D1814;
         GM_PlayerStatus &= ~PLAYER_GROUND;
         d18a_snake18_800CC8B0(work, 0);
 
         if (work->global_data == 1)
         {
-            action = work->actpack->damage->field_0[6];
+            SetAction( work, work->actpack->damage->field_6, 4 );
         }
         else
         {
-            action = work->actpack->damage->field_0[7];
-        }
-
-        if (work->body.action != action)
-        {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, work->actpack->damage->field_7, 4 );
         }
 
         work->global_data = 0;
@@ -3489,14 +3293,15 @@ void d18a_snake18_800CF850(Snake18Work *work, int time)
 
     if (work->body.is_end)
     {
-        work->flags &= ~0x16;
+        work->flag &= ~0x16;
         d18a_snake18_800CC8B0(work, 0x18);
         SetMode(work, d18a_snake18_800CD64C);
-        work->flags |= 1;
+        work->flag |= 1;
         GM_PlayerStatus &= ~PLAYER_DOWNED;
     }
 }
-void d18a_snake18_800CF990(Snake18Work *work, int time)
+
+static void d18a_snake18_800CF990(Work *work, int time)
 {
     int action;
 
@@ -3520,25 +3325,21 @@ void d18a_snake18_800CF990(Snake18Work *work, int time)
 
     if (work->body.time2 != 0 || work->body.action2 == 0)
     {
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
-
+        SetAction2( work, 0, 4, 0 );
         GM_PlayerStatus &= ~PLAYER_CHECK_WALL;
         work->action2 = 0;
-        work->flags &= ~0x100;
+        work->flag &= ~0x100;
     }
 }
 
-void d18a_snake18_800CFB04(Snake18Work *work, int time)
+static void d18a_snake18_800CFB04(Work *work, int time)
 {
     int action;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800D198C;
+        work->operate = OP_None;
+        work->operate2 = d18a_snake18_800D198C;
 
         if (GM_PlayerStatus & PLAYER_CB_BOX)
         {
@@ -3553,9 +3354,9 @@ void d18a_snake18_800CFB04(Snake18Work *work, int time)
         {
             work->local_data = 32;
         }
-        else if (work->body.action != action)
+        else
         {
-            GM_ConfigObjectAction(&work->body, action, 0, 4);
+            SetAction( work, action, 4 );
         }
 
         GM_SeSet(&work->control.mov, SE_WALLKNOCK);
@@ -3593,7 +3394,7 @@ void d18a_snake18_800CFB04(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800CFD18(Snake18Work *work, int time)
+static void d18a_snake18_800CFD18(Work *work, int time)
 {
     int action;
     int ground;
@@ -3616,7 +3417,7 @@ void d18a_snake18_800CFD18(Snake18Work *work, int time)
             GM_SeSet(&work->control.mov, SE_WALLKNOCK);
             GM_SetNoise(100, 16, &work->control.mov);
             work->action2 = 0;
-            work->flags &= ~0x100;
+            work->flag &= ~0x100;
             return;
         }
 
@@ -3627,139 +3428,91 @@ void d18a_snake18_800CFD18(Snake18Work *work, int time)
 
     if (work->body.time2 != 0)
     {
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
-
+        SetAction2( work, 0, 4, 0 );
         work->action2 = 0;
-        work->flags &= ~0x100;
+        work->flag &= ~0x100;
     }
 }
 
-void d18a_snake18_800CFEE8(Snake18Work *work, int time)
+static void d18a_snake18_800CFEE8( Work *work, int time )
 {
-    int new_action;
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
-    }
-    work->update_3p = d18a_snake18_800CE7BC;
-    work->update_1p = d18a_snake18_800CE7BC;
-    new_action = d18a_snake18_800CB280(work, work->stance);
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-    GM_PlayerStatus &= ~PLAYER_MENU_DISABLE;
-}
-
-void d18a_snake18_800CFF5C(Snake18Work *work, int time)
-{
-    ACTPACK18 *actpack;
-    int        new_action;
-    if (time != 0)
-    {
-        return;
-    }
-    work->update_3p = d18a_snake18_800D0B4C;
-    actpack = work->actpack;
-    work->update_1p = d18a_snake18_800D18EC;
-    work->stance = STAND;
-    GM_PlayerStatus &= ~(PLAYER_GROUND | PLAYER_SQUAT);
-    new_action = actpack->special2[2];
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        SetAction( work, d18a_snake18_800CB280( work, work->stance ), 4 );
+        GM_PlayerStatus &= ~PLAYER_MENU_DISABLE;
     }
 }
 
-void d18a_snake18_800CFFD4(Snake18Work *work, int time)
+static void d18a_snake18_800CFF5C( Work *work, int time )
 {
-    ACTPACK18 *actpack;
-    int        new_action;
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
+        work->operate = d18a_snake18_800D0B4C;
+        work->operate2 = d18a_snake18_800D18EC;
+        work->stance = STAND;
+        GM_PlayerStatus &= ~(PLAYER_GROUND | PLAYER_SQUAT);
+        SetAction( work, work->actpack->special2[ 2 ], 4 );
     }
-    work->update_3p = d18a_snake18_800D0B84;
-    actpack = work->actpack;
-    work->update_1p = d18a_snake18_800D18EC;
-    GM_PlayerStatus |= PLAYER_MOVE;
-    new_action = actpack->special2[3];
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
-    GM_ConfigControlInterp(&work->control, 4);
 }
-void d18a_snake18_800D0054(Snake18Work *work, int time)
-{
-    int new_action;
 
+static void d18a_snake18_800CFFD4( Work *work, int time )
+{
+    if ( time == 0 )
+    {
+        work->operate = d18a_snake18_800D0B84;
+        work->operate2 = d18a_snake18_800D18EC;
+        GM_PlayerStatus |= PLAYER_MOVE;
+        SetAction( work, work->actpack->special2[ 3 ], 4 );
+        GM_ConfigControlInterp( &work->control, 4 );
+    }
+}
+
+static void d18a_snake18_800D0054(Work *work, int time)
+{
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-
-        new_action = work->actpack->special2[4];
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        SetAction( work, work->actpack->special2[ 4 ], 4 );
     }
 
     if (work->body.is_end != 0)
     {
-        work->action = d18a_snake18_800CFF5C;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CFF5C);
     }
 }
 
-void d18a_snake18_800D00E0(Snake18Work *work, int time)
+static void d18a_snake18_800D00E0(Work *work, int time)
 {
-    int new_action;
-
     if (time == 0)
     {
-        GM_SeSet(&work->control.mov, 0x26);
+        GM_SeSet(&work->control.mov, SE_ENEMY_DAMAGE);
         GM_ConfigControlHazard(&work->control, 0, -2, -2);
         work->r_sphere = -2;
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800D1814;
+        work->operate = OP_None;
+        work->operate2 = d18a_snake18_800D1814;
         d18a_snake18_800CC8B0(work, 0);
         work->body.action = -1;
-        new_action = work->f8F0 + 9;
-        if (new_action != -1)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        SetAction( work, work->field_8F0 + 9, 4 );
         d18a_snake18_800CB7D0(work, 4);
     }
 
     if (work->body.is_end != 0)
     {
-        work->action = d18a_snake18_800D01D8;
-        work->f8F4 = 1;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
-        GM_PlayerStatus &= ~0x100;
+        SetMode(work, d18a_snake18_800D01D8);
+        work->actend = 1;
+        GM_PlayerStatus &= ~PLAYER_DAMAGED;
     }
 }
-void d18a_snake18_800D01D8(Snake18Work *work, int time)
+
+static void d18a_snake18_800D01D8(Work *work, int time)
 {
     int      action;
     int      motion;
     int      flag;
     int      act;
-    int      new_action;
     int      dir;
     int      mode;
     int      press;
@@ -3789,41 +3542,35 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
     if (time == 0)
     {
         work->body.action = -1;
-        if (work->f8F4 != 0)
+        if (work->actend != 0)
         {
-            act = work->force_act.action[1];
-            if (act != -1)
-            {
-                GM_ConfigObjectAction(&work->body, act, 0, 4);
-            }
+            act = work->act.action[ 1 ];
+            SetAction( work, act, 4 );
             work->time = 120;
             work->local_data = 1;
-            work->force_act.n_acts = 2;
+            work->act.n_acts = 2;
         }
         else
         {
-            act = work->force_act.action[0];
-            if (act != -1)
-            {
-                GM_ConfigObjectAction(&work->body, act, 0, 4);
-            }
+            act = work->act.action[ 0 ];
+            SetAction( work, act, 4 );
         }
 
-        dir = work->force_act.dir[0];
+        dir = work->act.dir[0];
         if (dir >= 0)
         {
             work->control.turn.vy = dir;
             work->control.rot.vy = dir;
         }
 
-        printf("force act dir=%d action=%d n_acts=%d\n", dir, work->body.action, work->force_act.n_acts);
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        printf("force act dir=%d action=%d n_acts=%d\n", dir, work->body.action, work->act.n_acts);
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         GM_PlayerStatus &= ~(PLAYER_SQUAT | PLAYER_GROUND);
         GM_ConfigControlHazard(&work->control, 0, -2, -2);
         work->r_sphere = -2;
         d18a_snake18_800CC8B0(work, 0);
-        work->flags |= 0x234;
+        work->flag |= 0x234;
 
         target = work->victim;
         if (target != NULL)
@@ -3834,11 +3581,8 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
         }
 
         work->action2 = NULL;
-        work->flags &= ~0x100;
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
+        work->flag &= ~0x100;
+        SetAction2( work, 0, 4, 0 );
 
         *work->enable_shadow = 0;
         printf("snake pos2 %d %d %d \n", work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
@@ -3846,7 +3590,7 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
     }
 
     action = work->body.action;
-    motion = work->f8F0;
+    motion = work->field_8F0;
     act = 2;
 
     switch (action % 3)
@@ -3910,22 +3654,19 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
         return;
     }
 
-    if (--work->force_act.n_acts != 0)
+    if (--work->act.n_acts != 0)
     {
-        dir = work->force_act.dir[++work->local_data];
+        work->local_data++;
+        dir = work->act.dir[work->local_data];
         if (dir >= 0)
         {
             work->control.rot.vy = dir;
             work->control.turn.vy = dir;
         }
 
-        act = work->force_act.action[work->local_data];
-        if (work->body.action != act)
-        {
-            GM_ConfigObjectAction(&work->body, act, 0, 4);
-        }
+        SetAction( work, work->act.action[work->local_data], 4 );
 
-        if (work->force_act.action[work->local_data] == motion * 3 + 1)
+        if (work->act.action[work->local_data] == motion * 3 + 1)
         {
             d18a_snake18_800CC8E0(work);
             work->target->class &= ~TARGET_PUSH;
@@ -3935,30 +3676,30 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
             d18a_snake18_800CC8B0(work, 0);
         }
 
-        printf("next motion=%d  local_data=%d\n", work->force_act.action[work->local_data], work->local_data);
+        printf("next motion=%d  local_data=%d\n", work->act.action[work->local_data], work->local_data);
         return;
     }
 
     control = &work->control;
-    GM_ConfigControlHazard(control, d18a_dword_800C37F8[work->stance], 450, 450);
+    GM_ConfigControlHazard(control, HzdHeights[work->stance], 450, 450);
     work->r_sphere = 450;
     d18a_snake18_800CC8E0(work);
-    prim = work->lsight_prim;
-    work->flags &= ~0x206;
-    work->flags &= ~0x30;
+    prim = work->lsight.prim;
+    work->flag &= ~0x206;
+    work->flag &= ~0x30;
     GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK | PLAYER_CAUTION);
     prim->type |= DG_PRIM_INVISIBLE;
     GM_ExitBehindCamera();
     GM_ConfigMotionControl(&work->body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2, control, work->rots);
 
-    dir = work->force_act.end_dir;
+    dir = work->act.end_dir;
     if (dir >= 0)
     {
         work->control.rot.vy = dir;
         work->control.turn.vy = dir;
     }
 
-    mode = work->force_act.end_stance;
+    mode = work->act.end_stance;
     work->body.action = -1;
     if (mode < 0)
     {
@@ -3976,12 +3717,8 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
             GM_PlayerStatus &= ~PLAYER_INTRUDE;
             d18a_snake18_800CB42C(work);
         }
-        work->stance = mode;
-        new_action = d18a_snake18_800CB280(work, mode);
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+        work->stance = mode;        
+        SetAction( work, d18a_snake18_800CB280( work, mode ), 4 );
         SetMode(work, d18a_dword_800C37E4[mode]);
     }
     else
@@ -3992,11 +3729,8 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
             GM_PlayerStatus |= PLAYER_INTRUDE | PLAYER_GROUND;
             d18a_snake18_800CB3E8(work);
         }
-        new_action = d18a_snake18_800CB280(work, 2);
-        if (work->body.action != new_action)
-        {
-            GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-        }
+
+        SetAction( work, d18a_snake18_800CB280( work, 2 ), 4 );
         SetMode(work, d18a_snake18_800CEEAC);
     }
 
@@ -4006,10 +3740,10 @@ void d18a_snake18_800D01D8(Snake18Work *work, int time)
     work->body.height = height;
     work->control.height = height;
     d18a_snake18_800CC8B0(work, 0x18);
-    work->flags |= 1;
+    work->flag |= 1;
 }
 
-void d18a_snake18_800D0974( Snake18Work *work )
+static void d18a_snake18_800D0974( Work *work )
 {
     u_short status;
 
@@ -4032,19 +3766,14 @@ void d18a_snake18_800D0974( Snake18Work *work )
     }
 }
 
-void d18a_snake18_800D09B4(Snake18Work *work, int time)
+static void d18a_snake18_800D09B4(Work *work, int time)
 {
     u_short status;
 
     status = work->pad->status;
     if ( status & ( PAD_UP | PAD_DOWN ) )
     {
-        work->action = d18a_snake18_800CEF0C;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CEF0C);
     }
     else
     {
@@ -4052,92 +3781,58 @@ void d18a_snake18_800D09B4(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D0A10(Snake18Work *work, int time)
+static void d18a_snake18_800D0A10(Work *work, int time)
 {
-    int status;
-    int flag;
-    int new_action;
-
-    status = GM_PlayerStatus;
-    if (!(status & PLAYER_INTRUDE))
+    if (!(GM_PlayerStatus & PLAYER_INTRUDE))
     {
-        work->action = d18a_snake18_800CE998;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CE998);
         return;
     }
 
-    flag = (u_short)work->pad->status;
-    if (!(flag & (PAD_U | PAD_D)))
+    if (!(work->pad->status & (PAD_U | PAD_D)))
     {
-        GM_PlayerStatus = status & ~0x10;
-        work->action = d18a_snake18_800CEEAC;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        GM_PlayerStatus &= ~PLAYER_MOVE;
+        SetMode(work, d18a_snake18_800CEEAC);
         return;
     }
 
-    if (flag & PAD_U)
+    if (work->pad->status & PAD_U)
     {
-        new_action = work->actpack->move->crouch;
+        SetAction( work, work->actpack->move->crouch, 4 );
     }
     else
     {
-        new_action = work->actpack->move->crouch_backwards;
+        SetAction( work, work->actpack->move->crouch_backwards, 4 );
     }
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
+
     d18a_snake18_800D0974(work);
 }
 
-void d18a_snake18_800D0AF8(Snake18Work *work, int time)
+static void d18a_snake18_800D0AF8(Work *work, int time)
 {
     if ( work->pad->press & ~PAD_TRIANGLE )
     {
-        work->action = d18a_snake18_800CF850;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800CF850);
         GM_PlayerStatus &= ~PLAYER_GROUND;
     }
 }
 
-void d18a_snake18_800D0B4C(Snake18Work *work, int time)
+static void d18a_snake18_800D0B4C(Work *work, int time)
 {
     if (d18a_dword_800DAEF0 < 0)
     {
         return;
     }
 
-    work->action = d18a_snake18_800CFFD4;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
+    SetMode(work, d18a_snake18_800CFFD4);
 }
 
-void d18a_snake18_800D0B84(Snake18Work *work, int time)
+static void d18a_snake18_800D0B84(Work *work, int time)
 {
     int state = d18a_dword_800DAEF0;
     if (state < 0)
     {
-        work->action = d18a_snake18_800D0054;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800D0054);
         GM_PlayerStatus &= ~PLAYER_MOVE;
     }
     else
@@ -4146,7 +3841,7 @@ void d18a_snake18_800D0B84(Snake18Work *work, int time)
     }
 }
 
-int d18a_snake18_800D0BF4(Snake18Work *work)
+int d18a_snake18_800D0BF4(Work *work)
 {
     SVECTOR vec;
     SVECTOR pos;
@@ -4170,59 +3865,60 @@ int d18a_snake18_800D0BF4(Snake18Work *work)
         work->local_data = (press & PAD_L1) ? PAD_L1 : PAD_R1;
         DG_RotVector(&vec, &vec, 1);
 
-        if (work->f926 == 0)
+        if (work->field_926 == 0)
         {
-            GV_AddVec3(&work->control.mov, &vec, &work->f914);
-            work->f91C = work->control.mov;
-            work->flags |= 0x8000;
+            GV_AddVec3(&work->control.mov, &vec, &work->field_914);
+            work->field_91C = work->control.mov;
+            work->flag |= 0x8000;
         }
         else
         {
-            GV_AddVec3(&work->f91C, &vec, &work->f914);
+            GV_AddVec3(&work->field_91C, &vec, &work->field_914);
         }
 
-        work->f926 = 4;
-        work->f928 = work->control.mov.vy;
+        work->field_926 = 4;
+        work->field_928 = work->control.mov.vy;
     }
 
     if (status & work->local_data)
     {
-        if (work->f926 == 4)
+        if (work->field_926 == 4)
         {
             pos = work->control.mov;
-            GV_NearExp4V(&pos.vx, &work->f914.vx, 3);
+            GV_NearExp4V(&pos.vx, &work->field_914.vx, 3);
             GV_SubVec3(&pos, &work->control.mov, &work->control.step);
 
-            work->control.mov.vy = work->f928;
+            work->control.mov.vy = work->field_928;
             DG_SetPos2(&work->control.mov, &work->control.rot);
             ReadRotMatrix(&work->body.objs->world);
-            work->f904.vy = 0;
+            work->gravity.vy = 0;
             return 1;
         }
     }
-    else if (work->f926 > 0)
+    else if (work->field_926 > 0)
     {
-        GV_NearTimeV(&work->control.mov.vx, &work->f91C.vx, work->f926, 3);
+        GV_NearTimeV(&work->control.mov.vx, &work->field_91C.vx, work->field_926, 3);
 
-        if (--work->f926 == 0)
+        if (--work->field_926 == 0)
         {
-            work->control.mov = work->f91C;
-            work->flags &= ~0x8000;
+            work->control.mov = work->field_91C;
+            work->flag &= ~0x8000;
         }
 
-        work->control.mov.vy = work->f928;
+        work->control.mov.vy = work->field_928;
         DG_SetPos2(&work->control.mov, &work->control.rot);
         ReadRotMatrix(&work->body.objs->world);
-        work->f904.vy = 0;
+        work->gravity.vy = 0;
         return 1;
     }
 
     work->local_data = 0;
     return 0;
 }
-void d18a_snake18_800D0E3C(Snake18Work *work)
+
+static void d18a_snake18_800D0E3C(Work *work)
 {
-    WATCH_SET   *init = &work->f8C4;
+    WATCH_SET   *init = &work->watch_set;
     int            min;
     int            max;
     u_short status;
@@ -4234,11 +3930,11 @@ void d18a_snake18_800D0E3C(Snake18Work *work)
     max = init->look_max;
     status = work->pad->status;
 
-    if (work->f8C4.type == 0)
+    if (work->watch_set.type == 0)
     {
         if (work->stance == GROUND)
         {
-            angle = work->f902;
+            angle = work->field_902;
         }
         else
         {
@@ -4270,14 +3966,14 @@ void d18a_snake18_800D0E3C(Snake18Work *work)
     {
         if (status & PAD_UP)
         {
-            n = (work->flags & 0x4000) ? 0x50 - work->pad->left_dy : 1;
-            d = (work->flags & 0x4000) ? 0x50 : 1;
+            n = (work->flag & 0x4000) ? 0x50 - work->pad->left_dy : 1;
+            d = (work->flag & 0x4000) ? 0x50 : 1;
             angle -= init->look_up * (n & 0xFF) / d;
         }
         else if (status & PAD_DOWN)
         {
-            n = (work->flags & 0x4000) ? work->pad->left_dy + 0x50 : 1;
-            d = (work->flags & 0x4000) ? 0x4F : 1;
+            n = (work->flag & 0x4000) ? work->pad->left_dy + 0x50 : 1;
+            d = (work->flag & 0x4000) ? 0x4F : 1;
             angle += init->look_down * (n & 0xFF) / d;
         }
     }
@@ -4286,14 +3982,14 @@ void d18a_snake18_800D0E3C(Snake18Work *work)
         /* inverted vertical controls */
         if (status & PAD_DOWN)
         {
-            n = (work->flags & 0x4000) ? 0x50 - work->pad->left_dy : 1;
-            d = (work->flags & 0x4000) ? 0x50 : 1;
+            n = (work->flag & 0x4000) ? 0x50 - work->pad->left_dy : 1;
+            d = (work->flag & 0x4000) ? 0x50 : 1;
             angle -= init->look_up * (n & 0xFF) / d;
         }
         else if (status & PAD_UP)
         {
-            n = (work->flags & 0x4000) ? work->pad->left_dy + 0x50 : 1;
-            d = (work->flags & 0x4000) ? 0x4F : 1;
+            n = (work->flag & 0x4000) ? work->pad->left_dy + 0x50 : 1;
+            d = (work->flag & 0x4000) ? 0x4F : 1;
             angle += init->look_down * (n & 0xFF) / d;
         }
     }
@@ -4310,13 +4006,14 @@ void d18a_snake18_800D0E3C(Snake18Work *work)
 
     work->control.turn.vx = angle;
 }
-void d18a_snake18_800D1064(Snake18Work *work)
+
+static void d18a_snake18_800D1064(Work *work)
 {
     u_short  status = work->pad->status;
     int             turn;
     int             n;
     int             d;
-    WATCH_SET    *init = &work->f8C4;
+    WATCH_SET    *init = &work->watch_set;
 
     if (!(status & (PAD_LEFT | PAD_RIGHT)))
     {
@@ -4327,12 +4024,12 @@ void d18a_snake18_800D1064(Snake18Work *work)
 
     if (status & 0x8000)
     {
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = 0x50 - work->pad->left_dx;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x50;
         else
             d = 1;
@@ -4341,12 +4038,12 @@ void d18a_snake18_800D1064(Snake18Work *work)
     }
     else
     {
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = work->pad->left_dx + 0x50;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x4F;
         else
             d = 1;
@@ -4356,7 +4053,8 @@ void d18a_snake18_800D1064(Snake18Work *work)
 
     work->control.turn.vy = turn;
 }
-void d18a_snake18_800D11A8(Snake18Work *work)
+
+static void d18a_snake18_800D11A8(Work *work)
 {
     GV_PAD        *pad;
     u_short status;
@@ -4366,8 +4064,8 @@ void d18a_snake18_800D11A8(Snake18Work *work)
     int            n;
     int            d;
 
-    min = work->f902 - 120;
-    max = work->f902 + 120;
+    min = work->field_902 - 120;
+    max = work->field_902 + 120;
     angle = work->control.turn.vx;
     pad = work->pad;
     status = pad->status;
@@ -4384,12 +4082,12 @@ void d18a_snake18_800D11A8(Snake18Work *work)
 
     if (status & PAD_UP)
     {
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = 0x50 - pad->left_dy;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x50;
         else
             d = 1;
@@ -4398,12 +4096,12 @@ void d18a_snake18_800D11A8(Snake18Work *work)
     }
     else if (status & PAD_DOWN)
     {
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = pad->left_dy + 0x50;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x4F;
         else
             d = 1;
@@ -4423,7 +4121,8 @@ void d18a_snake18_800D11A8(Snake18Work *work)
 
     work->control.turn.vx = angle;
 }
-void d18a_snake18_800D1300(Snake18Work *work)
+
+static void d18a_snake18_800D1300(Work *work)
 {
     GV_PAD         *pad = work->pad;
     u_short  status = pad->status;
@@ -4441,12 +4140,12 @@ void d18a_snake18_800D1300(Snake18Work *work)
         int n;
         int d;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = 0x50 - pad->left_dx;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x50;
         else
             d = 1;
@@ -4458,12 +4157,12 @@ void d18a_snake18_800D1300(Snake18Work *work)
         int n;
         int d;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             n = pad->left_dx + 0x50;
         else
             n = 1;
 
-        if (work->flags & 0x4000)
+        if (work->flag & 0x4000)
             d = 0x4F;
         else
             d = 1;
@@ -4473,7 +4172,8 @@ void d18a_snake18_800D1300(Snake18Work *work)
 
     work->control.turn.vy = turn;
 }
-void d18a_snake18_800D1424(Snake18Work *work, int time)
+
+static void d18a_snake18_800D1424(Work *work, int time)
 {
     u_short status;
     u_short press;
@@ -4486,7 +4186,7 @@ void d18a_snake18_800D1424(Snake18Work *work, int time)
     SetAction(work, d18a_snake18_800CB280(work, work->stance), 4);
 
     height = (work->stance == GROUND) ? 320 : 0;
-    work->f8C4.field_4 = height;
+    work->watch_set.field_4 = height;
     GM_SnakeCamera.position.vy += height;
 
     if (!(status & PAD_TRIANGLE))
@@ -4513,7 +4213,7 @@ void d18a_snake18_800D1424(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D1598(Snake18Work *work, int time)
+static void d18a_snake18_800D1598(Work *work, int time)
 {
     u_short press;
     int            action;
@@ -4565,34 +4265,23 @@ void d18a_snake18_800D1598(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D1750(Snake18Work *work, int time)
+static void d18a_snake18_800D1750(Work *work, int time)
 {
-    int new_action;
-
     GM_PlayerStatus &= ~PLAYER_MOVE;
-    new_action = work->actpack->still->crouch;
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
+    SetAction( work, work->actpack->still->crouch, 4 );
 
     if (!(work->pad->status & PAD_TRIANGLE))
     {
-        work->f926 = 0;
-        work->action = d18a_snake18_800CEEAC;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
-        GM_PlayerStatus &= ~0x8001;
+        work->field_926 = 0;
+        SetMode(work, d18a_snake18_800CEEAC);
+        GM_PlayerStatus &= ~(PLAYER_WATCH|PLAYER_MENU_DISABLE);
     }
 
     d18a_snake18_800D0E3C(work);
     d18a_snake18_800D1064(work);
 }
 
-void d18a_snake18_800D1814(Snake18Work *work, int time)
+static void d18a_snake18_800D1814(Work *work, int time)
 {
     if (!(work->pad->status & PAD_TRIANGLE))
     {
@@ -4603,13 +4292,8 @@ void d18a_snake18_800D1814(Snake18Work *work, int time)
     {
         if (work->pad->press & ~PAD_TRIANGLE)
         {
-            work->action = d18a_snake18_800CF850;
-            work->time = 0;
-            work->local_data2 = 0;
-            work->local_data = 0;
-            work->control.turn.vz = 0;
-            work->control.turn.vx = 0;
-            GM_PlayerStatus &= ~0x40;
+            SetMode(work, d18a_snake18_800CF850);
+            GM_PlayerStatus &= ~PLAYER_GROUND;
         }
     }
 
@@ -4621,32 +4305,19 @@ void d18a_snake18_800D1814(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D18EC(Snake18Work *work, int time)
+static void d18a_snake18_800D18EC( Work *work, int time )
 {
-    int new_action;
-
     GM_PlayerStatus &= ~PLAYER_MOVE;
-    new_action = work->actpack->special2[2];
-    if (work->body.action != new_action)
-    {
-        GM_ConfigObjectAction(&work->body, new_action, 0, 4);
-    }
+    SetAction( work, work->actpack->special2[ 2 ], 4 );
 
-    if (work->pad->status & PAD_TRIANGLE)
-    {
-        return;
+    if ( !(work->pad->status & PAD_TRIANGLE) )
+    {        
+        d18a_snake18_800CB378( work );
+        SetMode( work, d18a_snake18_800CFF5C );
     }
-
-    d18a_snake18_800CB378(work);
-    work->action = d18a_snake18_800CFF5C;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
 }
 
-void d18a_snake18_800D198C(Snake18Work *work, int amount)
+static void d18a_snake18_800D198C(Work *work, int time)
 {
     int scale;
 
@@ -4655,23 +4326,24 @@ void d18a_snake18_800D198C(Snake18Work *work, int amount)
         d18a_snake18_800CB378(work);
     }
 
-    if (amount < 0x21)
+    if (time <= 32)
     {
-        scale = 0x20 - amount;
+        scale = 32 - time;
     }
     else
     {
         scale = 0;
     }
 
-    GM_SnakeCamera.position.vy += GV_RandU(0x10) * scale;
+    GM_SnakeCamera.position.vy += GV_RandU(16) * scale;
 }
-void d18a_snake18_800D1A08(Snake18Work *work)
+
+static void d18a_snake18_800D1A08(Work *work)
 {
     int arg;
-    void (*func)(Snake18Work *, int);
+    void (*func)(Work *, int);
 
-    if ((work->weapon_flags & 0x40) && (GM_PlayerStatus & PLAYER_ATTACK))
+    if ((work->weapon_type & 0x40) && (GM_PlayerStatus & PLAYER_ATTACK))
     {
         func = work->weapon_action;
         if (func != NULL)
@@ -4683,84 +4355,48 @@ void d18a_snake18_800D1A08(Snake18Work *work)
     }
 }
 
-void d18a_snake18_800D1A6C(Snake18Work *work, int time)
+static void d18a_snake18_800D1A6C( Work *work, int time )
 {
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
-    }
-
-    {
-        ACTPACK18 *t = work->actpack;
-        int new_act;
-        work->update_3p = d18a_snake18_800D24CC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        new_act = t->still->setup;
-        if (work->body.action != new_act)
-        {
-            GM_ConfigObjectAction(&work->body, new_act, 0, 4);
-        }
+        work->operate = d18a_snake18_800D24CC;
+        work->operate2 = OP_None;
+        SetAction( work, work->actpack->still->setup, 4 );
     }
 }
 
-void d18a_snake18_800D1ACC(Snake18Work *work, int time)
+static void d18a_snake18_800D1ACC( Work *work, int time )
 {
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
-    }
-
-    {
-        ACTPACK18 *t;
-        int new_act;
-        work->update_3p = d18a_snake18_800D2660;
-        t = work->actpack;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800D2660;
+        work->operate2 = OP_None;
         GM_PlayerStatus |= PLAYER_MOVE;
-        new_act = t->move->setup;
-        if (work->body.action != new_act)
-        {
-            GM_ConfigObjectAction(&work->body, new_act, 0, 4);
-        }
+        SetAction( work, work->actpack->move->setup, 4 );
     }
 }
 
-void d18a_snake18_800D1B3C(Snake18Work *work, int time)
+static void d18a_snake18_800D1B3C( Work *work, int time )
 {
-    if (time != 0)
+    if ( time == 0 )
     {
-        return;
-    }
-
-    {
-        ACTPACK18 *t;
-        int new_act;
-        work->update_3p = d18a_snake18_800D26E4;
-        t = work->actpack;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800D26E4;
+        work->operate2 = OP_None;
         GM_PlayerStatus |= PLAYER_MOVE;
-        new_act = t->move->stand;
-        if (work->body.action != new_act)
-        {
-            GM_ConfigObjectAction(&work->body, new_act, 0, 4);
-        }
+        SetAction( work, work->actpack->move->stand, 4 );
     }
 }
 
-void d18a_snake18_800D1BAC(Snake18Work *work, int time)
+static void d18a_snake18_800D1BAC(Work *work, int time)
 {
     SVECTOR diff;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         SetAction(work, work->actpack->attack->shoot, 4);
-
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
+        SetAction2( work, 0, 4, 0 );
     }
 
     if (work->body.is_end)
@@ -4773,7 +4409,7 @@ void d18a_snake18_800D1BAC(Snake18Work *work, int time)
         if (dword_8009F46C[0] == 0)
         {
             SetMode(work, d18a_snake18_800CD64C);
-            work->flags &= ~4;
+            work->flag &= ~4;
         }
         else
         {
@@ -4783,23 +4419,23 @@ void d18a_snake18_800D1BAC(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D1CE8(Snake18Work *work, int time)
+static void UpdateRifle( Work *work, int time )
 {
     MATRIX mat;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800D2D88;
-        work->update_1p = d18a_snake18_800D2D88;
+        work->operate = OP_ShootRifle;
+        work->operate2 = OP_ShootRifle;
         GM_Camera.first_person = 0;
-        work->f8F8 = 0;
+        work->field_8F8 = 0;
         GM_PlayerStatus = (GM_PlayerStatus & ~PLAYER_MOVE) | PLAYER_MENU_DISABLE;
 
         switch (work->stance)
         {
         case 0:
             SetAction(work, work->actpack->still->squat, 4);
-            work->f904.vy = -128;
+            work->gravity.vy = -128;
             work->local_data2 = 0;
             break;
 
@@ -4838,11 +4474,11 @@ void d18a_snake18_800D1CE8(Snake18Work *work, int time)
 
     case 3:
         GM_Camera.first_person = 1;
-        work->f8F8 = -4;
+        work->field_8F8 = -4;
         GM_PlayerStatus |= PLAYER_GROUND;
         d18a_snake18_800CB34C(work);
         work->stance = GROUND;
-        work->control.turn.vx = work->f902;
+        work->control.turn.vx = work->field_902;
         GM_PlayerStatus &= ~(PLAYER_SQUAT | PLAYER_MENU_DISABLE);
         SetAction(work, work->actpack->attack->aim, 4);
         work->local_data2 = 4;
@@ -4859,61 +4495,62 @@ void d18a_snake18_800D1CE8(Snake18Work *work, int time)
 
         if ((GM_PlayerStatus & PLAYER_INVINCIBLE) && GM_Camera.first_person != 0)
         {
-            GM_SnakeCamera.position.vy += GV_RandU(16) * work->invuln;
+            GM_SnakeCamera.position.vy += GV_RandU(16) * work->invuln_time;
         }
         break;
     }
 }
-void d18a_snake18_800D1F90(Snake18Work *work, int time)
+
+static void UpdateAAM( Work *work, int time )
 {
-    if (time == 0)
+    if ( time == 0 )
     {
-        work->update_3p = d18a_snake18_800D2F70;
-        work->update_1p = d18a_snake18_800D2F70;
-        SetAction(work, work->actpack->attack->aim, 4);
+        work->operate = OP_ShootStinger;
+        work->operate2 = OP_ShootStinger;
+        SetAction( work, work->actpack->attack->aim, 4 );
         work->stance = STAND;
         GM_PlayerStatus &= ~(PLAYER_SQUAT | PLAYER_GROUND | PLAYER_MENU_DISABLE);
     }
 }
 
-void d18a_snake18_800D200C(Snake18Work *work, int time)
+static void d18a_snake18_800D200C(Work *work, int time)
 {
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16 || (d18a_dword_800DAF08 & 1))
+        if (GM_N_C4Bombs >= GM_C4_MAX || (d18a_dword_800DAF08 & 1))
         {
             SetMode(work, d18a_snake18_800CD64C);
             return;
         }
 
-        work->update_3p = d18a_snake18_800D3218;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800D3218;
+        work->operate2 = OP_None;
         work->stance = CROUCH;
-        work->flags |= 4;
+        work->flag |= 4;
         GM_PlayerStatus |= PLAYER_SQUAT;
         SetAction(work, work->actpack->attack->field_5, 4);
         GM_PlayerStatus &= ~PLAYER_MOVE;
     }
 }
 
-void d18a_snake18_800D20EC(Snake18Work *work, int time)
+static void d18a_snake18_800D20EC(Work *work, int time)
 {
     SVECTOR *vec;
     TARGET  *target;
 
-    vec = &work->f838;
+    vec = &work->field_838;
 
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             SetMode(work, d18a_snake18_800CD64C);
             return;
         }
 
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        work->flags |= 4;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        work->flag |= 4;
         SetAction(work, work->actpack->attack->field_6, 4);
 
         target = work->victim;
@@ -4942,66 +4579,67 @@ void d18a_snake18_800D20EC(Snake18Work *work, int time)
     if (work->body.is_end)
     {
         SetMode(work, d18a_snake18_800CD64C);
-        work->flags &= ~4;
+        work->flag &= ~4;
     }
 }
-void d18a_snake18_800D22C8(Snake18Work *work, int a1)
+
+static void d18a_snake18_800D22C8(Work *work, int time)
 {
-    int s1 = work->stance;
+    int stance;
 
-    work->control.turn.vy = *(u_short *)&d18a_dword_800DAEF4;
+    stance = work->stance;
+    work->control.turn.vy = d18a_dword_800DAEF4;
 
-    if (a1 == 0)
+    if ( time == 0 )
     {
-        int act;
-
-        if (s1 == 0)
-            act = work->actpack->attack->field_6;
-        else
-            act = work->actpack->attack->field_7;
-
-        if (work->body.action2 != act)
+        if ( stance == STAND )
         {
-            GM_ConfigObjectOverride(&work->body, act, 0, 4, 0xFFFF);
+            SetAction2( work, work->actpack->attack->field_6, 4, 0xFFFF );
+        }
+        else
+        {
+            SetAction2( work, work->actpack->attack->field_7, 4, 0xFFFF );
         }
     }
 
-    if ((s1 == 0 && a1 == 6) || (s1 == 1 && a1 == 0xE))
+    if ( ( stance == STAND && time == 6 ) || ( stance == CROUCH && time == 14 ) )
     {
         work->trigger = 3;
     }
 
-    if (work->body.time2 != 0 || work->body.action2 == 0)
+    if ( work->body.time2 != 0 || work->body.action2 == 0 )
     {
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
+        SetAction2( work, 0, 4, 0 );
         work->action2 = 0;
-        work->flags &= ~0x100;
+        work->flag &= ~0x100;
     }
 }
-void d18a_snake18_800D23F0(Snake18Work *work, int time)
+
+static void UpdateMine(Work *work, int time)
 {
-    if (time == 0)
+    if ( time == 0 )
     {
-        if (counter_8009F448 == 8 || (d18a_dword_800DAF08 & 1))
+        if ( GM_N_Claymores == GM_CLAYMORE_MAX || ( d18a_dword_800DAF08 & 0x1 ) )
         {
-            SetMode(work, d18a_snake18_800CD64C);
+            SetMode( work, d18a_snake18_800CD64C );
             return;
         }
-
-        work->update_3p = d18a_snake18_800D3330;
-        work->update_1p = d18a_snake18_800CE7BC;
-        work->stance = CROUCH;
-        work->flags |= 4;
-        GM_PlayerStatus |= PLAYER_SQUAT;
-        SetAction(work, work->actpack->attack->aim, 4);
-        GM_PlayerStatus &= ~PLAYER_MOVE;
+        else
+        {
+            work->operate = d18a_snake18_800D3330;
+            work->operate2 = OP_None;
+            work->stance = CROUCH;
+            work->flag |= 0x4;
+            GM_PlayerStatus |= PLAYER_SQUAT;
+            SetAction( work, work->actpack->attack->aim, 4 );
+            GM_PlayerStatus &= ~PLAYER_MOVE;
+        }
     }
 }
 
-static inline int d18a_snake18_CanTurnShoot(Snake18Work *work)
+/*---------------------------------------------------------------------------*/
+
+static inline int CanTurnShoot(Work *work)
 {
     if (work->actpack->attack->setup == 0x9E || work->weapon_action == d18a_snake18_800D28CC)
     {
@@ -5011,17 +4649,13 @@ static inline int d18a_snake18_CanTurnShoot(Snake18Work *work)
     return 1;
 }
 
-void d18a_snake18_800D24CC(Snake18Work *work, int time)
+static void d18a_snake18_800D24CC( Work *work, int time )
 {
     GM_PlayerStatus &= ~PLAYER_MOVE;
 
     if (!(GM_PlayerStatus & PLAYER_ATTACK))
     {
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
-
+        SetAction2( work, 0, 4, 0 );
         SetMode(work, d18a_snake18_800CD64C);
         return;
     }
@@ -5034,13 +4668,13 @@ void d18a_snake18_800D24CC(Snake18Work *work, int time)
 
     GM_PlayerStatus |= PLAYER_MOVE;
 
-    if ((work->pad->status & PAD_CROSS) || (work->weapon_flags & 8))
+    if ((work->pad->status & PAD_CROSS) || (work->weapon_type & 8))
     {
         SetMode(work, d18a_snake18_800D1ACC);
         return;
     }
 
-    if (d18a_snake18_800CAC68(work->control.turn.vy, d18a_dword_800DAEF0) == 3 && d18a_snake18_CanTurnShoot(work))
+    if (d18a_snake18_800CAC68(work->control.turn.vy, d18a_dword_800DAEF0) == 3 && CanTurnShoot(work))
     {
         work->global_data = d18a_dword_800DAEF0;
         SetMode(work, d18a_snake18_800CEA84);
@@ -5049,16 +4683,12 @@ void d18a_snake18_800D24CC(Snake18Work *work, int time)
 
     d18a_snake18_800CB60C(work);
 }
-void d18a_snake18_800D2660(Snake18Work *work, int time)
+
+static void d18a_snake18_800D2660(Work *work, int time)
 {
     if (time == 2 && d18a_dword_800DAEF0 >= 0)
     {
-        work->action = d18a_snake18_800D1B3C;
-        work->time = 0;
-        work->local_data2 = 0;
-        work->local_data = 0;
-        work->control.turn.vz = 0;
-        work->control.turn.vx = 0;
+        SetMode(work, d18a_snake18_800D1B3C);
         return;
     }
 
@@ -5067,30 +4697,22 @@ void d18a_snake18_800D2660(Snake18Work *work, int time)
         return;
     }
 
-    work->action = d18a_snake18_800D1A6C;
-    work->time = 0;
-    work->local_data2 = 0;
-    work->local_data = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
+    SetMode(work, d18a_snake18_800D1A6C);
     GM_PlayerStatus &= ~PLAYER_MOVE;
 }
-void d18a_snake18_800D26E4(Snake18Work *work, int time)
+
+static void d18a_snake18_800D26E4(Work *work, int time)
 {
     int dir;
 
     if (!(GM_PlayerStatus & PLAYER_ATTACK))
     {
-        if (work->body.action2 != 0)
-        {
-            GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-        }
-
+        SetAction2( work, 0, 4, 0 );
         SetMode(work, d18a_snake18_800CD888);
         return;
     }
 
-    if (d18a_dword_800DAEF0 < 0 || (!(work->weapon_flags & 8) && !(work->pad->status & PAD_CROSS)))
+    if (d18a_dword_800DAEF0 < 0 || (!(work->weapon_type & 8) && !(work->pad->status & PAD_CROSS)))
     {
         if (++work->local_data2 >= 5)
         {
@@ -5116,7 +4738,8 @@ void d18a_snake18_800D26E4(Snake18Work *work, int time)
     work->control.turn.vy = dir;
     d18a_snake18_800CB228(work, dir);
 }
-void d18a_snake18_800D281C(Snake18Work *work)
+
+static void d18a_snake18_800D281C(Work *work)
 {
     int yaw;
     int pitch;
@@ -5140,7 +4763,8 @@ void d18a_snake18_800D281C(Snake18Work *work)
         work->control.turn.vy = yaw;
     }
 }
-void d18a_snake18_800D28CC(Snake18Work *work, int time)
+
+static void d18a_snake18_800D28CC(Work *work, int time)
 {
     int mask;
     int ammo;
@@ -5187,18 +4811,15 @@ void d18a_snake18_800D28CC(Snake18Work *work, int time)
         {
             GM_PlayerStatus &= ~PLAYER_ATTACK;
 
-            if (work->body.action2 != 0)
-            {
-                GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-            }
+            SetAction2( work, 0, 4, 0 );
 
-            d18a_snake18_800CB7BC(work, d18a_snake18_800CEB78);
+            d18a_snake18_800CB7BC(work, UpdateWeapon);
             SetMode(work, d18a_dword_800C37E4[work->stance]);
         }
     }
 }
 
-void d18a_snake18_800D2A80(Snake18Work *work, int time)
+static void d18a_snake18_800D2A80(Work *work, int time)
 {
     int            mask;
     int            tbl;
@@ -5208,14 +4829,14 @@ void d18a_snake18_800D2A80(Snake18Work *work, int time)
     int            trg;
 
     mask = (GM_PlayerStatus & PLAYER_MOVE) ? 0x3FE : 0xFFFF;
-    tbl = work->weapon_flags;
+    tbl = work->weapon_type;
     fire = 0;
 
     if (time == 0)
     {
         SetAction2(work, work->actpack->attack->aim, 4, mask);
         fire = work->local_data;
-        work->f86C = 0;
+        work->weapon_data = 0;
 
         if (tbl & 2)
         {
@@ -5252,19 +4873,19 @@ void d18a_snake18_800D2A80(Snake18Work *work, int time)
 
     work->trigger = trg;
 
-    switch (work->f86C)
+    switch (work->weapon_data)
     {
     case 0:
         if (trg & 2)
         {
-            work->f86C = 1;
+            work->weapon_data = 1;
             SetAction2(work, work->actpack->attack->shoot, 2, mask);
 
             if (tbl & 0x80)
             {
                 SetMode(work, d18a_snake18_800D1BAC);
                 GM_PlayerStatus &= ~(PLAYER_MOVE | PLAYER_ATTACK);
-                work->flags |= 4;
+                work->flag |= 4;
                 return;
             }
         }
@@ -5273,7 +4894,7 @@ void d18a_snake18_800D2A80(Snake18Work *work, int time)
     case 1:
         if (work->body.time2 != 0 && !(tbl & 1))
         {
-            work->f86C = 0;
+            work->weapon_data = 0;
             SetAction2(work, work->actpack->attack->aim, 2, mask);
         }
         break;
@@ -5281,19 +4902,20 @@ void d18a_snake18_800D2A80(Snake18Work *work, int time)
 
     if (!(status & PAD_SQUARE) || *work->n_bullets == 0)
     {
-        if (++work->f86E >= 5 || (tbl & 1))
+        if (++work->weapon_data2 >= 5 || (tbl & 1))
         {
-            d18a_snake18_800CB7BC(work, d18a_snake18_800CEB78);
+            d18a_snake18_800CB7BC(work, UpdateWeapon);
             GM_ConfigMotionAdjust(&work->body, NULL);
             GM_PlayerStatus &= ~PLAYER_ATTACK;
         }
     }
     else
     {
-        work->f86E = 0;
+        work->weapon_data2 = 0;
     }
 }
-void d18a_snake18_800D2D88(Snake18Work *work, int time)
+
+static void OP_ShootRifle( Work *work, int time )
 {
     int     ammo;
     int     max;
@@ -5332,12 +4954,12 @@ void d18a_snake18_800D2D88(Snake18Work *work, int time)
 
     if (work->body.action == 0x98)
     {
-        work->control.turn.vy += ry - work->f86C;
-        work->control.turn.vx += rx - work->f86E;
+        work->control.turn.vy += ry - work->weapon_data;
+        work->control.turn.vx += rx - work->weapon_data2;
     }
 
-    work->f86C = ry;
-    work->f86E = rx;
+    work->weapon_data = ry;
+    work->weapon_data2 = rx;
 
     if (GM_TranquilizerTimer > 0)
     {
@@ -5363,7 +4985,7 @@ void d18a_snake18_800D2D88(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D2F70(Snake18Work *work, int time)
+static void OP_ShootStinger( Work *work, int time )
 {
     int          trg;
     WATCH_SET *init;
@@ -5378,7 +5000,7 @@ void d18a_snake18_800D2F70(Snake18Work *work, int time)
 
     if (work->pad->status & PAD_UDLR)
     {
-        init = &work->f8C4;
+        init = &work->watch_set;
         init->type = 1;
         init->look_min = 0x200;
         init->look_max = 0x200;
@@ -5388,75 +5010,65 @@ void d18a_snake18_800D2F70(Snake18Work *work, int time)
         init->turn_l = 32;
         d18a_snake18_800D0E3C(work);
         d18a_snake18_800D1064(work);
-        d18a_snake18_800CB2EC(work);
+        ResetWatchSet(work);
     }
 }
 
-void d18a_snake18_800D3024(Snake18Work *work, int time)
+static void UpdateGrenade( Work *work, int time )
 {
-    int mask;
-    int trg;
-    int frame;
+    int mask, trig, frame;
 
-    mask = (GM_PlayerStatus & PLAYER_MOVE) ? 0x3FE : 0xFFFF;
+    mask = ( GM_PlayerStatus & PLAYER_MOVE ) ? 0x3FE : 0xFFFF;
 
-    if (time == 0)
+    if ( time == 0 )
     {
-        SetAction2(work, work->actpack->attack->aim, 4, mask);
-        work->f86C = 0;
-        GM_SeSet(&work->control.mov, 0x2C);
+        SetAction2( work, work->actpack->attack->aim, 4, mask );
+        work->weapon_data = 0;
+        GM_SeSet( &work->control.mov, SE_PINNUKI );
     }
 
-    d18a_snake18_800CB760(work, mask);
+    d18a_snake18_800CB760( work, mask );
 
-    trg = 1;
+    trig = 1;
     frame = work->m_ctrl.info2.frame;
 
-    switch (work->f86C)
+    switch ( work->weapon_data )
     {
     case 0:
-        if (work->body.time2 != 0)
+        if ( work->body.time2 != 0 )
         {
-            SetAction2(work, work->actpack->still->stand, 1, mask);
-            work->f86C = 1;
+            SetAction2( work, work->actpack->still->stand, 1, mask );
+            work->weapon_data = 1;
         }
         break;
-
     case 1:
-        if (!(work->pad->status & PAD_SQUARE))
+        if ( !(work->pad->status & PAD_SQUARE) )
         {
-            SetAction2(work, work->actpack->attack->shoot, 1, mask);
-            work->f86C = 2;
+            SetAction2( work, work->actpack->attack->shoot, 1, mask );
+            work->weapon_data = 2;
         }
         break;
-
     case 2:
-        if (frame == 6)
+        if ( frame == 6 )
         {
-            trg = 3;
-            work->f86C = 3;
+            trig = 3;
+            work->weapon_data = 3;
         }
         break;
-
     case 3:
-        trg = 0;
-
-        if (work->body.time2 != 0)
+        trig = 0;
+        if ( work->body.time2 != 0 )
         {
-
-            if (work->body.action2 != 0)
-            {
-                GM_ConfigObjectOverride(&work->body, 0, 0, 4, 0);
-            }
-
+            SetAction2( work, 0, 4, 0 );
             GM_PlayerStatus &= ~PLAYER_ATTACK;
         }
         break;
     }
 
-    work->trigger = trg;
+    work->trigger = trig;
 }
-void d18a_snake18_800D3218(Snake18Work *work, int time)
+
+static void d18a_snake18_800D3218(Work *work, int time)
 {
     int done;
 
@@ -5485,13 +5097,13 @@ void d18a_snake18_800D3218(Snake18Work *work, int time)
     {
         SetMode(work, d18a_snake18_800CD64C);
         GM_PlayerStatus &= ~PLAYER_SQUAT;
-        work->flags &= ~4;
+        work->flag &= ~4;
     }
 
-    work->f904.vy = -100;
+    work->gravity.vy = -100;
 }
 
-void d18a_snake18_800D3330(Snake18Work *work, int time)
+static void d18a_snake18_800D3330(Work *work, int time)
 {
     int       done;
     int       x;
@@ -5512,9 +5124,9 @@ void d18a_snake18_800D3330(Snake18Work *work, int time)
     {
         d18a_snake18_800CB59C(work);
 
-        DG_GroupPrim(work->lsight_prim, DG_CurrentGroupID);
-        DG_VisiblePrim(work->lsight_prim);
-        DG_PutPrim(work->lsight_prim);
+        DG_GroupPrim(work->lsight.prim, DG_CurrentGroupID);
+        DG_VisiblePrim(work->lsight.prim);
+        DG_PutPrim(work->lsight.prim);
 
         if (!(work->pad->status & PAD_SQUARE))
         {
@@ -5531,11 +5143,11 @@ void d18a_snake18_800D3330(Snake18Work *work, int time)
         y = 64 - y;
     }
 
-    x = work->lsight_tex->off_x;
+    x = work->lsight.tex->off_x;
     w = x + 63;
-    y += work->lsight_tex->off_y;
+    y += work->lsight.tex->off_y;
 
-    poly = work->lsight_prim->packs[GV_Time & 1];
+    poly = work->lsight.prim->packs[GV_Time & 1];
     for (i = 0; i < 2; i++)
     {
         setUV4(poly, x, y, w, y, x, y, w, y);
@@ -5544,16 +5156,16 @@ void d18a_snake18_800D3330(Snake18Work *work, int time)
 
     if (done != 0 && work->body.is_end)
     {
-        work->flags &= ~4;
+        work->flag &= ~4;
         GM_PlayerStatus &= ~PLAYER_SQUAT;
-        DG_InvisiblePrim(work->lsight_prim);
+        DG_InvisiblePrim(work->lsight.prim);
         SetMode(work, d18a_snake18_800CD64C);
     }
 
-    work->f904.vy = -100;
+    work->gravity.vy = -100;
 }
 
-void d18a_snake18_800D3508(Snake18Work *work, int time)
+static void d18a_snake18_800D3508(Work *work, int time)
 {
     PUNCH   *punch;
     SVECTOR *vec;
@@ -5563,8 +5175,8 @@ void d18a_snake18_800D3508(Snake18Work *work, int time)
     if (time == 0)
     {
         punch = d18a_dword_800C3950;
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         GM_PlayerStatus &= ~PLAYER_MOVE;
         action = work->actpack->attack->shoot;
 
@@ -5576,7 +5188,7 @@ void d18a_snake18_800D3508(Snake18Work *work, int time)
             if (!d18a_snake18_800CB9CC(work, punch))
             {
                 SetMode(work, d18a_dword_800C37E4[work->stance]);
-                work->flags &= ~4;
+                work->flag &= ~4;
                 return;
             }
         }
@@ -5591,19 +5203,19 @@ void d18a_snake18_800D3508(Snake18Work *work, int time)
             }
 
             SetMode(work, d18a_dword_800C37E4[work->stance]);
-            work->flags &= ~4;
+            work->flag &= ~4;
             return;
         }
 
-        work->flags |= 4;
+        work->flag |= 4;
         SetAction(work, action, 4);
 
-        work->f848 = work->control.rot;
-        work->f848.vy += 0x800;
+        work->field_848 = work->control.rot;
+        work->field_848.vy += 0x800;
 
-        vec = &work->f838;
+        vec = &work->field_838;
         target = work->victim;
-        DG_PutVector(&punch->field_0, vec, 1);
+        DG_PutVector(&punch->pos, vec, 1);
         GV_SubVec3(&target->center, vec, vec);
 
         vec->vx /= 4;
@@ -5613,12 +5225,12 @@ void d18a_snake18_800D3508(Snake18Work *work, int time)
 
     if (time < 4)
     {
-        GV_AddVec3(&work->control.step, &work->f838, &work->control.step);
+        GV_AddVec3(&work->control.step, &work->field_838, &work->control.step);
     }
 
     if (work->body.is_end)
     {
-        work->flags &= ~4;
+        work->flag &= ~4;
 
         if (work->victim)
         {
@@ -5630,28 +5242,29 @@ void d18a_snake18_800D3508(Snake18Work *work, int time)
         SetMode(work, d18a_snake18_800CD64C);
     }
 }
-void d18a_snake18_800D3774(Snake18Work *work, int time)
+
+static void d18a_snake18_800D3774(Work *work, int time)
 {
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800D3D0C;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800D3D0C;
+        work->operate2 = OP_None;
         GM_PlayerStatus &= ~PLAYER_MOVE;
         SetAction(work, work->actpack->attack->punch, 1);
         work->local_data = 0;
-        work->flags |= 4;
+        work->flag |= 4;
     }
 }
 
-void d18a_snake18_800D37FC(Snake18Work *work, int time)
+static void d18a_snake18_800D37FC(Work *work, int time)
 {
     SVECTOR *rot;
     SVECTOR *vec;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         GM_PlayerStatus &= ~PLAYER_MOVE;
         work->global_data = 0;
 
@@ -5666,11 +5279,11 @@ void d18a_snake18_800D37FC(Snake18Work *work, int time)
             }
 
             SetMode(work, d18a_snake18_800CD64C);
-            work->flags &= ~4;
+            work->flag &= ~4;
             return;
         }
 
-        vec = &work->f838;
+        vec = &work->field_838;
         rot = &work->control.rot;
         DG_SetPos2(&work->victim->center, rot);
 
@@ -5683,12 +5296,12 @@ void d18a_snake18_800D37FC(Snake18Work *work, int time)
         vec->vz /= 4;
 
         SetAction(work, work->actpack->special2[0], 4);
-        work->flags |= 4;
+        work->flag |= 4;
     }
 
     if (time < 4)
     {
-        GV_AddVec3(&work->control.step, &work->f838, &work->control.step);
+        GV_AddVec3(&work->control.step, &work->field_838, &work->control.step);
     }
     else
     {
@@ -5696,34 +5309,35 @@ void d18a_snake18_800D37FC(Snake18Work *work, int time)
     }
 }
 
-void d18a_snake18_800D3A1C(Snake18Work *work, int time)
+static void d18a_snake18_800D3A1C(Work *work, int time)
 {
     int action;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800D3ED0;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = d18a_snake18_800D3ED0;
+        work->operate2 = OP_None;
         action = work->actpack->special2[0];
         SetAction(work, action, 4);
         work->victim->a_mode = action;
     }
 }
-void d18a_snake18_800D3A9C(Snake18Work *work, int time)
+
+static void d18a_snake18_800D3A9C(Work *work, int time)
 {
     int action;
 
     if (time == 0)
     {
-        work->update_3p = d18a_snake18_800D3FE8;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_Choke;
+        work->operate2 = OP_None;
         action = work->actpack->attack->field_6;
         SetAction(work, action, 4);
         work->victim->a_mode = action;
     }
 }
 
-void d18a_snake18_800D3B1C(Snake18Work *work, int time)
+static void d18a_snake18_800D3B1C(Work *work, int time)
 {
     int     action;
     TARGET *target;
@@ -5731,8 +5345,8 @@ void d18a_snake18_800D3B1C(Snake18Work *work, int time)
     if (time == 0)
     {
         action = work->actpack->attack->field_7;
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
+        work->operate = OP_None;
+        work->operate2 = OP_None;
         target = work->victim;
         SetAction(work, action, 4);
         target->a_mode = action;
@@ -5751,396 +5365,388 @@ void d18a_snake18_800D3B1C(Snake18Work *work, int time)
         }
 
         SetMode(work, d18a_snake18_800CD64C);
-        work->flags &= ~4;
+        work->flag &= ~4;
     }
 }
 
-void d18a_snake18_800D3C14(Snake18Work *work, int time)
+static void d18a_snake18_800D3C14( Work *work, int time )
 {
     int action;
 
-    if (time == 0)
+    if ( time == 0 )
     {
-        work->update_3p = d18a_snake18_800CE7BC;
-        work->update_1p = d18a_snake18_800CE7BC;
-        action = work->actpack->special2[1];
+        work->operate = OP_None;
+        work->operate2 = OP_None;
+        action = work->actpack->special2[ 1 ];
         GM_PlayerStatus |= PLAYER_MOVE;
-        SetAction(work, action, 4);
+        SetAction( work, action, 4 );
         work->victim->a_mode = action;
     }
 
-    if (d18a_dword_800DAEF0 < 0 || !(work->pad->status & PAD_SQUARE) || work->victim->vital <= 0)
+    if ( d18a_dword_800DAEF0 < 0 || !(work->pad->status & PAD_SQUARE) || work->victim->vital <= 0 )
     {
-        SetMode(work, d18a_snake18_800D3A1C);
+        SetMode( work, d18a_snake18_800D3A1C );
         return;
     }
 
-    work->control.turn.vy = d18a_dword_800DAEF0 + 0x800;
+    work->control.turn.vy = d18a_dword_800DAEF0 + 2048;
 }
-void d18a_snake18_800D3D0C(Snake18Work *work, int time)
+
+static void d18a_snake18_800D3D0C( Work *work, int time )
 {
-    int yaw;
-    int pitch;
+    int yaw, pitch;
 
-    GM_GetHomingTarget2(&work->body.objs->objs[6].world, work->control.rot.vy, &yaw, &pitch,
-                        work->control.map->index, 2000, 512);
+    GM_GetHomingTarget2( &work->body.objs->objs[ 6 ].world, work->control.rot.vy, &yaw, &pitch, work->control.map->index, 2000, 512 );
 
-    if (yaw >= 0)
+    if ( yaw >= 0 )
     {
         work->control.turn.vy = yaw;
     }
 
-    if (time == 4)
+    if ( time == 4 )
     {
-        GM_SeSet(&work->control.mov, d18a_snake18_800CB908(work, &d18a_dword_800C39B8[0]) ? SE_PUNCH_HIT : SE_PUNCH_SWING);
+        GM_SeSet( &work->control.mov, d18a_snake18_800CB908( work, &d18a_dword_800C39B8[ 0 ] ) ? SE_PUNCH_HIT : SE_PUNCH_SWING );
     }
 
-    if (time == 8)
+    if ( time == 8 )
     {
-        if (!(work->local_data & PAD_CIRCLE))
+        if ( !(work->local_data & PAD_CIRCLE) )
         {
-            SetMode(work, d18a_snake18_800CD64C);
+            SetMode( work, d18a_snake18_800CD64C );
             GM_PlayerStatus &= ~PLAYER_ATTACK;
-            work->flags &= ~4;
+            work->flag &= ~4;
             return;
         }
 
         work->local_data &= ~PAD_CIRCLE;
     }
 
-    if (time == 11)
+    if ( time == 11 )
     {
-        GM_SeSet(&work->control.mov, d18a_snake18_800CB908(work, &d18a_dword_800C39B8[1]) ? SE_PUNCH_HIT : SE_PUNCH_SWING);
+        GM_SeSet( &work->control.mov, d18a_snake18_800CB908( work, &d18a_dword_800C39B8[ 1 ] ) ? SE_PUNCH_HIT : SE_PUNCH_SWING );
     }
 
-    if (time == 13)
+    if ( time == 13 )
     {
-        if (!(work->local_data & PAD_CIRCLE))
+        if ( !(work->local_data & PAD_CIRCLE) )
         {
-            SetMode(work, d18a_snake18_800CD64C);
+            SetMode( work, d18a_snake18_800CD64C );
             GM_PlayerStatus &= ~PLAYER_ATTACK;
-            work->flags &= ~4;
+            work->flag &= ~0x4;
             return;
         }
 
         work->local_data = 0;
     }
 
-    if (time == 22)
+    if ( time == 22 )
     {
-        GM_SeSet(&work->control.mov, d18a_snake18_800CB908(work, &d18a_dword_800C39B8[2]) ? SE_KICK_HIT : SE_KICK_SWING);
+        GM_SeSet( &work->control.mov, d18a_snake18_800CB908( work, &d18a_dword_800C39B8[ 2 ] ) ? SE_KICK_HIT : SE_KICK_SWING );
     }
 
-    if (work->body.is_end)
+    if ( work->body.is_end )
     {
-        SetMode(work, d18a_snake18_800CD64C);
+        SetMode( work, d18a_snake18_800CD64C );
         GM_PlayerStatus &= ~PLAYER_ATTACK;
-        work->flags &= ~4;
-        return;
+        work->flag &= ~0x4;
     }
-
-    work->local_data |= work->pad->press;
-    GM_PlayerStatus |= PLAYER_ATTACK;
+    else
+    {
+        work->local_data |= work->pad->press;
+        GM_PlayerStatus |= PLAYER_ATTACK;
+    }
 }
 
-static inline void d18a_snake18_ReleaseCapture(Snake18Work *work)
+static inline void ReleaseCapture( Work *work )
 {
-    if (work->victim)
+    if ( work->victim != NULL )
     {
         work->victim->damaged &= ~TARGET_CAPTURE;
-        work->victim = 0;
+        work->victim = NULL;
         work->global_data = 0;
     }
 
-    SetMode(work, d18a_snake18_800CD64C);
-    work->flags &= ~4;
+    SetMode( work, d18a_snake18_800CD64C );
+    work->flag &= ~0x4;
 }
 
-void d18a_snake18_800D3ED0(Snake18Work *work, int time)
+static void d18a_snake18_800D3ED0( Work *work, int time )
 {
-    u_short press;
-    u_short status;
+    u_short press, status;
 
-    if (work->victim->vital <= 0)
+    if ( work->victim->vital <= 0 )
     {
-        d18a_snake18_ReleaseCapture(work);
+        ReleaseCapture( work );
         return;
     }
 
-    if (!(work->victim->class & TARGET_CAPTURE))
+    if ( !(work->victim->class & TARGET_CAPTURE) )
     {
-        d18a_snake18_ReleaseCapture(work);
+        ReleaseCapture( work );
         return;
     }
 
     press = work->pad->press;
     status = work->pad->status;
 
-    if (press & PAD_SQUARE)
+    if ( press & PAD_SQUARE )
     {
-        SetMode(work, d18a_snake18_800D3A9C);
-        work->flags &= ~4;
-        return;
+        SetMode( work, d18a_snake18_800D3A9C );
+        work->flag &= ~0x4;
     }
-
-    if (!(status & PAD_SQUARE))
+    else if ( !(status & PAD_SQUARE) )
     {
-        if (++work->local_data >= 9)
+        work->local_data++;
+
+        if ( work->local_data > 8 )
         {
-            d18a_snake18_ReleaseCapture(work);
+            ReleaseCapture( work );
         }
-        return;
     }
-
-    work->local_data = 0;
-
-    if (d18a_dword_800DAEF0 >= 0)
+    else
     {
-        SetMode(work, d18a_snake18_800D3C14);
+        work->local_data = 0;
+
+        if ( d18a_dword_800DAEF0 >= 0 )
+        {
+            SetMode( work, d18a_snake18_800D3C14 );
+        }
     }
 }
-void d18a_snake18_800D3FE8(Snake18Work *work, int time)
+
+static void OP_Choke( Work *work, int time )
 {
-    if (time == 0 || (work->pad->press & PAD_SQUARE))
+    if ( time == 0 || ( work->pad->press & PAD_SQUARE ) )
     {
         work->victim->faint--;
+        work->global_data++;
 
-        if (++work->global_data >= 11)
+        if ( work->global_data > 10 )
         {
-            SetMode(work, d18a_snake18_800D3B1C);
+            SetMode( work, d18a_snake18_800D3B1C );
             return;
         }
     }
 
-    if (work->body.is_end)
+    if ( work->body.is_end )
     {
-        SetMode(work, d18a_snake18_800D3A1C);
+        SetMode( work, d18a_snake18_800D3A1C );
     }
 }
-void d18a_snake18_800D4084(Snake18Work *work)
+
+static void d18a_snake18_800D4084( Work *work )
 {
-    int s = GM_PlayerStatus & 0x10054;
-    if (s != 0x10)
+    if ( ( GM_PlayerStatus & (PLAYER_ACT_ONLY|PLAYER_MOVE|PLAYER_GROUND|PLAYER_CAUTION) ) != PLAYER_MOVE )
     {
         return;
     }
-    if (GM_PlayerFrame == 8)
+
+    if ( GM_PlayerFrame == 8 )
     {
-        GM_SeSet(&GM_PlayerPosition, 0xA9);
+        GM_SeSet( &GM_PlayerPosition, 169 );
     }
-    else if (GM_PlayerFrame == s)
+    else if ( GM_PlayerFrame == 16 )
     {
-        GM_SeSet(&GM_PlayerPosition, 0xA8);
+        GM_SeSet( &GM_PlayerPosition, 168 );
     }
 }
-void d18a_snake18_800D40F0(Snake18Work *work)
+
+static void d18a_snake18_800D40F0( Work *work )
 {
-    int height;
-    int frame;
+    int height, time;
+    ACTION op;
 
     height = work->body.height;
     work->control.height = height;
-
-    if (height < 500)
-    {
-        height = 500;
-    }
-
+    if ( height < 500 ) height = 500;
     work->target->size.vy = height;
 
-    if (work->f904.vy < 0 && work->control.grounded)
+    if ( work->gravity.vy < 0 && work->control.grounded )
     {
-        work->f904.vy = 0;
+        work->gravity.vy = 0;
     }
 
-    work->f904.vy -= 32;
+    work->gravity.vy -= 32;
 
-    if (GM_PlayerStatus & PLAYER_NOT_PLAYABLE)
-    {
-        return;
-    }
+    if ( GM_PlayerStatus & PLAYER_NOT_PLAYABLE ) return;
 
-    if (GM_PlayerStatus & PLAYER_PAD_OFF)
+    if ( GM_PlayerStatus & PLAYER_PAD_OFF )
     {
-        work->pad = &d18a_dword_800C3A18;
+        work->pad = &DummyPad;
     }
 
     work->trigger = 0;
-    d18a_snake18_800CB030(work);
+    d18a_snake18_800CB030( work );
+
     work->control.turn.vz = 0;
-    d18a_snake18_800CACD0(work);
-    d18a_snake18_800CC6CC(work);
-    d18a_snake18_800CBEC0(work);
-    d18a_snake18_800CBF98(work);
-    d18a_snake18_800CC008(work);
-    d18a_snake18_800CC010(work);
-    d18a_snake18_800CCB50(work);
-    d18a_snake18_800CB888(work);
-    d18a_snake18_800CD040(work);
-    d18a_snake18_800CD4C0(work);
-    d18a_snake18_800CBE58(work);
-    d18a_snake18_800CB470(work);
-    d18a_snake18_800CC7F4(work);
+    d18a_snake18_800CACD0( work );
 
-    if (GV_PadData[1].status & PAD_CIRCLE)
+    d18a_snake18_800CC6CC( work );
+    d18a_snake18_800CBEC0( work );
+    d18a_snake18_800CBF98( work );
+    d18a_snake18_800CC008( work );
+    d18a_snake18_800CC010( work );
+    d18a_snake18_800CCB50( work );
+    d18a_snake18_800CB888( work );
+    d18a_snake18_800CD040( work );
+    d18a_snake18_800CD4C0( work );
+    d18a_snake18_800CBE58( work );
+    d18a_snake18_800CB470( work );
+    d18a_snake18_800CC7F4( work );
+
+    if ( GV_PadData[ 1 ].status & PAD_CIRCLE )
     {
-        MENU_Locate(32, 16, 0);
-        MENU_Printf("pos %d %d %d\n", work->control.mov.vx, work->control.mov.vy, work->control.mov.vz);
-        MENU_Printf("ceil floor %d %d\n", work->control.levels[1], work->control.levels[0]);
-        MENU_Printf("status %4x\n", GM_PlayerStatus);
-        MENU_Printf("weapon %d\n", work->weapon);
-        MENU_Printf("item %d\n", work->item);
-        MENU_Printf("flag %4x\n", work->flags);
-        MENU_Printf("stance %d\n", work->stance);
+        MENU_Locate( 32, 16, 0);
+        MENU_Printf( "pos %d %d %d\n", work->control.mov.vx, work->control.mov.vy, work->control.mov.vz );
+        MENU_Printf( "ceil floor %d %d\n", work->control.levels[ 1 ], work->control.levels[ 0 ] );
+        MENU_Printf( "status %4x\n", GM_PlayerStatus );
+        MENU_Printf( "weapon %d\n", work->weapon );
+        MENU_Printf( "item %d\n", work->item );
+        MENU_Printf( "flag %4x\n", work->flag );
+        MENU_Printf( "stance %d\n", work->stance );
 
-        if (GM_StatusEvent & EV_CommonCold)
+        if ( GM_StatusEvent & EV_CommonCold )
         {
-            MENU_Printf("kaze \n");
+            MENU_Printf( "kaze \n" );
         }
     }
 
-    frame = work->time++;
-    work->action(work, frame);
+    time = work->time++;
+    work->action( work, time );
 
-    ((GM_PlayerStatus & PLAYER_WATCH) ? work->update_1p : work->update_3p)(work, frame);
+    op = ( GM_PlayerStatus & PLAYER_WATCH ) ? work->operate2 : work->operate;
+    op( work, time );
 
-    d18a_snake18_800D1A08(work);
-    d18a_snake18_800CEE60(work);
+    d18a_snake18_800D1A08( work );
+    d18a_snake18_800CEE60( work );
 
-    work->control.r_sphere = GV_NearExp4(work->control.r_sphere, work->r_sphere);
-    work->control.step.vy = work->f904.vy;
+    work->control.r_sphere = GV_NearExp4( work->control.r_sphere, work->r_sphere );
+    work->control.step.vy = work->gravity.vy;
 
     GM_PlayerAction = work->body.action;
     GM_PlayerFrame = work->m_ctrl.info1.frame;
 
-    d18a_snake18_800D4084(work);
-    d18a_snake18_800CBB34(work);
+    d18a_snake18_800D4084( work );
+    d18a_snake18_800CBB34( work );
 
-    if (work->target->vital <= 0)
+    if ( work->target->vital <= 0 )
     {
         work->control.seg_flag = HZD_SEG_NO_PLAYER;
     }
 }
-static inline void d18a_snake18_UpdateLife(Snake18Work *work)
+
+static inline void UpdateLife( Work *work )
 {
-    TARGET *target;
-    int     vitality;
+    TARGET *trg;
+    int vital;
 
-    target = work->target;
-    vitality = target->vital;
-    vitality += GM_Vitality - work->last_vital;
-    if (vitality > GM_VitalityMax)
-    {
-        vitality = GM_VitalityMax;
-    }
-
-    target->vital = vitality;
-    work->last_vital = vitality;
-    GM_Vitality = vitality;
-    if (GM_Vitality < 0)
-    {
-        GM_Vitality = 0;
-    }
+    trg = work->target;
+    vital = trg->vital;
+    vital += GM_Vitality - work->life_prev;
+    if ( vital > GM_VitalityMax ) vital = GM_VitalityMax;
+    trg->vital = vital;
+    work->life_prev = vital;
+    GM_Vitality = vital;
+    if ( GM_Vitality < 0 ) GM_Vitality = 0;
 }
 
-void d18a_snake18_800D4388(Snake18Work *work)
+static void Act( Work *work )
 {
     SVECTOR pos;
-    TARGET *target;
-    long   *t;
-    TARGET *target2;
+    TARGET *trg, *trg2;
+    long *trans;
 
-    if ((work->pad->status & PAD_CROSS) && (work->pad->press & PAD_CIRCLE))
+    if ( (work->pad->status & PAD_CROSS) && (work->pad->press & PAD_CIRCLE) )
     {
-        if (GM_PlayerStatus & PLAYER_SECOND_CONTROLLER)
+        if ( GM_PlayerStatus & PLAYER_SECOND_CONTROLLER )
         {
-            printf("first\n");
+            printf( "first\n" );
             GM_PlayerStatus &= ~PLAYER_SECOND_CONTROLLER;
         }
         else
         {
-            printf("second\n");
+            printf( "second\n" );
             GM_PlayerStatus |= PLAYER_SECOND_CONTROLLER;
         }
     }
 
-    work->pad = &GV_PadData[0];
-    d18a_snake18_800CABEC(work);
+    work->pad = &GV_PadData[ 0 ];
+    d18a_snake18_800CABEC( work );
 
-    target = work->target;
-    if (target->damaged & TARGET_PUSH)
+    trg = work->target;
+    if ( trg->damaged & TARGET_PUSH )
     {
-        GV_AddVec3(&target->offset, &work->control.step, &work->control.step);
-        target->damaged &= ~TARGET_PUSH;
-        target->offset = DG_ZeroVector;
+        GV_AddVec3( &trg->offset, &work->control.step, &work->control.step );
+        trg->damaged &= ~TARGET_PUSH;
+        trg->offset = DG_ZeroVector;
     }
 
-    work->control.hzd_height = d18a_dword_800C37F8[work->stance] + work->control.levels[0];
+    work->control.hzd_height = HzdHeights[ work->stance ] + work->control.levels[ 0 ];
 
-    GM_ActMotion(&work->body);
-    GM_ActControl(&work->control);
+    GM_ActMotion( &work->body );
+    GM_ActControl( &work->control );
 
-    if (GM_PlayerStatus & PLAYER_ACT_ONLY)
+    if ( GM_PlayerStatus & PLAYER_ACT_ONLY )
     {
-        work->control.mov.vy = work->body.height + work->control.levels[0];
-        DG_SetPos2(&work->control.mov, &work->control.rot);
+        work->control.mov.vy = work->body.height + work->control.levels[ 0 ];
+        DG_SetPos2( &work->control.mov, &work->control.rot );
     }
 
-    GM_ActObject(&work->body);
-    DG_GetLightMatrix2(&work->control.mov, work->light);
-    GM_MoveTarget(work->target, &work->control.mov);
+    GM_ActObject( &work->body );
+    DG_GetLightMatrix2( &work->control.mov, work->light );
+    GM_MoveTarget( work->target, &work->control.mov );
 
-    if (work->flags & 0x800)
+    if ( work->flag & 0x800 )
     {
         GM_SnakeCamera.position = work->control.mov;
     }
     else
     {
-        t = work->body.objs->objs[6].world.t;
-        GM_SnakeCamera.position.vx = t[0];
-        GM_SnakeCamera.position.vy = t[1];
-        GM_SnakeCamera.position.vz = t[2];
+        trans = work->body.objs->objs[ 6 ].world.t;
+        DG_COPY_VEC( &GM_SnakeCamera.position, (VECTOR *)trans );
     }
 
     GM_SnakeCamera.subject_rotate = work->control.rot;
-    GM_SnakeCamera.subject_rotate.vy &= 0xFFF;
+    GM_SnakeCamera.subject_rotate.vy &= 4095;
 
     GM_PlayerPosition = work->control.mov;
 
     pos = work->control.mov;
-    pos.vy = work->control.levels[0];
-    GM_PlayerAddress = work->hzd_address = HZD_GetAddress(work->control.map->hzd, &pos, work->hzd_address);
+    pos.vy = work->control.levels[ 0 ];
 
-    d18a_snake18_UpdateLife(work);
+    GM_PlayerAddress = work->hzd_addr = HZD_GetAddress( work->control.map->hzd, &pos, work->hzd_addr );
 
-    d18a_snake18_800D40F0(work);
+    UpdateLife( work );
+    d18a_snake18_800D40F0( work );
 
-    target2 = work->target;
-    target2->force = work->control.step;
-    GM_PushTarget(target2);
+    trg2 = work->target;
+    trg2->force = work->control.step;
+    GM_PushTarget( trg2 );
 }
-void d18a_snake18_800D46CC(Snake18Work *work)
-{
-    GV_DestroyOtherActor(work->shadow);
-    GM_FreeControl(&work->control);
-    GM_FreeObject(&work->body);
-    GM_FreeTarget(work->target);
 
-    GM_FreePrim(work->lsight_prim);
+static void Die( Work *work )
+{
+    GV_DestroyOtherActor (work->shadow );
+    GM_FreeControl( &work->control );
+    GM_FreeObject( &work->body );
+    GM_FreeTarget( work->target );
+
+    GM_FreePrim( work->lsight.prim );
 
     GM_PlayerStance = work->stance;
 
-    if (GM_PlayerControl == &work->control)
+    if ( GM_PlayerControl == &work->control )
     {
         GM_PlayerControl = 0;
     }
 
-    if (GM_PlayerBody == &work->body)
+    if ( GM_PlayerBody == &work->body )
     {
         GM_PlayerBody = 0;
     }
 }
-int d18a_snake18_800D4784(Snake18Work *work)
+
+static int InitLaserSight( Work *work )
 {
     SVECTOR  *verts;
     SVECTOR  *verts2;
@@ -6149,7 +5755,7 @@ int d18a_snake18_800D4784(Snake18Work *work)
     POLY_GT4 *poly;
     int       i, j;
 
-    verts = work->lsight_verts;
+    verts = work->lsight.vertices;
     prim = GM_MakePrim(DG_PRIM_LINE_GT2, 2, verts, NULL);
     if (!prim)
     {
@@ -6157,7 +5763,7 @@ int d18a_snake18_800D4784(Snake18Work *work)
     }
 
     tex = DG_GetTexture(GV_StrCode("lsight"));
-    work->lsight_tex = tex;
+    work->lsight.tex = tex;
     if (!tex)
     {
         return -1;
@@ -6199,142 +5805,133 @@ int d18a_snake18_800D4784(Snake18Work *work)
     verts[3].vz = 2000;
 
     DG_InvisiblePrim(prim);
-    work->lsight_prim = prim;
+    work->lsight.prim = prim;
     return 0;
 }
 
-void d18a_snake18_800D48FC(Snake18Work *work)
+static void InitStance( Work *work )
 {
     short stance;
 
     stance = work->stance = GM_PlayerStance;
 
-    if (work->item == IT_Box1 || work->item == IT_Box2 || work->item == IT_Box3)
+    if ( work->item == IT_Box1 || work->item == IT_Box2 || work->item == IT_Box3 )
     {
-        SetMode(work, d18a_snake18_800CFF5C);
+        SetMode( work, d18a_snake18_800CFF5C );
         return;
     }
 
-    if (GM_PlayerStatus & PLAYER_INTRUDE)
+    if ( GM_PlayerStatus & PLAYER_INTRUDE )
     {
-        d18a_snake18_800CB3E8(work);
-        SetMode(work, d18a_snake18_800CEEAC);
+        d18a_snake18_800CB3E8( work );
+        SetMode( work, d18a_snake18_800CEEAC );
         return;
     }
 
-    switch (stance)
+    switch ( stance )
     {
-    case 1:
-        SetMode(work, d18a_snake18_800CD768);
+    case CROUCH:
+        SetMode( work, d18a_snake18_800CD768 );
         break;
-
-    case 2:
-        SetMode(work, d18a_snake18_800CD808);
+    case GROUND:
+        SetMode( work, d18a_snake18_800CD808 );
         break;
-
-    case 3:
+    case INTRUDE:
         work->stance = GROUND;
-        GM_PlayerStatus |= PLAYER_INTRUDE | PLAYER_GROUND;
-        d18a_snake18_800CB3E8(work);
-        SetMode(work, d18a_snake18_800CEEAC);
+        GM_PlayerStatus |= (PLAYER_INTRUDE|PLAYER_GROUND);
+        d18a_snake18_800CB3E8( work );
+        SetMode( work, d18a_snake18_800CEEAC );
         break;
-
     default:
-        SetMode(work, d18a_snake18_800CD64C);
+        SetMode( work, d18a_snake18_800CD64C );
         break;
     }
 }
 
-int d18a_snake18_800D49FC(Snake18Work *work)
+static int InitState( Work *work )
 {
     char *opt;
 
-    work->hzd_address = -1;
-    work->flags = 0;
+    work->hzd_addr = -1;
+    work->flag = 0;
     work->subweapon = NULL;
     work->weapon_action = NULL;
     work->trigger = 0;
     work->weapon = WP_None;
-    work->weapon_flags = 0;
+    work->weapon_type = 0;
     GM_WeaponChanged = 1;
-    d18a_snake18_800CD040(work);
+    d18a_snake18_800CD040( work );
 
     work->subitem = NULL;
     work->item = IT_None;
-    work->item_flags = 0;
-    d18a_snake18_800CD4C0(work);
+    work->item_type = 0;
+    d18a_snake18_800CD4C0( work );
 
-    if (d18a_snake18_800D4784(work) < 0)
-    {
-        return -1;
-    }
+    if ( InitLaserSight( work ) < 0 ) return -1;
 
-    work->actpack = &snake18_weapon_actions[GM_Weapon];
+    work->actpack = &snake18_weapon_actions[ GM_Weapon ];
     work->time = 0;
     work->time2 = 0;
     work->action2 = NULL;
-    work->update_3p = NULL;
-    work->update_1p = NULL;
-    work->f8F8 = 0;
-    work->invuln = 0;
-    work->f8FD = 0;
+    work->operate = NULL;
+    work->operate2 = NULL;
+    work->field_8F8 = 0;
+    work->invuln_time = 0;
+    work->field_8FD = 0;
     work->r_sphere = 450;
     work->local_data2 = 0;
     work->local_data = 0;
     work->global_data = 0;
-    work->f914 = DG_ZeroVector;
-    work->f91C = work->control.mov;
-    work->f934 = 0;
-    work->f92C = 0;
-    work->f92E = 0;
-    work->vib1 = 0;
-    work->vib2 = 0;
-    work->f90E = 0;
+    work->field_914 = DG_ZeroVector;
+    work->field_91C = work->control.mov;
+    work->field_934 = 0;
+    work->field_92C = 0;
+    work->field_92E = 0;
+    work->vibtime = 0;
+    work->vibtime2 = 0;
+    work->field_90E = 0;
 
-    opt = GCL_GetOption('o');
-    if (opt)
+    opt = GCL_GetOption( 'o' );
+    if ( opt != NULL )
     {
-        work->f92A = GCL_StrToInt(opt);
+        work->motion_name = GCL_StrToInt( opt );
     }
     else
     {
-        work->f92A = 0;
+        work->motion_name = 0;
     }
 
-    d18a_snake18_800D48FC(work);
-    GM_ConfigObjectAction(&work->body, d18a_snake18_800CB280(work, work->stance), 0, 0);
+    InitStance( work );
+    GM_ConfigObjectAction( &work->body, d18a_snake18_800CB280( work, work->stance ), 0, 0 );
     return 0;
 }
 
-
-int d18a_snake18_800D4B84( Snake18Work *work )
+static int InitWatchSet( Work *work )
 {
-    d18a_snake18_800CB2EC( work );
+    ResetWatchSet( work );
     return 0;
 }
 
-static int InitTarget(Snake18Work *work)
+static int InitTarget(Work *work)
 {
-    TARGET *target = GM_AllocTarget();
-    work->target = target;
-    if (target == NULL)
-    {
-        return -1;
-    }
+    TARGET *trg;
 
-    GM_SetTarget(target, (TARGET_AVAIL | TARGET_FLAG), work->side, &d18a_dword_800C3A28);
-    GM_SetPowerTarget(target, POWER_DECREASE, -1, GM_Vitality, 0, &DG_ZeroVector);
-    GM_SetCaptureTarget(target, 0, 0, &work->f840, &work->f848);
+    work->target = trg = GM_AllocTarget();
+    if ( trg == NULL ) return -1;
+
+    GM_SetTarget( trg, (TARGET_AVAIL|TARGET_FLAG), work->side, &d18a_dword_800C3A28 );
+    GM_SetPowerTarget( trg, POWER_DECREASE, -1, GM_Vitality, 0, &DG_ZeroVector );
+    GM_SetCaptureTarget( trg, 0, 0, work->field_840, &work->field_848 );
     return 0;
 }
 
-static int GetResources( Snake18Work *work, int name, int where )
+static int GetResources( Work *work, int name, int where )
 {
-    SVECTOR  shadow;
+    SVECTOR shadow;
     CONTROL *ctrl;
-    OBJECT  *body;
-    char    *opt;
-    int      seg_flag;
+    OBJECT *body;
+    char *opt;
+    int seg_flag;
 
     if ( name == GV_StrCode( "スネーク" ) )
     {
@@ -6348,23 +5945,21 @@ static int GetResources( Snake18Work *work, int name, int where )
     }
 
     ctrl = &work->control;
-    if ( GM_InitControl( ctrl, name, where ) < 0 )
-    {
-        return -1;
-    }
+    if ( GM_InitControl( ctrl, name, where ) < 0 ) return -1;
 
     seg_flag = HZD_SEG_NO_COLLIDE;
-
     GM_ConfigControlString( ctrl, GCL_GetOption( 'p' ), GCL_GetOption( 'd' ) );
-    GM_ConfigControlHazard( ctrl, d18a_dword_800C37F8[0], 450, 450 );
+    GM_ConfigControlHazard( ctrl, HzdHeights[0], 450, 450 );
     ctrl->seg_flag = seg_flag;
     GM_ConfigControlAttribute( ctrl, RADAR_VISIBLE );
     GM_ConfigControlTrapCheck( ctrl );
 
     body = &work->body;
-    if ( work->side == seg_flag )
+
+    if ( work->side == PLAYER_SIDE )
     {
         opt = GCL_GetOption( 'm' );
+
         if ( opt != NULL )
         {
             GM_InitObject( body, GCL_StrToInt( opt ), BODY_FLAG, MOTION_DATA );
@@ -6383,12 +5978,12 @@ static int GetResources( Snake18Work *work, int name, int where )
     GM_ConfigMotionControl( body, &work->m_ctrl, MOTION_DATA, work->m_segs1, work->m_segs2, &work->control, work->rots );
     GM_ConfigObjectLight( body, work->light );
 
-    if ( d18a_snake18_800D4B84( work ) < 0 )
+    if ( InitWatchSet( work ) < 0 )
     {
         return -1;
     }
 
-    if ( d18a_snake18_800D49FC( work ) < 0 )
+    if ( InitState( work ) < 0 )
     {
         return -1;
     }
@@ -6406,28 +6001,27 @@ static int GetResources( Snake18Work *work, int name, int where )
     shadow.vz = 12;
     shadow.pad = 15;
     work->shadow = NewHumanShadow2( ctrl, body, shadow, &work->enable_shadow );
-    if ( work->shadow == NULL )
-    {
-        return -1;
-    }
+    if ( work->shadow == NULL ) return -1;
 
     return 0;
 }
 
+/*---------------------------------------------------------------------------*/
 
-void *NewSnake18(int name, int where)
+void *NewSnake18( int name, int where )
 {
-    Snake18Work *work = GV_NewActor(GV_ACTOR_PREV, sizeof(Snake18Work));
-    if (work == NULL)
+    Work *work;
+
+    work = GV_NewActor( GV_ACTOR_PREV, sizeof(Work) );
+    if ( work == NULL ) return NULL;
+
+    GV_SetNamedActor( work, Act, Die, "snake18.c" );
+
+    if ( GetResources( work, name, where ) < 0 )
     {
+        GV_DestroyActor( work );
         return NULL;
     }
-    GV_SetNamedActor(&work->actor, d18a_snake18_800D4388, d18a_snake18_800D46CC,
-                     "snake18.c");
-    if (GetResources(work, name, where) < 0)
-    {
-        GV_DestroyActor(work);
-        return NULL;
-    }
+
     return (void *)work;
 }

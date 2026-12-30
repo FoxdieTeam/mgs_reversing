@@ -439,7 +439,7 @@ static void InitTarget(Work *work)
     TARGET *trg;
 
     trg = work->target;
-    GM_SetTarget(trg, TARGET_FLAG, 2, &TargetSize);
+    GM_SetTarget(trg, TARGET_FLAG, ENEMY_SIDE, &TargetSize);
     GM_SetPowerTarget(trg, 1, -1, 255, 255, &TargetForce);
     GM_SetCaptureTarget(trg, -1, 255, NULL, NULL);
 }

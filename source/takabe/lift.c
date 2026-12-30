@@ -7,6 +7,7 @@
 
 #include "takabe/thing.h"
 #include "bullet/bakudan.h"
+#include "bullet/jirai.h"
 
 typedef struct _Work
 {
@@ -27,11 +28,6 @@ typedef struct _Work
     int     f214;
     int     f218;
 } Work;
-
-extern int      bakudan_count_8009F42C;
-extern int      counter_8009F448;
-extern HITTABLE GM_C4Datas[C4_COUNT];
-extern HITTABLE GM_ClayDatas[8];
 
 #define TAG(ptr, tag) ((void *)((unsigned int)ptr | tag))
 
@@ -180,9 +176,9 @@ void LiftAct_800DDBFC(Work *work)
     GM_ActControl(control);
     GM_ActObject2(&work->body);
 
-    if (bakudan_count_8009F42C != 0)
+    if (GM_N_C4Bombs != 0)
     {
-        i = C4_COUNT;
+        i = GM_C4_MAX;
         floor = &work->floor;
         tag = 0x80000000;
         iter = GM_C4Datas;
@@ -195,9 +191,9 @@ void LiftAct_800DDBFC(Work *work)
         }
     }
 
-    if (counter_8009F448 != 0)
+    if (GM_N_Claymores != 0)
     {
-        i = 8;
+        i = GM_CLAYMORE_MAX;
         floor = &work->floor;
         tag2 = 0x80000000;
         iter = GM_ClayDatas;
@@ -229,7 +225,7 @@ void s13a_lift_800DDFD8(Work *work)
     target = GM_AllocTarget();
     work->target = target;
 
-    GM_SetTarget(target, 1, 0, &work->size);
+    GM_SetTarget(target, TARGET_AVAIL, NO_SIDE, &work->size);
     GM_MoveTarget(target, &work->control.mov);
 
     target->center.vy = (work->control.mov.vy + work->f204) / 2 - 200;

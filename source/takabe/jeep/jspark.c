@@ -5,22 +5,11 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _JEEP_SYSTEM
-{
-    char     pad1[0x4];
-    CONTROL *control;
-    char     pad2[0x10];
-    SVECTOR  pos;
-    char     pad3[0x40];
-    OBJECT  *body;
-    char     pad4[0x1C];
-    MATRIX   world;
-} JEEP_SYSTEM;
+#include "overlays/s19b/takabe/jeep.h"
 
-extern JEEP_SYSTEM Takabe_JeepSystem;
+/*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT   actor;
     int      map;
     DG_PRIM *prim;
@@ -31,10 +20,14 @@ typedef struct _Work
     MATRIX   world;
 } Work;
 
+/*---------------------------------------------------------------------------*/
+
 static int random_index1 = -1;
 static int random_index2 = 0;
 
 static u_short SECTION(".bss") random_table[64];
+
+/*---------------------------------------------------------------------------*/
 
 static void InitRand(void)
 {
@@ -284,33 +277,29 @@ static int GetResources(Work *work, MATRIX *world)
     return -1;
 }
 
-void *NewJeepSpark(MATRIX *world, int count)
+/*---------------------------------------------------------------------------*/
+
+void *NewJeepSpark( MATRIX *world, int count )
 {
     Work *work;
-    int   i;
+    int i;
 
     work = NULL;
-
-    for (i = 0; i <= count; i++)
+    for ( i = 0; i <= count; i++ )
     {
-        work = GV_NewActor(GV_ACTOR_USER, sizeof(Work));
-
-        if (work != NULL)
+        work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
+        if ( work != NULL )
         {
-            GV_SetNamedActor(work, Act, Die, "jspark.c");
-
-            SetSpadStack(SPAD_STACK_ADDR);
-
-            if (GetResources(work, world) < 0)
+            GV_SetNamedActor( work, Act, Die, "jspark.c" );
+            SetSpadStack( SPAD_STACK_ADDR );
+            if ( GetResources(work, world ) < 0 )
             {
                 ResetSpadStack();
-                GV_DestroyActor(work);
+                GV_DestroyActor( work );
                 return NULL;
             }
-
             ResetSpadStack();
         }
     }
-
-    return work;
+    return (void *)work;
 }

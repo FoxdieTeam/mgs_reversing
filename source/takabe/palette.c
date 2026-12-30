@@ -10,10 +10,10 @@ extern u_long DG_PaletteBuffer[ 256 ];
 
 /*---------------------------------------------------------------------------*/
 
-STATIC int dword_8009F728 = 0;
+static int dword_8009F728 = 0;
 
-STATIC RECT takabe_palette1 = { 768, 226, 256, 2 };
-STATIC RECT takabe_palette2 = { 768, 196, 256, 2 };
+static RECT takabe_palette1 = { 768, 226, 256, 2 };
+static RECT takabe_palette2 = { 768, 196, 256, 2 };
 
 void DG_StorePalette2(void)
 {

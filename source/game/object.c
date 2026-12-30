@@ -15,7 +15,7 @@ int SECTION(".sbss") mt_rt2;
 int SECTION(".sbss") fc_cnt;    // Unused?
 int SECTION(".sbss") mt_count;
 
-STATIC int SECTION(".sbss") dword_800ABAC4;
+static int SECTION(".sbss") dword_800ABAC4;
 
 /*----------------------------------------------------------------*/
 

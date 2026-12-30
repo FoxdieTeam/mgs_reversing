@@ -11,12 +11,12 @@
 #include "chara/snake/afterse.h"
 #include "chara/snake/shadow.h"
 #include "okajima/blood.h"
-#include "bullet/bakudan.h"
 #include "anime/animconv/anime.h"
 #include "equip/equip.h"
 #include "okajima/d_blood.h"
 #include "takabe/goggle.h"
 #include "takabe/goggleir.h"
+#include "bullet/bullet.h"
 #include "weapon/weapon.h"
 #include "strcode.h"
 
@@ -43,12 +43,8 @@ short SECTION(".bss") snake_weapon_idx_800BDCBA;
 short SECTION(".bss") snake_weapon_max_ammo_800BDCBC;
 
 extern void              *dword_8009EEA4[];
-extern int                bakudan_count_8009F42C;
-extern int                counter_8009F448;
 extern int                tabako_dword_8009F2C0;
 extern CONTROL        *tenage_ctrls_800BDD30[16];
-extern HITTABLE           GM_C4Datas[C4_COUNT];
-extern HITTABLE           GM_ClayDatas[8];
 extern int                dword_8009F440;
 extern int                dword_8009F444;
 extern int                dword_8009F46C[];
@@ -70,6 +66,8 @@ extern char               dword_8009EEF0[];
 extern char               dword_8009EEF4[];
 extern char               dword_8009EED4[];
 extern char               dword_8009EED8[];
+
+static void OP_ShootStinger( SnaInitWork *work, int time );
 
 #define TARGET_FLAG ( TARGET_CAPTURE | TARGET_POWER | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
 #define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
@@ -1198,7 +1196,7 @@ void sna_8005027C(SnaInitWork *work, int time)
         return;
     }
 
-    if ((*work->n_bullets != 0) && (bakudan_count_8009F42C < 16))
+    if ((*work->n_bullets != 0) && (GM_N_C4Bombs < GM_C4_MAX))
     {
         pVec = &stru_8009EFD4[0];
 
@@ -5515,7 +5513,7 @@ void sna_80057118(SnaInitWork *work, int time)
 {
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             sna_clear_flags1_8004E308(work, SNA_FLAG1_UNK3);
             sna_start_anim_8004E1F4(work, sna_anim_idle_8005275C);
@@ -5541,7 +5539,7 @@ void sna_800571B8(SnaInitWork *work, int time)
 
     if (time == 0)
     {
-        if (bakudan_count_8009F42C >= 16)
+        if (GM_N_C4Bombs >= GM_C4_MAX)
         {
             sna_clear_flags1_8004E308(work, SNA_FLAG1_UNK3);
             sna_start_anim_8004E1F4(work, sna_anim_idle_8005275C);
@@ -5572,7 +5570,7 @@ void sna_800571B8(SnaInitWork *work, int time)
     if (time == 6)
     {
         GM_SeSet(&work->control.mov, SE_C4_PUT);
-        NewBakudan(work->field_8E8_pTarget->body, &svector_800AB7F4, 1, 1, work->field_8E8_pTarget);
+        NewBakudan(work->field_8E8_pTarget->body, &svector_800AB7F4, 1, PLAYER_SIDE, work->field_8E8_pTarget);
         work->trigger = 5;
         work->field_8E8_pTarget->damaged &= ~(0x40);
         work->field_8E8_pTarget = 0;
@@ -5632,7 +5630,7 @@ void sna_anim_claymore_80057474(SnaInitWork *work, int time)
         GM_ClearPlayerStatusFlag(PLAYER_MOVE);
         GM_GetTargets(&down_count, &targets);
 
-        if (counter_8009F448 == 8 || down_count == 64)
+        if (GM_N_Claymores == GM_CLAYMORE_MAX || down_count == 64)
         {
             sna_start_anim_8004E1F4(work, sna_anim_idle_8005275C);
             GM_SeSet2(0, 63, SE_BUZZER);
@@ -6228,7 +6226,7 @@ void sna_anim_psg1_helper_80057FD4(SnaInitWork* work, int time)
     }
 }
 
-STATIC void OP_ShootStinger(SnaInitWork *work, int time)
+static void OP_ShootStinger(SnaInitWork *work, int time)
 {
     short *ws; // WATCH_SET *ws
     int    trg;
@@ -8528,17 +8526,17 @@ static inline int GetResources(SnaInitWork *work, int name, int where)
     tenage_ctrls_count_800BDD70 = 0;
 
     hittable = GM_C4Datas;
-    for (i = 0; i < C4_COUNT; i++, hittable++)
+    for (i = 0; i < GM_C4_MAX; i++, hittable++)
     {
         hittable->type = WP_C4;
         hittable->actor = NULL;
     }
 
     dword_8009F434 = 0;
-    bakudan_count_8009F42C = 0;
+    GM_N_C4Bombs = 0;
 
     hittable = GM_ClayDatas;
-    for (i = 0; i < 8; i++, hittable++)
+    for (i = 0; i < GM_CLAYMORE_MAX; i++, hittable++)
     {
         hittable->type = WP_Claymore;
         hittable->actor = NULL;
@@ -8546,7 +8544,7 @@ static inline int GetResources(SnaInitWork *work, int name, int where)
 
     dword_8009F440 = 0;
     dword_8009F444 = 0;
-    counter_8009F448 = 0;
+    GM_N_Claymores = 0;
     dword_8009F46C[0] = 0;
     dword_8009F470 = 0;
     dword_8009F474 = 0;

@@ -8,10 +8,10 @@ typedef struct {
 } MESSAGE_LIST;
 
 static MESSAGE_LIST SECTION(".bss") message_list[ 2 ];
-STATIC int SECTION(".sbss") which_buffer;
+static int SECTION(".sbss") which_buffer;
 
 // TODO: remove padding
-STATIC int SECTION(".sbss") dword_800AB94C;
+static int SECTION(".sbss") dword_800AB94C;
 
 /* ---------------------------------------------------------- */
 

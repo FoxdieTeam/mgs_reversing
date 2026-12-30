@@ -48,6 +48,28 @@
     do { __typeof__(a) _tmp = (a); (a) = (b); (b) = _tmp; } while (0)
 #endif
 
+/* Macros for counting and rounding. */
+#ifndef HOWMANY
+#define HOWMANY(x,y)    (((x) + ((y) - 1)) / (y))
+#endif
+#ifndef POWEROF2
+#define POWEROF2(x)     ((((x) - 1) & (x)) == 0)
+#endif
+/* rounds to any y */
+#ifndef ROUNDUP
+#define ROUNDUP(x,y)    ((((x) + ((y) - 1)) / (y)) * (y))
+#endif
+#ifndef ROUNDDOWN
+#define ROUNDDOWN(x,y)  (((x) / (y)) * (y))
+#endif
+/* if y is a power of two */
+#ifndef ROUNDUP2
+#define ROUNDUP2(x,y)   (((x) + ((y) - 1)) & ~((y) - 1))
+#endif
+#ifndef ROUNDDOWN2
+#define ROUNDDOWN2(x,y) ((x) & ~((y) - 1))
+#endif
+
 /*---------------------------------------------------------------------------*/
 
 // NOTE: Within the PSX primitive structures, RGB color values are followed
@@ -128,13 +150,6 @@
 #define COLOR_YELLOW    MAKE_RGB0(255,255,  0)  // 0x0000ffff
 
 /*---------------------------------------------------------------------------*/
-
-// #define USE_STATIC_KEYWORD
-#ifdef USE_STATIC_KEYWORD
-#define STATIC          static
-#else
-#define STATIC          /* fake keyword for documentation */
-#endif
 
 #define SECTION(x)      __attribute__((section(x)))
 #define BSS_SECTION     SECTION(".bss")
