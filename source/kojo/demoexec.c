@@ -1050,7 +1050,7 @@ static BOOL ShowEffect(
         {
             lpEActL = lpEActL->lpNext;
         }
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         svectMove.vx = ((LPEFFECTMETALGEARLASER)
             lpEffect->byBuffer)->svectMove.vx;
         svectMove.vy = ((LPEFFECTMETALGEARLASER)
@@ -1063,7 +1063,7 @@ static BOOL ShowEffect(
             lpEffect->byBuffer)->svectRotate.vy;
         svectRotate.vz = ((LPEFFECTMETALGEARLASER)
             lpEffect->byBuffer)->svectRotate.vz;
-// clang-format on
+/***** END MEMLEAK *****/
         if(lpEActL == (LPMGSDEMOEFFECTACT)&lpAct->lpEffectPrevious)
         {
             if((lpfnEffect = GM_GetCharaID(DEMOID_METALGEARLASER)) != NULL)
@@ -1100,7 +1100,7 @@ static BOOL ShowEffect(
         lpAct->bEffectBubbleStop = TRUE;
         while(lpEActL != (LPMGSDEMOEFFECTACT)&lpAct->lpEffectPrevious)
         {
-// clang-format off
+/***** BEGIN MEMLEAK *****/
             if(lpEActL->lpActor != NULL)
             {
                 GV_DestroyOtherActor(lpEActL->lpActor);
@@ -1114,7 +1114,7 @@ static BOOL ShowEffect(
         break;
 
     case EFFECT_URINATIONCIRCLE:    /* 失禁 */
-// clang-format on
+/***** END MEMLEAK *****/
         if(((LPEFFECTURINATIONCIRCLE)lpEffect->byBuffer)->field_20 == 1)
         {
             lpEActL = lpAct->lpEffectNext;

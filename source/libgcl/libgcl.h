@@ -111,7 +111,7 @@ typedef struct {
 #define GCL_PROC_MAX_ARGS   16
 
 /*---------------------------------------------------------------------------*/
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 static inline long GCL_GetLong( char *ptr )
 {
@@ -132,7 +132,7 @@ static inline char GCL_GetByte( char *ptr )
     return *ptr;
 }
 
-// clang-format on
+/***** END MEMLEAK *****/
 /*---------------------------------------------------------------------------*/
 
 extern GCL_ARGS gcl_null_args;

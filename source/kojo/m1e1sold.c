@@ -1090,7 +1090,7 @@ int M1E1SoldierActControl(GV_ACT *actor)
         }
         if(lpAct->control.r_sphere >= -1)
         {
-// clang-format off
+/***** BEGIN MEMLEAK *****/
             CheckLevelHazard( &lpAct->control, hzd ) ;
         }
     }
@@ -1113,7 +1113,7 @@ int M1E1SoldierActControl(GV_ACT *actor)
     return 1;
 }
 
-// clang-format on
+/***** END MEMLEAK *****/
 /******************************************************************************
  */
 int M1E1SoldierActObject(SnaInitWork *work_)

@@ -342,7 +342,7 @@ void Ending2Movie_800C6240(void)
 
     while (1)
     {
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         //debug = VSync( -1 );
 
         {/* 転送先座標を求める */
@@ -362,7 +362,7 @@ void Ending2Movie_800C6240(void)
 
             /* 次のフレームのデータの... */
             DecDCTin( work->dctin[ work->dctin_index ], 2 );
-// clang-format on
+/***** END MEMLEAK *****/
             do
             {
                 status = Ending2Movie_800C6070();

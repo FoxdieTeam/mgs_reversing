@@ -61,7 +61,7 @@ static void ExecProcJ( Work *work )
     arg.argc = 5;
     arg.argv = data;
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 //  GCL_ExecProc( work->before_proc, &arg );
     /* 値代入処理のみを行うプロックには安全 */
     GCL_ForceExecProc( work->before_proc, &arg );
@@ -118,7 +118,7 @@ static  void    InitPacks( POLY_FT4 *packs, DG_TEX *tex )
         packs ++ ;
     }
 }
-// clang-format on
+/***** END MEMLEAK *****/
 
 int wolf2_GetSvecs(char *opt, SVECTOR *out)
 {

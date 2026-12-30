@@ -12,7 +12,7 @@
 
 #define ROT_GROUP   16
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 /*----------------------------------------------------------------*/
 
 typedef struct {
@@ -47,7 +47,7 @@ static int MoveVerts( Work *work, short *scrpad );
 static int RestoreVerts( Work *work );
 
 /*----------------------------------------------------------------*/
-// clang-format on
+/***** END MEMLEAK *****/
 
 static void Act( Work *work )
 {

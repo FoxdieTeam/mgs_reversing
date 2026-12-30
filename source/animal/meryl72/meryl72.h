@@ -146,7 +146,7 @@ typedef struct Meryl72Work
     int            proc_id;
 } Meryl72Work;
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 #define MOTION_DATA     GV_StrCode( "mel_07a" )         /* ステージ７モーションデータ */
 #define MOTION_DATA2    GV_StrCode( "mel_09a" )         /* ステージ９モーションデータ */
@@ -159,7 +159,7 @@ typedef struct Meryl72Work
 #define WEAPON_FLAG     (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_GBOUND|DG_FLAG_SHADE|DG_FLAG_ONEPIECE)
 //#define SHADOW_PRIM_TYPE        (DG_PRIM_P...
 
-// clang-format on
+/***** END MEMLEAK *****/
 
 typedef void    ( *ACTION )( Meryl72Work *, int ) ;
 typedef void    ( *PUTFUNC )( Meryl72Work * ) ;

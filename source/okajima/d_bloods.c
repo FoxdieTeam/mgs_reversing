@@ -1,4 +1,4 @@
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -12,7 +12,7 @@
 #define MAX_BLOOD   (2)
 #define PRIM_TYPE   //...
 
-// clang-format on
+/***** END MEMLEAK *****/
 /*----------------------------------------------------------------*/
 
 typedef struct _Work

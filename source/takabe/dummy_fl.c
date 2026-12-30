@@ -54,7 +54,7 @@ typedef struct _Work {
     int         f19C;
     int         f1A0;
     int         f1A4;
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     int         add_speed ; /* 落下加速度 */
     int         rot_z ;     /* 蝶番角度 */
     int         close_wait ;/* 落し穴が閉じるまでの最低時間 */
@@ -80,7 +80,7 @@ static void InitPreshadeObject( Work *work, FLOOR_OBJ *flr_obj, int model_name, 
 static void MakeFloor( SVECTOR *in, HZD_FLR *floor );
 
 /*----------------------------------------------------------------*/
-// clang-format on
+/***** END MEMLEAK *****/
 
 static void Act(Work *work)
 {

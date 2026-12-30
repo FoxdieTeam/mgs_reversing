@@ -447,7 +447,7 @@ void s17a_800E44C0( LPMGREXACT lpAct )
     d = s17a_800DE900( &pos, &vec, &rot, 14000 );
     ang = ratan2( SquareRoot0( 13155 * 13155 - d * d ), d );
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     lpAct->svectRailGunJointAngle.vx = NearSpeedP( lpAct->svectRailGunJointAngle.vx, -ang, 40 );
     lpAct->svectRailGunJointAngle.vy = NearSpeedP( lpAct->svectRailGunJointAngle.vy, -228, 5 );
     lpAct->svectRailGunJointAngle.vz = 0;
@@ -483,7 +483,7 @@ static void SetSearchDirection( LPMGREXACT lpAct )
 
     {/* 検索オブジェクトの相対マトリクスと関節回転角度を求める */
         int     x, y, z, rx, ry;
-// clang-format on
+/***** END MEMLEAK *****/
         DG_TransposeMatrix( &root_mat, &root_mat );
         MulMatrix2( &root_mat, &search_mat );
 

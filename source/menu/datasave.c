@@ -1057,7 +1057,7 @@ static void menu_draw_string(SELECT_INFO *info)
             y = val2;
         }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
         base = info->menu[ i + top ].mes;
         if( base[ 0 ] != '\0' ){
             //long c;
@@ -1092,7 +1092,7 @@ static void show_message( MenuWork *work, u_long *ot, SELECT_INFO *info )
     setWH( sprt, 252, 14 );
     addPrim( ot, sprt );
 }
-// clang-format on
+/***** END MEMLEAK *****/
 
 static void menu_show_menu(MenuWork *work, u_long *ot, SELECT_INFO *info)
 {

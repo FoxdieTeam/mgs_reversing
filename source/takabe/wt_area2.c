@@ -43,7 +43,7 @@ static int BoundInCheck( SVECTOR *bound, SVECTOR *check )
     return FALSE;
 }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 /*----------------------------------------------------------------*/
 /* プロシージャを実行する（引数は１つのみ） */
 static void ExecProc( int proc_id, int mode )
@@ -89,7 +89,7 @@ static void Act( Work *work )
         if ( flag ){
             pos = snake_pos;
             pos.vy = work->bound[1].vy; /* 水面に座標を合わせる */
-// clang-format on
+/***** END MEMLEAK *****/
             if (work->splash_flag)
             {
                 NewSplash2_800DB6F0( GM_PlayerControl->rot.vy + 2048, &pos, 0 );

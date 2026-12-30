@@ -462,7 +462,7 @@ MAP *GM_FindMapZone(int zone)
     return NULL;
 }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 void GM_ReshadeObjs( DG_OBJS *obj )
 {
     MAP     *map;
@@ -495,4 +495,4 @@ void GM_ReshadeMapAll( void )
 }
 
 /*----------------------------------------------------------------*/
-// clang-format on
+/***** END MEMLEAK *****/

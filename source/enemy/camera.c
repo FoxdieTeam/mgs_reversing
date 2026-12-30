@@ -907,7 +907,7 @@ static int GetResources( Work *work, int name, int map )
     }
     GM_InitObjectNoRots( body, GV_StrCode( opt ), BODY_FLAG, 0 );
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 /*...リ稼ぎ */
     body->objs->rots = work->rot ;
 //#else
@@ -934,7 +934,7 @@ static int GetResources( Work *work, int name, int map )
     }else{
         return -1;
     }
-// clang-format on
+/***** END MEMLEAK *****/
 
     work->field_284 = 1;
     work->field_286 = 0;
