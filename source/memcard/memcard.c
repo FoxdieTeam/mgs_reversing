@@ -611,11 +611,9 @@ static void memcard_set_read_write(int fileSize)
     gMemCard_io_size = fileSize;
 }
 
-#define ROUND_UP(val,rounding) (((val) + (rounding) - 1) / (rounding) * (rounding))
-
 void memcard_write(int port, const char *filename, int offset, char *buffer, int size)
 {
-    int blocks = ROUND_UP(size, MEMCARD_BLOCK_SIZE) / MEMCARD_BLOCK_SIZE;
+    int blocks = ROUNDUP(size, MEMCARD_BLOCK_SIZE) / MEMCARD_BLOCK_SIZE;
     int fd;
     char name[32];
 
@@ -637,7 +635,7 @@ void memcard_write(int port, const char *filename, int offset, char *buffer, int
     }
 
     printf("MEMCARD WRITE %s FD %d SIZE %d\n", filename, fd, size);
-    size = ROUND_UP(size, 128);
+    size = ROUNDUP(size, 128);
     if (offset > 0)
     {
         lseek(fd, offset, SEEK_SET);
@@ -661,7 +659,7 @@ void memcard_read(int port, const char *filename, int offset, char *buffer, int 
         gMemCard_io_size = -1;
         return;
     }
-    size = ROUND_UP(size, 128);
+    size = ROUNDUP(size, 128);
     printf("MEMCARD READ %s FD %d SIZE %d\n", filename, fd, size);
     if (offset > 0)
     {
