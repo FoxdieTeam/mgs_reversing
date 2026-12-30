@@ -1,21 +1,13 @@
-#ifndef ZAKO19_H
-#define ZAKO19_H
-
-#define ZAKO10_WORK 1
-#define ZAKO_COMMANDER_FIELD8 1
-
-#ifndef __MGS_ANIMAL_ZAKO14_ZAKO_H__
-#define __MGS_ANIMAL_ZAKO14_ZAKO_H__
+#ifndef __MGS_ANIMAL_ZAKO19_ZAKO_H__
+#define __MGS_ANIMAL_ZAKO19_ZAKO_H__
 
 #include "game/game.h"
 
 #define TARGET_FLAG ( TARGET_AVAIL | TARGET_CAPTURE | TARGET_POWER \
                     | TARGET_PUSH | TARGET_SEEK | TARGET_TOUCH )
 
-// TODO: These structures should be unified with the other zakos, using stage
-//       ifdefs to add or remove fields where necessary.
+#define TOP_COMM_ALERT  1
 
-// TODO: check name
 typedef struct _ACT {
     /* 0x8C8 */ int            field_00;
     /* 0x8CC */ short          field_04;
@@ -44,10 +36,6 @@ typedef struct _PARAM {
     /* 0xB7D */ char           g_flag;
     /* 0xB7E */ short          life;
     /* 0xB80 */ short          faint;
-#ifndef ZAKO10_WORK
-    /* 0xB82 */ short          unknown; // TODO: new in zako14
-    /* 0xB84 */ short          damage;
-#endif
 } PARAM;
 
 typedef struct _VISION {
@@ -68,10 +56,9 @@ typedef struct _PAD {
 
 struct _Work;
 
-typedef void ( *ACTION )( struct _Work *, int ) ;
-typedef void ( *PUTFUNC )( struct _Work * ) ;
+typedef void ( *ACTION )( struct _Work *, int );
+typedef void ( *PUTFUNC )( struct _Work * );
 
-// TODO: struct layout changed from zako11a, re-address all members
 typedef struct _Work {
     /* 0x000 */ GV_ACT         actor;
     /* 0x020 */ CONTROL        control;
@@ -128,37 +115,39 @@ typedef struct _Work {
     /* 0xB6C */ int            act_status;
     /* 0xB70 */ char           padB70[ 0x4 ];
     /* 0xB74 */ PARAM          param;
-    /* 0xB86 */ char           padB84[ 6 ];
-    /* 0xB8C */ VISION         vision;
-    /* 0xB94 */ short          field_B94;
-    /* 0xB96 */ short          field_B96;
-    /* 0xB98 */ int            alert_level;
-    /* 0xB9C */ signed char    modetime[ 8 ];
-    /* 0xBA4 */ SVECTOR        player_pos;
-    /* 0xBAC */ int            player_dir;
-    /* 0xBB0 */ int            acttime[ 8 ];
-    /* 0xBD0 */ short          dir[ 4 ];
-    /* 0xBD8 */ SVECTOR        start_pos;
-    /* 0xBE0 */ SVECTOR        target_pos;
-    /* 0xBE8 */ int            field_BE8;
-    /* 0xBEC */ int            start_map;
-    /* 0xBF0 */ int            last_addr;
-    /* 0xBF4 */ int            target_addr;
-    /* 0xBF8 */ int            target_map;
-    /* 0xBFC */ int            chase_dis;
-    /* 0xC00 */ int            chase_index;
-    /* 0xC04 */ SVECTOR        field_C04;
-    /* 0xC0C */ int            current_addr;
-    /* 0xC10 */ int            next_addr;
-    /* 0xC14 */ char           padC14[ 0x8 ];
-    /* 0xC1C */ SVECTOR        next_pos;
-    /* 0xC24 */ char           padC24[ 0x8 ];
-    /* 0xC2C */ int            sn_dis;
-    /* 0xC30 */ int            sn_dir;
-    /* 0xC34 */ int            field_C34;
-    /* 0xC38 */ int            field_C38;
-    /* 0xC3C */ int            field_C3C;
-    /* 0xC40 */ short          field_C44;
+    /* 0xB82 */ short          field_B82;
+    /* 0xB84 */ short          field_B84;
+    /* 0xB86 */ short          field_B86;
+    /* 0xB88 */ VISION         vision;
+    /* 0xB90 */ short          field_B94;
+    /* 0xB92 */ short          field_B96;
+    /* 0xB94 */ int            alert_level;
+    /* 0xB98 */ signed char    modetime[ 8 ];
+    /* 0xBA0 */ SVECTOR        player_pos;
+    /* 0xBA8 */ int            player_dir;
+    /* 0xBAC */ int            acttime[ 8 ];
+    /* 0xBCC */ short          dir[ 4 ];
+    /* 0xBD4 */ SVECTOR        start_pos;
+    /* 0xBDC */ SVECTOR        target_pos;
+    /* 0xBE4 */ int            field_BE8;
+    /* 0xBE8 */ int            start_map;
+    /* 0xBEC */ int            last_addr;
+    /* 0xBF0 */ int            target_addr;
+    /* 0xBF4 */ int            target_map;
+    /* 0xBF8 */ int            chase_dis;
+    /* 0xBFC */ int            chase_index;
+    /* 0xC00 */ SVECTOR        field_C04;
+    /* 0xC08 */ int            current_addr;
+    /* 0xC0C */ int            next_addr;
+    /* 0xC10 */ char           padC14[ 0x8 ];
+    /* 0xC18 */ SVECTOR        next_pos;
+    /* 0xC20 */ char           padC24[ 0x8 ];
+    /* 0xC28 */ int            sn_dis;
+    /* 0xC2C */ int            sn_dir;
+    /* 0xC30 */ int            field_C34;
+    /* 0xC34 */ int            field_C38;
+    /* 0xC38 */ int            field_C3C;
+    /* 0xC3C */ short          field_C44;
 } Work;
 
 typedef struct _JDATA {
@@ -167,18 +156,16 @@ typedef struct _JDATA {
     u_short data[ 8 ][ 2 ];
 } JDATA;
 
-// TODO: check name
 typedef struct _WATCHER {
-    int  field_0;
-    int  field_4;
-    int  field_8;
+    int   field_0;
+    int   field_4;
+    int   field_8;
     Work *work;
 } WATCHER;
 
 typedef struct _COMMANDER {
     /* 0x000 */ int     field_0;
     /* 0x004 */ int     field_4;
-#ifdef ZAKO_COMMANDER_FIELD8
     /* 0x008 */ int     field_8;
     /* 0x00C */ int     n_watchers;
     /* 0x010 */ int     time;
@@ -201,32 +188,8 @@ typedef struct _COMMANDER {
     /* 0x110 */ int     field_10C;
     /* 0x114 */ int     field_110;
     /* 0x118 */ int     end_proc;
-#else
-    /* 0x008 */ int     n_watchers;
-    /* 0x00C */ int     time;
-    /* 0x010 */ int     time2;
-    /* 0x014 */ int     alert_time;
-    /* 0x018 */ int     alert_level;
-    /* 0x01C */ int     alert_mode;
-    /* 0x020 */ int     field_20;
-    /* 0x024 */ int     target_addr;
-    /* 0x028 */ int     target_map;
-    /* 0x02C */ SVECTOR target_pos;
-    /* 0x034 */ short   n_zones;
-    /* 0x036 */ short   far_zone;
-    /* 0x038 */ short   zones[ 4 ];
-    /* 0x040 */ int     prio[ 8 ];
-    /* 0x060 */ int     field_60;
-    /* 0x064 */ MAP    *map;
-    /* 0x068 */ JDATA   jdata;
-    /* 0x08C */ WATCHER watchers[ 8 ];
-    /* 0x10C */ int     field_10C;
-    /* 0x110 */ int     field_110;
-    /* 0x114 */ int     end_proc;
-#endif
 } COMMANDER;
 
-// TODO: check name
 typedef struct _TOP {
     int mode;
     int alert;
@@ -246,22 +209,19 @@ typedef struct _PATTERN {
 
 /*---------------------------------------------------------------------------*/
 
-/*
+extern short s19a_dword_800C35B4[];
+extern short ActionTable[];
 
 static inline void SetAction( Work *work, int action, int interp )
 {
-    extern short ActionTable[];
-
     work->act.motion1 = action;
-    GM_ConfigObjectAction( &( work->body ), ActionTable[ action ], 0, interp );
+    GM_ConfigObjectAction( &( work->body ), s19a_dword_800C35B4[ action ], 0, interp );
 }
 
 static inline void SetAction2( Work *work, int action, int interp, u_long mask )
 {
-    extern short ActionTable[];
-
     work->act.motion2 = action;
-    GM_ConfigObjectOverride( &( work->body ), ActionTable[ action ], 0, interp, mask );
+    GM_ConfigObjectOverride( &( work->body ), s19a_dword_800C35B4[ action ], 0, interp, mask );
 }
 
 static inline void SetMode( Work *work, ACTION action )
@@ -302,8 +262,6 @@ static inline void UnsetMode( Work *work )
     work->control.turn.vx = work->control.turn.vz = 0;
 }
 
-*/
-
 /*---------------------------------------------------------------------------*/
 
 extern SVECTOR   ZAKO14_TARGET_SIZE;
@@ -318,21 +276,10 @@ extern int       ZAKO14_EYE_LENGTH;
 extern COMMANDER ZAKO14Command;
 extern TOP       ZAKO14TOPCOMMAND;
 #endif
-// extern int       ZAKO14_Unknown;
-// extern int       ZAKO14_GameFlag;
-// extern int       ZAKO14_PlayerAddress;
-// extern int       ZAKO14_PlayerMap;
-extern SVECTOR ZAKO14_PlayerPosition;
-extern int     ZAKO14_PlayerAddress;
-extern int     ZAKO14_PlayerMap;
-extern int     ZAKO14_GameFlag;
-
-// zako14.c
-void *NewZako14( int name, int where );
-
-// action.c
-void s11a_800CB964( char *work, int flag );
-void ZAKO14_ActionUpdate( Work *work );
+extern SVECTOR   ZAKO14_PlayerPosition;
+extern int       ZAKO14_PlayerAddress;
+extern int       ZAKO14_PlayerMap;
+extern int       ZAKO14_GameFlag;
 
 // override.c
 void s11a_800CD198( Work *work, int time );
@@ -348,32 +295,19 @@ void s11a_800CD960( Work *work, int time );
 void s11a_800CDAA8( Work *work, int time );
 
 // put.c
-void ZAKO14_PutBlood( Work *work, int unit, int count );
-void ZAKO14_PutFog( Work *work );
-void ZAKO14_PutItem( Work *work );
-void ZAKO14_PutMark( Work *work, int mark );
-int  ZAKO14_SetPutChar( Work *work, int index );
-int  ZAKO14_ClearPutChar( Work *work, void *func );
-void ZAKO14_ExecPutChars( Work *work );
+int  s14e_800CA890( Work *work, int );
+int  s14e_800CA8D8( Work *work, void *func );
+void ZAKO11E_ExecPutChar_800D8080( Work *work );
 
-int s14e_800CA890( Work *work, int ); // ZAKO14_SetPutChar
-
-// zk11aact.c
-void Zako14ActionMain( Work *work );
-void Zako14PushMove( Work *work );
+// zk19act.c
+void Zako11EActionMain_800D8830( Work *work );
+void Zako11EPushMove_800D889C( Work *work );
 
 // think.c
-void Zako14Think( Work *work );
+void Zako11EThink_800D99B8( Work *work );
 
-// zk11acom.c
-int  ZAKO14SetWorkID( Work *work );
-void ZAKO14ResetWorkID( int id );
-void ZAKO14SetTopCommAL( int alert );
-void ZAKO14SetTopCommMD( int mode );
-void ZAKO14SetGopointLast( void );
-void ZAKO14SetGopointNoise( void );
-int  ZAKO14FindRoute( int map, int id );
+// action.c
+void s11a_800CB964( char *work, int flag );
+void s10a_800CADC4( Work *work );
 
-#endif // __MGS_ANIMAL_ZAKO14_ZAKO_H__
-
-#endif
+#endif // __MGS_ANIMAL_ZAKO19_ZAKO_H__

@@ -12,12 +12,10 @@
 
 extern void     Takabe_FreeObjs(DG_OBJS *objs);
 extern DG_OBJS *Takabe_ReshadeModel(DG_OBJS *objs, DG_LITS *lit);
-extern void     s15c_dyncon_800D3EBC(OBJECT *obj, int id, int flag);
+extern DG_OBJS *Takabe_MakeElevatorPreshade(int model, DG_LITS *lit);
 
-SVECTOR s19a_dword_800C392C = {2500, 2000, 500};
-SVECTOR s19a_dword_800C3934 = {-500, 2000, -5000};
-SVECTOR s19a_dword_800C393C = {-3500, 0, -5000};
-SVECTOR s19a_dword_800C3944 = {1500, 4000, -5000};
+#define BODY_DATA GV_StrCode("19a_o1a")
+#define BODY_FLAG (DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS | DG_FLAG_BOUND | DG_FLAG_ONEPIECE)
 
 typedef struct _Work
 {
@@ -30,6 +28,13 @@ typedef struct _Work
     int      field_120;                                 /* 0x120 */
     int      field_124;                                 /* 0x124 */
 } Work;
+
+void s15c_dyncon_800D3EBC(OBJECT *obj, int id, int flag);
+
+SVECTOR s19a_dword_800C392C = {2500, 2000, 500};
+SVECTOR s19a_dword_800C3934 = {-500, 2000, -5000};
+SVECTOR s19a_dword_800C393C = {-3500, 0, -5000};
+SVECTOR s19a_dword_800C3944 = {1500, 4000, -5000};
 
 static void Act(Work *work)
 {
@@ -60,7 +65,7 @@ static void Act(Work *work)
                 Takabe_FreeObjs(body->objs);
                 s15c_dyncon_800D3EBC(body, GV_StrCode("19a_o1b"), 0x57);
                 Takabe_ReshadeModel(body->objs, GM_GetMap(GM_CurrentMap)->lit);
-                work->target->side = 3;
+                work->target->side = BOTH_SIDE;
                 work->seg.p1.x = 500;
             }
         }
@@ -84,8 +89,8 @@ static void InitTarget(Work *work)
     target = GM_AllocTarget();
     work->target = target;
 
-    GM_SetTarget(target, 0x14, 2, &s19a_dword_800C392C);
-    GM_SetPowerTarget(target, 1, -1, 3, 0, &DG_ZeroVector);
+    GM_SetTarget(target, TARGET_POWER | TARGET_SEEK, ENEMY_SIDE, &s19a_dword_800C392C);
+    GM_SetPowerTarget(target, POWER_DECREASE, -1, 3, 0, &DG_ZeroVector);
     GM_MoveTarget(target, &s19a_dword_800C3934);
 }
 
@@ -97,7 +102,7 @@ static int GetResources(Work *work, int name, int where)
     work->map = where;
 
     body = &work->body;
-    s15c_dyncon_800D3EBC(body, GV_StrCode("19a_o1a"), 0x57);
+    s15c_dyncon_800D3EBC(body, BODY_DATA, BODY_FLAG);
     THING_Hzd_800C45C4(&work->seg, NULL, &s19a_dword_800C393C, &s19a_dword_800C3944);
 
     work->hzd = GM_GetMap(where)->hzd;
@@ -130,8 +135,6 @@ void *NewParkingGate(int name, int where)
 }
 
 
-
-extern void *Takabe_MakeElevatorPreshade(int a0, void *a1);
 
 void s15c_dyncon_800D3EBC(OBJECT *obj, int id, int flag)
 {

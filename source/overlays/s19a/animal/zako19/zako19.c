@@ -1,4 +1,5 @@
-#include "zako19.h"
+#define __ZAKO_HACK__
+#include "zako.h"
 #include "mgstype.h"
 #include "libgv/libgv.h"
 #include "libhzd/libhzd.h"
@@ -14,22 +15,26 @@
 #include "enemy/eyeflash.h"
 #include "mts.h"
 
-/* Forward declarations */
-int s19a_800CCD5C(Work *work);
-void s19a_800CCE34(Work *work);
-void s10a_800C9598( DG_OBJS *objs, DG_DEF *def );
-void s10a_800C9614( Work *work );
-void s19a_800CD048( Work *work );
-void s19a_800CD180( Work *work );
-void s14e_800C5DAC( Work *work );
-int s19a_800CD308(Work *work, int name, int where);
-void s14e_800C6028(char *work);
-void s19a_800CD590(void *a0);
-int s10a_800C9CC0( Work *work );
-int s10a_800C9D5C(int unused, short *out);
-int s10a_800C9DB4(int unused, int *out);
-int s10a_800C9E0C( Work *work );
-void s19a_800CD7D4( Work *work, int name, int where );
+#define MOTION_DATA OAR_ENEMY
+#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
+#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+
+extern void s10a_800CB370( Work *work, int arg1 );
+extern int  s19a_800D6558( Work *work );
+extern void s19a_800D659C( int id );
+extern void GM_ConfigControlRadarparam( CONTROL *ctrl, u_short dir, u_short dis, int range, u_short r );
+
+/* chase distance per watcher index */
+int s19a_dword_800C3584[] = {
+    3000, 4000, 7000, 8000, 8000, 8000, 8000, 8000,
+};
+
+/* zako10_d.c reaction times */
+u_short s10a_dword_800C3468[] = {
+    300, 15, 30, 60, 90, 0, 32001, 30000,
+};
 
 
 
@@ -80,41 +85,6 @@ void s19a_800CCE34(Work *work)
 
     s19a_800CCD5C(work);
 }
-
-
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-extern void *NewLSight( SVECTOR *from, SVECTOR *to, int color );
-extern void   *AN_HeadMark( MATRIX *world, int mark );
-extern void   *NewItemPut( SVECTOR *pos, SVECTOR *step, ITEM_INFO *info );
-extern CONTROL *GM_WhereList[ 96 ];
-extern int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *a, SVECTOR *b, int chk, int seg );
-extern short ActionTable[];
-extern void *NewHumanShadow2(CONTROL *control, OBJECT *parent, SVECTOR indices, int **enabled);
-extern void *NewGunLight(MATRIX *world, int **pvisible);
-extern void *NewEyeflash(MATRIX *world, SVECTOR *arg1, const char *texture, int arg3);
-extern void AN_Breath(MATRIX *matrix);
-
-static inline void SetModeZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
-    GM_ConfigMotionAdjust( &work->body, NULL );
-}
-
-static inline void SetModeNoAdjustZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
-}
-
 
 
 void s10a_800C9598( DG_OBJS *objs, DG_DEF *def )
@@ -186,9 +156,6 @@ void s10a_800C9614( Work *work )
  */
 
 
-
-extern void Zako11EActionMain_800D8830( Work *work );
-extern void Zako11EPushMove_800D889C( Work *work );
 
 /* 0x800CD048 -- per frame update, actor entry point. */
 void s19a_800CD048( Work *work )
@@ -282,14 +249,6 @@ void s14e_800C5DAC( Work *work )
 }
 
 
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-extern void  s10a_800CB370( Work *work, int arg1 );
-
 int s19a_800CD308(Work *work, int name, int where)
 {
     SVECTOR indices;
@@ -347,8 +306,6 @@ int s19a_800CD308(Work *work, int name, int where)
 }
 
 
-extern void s19a_800D659C(int id);
-
 void s14e_800C6028(char *work)
 {
     s19a_800D659C(*(signed char *)(work + 0xB74));
@@ -366,14 +323,6 @@ void s19a_800CD590(void *a0)
 {
     s14e_800C6028(a0);
 }
-
-
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
 
 
 int s10a_800C9CC0( Work *work )
@@ -438,101 +387,44 @@ int s10a_800C9DB4(int unused, int *out)
 }
 
 
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-
-extern u_short s10a_dword_800C3468[];
-extern const char s10a_dword_800E3874[];
-extern const char s10a_dword_800E3890[];
-
-typedef struct {
-    char  _pad[ 0xBAC ];
-    int   acttime[ 8 ];
-    short dir[ 4 ];
-} WorkTail10;
-
 int s10a_800C9E0C( Work *work )
 {
     int      i;
     char    *opt;
-    WorkTail10 *wt = (WorkTail10 *)work;
     u_short *time_data = (u_short *)&s10a_dword_800C3468;
 
     for ( i = 0; i < 8; i++ )
     {
-        wt->acttime[ i ] = time_data[ i ];
+        work->acttime[ i ] = time_data[ i ];
     }
 
     opt = GCL_GetOption( 't' );
     if ( opt )
     {
-        if ( s10a_800C9DB4( (int)opt, &wt->acttime[ 1 ] ) > 4 )
+        if ( s10a_800C9DB4( (int)opt, &work->acttime[ 1 ] ) > 4 )
         {
-            printf( (char *)s10a_dword_800E3874 );
+            printf( "Err Err Err  Set time Over\n" );
             return -1;
         }
     }
 
     for ( i = 0; i < 4; i++ )
     {
-        wt->dir[ i ] = i * 1024;
+        work->dir[ i ] = i * 1024;
     }
 
     opt = GCL_GetOption( 'i' );
     if ( opt )
     {
-        if ( s10a_800C9D5C( (int)opt, wt->dir ) > 4 )
+        if ( s10a_800C9D5C( (int)opt, work->dir ) > 4 )
         {
-            printf( (char *)s10a_dword_800E3890 );
+            printf( "Err Err Err  Set Dir Over\n" );
             return -1;
         }
     }
 
     return 0;
 }
-
-/* s19a_800CD7D4.c
- *
- * The 0x800CD7D4..0x800CDC6C blob holds the zako19 actor:
- *   0x800CD7D4 (263 insns) script driven init + reset of the work fields
- *   0x800CDBF4 ( 31 insns) NewZako19 factory
- *
- * Ported from the zako14 twin s14e_800C62E0 / NewZako14 and the zako10
- * twin s10a_800C9EE4 / NewZako10; the option letters, defaults and the
- * trailing reset block are taken from the retail s19a code.
- *
- * Work is zako10's layout (ZAKO10_WORK): PARAM is 14 bytes, so the
- * zako14 "param.damage" slot is padB84[0], VISION is at 0xB88 and the
- * tail members are 4 bytes below their zako14 comments.
- */
-
-#define __ZAKO_HACK__
-
-
-#ifdef __ZAKO_HACK__
-#endif
-
-
-/* zako10_d.c diagnostics; retail keeps them ahead of this object's strings. */
-const char s10a_dword_800E3874[] = "Err Err Err  Set time Over\n";
-const char s10a_dword_800E3890[] = "Err Err Err  Set Dir Over\n";
-
-/* chase distance per watcher index */
-int s19a_dword_800C3584[] = {
-    3000, 4000, 7000, 8000, 8000, 8000, 8000, 8000,
-};
-
-/* zako10_d.c reaction times */
-u_short s10a_dword_800C3468[] = {
-    300, 15, 30, 60, 90, 0, 32001, 30000,
-};
-
-extern int  s19a_800D6558( Work *work );                  /* zako14 SetWorkID */
 
 /* 0x800CD7D4 */
 void s19a_800CD7D4( Work *work, int name, int where )
@@ -571,11 +463,11 @@ void s19a_800CD7D4( Work *work, int name, int where )
         work->param.faint = GCL_StrToInt( opt );
     }
 
-    *(short *)&work->padB84[ 0 ] = 40;
+    work->field_B82 = 40;
     opt = GCL_GetOption( 'z' );
     if ( opt != NULL )
     {
-        *(short *)&work->padB84[ 0 ] = GCL_StrToInt( opt );
+        work->field_B82 = GCL_StrToInt( opt );
     }
 
     work->param.blood = 65;
@@ -680,7 +572,7 @@ void s19a_800CD7D4( Work *work, int name, int where )
     work->modetime[ 4 ] = 0xFF;
     work->modetime[ 7 ] = 0;
 
-    ((void (*)(CONTROL *, u_short, u_short, int, u_short))GM_ConfigControlRadarparam)( &work->control, 0, 512, ZAKO14_EYE_LENGTH, 0 );
+    GM_ConfigControlRadarparam( &work->control, 0, 512, ZAKO14_EYE_LENGTH, 0 );
 
     work->start_pos = work->nodes[ 0 ];
     work->start_map = GM_CurrentMap;

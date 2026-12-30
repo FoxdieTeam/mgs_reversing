@@ -27,11 +27,11 @@ typedef struct _Work
     int      field_54;
     int      field_58;
     int      time;
-    int      proc;
-    int      proc2;
+    int      end_proc;
+    int      zero_proc;
 } Work;
 
-void s19a_800C4320(Work *work, POLY_FT4 *pack, int num, int count)
+static void TextPack(Work *work, POLY_FT4 *pack, int num, int count)
 {
     int u0;
     int u1;
@@ -53,22 +53,22 @@ void s19a_800C4320(Work *work, POLY_FT4 *pack, int num, int count)
     pack->u3 = u1;
 }
 
-void s19a_800C43E4(Work *work)
+static void Act(Work *work)
 {
-    GCL_ARGS args;
-    long     data[1];
-    u_char  *prim;
-    u_char  *prim2;
-    u_char  *p;
-    int      time;
-    int      seconds;
-    int      minutes;
-    int      rest;
-    int      sec_ones;
-    int      sec_tens;
-    int      min_ones;
-    int      min_tens;
-    int      i;
+    GCL_ARGS  args;
+    long      data[1];
+    u_char   *prim;
+    u_char   *prim2;
+    POLY_FT4 *p;
+    int       time;
+    int       seconds;
+    int       minutes;
+    int       rest;
+    int       sec_ones;
+    int       sec_tens;
+    int       min_ones;
+    int       min_tens;
+    int       i;
 
     time = work->time;
     seconds = time / 30;
@@ -77,21 +77,21 @@ void s19a_800C43E4(Work *work)
 
     if (time % 30 == 0)
     {
-        if (work->proc >= 0)
+        if (work->end_proc >= 0)
         {
             args.argc = 1;
             data[0] = time;
             args.argv = data;
-            GCL_ExecProc(work->proc, &args);
+            GCL_ExecProc(work->end_proc, &args);
         }
     }
 
     if (seconds == 0)
     {
-        if (work->proc2 >= 0)
+        if (work->zero_proc >= 0)
         {
-            GCL_ExecProc(work->proc2, NULL);
-            work->proc2 = -1;
+            GCL_ExecProc(work->zero_proc, NULL);
+            work->zero_proc = -1;
         }
     }
 
@@ -102,34 +102,34 @@ void s19a_800C43E4(Work *work)
     min_tens = minutes / 10;
     min_ones = minutes % 10;
 
-    s19a_800C4320(work, (POLY_FT4 *)prim, sec_ones, 10);
+    TextPack(work, (POLY_FT4 *)prim, sec_ones, 10);
     prim += 0x14;
     prim += 0x14;
-    s19a_800C4320(work, (POLY_FT4 *)prim2, sec_ones, 10);
+    TextPack(work, (POLY_FT4 *)prim2, sec_ones, 10);
     prim2 += 0x14;
     prim2 += 0x14;
-    s19a_800C4320(work, (POLY_FT4 *)prim, sec_tens, 10);
-    s19a_800C4320(work, (POLY_FT4 *)prim2, sec_tens, 10);
+    TextPack(work, (POLY_FT4 *)prim, sec_tens, 10);
+    TextPack(work, (POLY_FT4 *)prim2, sec_tens, 10);
     prim += 0x28;
     prim += 0x28;
     prim2 += 0x50;
-    s19a_800C4320(work, (POLY_FT4 *)prim, min_ones, 10);
-    s19a_800C4320(work, (POLY_FT4 *)prim2, min_ones, 10);
+    TextPack(work, (POLY_FT4 *)prim, min_ones, 10);
+    TextPack(work, (POLY_FT4 *)prim2, min_ones, 10);
     prim2 += 0x28;
-    s19a_800C4320(work, (POLY_FT4 *)(prim + 0x28), min_tens, 10);
-    s19a_800C4320(work, (POLY_FT4 *)prim2, min_tens, 10);
+    TextPack(work, (POLY_FT4 *)(prim + 0x28), min_tens, 10);
+    TextPack(work, (POLY_FT4 *)prim2, min_tens, 10);
 
     work->time -= 1;
 
-    p = (u_char *)work->prim->packs[GV_Clock];
+    p = (POLY_FT4 *)work->prim->packs[GV_Clock];
     for (i = 4; i >= 0; i--)
     {
-        *(u_short *)p = *(u_short *)&work->field_24;
-        p += 0x28;
+        SSTOREL(work->field_24, p);
+        p++;
     }
 }
 
-void s08b_tenmetu_800D5D40(Work *work)
+static void Die(Work *work)
 {
     GM_FreePrim(work->prim);
 }
@@ -196,7 +196,7 @@ void s08b_tenmetu_800D5D40(Work *work)
         SetSemiTrans( p, 1 );                                                        \
     }
 
-int s19a_800C4678(Work *work)
+static int GetResources(Work *work)
 {
     u_char   *opt;
     DG_PRIM  *prim;
@@ -215,20 +215,20 @@ int s19a_800C4678(Work *work)
 
     if (GCL_GetOption('e') != NULL)
     {
-        work->proc = GCL_StrToInt(GCL_NextStr());
+        work->end_proc = GCL_StrToInt(GCL_NextStr());
     }
     else
     {
-        work->proc = -1;
+        work->end_proc = -1;
     }
 
     if (GCL_GetOption('z') != NULL)
     {
-        work->proc2 = GCL_StrToInt(GCL_NextStr());
+        work->zero_proc = GCL_StrToInt(GCL_NextStr());
     }
     else
     {
-        work->proc2 = -1;
+        work->zero_proc = -1;
     }
 
     prim = GM_MakePrim(DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, 5, NULL, NULL);
@@ -297,16 +297,16 @@ int s19a_800C4678(Work *work)
     return 0;
 }
 
-void *s19a_800C5330(void)
+void *NewTimer(void)
 {
     Work *work;
 
     work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)s19a_800C43E4,
-                         (GV_ACTFUNC)s08b_tenmetu_800D5D40, "timer.c");
-        if (s19a_800C4678(work) < 0)
+        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act,
+                         (GV_ACTFUNC)Die, "timer.c");
+        if (GetResources(work) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;

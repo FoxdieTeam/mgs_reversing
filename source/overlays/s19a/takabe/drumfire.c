@@ -6,8 +6,7 @@
 #include "libdg/libdg.h"
 #include "game/game.h"
 #include "strcode.h"
-
-extern DG_PRIM *Takabe_MakeIndividualRect3DPrim(int n_prims, SVECTOR *pos);
+#include "takabe/prim.h"
 
 /* --- drumfire ---------------------------------------------------------- */
 
@@ -28,10 +27,10 @@ typedef struct _Work
     SVECTOR  speeds[16];
 } Work;
 
-static void FireInitPrim(Work *work);
-static void FireUpdatePrim(Work *work, int arg);
+static void InitPrim(Work *work);
+static void UpdatePrim(Work *work, int arg);
 
-static void FireAct(Work *work)
+static void Act(Work *work)
 {
     GM_CurrentMap = work->map;
 
@@ -42,11 +41,11 @@ static void FireAct(Work *work)
 
     if (work->field_54 > 0)
     {
-        FireUpdatePrim(work, 1);
+        UpdatePrim(work, 1);
     }
     else
     {
-        FireUpdatePrim(work, 0);
+        UpdatePrim(work, 0);
 
         if (work->field_58 == 0)
         {
@@ -60,12 +59,12 @@ static void FireAct(Work *work)
     work->field_54--;
 }
 
-static void FireDie(Work *work)
+static void Die(Work *work)
 {
     GM_FreePrim(work->prim);
 }
 
-static int FireGetResources(Work *work, MATRIX *world, int arg2, int arg3)
+static int GetResources(Work *work, MATRIX *world, int arg2, int arg3)
 {
     work->root = world;
     work->map = GM_CurrentMap;
@@ -74,22 +73,22 @@ static int FireGetResources(Work *work, MATRIX *world, int arg2, int arg3)
     work->field_50 = arg2;
     work->field_54 = arg3;
 
-    FireInitPrim(work);
+    InitPrim(work);
     work->field_58 = 40;
     return 0;
 }
 
-void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
+void *NewDrumFire(MATRIX *world, int arg1, int arg2)
 {
     Work *work;
 
     work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (void *)FireAct, (void *)FireDie,
+        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die,
                          "drumfire.c");
 
-        if (FireGetResources(work, world, arg1, arg2) < 0)
+        if (GetResources(work, world, arg1, arg2) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;
@@ -99,7 +98,7 @@ void *s17a_800D2E68(MATRIX *world, int arg1, int arg2)
     return (void *)work;
 }
 
-static void FireInitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
+static void InitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
 {
     int x, y, w, h;
 
@@ -128,7 +127,7 @@ static void FireInitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
     }
 }
 
-static void FireInitPrim(Work *work)
+static void InitPrim(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -136,14 +135,14 @@ static void FireInitPrim(Work *work)
     tex = work->tex = DG_GetTexture(PCX_FIRE2);
     prim = work->prim = Takabe_MakeIndividualRect3DPrim(16, work->vertices);
 
-    FireInitPacks(prim->packs[0], tex, 16);
-    FireInitPacks(prim->packs[1], tex, 16);
+    InitPacks(prim->packs[0], tex, 16);
+    InitPacks(prim->packs[1], tex, 16);
 
     prim->world = DG_ZeroMatrix;
     prim->raise = 1000;
 }
 
-static void FireUpdatePrim(Work *work, int arg)
+static void UpdatePrim(Work *work, int arg)
 {
     SVECTOR  *speed;
     SVECTOR  *vert;

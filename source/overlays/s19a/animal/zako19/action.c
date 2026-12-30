@@ -1,4 +1,4 @@
-#include "zako19.h"
+#include "zako.h"
 #include "mgstype.h"
 #include "game/game.h"
 #include <sys/types.h>
@@ -17,8 +17,8 @@
 #include "enemy/eyeflash.h"
 
 /* Forward declarations */
-int s14e_800C6A34(char *work);
-int s19a_800CDCFC(char *work);
+int s14e_800C6A34(Work *work);
+int s19a_800CDCFC(Work *work);
 int s14e_800C6ADC( SVECTOR *vec );
 int s19a_800CDD54(Work *work);
 int s14e_800C6DB0(char *work);
@@ -36,7 +36,8 @@ void s14e_800C77F8(char *work, int flag);
 void s10a_800CAA88( Work *work, int time );
 void s19a_800CED08(void);
 void s10a_800CAB78(char *work, int time);
-extern int s10a_800CB370( char *work, int idx );
+extern int s10a_800CB370( Work *work, int idx );
+extern void *NewGrenadeEnemy(CONTROL *control, OBJECT *parent, int num_parent, u_long *flags, SVECTOR *pos, int side);
 
 void s10a_800CACFC( Work *work, int time );
 void s14e_800C7B9C(char *work, int time);
@@ -60,28 +61,20 @@ void s10a_800CADC4( Work *work );
 
 
 
-int s14e_800C6A34(char *work)
+int s14e_800C6A34(Work *work)
 {
     TARGET *target;
 
-    target = *(TARGET **)(work + 0x900);
-    if (target->damaged & 2)
+    target = work->target;
+    if (target->damaged & TARGET_CAPTURE)
     {
         if (target->a_mode == 0x24)
         {
-            *(void **)(work + 0x8EC) = (void *)s19a_800CF340;
-            *(int *)(work + 0x8F4) = 0;
-            *(short *)(work + 0x70) = 0;
-            *(short *)(work + 0x6C) = 0;
-            GM_ConfigMotionAdjust((OBJECT *)(work + 0x9C), NULL);
+            SetMode(work, s19a_800CF340);
         }
         else
         {
-            *(void **)(work + 0x8EC) = (void *)s19a_800CF6B8;
-            *(int *)(work + 0x8F4) = 0;
-            *(short *)(work + 0x70) = 0;
-            *(short *)(work + 0x6C) = 0;
-            GM_ConfigMotionAdjust((OBJECT *)(work + 0x9C), NULL);
+            SetMode(work, s19a_800CF6B8);
         }
         target->damaged = 0;
         return 1;
@@ -89,9 +82,9 @@ int s14e_800C6A34(char *work)
     return 0;
 }
 
-int s19a_800CDCFC(char *work)
+int s19a_800CDCFC(Work *work)
 {
-    if ((*(unsigned short **)(work + 0x900))[3] & 0x20)
+    if (work->target->damaged & 0x20)
     {
         return 1;
     }
@@ -102,18 +95,6 @@ int s19a_800CDCFC(char *work)
 int s14e_800C6ADC( SVECTOR *vec )
 {
     return ABS( vec->vx ) + ABS( vec->vy ) + ABS( vec->vz );
-}
-
-
-extern SVECTOR DG_ZeroVector;
-
-static inline void SetModeZ14_VzVx(Work *work, ACTION action)
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vz = 0;
-    work->control.turn.vx = 0;
-    GM_ConfigMotionAdjust(&work->body, NULL);
 }
 
 int s19a_800CDD54(Work *work)
@@ -136,27 +117,27 @@ int s19a_800CDD54(Work *work)
         if (target->faint <= 0)
         {
             work->act.field_14 = 1;
-            SetModeZ14_VzVx(work, s19a_800D0048);
+            SetMode(work, s19a_800D0048);
         }
         else
         {
-            SetModeZ14_VzVx(work, s19a_800CFF34);
+            SetMode(work, s19a_800CFF34);
         }
         break;
     case 3:
         work->act.field_14 = 0;
-        SetModeZ14_VzVx(work, s19a_800D0048);
+        SetMode(work, s19a_800D0048);
         break;
     case 0:
         target->force = DG_ZeroVector;
         if (target->vital <= 0)
         {
             work->act.field_14 = 1;
-            SetModeZ14_VzVx(work, s19a_800D0048);
+            SetMode(work, s19a_800D0048);
         }
         else
         {
-            SetModeZ14_VzVx(work, s19a_800CFF34);
+            SetMode(work, s19a_800CFF34);
         }
         break;
     case 1:
@@ -168,17 +149,17 @@ int s19a_800CDD54(Work *work)
         {
             work->act.field_14 = 2;
         }
-        SetModeZ14_VzVx(work, s19a_800D0048);
+        SetMode(work, s19a_800D0048);
         break;
     case 4:
         work->act.field_14 = 3;
-        SetModeZ14_VzVx(work, s19a_800D0048);
+        SetMode(work, s19a_800D0048);
         break;
     case 7:
-        SetModeZ14_VzVx(work, (ACTION)s14e_800C86D4);
+        SetMode(work, (ACTION)s14e_800C86D4);
         break;
     case 8:
-        SetModeZ14_VzVx(work, (ACTION)s14e_800C8748);
+        SetMode(work, (ACTION)s14e_800C8748);
         break;
     }
 
@@ -188,11 +169,9 @@ int s19a_800CDD54(Work *work)
 }
 
 
-extern int  GM_GameStatus;
-
 int s14e_800C6DB0(char *work)
 {
-    if (GM_GameStatus & 2)
+    if (GM_GameStatus & STATE_STUN)
     {
         *(void **)(work + 0x8EC) = (void *)s14e_800C8748;
         *(int *)(work + 0x8F4) = 0;
@@ -237,7 +216,7 @@ int s14e_800C6DB0(char *work)
  * soon as any of the three subordinate states reports a hit. */
 int s10a_800CA358( Work *work )
 {
-    if ( s14e_800C6A34( (char *)work ) | s19a_800CDD54( work )
+    if ( s14e_800C6A34( work ) | s19a_800CDD54( work )
          | s14e_800C6DB0( (char *)work ) )
     {
         work->target->class = TARGET_AVAIL;
@@ -594,13 +573,7 @@ static inline void SetActionZ14( Work *work, int action, int interp )
     GM_ConfigObjectAction( &work->body, s19a_dword_800C35B4[ action ], 0, interp );
 }
 
-static inline void SetModeZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
-    GM_ConfigMotionAdjust( &work->body, NULL );
-}
+
 
 static inline void UnsetModeZ14( Work *work )
 {
@@ -641,7 +614,7 @@ void s10a_800CA640( Work *work, int time )
                 SetActionZ14( work, 1, 4 );
             }
 
-            SetModeZ14( work, s10a_800CA7E8 );
+            SetMode( work, s10a_800CA7E8 );
         }
         else
         {
@@ -688,7 +661,7 @@ void s10a_800CA7E8( Work *work, int time )
 
     if ( dir < 0 )
     {
-        SetModeZ14( work, s10a_800CA640 );
+        SetMode( work, s10a_800CA640 );
         UnsetModeZ14( work );
         return;
     }
@@ -710,7 +683,7 @@ void s10a_800CA7E8( Work *work, int time )
 
     if ( dir < 0 )
     {
-        SetModeZ14( work, s10a_800CA640 );
+        SetMode( work, s10a_800CA640 );
         UnsetModeZ14( work );
         return;
     }
@@ -771,32 +744,6 @@ void s14e_800C77F8(char *work, int flag)
         *(short *)(work + 0x6C) = 0;
         GM_ConfigMotionAdjust((OBJECT *)(work + 0x9C), NULL);
     }
-}
-
-
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-extern void *NewLSight( SVECTOR *from, SVECTOR *to, int color );
-extern void   *AN_HeadMark( MATRIX *world, int mark );
-extern void   *NewItemPut( SVECTOR *pos, SVECTOR *step, ITEM_INFO *info );
-extern CONTROL *GM_WhereList[ 96 ];
-extern int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *a, SVECTOR *b, int chk, int seg );
-extern short ActionTable[];
-extern void *NewHumanShadow2(CONTROL *control, OBJECT *parent, SVECTOR indices, int **enabled);
-extern void *NewGunLight(MATRIX *world, int **pvisible);
-extern void *NewEyeflash(MATRIX *world, SVECTOR *arg1, const char *texture, int arg3);
-extern void AN_Breath(MATRIX *matrix);
-
-static inline void SetModeNoAdjustZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
 }
 
 
@@ -925,17 +872,6 @@ void s10a_800CAB78(char *work, int time)
 }
 
 
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-
-
-extern int s10a_800CB370( char *work, int idx );
-
 void s10a_800CACFC( Work *work, int time )
 {
     work->target->class |= TARGET_FLAG;
@@ -945,14 +881,14 @@ void s10a_800CACFC( Work *work, int time )
     {
         work->act.motion1 = 4;
         GM_ConfigObjectAction( &work->body, ActionTable[ 0 ], 0, 0 );
-        s10a_800CB370( (char *)work, 3 );
+        s10a_800CB370( work, 3 );
         GM_ConfigMotionAdjust( &work->body, work->adjust );
     }
 
     s10a_800CA3B4( (char *)work );
     if ( s10a_800CA358( work ) == 0 )
     {
-        SetModeNoAdjustZ14( work, (ACTION)s10a_800CAB78 );
+        SetModeNoAdjust( work, (ACTION)s10a_800CAB78 );
     }
 }
 
@@ -996,7 +932,7 @@ void s14e_800C7B9C(char *work, int time)
         if ((time & 1) == 0)
         {
             GM_SeSet((SVECTOR *)(work + 0x20), 0x2E);
-            s10a_800CB370((char *)work, 3);
+            s10a_800CB370((Work *)work, 3);
         }
 
         if (time >= 77)
@@ -1012,9 +948,6 @@ void s14e_800C7B9C(char *work, int time)
     }
 }
 
-
-extern SVECTOR        GM_PlayerPosition;
-extern void          *NewGrenadeEnemy(CONTROL *control, OBJECT *parent, int num_parent, u_long *flags, SVECTOR *pos, int side);
 
 void s14e_800C7CD0(char *work, int time)
 {
@@ -1092,8 +1025,6 @@ void s14e_800C7E28(char *work, int time)
         GM_ConfigMotionAdjust((OBJECT *)(work + 0x9C), NULL);
     }
 }
-
-
 
 void s11a_800CB964(char *work, int flag)
 {
@@ -1174,7 +1105,7 @@ void s19a_800CF340( Work *work, int time )
             }
             else
             {
-                SetModeZ14_VzVx( work, (ACTION)s14e_800C8898 );
+                SetMode( work, (ACTION)s14e_800C8898 );
             }
         }
     }
@@ -1187,11 +1118,11 @@ void s19a_800CF340( Work *work, int time )
 
         if ( work->target->vital <= 0 )
         {
-            SetModeZ14_VzVx( work, s19a_800D073C );
+            SetMode( work, s19a_800D073C );
         }
         else
         {
-            SetModeZ14_VzVx( work, (ACTION)s14e_800C8898 );
+            SetMode( work, (ACTION)s14e_800C8898 );
         }
     }
 
@@ -1267,7 +1198,7 @@ void s19a_800CF6B8( Work *work, int time )
 
             work->act.field_14 = 5;
             target->side = ENEMY_SIDE;
-            SetModeZ14_VzVx( work, s19a_800D0048 );
+            SetMode( work, s19a_800D0048 );
             target->captured = 0;
         }
     }
@@ -1315,12 +1246,12 @@ void s19a_800CF6B8( Work *work, int time )
         work->act.field_14 = 4;
         target->side = ENEMY_SIDE;
         target->vital = 0;
-        SetModeZ14_VzVx( work, s19a_800D0048 );
+        SetMode( work, s19a_800D0048 );
         return;
     default:
         work->act.field_14 = 5;
         target->side = ENEMY_SIDE;
-        SetModeZ14_VzVx( work, s19a_800D0048 );
+        SetMode( work, s19a_800D0048 );
         return;
     }
 
@@ -1453,7 +1384,7 @@ void s14e_800C8898(char *work, int time)
         *(short *)(work + 0xB5A) = x + 10;
     }
 
-    if (s19a_800CDCFC(work))
+    if (s19a_800CDCFC((Work *)work))
     {
         *(void **)(work + 0x8EC) = (void *)s14e_800C8A10;
         *(int *)(work + 0x8F4) = 0;
@@ -1576,7 +1507,7 @@ void s19a_800CFE30( Work *work, int time )
 
     if ( work->body.is_end != 0 )
     {
-        SetModeZ14_VzVx( work, s10a_800CA640 );
+        SetMode( work, s10a_800CA640 );
     }
 }
 
@@ -1618,7 +1549,7 @@ void s19a_800CFF34( Work *work, int time )
 
     if ( work->body.is_end != 0 )
     {
-        SetModeZ14_VzVx( work, s10a_800CA640 );
+        SetMode( work, s10a_800CA640 );
     }
 }
 
@@ -1776,7 +1707,7 @@ void s19a_800D0048( Work *work, int time )
         else if ( ( control->mov.vy - control->levels[ 0 ] ) > 3000 )
         {
             work->target->vital = 0;
-            SetModeZ14_VzVx( work, s19a_800D055C );
+            SetMode( work, s19a_800D055C );
             return;
         }
     }
@@ -1788,11 +1719,11 @@ void s19a_800D0048( Work *work, int time )
 
         if ( work->target->vital <= 0 )
         {
-            SetModeZ14_VzVx( work, s19a_800D073C );
+            SetMode( work, s19a_800D073C );
         }
         else
         {
-            SetModeZ14_VzVx( work, (ACTION)s14e_800C8898 );
+            SetMode( work, (ACTION)s14e_800C8898 );
         }
     }
 }
@@ -1848,7 +1779,7 @@ void s19a_800D055C( Work *work, int time )
         work->target->force = DG_ZeroVector;
         GM_SeSet( &control->mov, 0x33 );
         s14e_800CA2E4( work, 6, 1 );
-        SetModeZ14_VzVx( work, s19a_800D073C );
+        SetMode( work, s19a_800D073C );
     }
 }
 
@@ -1893,7 +1824,7 @@ void s19a_800D073C( Work *work, int time )
 
     if ( time >= 9 )
     {
-        SetModeZ14_VzVx( work, (ACTION)s14e_800C95B8 );
+        SetMode( work, (ACTION)s14e_800C95B8 );
     }
 }
 
@@ -1926,16 +1857,6 @@ void s14e_800C95B8(char *work, int time)
     }
 }
 
-
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-
-void s10a_800CA640( Work *work, int time );
 
 void s10a_800CADC4( Work *work )
 {

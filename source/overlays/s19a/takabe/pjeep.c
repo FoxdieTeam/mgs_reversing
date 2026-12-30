@@ -1,29 +1,28 @@
 #include "linkvar.h"
 #include "game/game.h"
+#include "game/vibrate.h"
 #include "libgcl/libgcl.h"
 #include "libhzd/libhzd.h"
+#include "strcode.h"
 #include "takabe/thing.h"
-
-
-extern void *NewPadVibration(unsigned char *data, int mode);
 
 typedef struct _Work
 {
     GV_ACT         actor;          /* 0x000 */
     void          *field_20;       /* 0x020 */
     void          *field_24;       /* 0x024 */
-    int            field_28;       /* 0x028 */
-    int            field_2C;       /* 0x02C */
+    int            map;            /* 0x028 */
+    int            name;           /* 0x02C */
     CONTROL        control;        /* 0x030 */
-    OBJECT         field_AC;       /* 0x0AC */
-    OBJECT         field_190;      /* 0x190 */
-    OBJECT_NO_ROTS field_274;      /* 0x274 */
-    MATRIX         field_298[2];   /* 0x298 */
-    TARGET         field_2D8;      /* 0x2D8 */
-    OBJECT_NO_ROTS field_320;      /* 0x320 */
-    OBJECT_NO_ROTS field_344;      /* 0x344 */
+    OBJECT         body;           /* 0x0AC */
+    OBJECT         tyres;          /* 0x190 */
+    OBJECT_NO_ROTS gun;            /* 0x274 */
+    MATRIX         light[2];       /* 0x298 */
+    TARGET         target;         /* 0x2D8 */
+    OBJECT_NO_ROTS jeep_uhl;       /* 0x320 */
+    OBJECT_NO_ROTS jeep_hl;        /* 0x344 */
     MATRIX         field_368[2];   /* 0x368 */
-    char           pad_3A8[0x570 - 0x3A8];
+    char           pad_3A8[0x1C8];
     int            field_570;      /* 0x570 */
     int            field_574;      /* 0x574 */
     int            field_578;      /* 0x578 */
@@ -33,13 +32,11 @@ typedef struct _Work
     int            field_588;      /* 0x588 */
     int            field_58C;      /* 0x58C */
     int            field_590;      /* 0x590 */
-    int            field_594;      /* 0x594 */
+    int            end_proc;       /* 0x594 */
     int            field_598;      /* 0x598 */
     HZD_HDL       *field_59C;      /* 0x59C */
     HZD_SEG        field_5A0[8];   /* 0x5A0 */
 } Work;
-
-extern int     GM_GameOverTimer;
 
 /* .bss shared with the jeep (0x800D9878, 0x800DAE40, 0x800DBA54) and the gate (0x800DC028) */
 MATRIX *SECTION(".bss") s19a_dword_800E0E10;
@@ -68,8 +65,8 @@ SVECTOR s19a_800C388C = { 0, 0, 0 };
 
 extern int   s19a_800D87B4(int opt);
 extern void  s19a_800D9BBC(void *p0, short *arg1, int arg2, int arg3);
-extern void  s19a_800D9DBC(void *work);
-extern void  s19a_800D9E98(void *work, int arg1);
+extern void  s19a_800D9DBC(Work *work);
+extern void  s19a_800D9E98(Work *work, int arg1);
 extern int   s19a_800D9FA8(void);
 extern void *s19a_800DA684(CONTROL *root_ctrl, MATRIX *root_mat);
 extern void *s19b_jeep_mrl_800D40D4(CONTROL *control, MATRIX *root_mat, int arg2);
@@ -102,18 +99,18 @@ void s19a_800D8E8C(Work *work)
     int      ret;
     int      rot_val;
 
-    GM_CurrentMap = work->field_28;
+    GM_CurrentMap = work->map;
     control = &work->control;
     vec = control->mov;
     vec.vy += 500;
-    DG_GetLightMatrix(&vec, work->field_298);
+    DG_GetLightMatrix(&vec, work->light);
 
     if (work->field_574 < 3 && GM_GameOverTimer != 0 && GM_Vitality <= 0)
     {
         Voicesys_800CE734();
     }
 
-    ret = THING_Msg_CheckMessage((unsigned short)work->field_2C, 4, s19a_dword_800C381C);
+    ret = THING_Msg_CheckMessage((unsigned short)work->name, 4, s19a_dword_800C381C);
     work->field_570++;
 
     switch (work->field_574)
@@ -124,7 +121,7 @@ void s19a_800D8E8C(Work *work)
             work->field_574 = 1;
             work->field_570 = 0;
             s19a_dword_800E0E20 = 0x1000;
-            work->field_20 = s19b_jeep_mrl_800D40D4(control, (MATRIX *)work->field_AC.objs, work->field_58C);
+            work->field_20 = s19b_jeep_mrl_800D40D4(control, &work->body.objs->world, work->field_58C);
         }
         break;
 
@@ -139,11 +136,11 @@ void s19a_800D8E8C(Work *work)
             work->field_570 = 0;
             Voicesys_800CE2D0();
             s19a_dword_800E0E1C = 255;
-            work->field_344.objs->flag &= ~0x80;
+            DG_VisibleObjs(work->jeep_hl.objs);
             work->field_368[0].t[0] = 128;
             work->field_368[0].t[1] = 128;
             work->field_368[0].t[2] = 128;
-            s19a_800D8E54(work->field_594, 0x1C8E);
+            s19a_800D8E54(work->end_proc, 0x1C8E);
         }
         else
         {
@@ -194,8 +191,8 @@ void s19a_800D8E8C(Work *work)
         if (work->field_570 == 1)
         {
             work->field_578 = 0;
-            THING_Msg_SendMessage(0x21CA, 0x3223);
-            work->field_24 = s19a_800DA684(control, (MATRIX *)work->field_AC.objs);
+            THING_Msg_SendMessage(SNAKE_NAME, HASH_KILL);
+            work->field_24 = s19a_800DA684(control, &work->body.objs->world);
         }
         else if (work->field_570 < 15)
         {
@@ -232,7 +229,7 @@ void s19a_800D8E8C(Work *work)
             work->field_574 = 4;
             work->field_570 = 0;
         }
-        GM_PlayerStatus &= ~0x00800000;
+        GM_PlayerStatus &= ~PLAYER_INVINCIBLE;
         break;
 
     case 4:
@@ -294,7 +291,7 @@ void s19a_800D8E8C(Work *work)
             {
                 work->field_570 = 70;
             }
-            GM_PlayerStatus |= 0x00800000;
+            GM_PlayerStatus |= PLAYER_INVINCIBLE;
             if (work->field_570 == 70)
             {
                 s19a_dword_800E0E20 = 0x20;
@@ -333,14 +330,14 @@ void s19a_800D8E8C(Work *work)
 
     control->turn = control->rot;
     GM_ActControl(control);
-    GM_ActObject2(&work->field_AC);
+    GM_ActObject2(&work->body);
 
     rot.vx = control->rot.vx;
     rot.vy = control->rot.vy;
     rot.vz = 0;
 
     rot_val = (work->field_578 * 4096) / 2199;
-    object = &work->field_190;
+    object = &work->tyres;
     object->rots[1].vx += rot_val;
     object->rots[2].vx += rot_val;
     object->rots[3].vx += rot_val;
@@ -351,12 +348,12 @@ void s19a_800D8E8C(Work *work)
     DG_SetPos2(&control->mov, &rot);
     GM_ActObject2(object);
     DG_MovePos(&s19a_dword_800C383C);
-    GM_ActObject2((OBJECT *)&work->field_274);
+    GM_ActObject2((OBJECT *)&work->gun);
     s19a_800D9DBC(work);
 
     if (s19a_dword_800E0E1C >= 65)
     {
-        DG_SetPos((MATRIX *)work->field_AC.objs);
+        DG_SetPos(&work->body.objs->world);
         DG_PutVector(s19a_dword_800C3844, light_pos, 2);
         DG_SetTmpLight(&light_pos[0], s19a_dword_800E0E1C * 4, s19a_dword_800E0E1C * 5);
         DG_SetTmpLight(&light_pos[1], s19a_dword_800E0E1C * 4, s19a_dword_800E0E1C * 5);
@@ -368,11 +365,11 @@ void s19a_800D974C(Work *work)
     int i;
 
     GM_FreeControl(&work->control);
-    GM_FreeObject(&work->field_AC);
-    GM_FreeObject(&work->field_190);
-    GM_FreeObject((OBJECT *)&work->field_274);
-    GM_FreeObject((OBJECT *)&work->field_320);
-    GM_FreeObject((OBJECT *)&work->field_344);
+    GM_FreeObject(&work->body);
+    GM_FreeObject(&work->tyres);
+    GM_FreeObject((OBJECT *)&work->gun);
+    GM_FreeObject((OBJECT *)&work->jeep_uhl);
+    GM_FreeObject((OBJECT *)&work->jeep_hl);
 
     if (work->field_20 != NULL)
     {
@@ -383,7 +380,7 @@ void s19a_800D974C(Work *work)
         GV_DestroyActor(work->field_24);
     }
 
-    GM_PlayerStatus &= ~0x00800000;
+    GM_PlayerStatus &= ~PLAYER_INVINCIBLE;
 
     for (i = 0; i < 8; i++)
     {
@@ -395,15 +392,10 @@ void s19a_800D981C(Work *work)
 {
     TARGET *target;
 
-    target = &work->field_2D8;
+    target = &work->target;
     GM_SetTarget(target, TARGET_POWER, PLAYER_SIDE, &s19a_dword_800C3854);
-    GM_SetPowerTarget(target, 4, 2, 256, 0, &DG_ZeroVector);
+    GM_SetPowerTarget(target, POWER_EXPLODE, 2, 256, 0, &DG_ZeroVector);
 }
-
-
-
-
-
 
 int s19a_800D9878(Work *work, int name, int map)
 {
@@ -423,36 +415,36 @@ int s19a_800D9878(Work *work, int name, int map)
     GM_ConfigControlInterp(control, 0);
     GM_ConfigControlString(control, GCL_GetOption('p'), GCL_GetOption('d'));
 
-    work->field_594 = THING_Gcl_GetInt('e');
+    work->end_proc = THING_Gcl_GetInt('e');
 
-    body = &work->field_AC;
-    meryl = &work->field_190;
+    body = &work->body;
+    meryl = &work->tyres;
     GM_InitObject(body, 0x26C7, 0x6D, 0);
     GM_InitObject(meryl, 0x26D9, 0x2D, 0);
     GM_ConfigObjectJoint(meryl);
-    GM_ConfigObjectLight(body, work->field_298);
-    GM_ConfigObjectLight(meryl, work->field_298);
+    GM_ConfigObjectLight(body, work->light);
+    GM_ConfigObjectLight(meryl, work->light);
 
-    GM_InitObjectNoRots(&work->field_274, 0x3FA9, 0x6D, 0);
-    GM_ConfigObjectLight((OBJECT *)&work->field_274, work->field_298);
-    s19a_dword_800E0E10 = (MATRIX *)work->field_274.objs;
+    GM_InitObjectNoRots(&work->gun, 0x3FA9, 0x6D, 0);
+    GM_ConfigObjectLight((OBJECT *)&work->gun, work->light);
+    s19a_dword_800E0E10 = &work->gun.objs->world;
 
     {
         OBJECT *object;
         MATRIX *light;
 
-        object = (OBJECT *)&work->field_320;
-        GM_InitObjectNoRots(&work->field_320, 0x7607, 0x16D, 0);
-        work->field_320.objs->root = (MATRIX *)body->objs;
+        object = (OBJECT *)&work->jeep_uhl;
+        GM_InitObjectNoRots(&work->jeep_uhl, 0x7607, 0x16D, 0);
+        work->jeep_uhl.objs->root = &body->objs->world;
         light = (MATRIX *)&work->field_368;
         GM_ConfigObjectLight(object, light);
 
-        object = (OBJECT *)&work->field_344;
-        GM_InitObjectNoRots(&work->field_344, 0xDA10, 0x16D, 0);
-        work->field_344.objs->root = (MATRIX *)body->objs;
+        object = (OBJECT *)&work->jeep_hl;
+        GM_InitObjectNoRots(&work->jeep_hl, 0xDA10, 0x16D, 0);
+        work->jeep_hl.objs->root = &body->objs->world;
         GM_ConfigObjectLight(object, light);
     }
-    work->field_344.objs->flag |= 0x80;
+    DG_InvisibleObjs(work->jeep_hl.objs);
 
     work->field_368[0].t[0] = 0;
     work->field_368[0].t[1] = 0;
@@ -460,7 +452,7 @@ int s19a_800D9878(Work *work, int name, int map)
     s19a_800D981C(work);
 
     work->field_59C = GM_GetMap(map)->hzd;
-    work->field_AC.objs->world = DG_ZeroMatrix;
+    work->body.objs->world = DG_ZeroMatrix;
     s19a_800D9DBC(work);
 
     seg = work->field_5A0;
@@ -474,8 +466,8 @@ int s19a_800D9878(Work *work, int name, int map)
     }
 
     work->field_58C = THING_Gcl_GetInt('c');
-    work->field_28 = map;
-    work->field_2C = name;
+    work->map = map;
+    work->name = name;
     work->field_570 = 0;
     work->field_574 = 0;
     work->field_578 = 0;
@@ -487,7 +479,7 @@ int s19a_800D9878(Work *work, int name, int map)
     return 0;
 }
 
-void *NewPJeep(int name, int map)
+void *NewParkingJeep(int name, int map)
 {
     Work *work;
 
@@ -505,19 +497,6 @@ void *NewPJeep(int name, int map)
 
     return work;
 }
-
-
-typedef struct _PJeepWork2
-{
-    GV_ACT   actor;
-    char     pad_20[0x10];
-    CONTROL  control;        /* 0x30 */
-    MATRIX  *field_AC;       /* 0xAC */
-    char     pad_B0[0x228];
-    TARGET   target2;        /* 0x2D8 */
-    char     pad_320[0x280];
-    HZD_SEG  segs[8];        /* 0x5A0 */
-} PJeepWork2;
 
 const SVECTOR       s19a_svec_800E0350 = { 0, 0, 2250, 0 };
 
@@ -557,15 +536,14 @@ void s19a_800D9BBC(void *p0, short *arg1, int arg2, int arg3)
     *arg1 = ratan2(sp20.vx, sp20.vz);
 }
 
-void s19a_800D9DBC(void *arg0)
+void s19a_800D9DBC(Work *work)
 {
-    PJeepWork2 *work = (PJeepWork2 *)arg0;
     HZD_SEG *seg;
     MATRIX  *mat;
     int      i;
 
-    seg = work->segs;
-    mat = work->field_AC;
+    seg = work->field_5A0;
+    mat = &work->body.objs->world;
 
     for (i = 0; i < 4; i++)
     {
@@ -582,9 +560,8 @@ void s19a_800D9DBC(void *arg0)
     }
 }
 
-void s19a_800D9E98(void *arg0, int arg1)
+void s19a_800D9E98(Work *work, int arg1)
 {
-    PJeepWork2 *work = (PJeepWork2 *)arg0;
     TARGET  *trg;
     CONTROL *control;
     int      idx;
@@ -598,7 +575,7 @@ void s19a_800D9E98(void *arg0, int arg1)
         arg1 = -arg1;
     }
 
-    trg = &work->target2;
+    trg = &work->target;
     GM_SetPowerTarget(trg, POWER_DECREASE, ATK_BLAST, 0x100, 0, &DG_ZeroVector);
     DG_SetPos2(&control->mov, &control->rot);
     DG_PutVector(&s19a_800C387C[idx], &trg->center, 1);
@@ -607,8 +584,8 @@ void s19a_800D9E98(void *arg0, int arg1)
     DG_RotVector(&s19a_800C388C, &trg->force, 1);
 
     ret = GM_PowerTarget(trg);
-    work->target2.vital = 0x100;
-    work->target2.damaged &= ~TARGET_POWER;
+    work->target.vital = 0x100;
+    work->target.damaged &= ~TARGET_POWER;
     if (ret)
     {
         GM_SeSetMode(&trg->center, 0x25, 1);

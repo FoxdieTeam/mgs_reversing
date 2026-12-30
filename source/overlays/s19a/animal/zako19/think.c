@@ -1,4 +1,4 @@
-#include "zako19.h"
+#include "zako.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
@@ -17,99 +17,8 @@
 #include "enemy/eyeflash.h"
 #include "mts.h"
 
-/* Forward declarations */
-void s10a_800CC448(Work *work);
-void s10a_800CC480(Work *work);
-void s10a_800CC4C8(Work *work);
-void s10a_800CC544(Work *work);
-void s10a_800CC584( Work *work );
-void s19a_800D3BE4( Work *work );
-void s19a_800D3C6C( Work *work );
-void s19a_800D3CCC( Work *work );
-void s19a_800D3CE4( Work *work );
-void s19a_800D3CFC( Work *work );
-void s19a_800D3D6C( Work *work );
-void s19a_800D3DD8( Work *work );
-void s19a_800D3E9C( Work *work );
-void s19a_800D3EB4( Work *work );
-void s19a_800D3F70( Work *work );
-void s19a_800D3F88( Work *work );
-int s19a_800D3FC0( Work *work );
-int s19a_800D4060( Work *work );
-int s19a_800D40CC( Work *work );
-int s19a_800D40E8( Work *work );
-int s03d_800D2DBC( Work *work );
-int s10a_800CCC58( Work *work );
-int s19a_800D4438( Work *work );
-int s19a_800D4530( Work *work );
-int s19a_800D4580( Work *work );
-int s19a_800D46B8( Work *work );
-int s19a_800D4728( Work *work );
-int s19a_800D479C( Work *work );
-int s19a_800D480C( Work *work );
-int s19a_800D4854( Work *work );
-int s19a_800D48D0( Work *work );
-int s19a_800D48E0( Work *work );
-int s03d_800D3184(char *work);
-int s14e_800CD0FC(char *work, int dist);
-int s19a_800D49E8(SVECTOR *a, SVECTOR *b, int r);
-int s19a_800D4A3C(char *work);
-int s19a_800D4A88(char *work);
-int s19a_800D4AF8(char *work);
-int s14e_800CD184(char *work);
-int s14e_800CD218(char *work);
-int s19a_800D4C7C(char *work);
-int s19a_800D4CD8(char *work);
-int s19a_800D4D3C(char *work);
-int s14e_800CD4A8(char *work);
-int s19a_800D4E04( Work *work );
-int s19a_800D4F38( Work *work );
-int s19a_800D4FB4( Work *work );
-void s19a_800D5030( Work *work );
-int s19a_800D50B0( Work *work );
-int s19a_800D51A4( Work *work );
-void s19a_800D5210( Work *work );
-void s19a_800D53B8( Work *work );
-void s19a_800D53C0( Work *work );
-void s19a_800D5484( Work *work );
-void s19a_800D5624( Work *work );
-void s19a_800D57F4( Work *work );
-void s19a_800D59B8( Work *work );
-void s19a_800D5AB0( Work *work );
-void s19a_800D5CB4( Work *work );
-void s19a_800D5DAC( Work *work );
-void s19a_800D5E58( Work *work );
-void s19a_800D5F50( Work *work );
-void s19a_800D607C( Work *work );
-void s19a_800D61A4( Work *work );
-void s19a_800D62D0( Work *work );
-void s19a_800D6388( Work *work );
-void Zako11EThink_800D99B8( Work *work );
-
-
-
-typedef struct
-{
-    char    pad00[0xBD4];
-    SVECTOR start_pos;
-    SVECTOR target_pos;
-    int     field_BE4;
-    int     start_map;
-    int     field_BEC;
-    int     target_addr;
-    int     target_map;
-} ZakoWork;
-
-typedef struct
-{
-    char    pad00[0x28];
-    int     target_addr;
-    int     target_map;
-    SVECTOR target_pos;
-} ZAKO_COMMAND;
-
-extern CONTROL     *GM_WhereList[96];
-extern SVECTOR      GM_NoisePosition;
+extern void s19a_800D6620( void );
+int         s14e_800CD0FC( char *work, int dist );
 
 void s10a_800CC448(Work *work)
 {
@@ -139,41 +48,6 @@ void s10a_800CC544(Work *work)
     work->target_map = ZAKO14Command.target_map;
 }
 
-
-#define __ZAKO_BUGFIX__
-#define MOTION_DATA OAR_ENEMY
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
-
-extern void *NewLSight( SVECTOR *from, SVECTOR *to, int color );
-extern void   *AN_HeadMark( MATRIX *world, int mark );
-extern void   *NewItemPut( SVECTOR *pos, SVECTOR *step, ITEM_INFO *info );
-extern int HZD_OnlineHazardCheck( HZD_HDL *hzd, SVECTOR *a, SVECTOR *b, int chk, int seg );
-extern short ActionTable[];
-extern void *NewHumanShadow2(CONTROL *control, OBJECT *parent, SVECTOR indices, int **enabled);
-extern void *NewGunLight(MATRIX *world, int **pvisible);
-extern void *NewEyeflash(MATRIX *world, SVECTOR *arg1, const char *texture, int arg3);
-extern void AN_Breath(MATRIX *matrix);
-
-static inline void SetModeZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
-    GM_ConfigMotionAdjust( &work->body, NULL );
-}
-
-static inline void SetModeNoAdjustZ14( Work *work, ACTION action )
-{
-    work->action = action;
-    work->time = 0;
-    work->control.turn.vx = work->control.turn.vz = 0;
-}
-
-
-
 void s10a_800CC584( Work *work )
 {
     HZD_ZON *zone;
@@ -185,29 +59,6 @@ void s10a_800CC584( Work *work )
     work->target_pos.vz = zone->z;
     work->target_map = work->start_map;
 }
-
-/* s19a_800D3BE4.c
- *
- * The 0x800D3BE4..0x800D4120 blob is the zako19 think-helper bank:
- * fifteen small state helpers that stage think1..think4 / count3 and the
- * target bookkeeping. Fourteen of them are direct ports of the zako10
- * twins in source/overlays/s10a/animal/zako10/zako10_think1.c, and the
- * three count3 walkers match source/enemy/merylthink.c /
- * source/enemy/think.c (s07a_meryl_unk_800DC4F4 / _800DC560,
- * s00a_command_800CB6CC, s10a_800CC95C).
- *
- * The target sources are the s19a copies: s10a_800CC544 (commander),
- * s10a_800CC584 (zone), s10a_800CC4C8 (noise) from s19a_800D3A4C.c and
- * zako10_t1.c, plus the two helpers at 0x800D2B4C / 0x800D2C50 and the
- * commander target refresh at 0x800D6620 which have no symbol yet.
- */
-
-
-
-
-extern void AsiatoPos( int index, SVECTOR *dst ); /* 0x800D2B4C */
-extern int  NearAsiato( void );                    /* 0x800D2C50 */
-extern void s19a_800D6620( void );                    /* 0x800D6620 */
 
 /* 0x800D3BE4 -- advance to the next patrol node. */
 void s19a_800D3BE4( Work *work )

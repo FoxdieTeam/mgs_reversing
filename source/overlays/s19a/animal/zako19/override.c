@@ -1,6 +1,5 @@
-#define ZAKO11A_SN_DIS_C28
-#define ActionTable s19a_dword_800C35B4
-#include "zako19_override.h"
+#include "zako.h"
+#include "g_sound.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -152,7 +151,7 @@ void s11a_800CD748( Work *work, int time )
 
         if ( work->pad.press & 0x1000 )
         {
-            SetMode( work, s11a_800CB964 );
+            SetMode( work, (ACTION)s11a_800CB964 );
             UnsetMode( work );
             return;
         }

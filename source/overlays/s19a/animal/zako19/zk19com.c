@@ -1,12 +1,14 @@
 #define ZAKO19_COM_C
-#include "zako19.h"
+#include "zako.h"
 #include "mgstype.h"
+#include "mts.h"
 #include "libgcl/libgcl.h"
 #include "libhzd/libhzd.h"
 #include "game/game.h"
 #include "libgv/libgv.h"
 #include "g_sound.h"
 #include "game/camera.h"
+#include "enemy/asiato.h"
 #include "include/linkvar.h"
 
 /* .bss definitions (must precede first use to preserve exact section layout) */
@@ -20,23 +22,22 @@ int       SECTION(".bss") ZAKO14_PlayerAddress;
 int       SECTION(".bss") ZAKO14_PlayerMap;
 SVECTOR   SECTION(".bss") ZAKO14_PlayerPosition;
 
-/* Forward declarations */
-int s19a_800D6558( Work *work );
-void s19a_800D659C( int id );
-void s19a_800D65BC( int alert );
-void s19a_800D65C8( int mode );
-void s19a_800D65D4( void );
-void s19a_800D6620( void );
-int s19a_800D6698( int map, int id );
-int s19a_800D670C( char *opt, JDATA *list );
-int s19a_800D676C( char *opt, short *zones );
-void s03d_800D42DC(void);
-int s19a_800D68B4( int mod );
-void s19a_800D6DF4( COMMANDER *comm );
-int InitWatchers( char *opt );
-void s19a_800D7470( CommanderWork *work );
-void s19a_800D74B0( CommanderWork *work );
-void s19a_800D74B8( SVECTOR *pos );
+/* zk19com.c data (zako14com.c layout) */
+SVECTOR ZAKO14_TARGET_SIZE = {300, 1500, 300};
+SVECTOR ZAKO14_TARGET_FORCE = {0, 0, 0};
+SVECTOR ZAKO14_ATTACK_SIZE = {800, 500, 800};
+SVECTOR ZAKO14_ATTACK_FORCE = {100, 0, 0};
+SVECTOR ZAKO14_TOUCH_SIZE = {300, 800, 300};
+SVECTOR ZAKO14_TOUCH_FORCE = {0, 0, 0};
+SVECTOR ZAKO14_NO_POINT = {30000, 30000, 30000};
+int     ZAKO14_EYE_LENGTH = 4000;
+
+int ChaseDis[ 8 ] = {
+    3000, 4000, 7000, 8000,
+    8000, 8000, 8000, 8000,
+};
+
+int SoundPlayTime = 0;
 
 
 int s19a_800D6558( Work *work )
@@ -143,17 +144,6 @@ int s19a_800D676C( char *opt, short *zones )
 
 
 
-typedef struct
-{
-    char   pad00[0x38];
-    short  n_zones;
-    short  far_zone;
-    short  zones[4];
-    char   pad44[0x24];
-    MAP   *map;
-} ZAKO_COMMAND;
-
-
 void s03d_800D42DC(void)
 {
     int      i;
@@ -184,29 +174,6 @@ void s03d_800D42DC(void)
     ZAKO14Command.far_zone = reset_pos;
 }
 
-
-extern int       fprintf( int, const char *, ... );
-
-/* zk19com.c data (zako14com.c layout) */
-SVECTOR ZAKO14_TARGET_SIZE = {300, 1500, 300};
-SVECTOR ZAKO14_TARGET_FORCE = {0, 0, 0};
-SVECTOR ZAKO14_ATTACK_SIZE = {800, 500, 800};
-SVECTOR ZAKO14_ATTACK_FORCE = {100, 0, 0};
-SVECTOR ZAKO14_TOUCH_SIZE = {300, 800, 300};
-SVECTOR ZAKO14_TOUCH_FORCE = {0, 0, 0};
-SVECTOR ZAKO14_NO_POINT = {30000, 30000, 30000};
-int     ZAKO14_EYE_LENGTH = 4000;
-
-
-
-int ChaseDis[ 8 ] = {
-    3000, 4000, 7000, 8000,
-    8000, 8000, 8000, 8000,
-};
-
-int SoundPlayTime = 0;
-
-extern void CleanAsiato( void );
 
 int s19a_800D68B4( int mod )
 {
@@ -686,11 +653,6 @@ void s19a_800D74B8( SVECTOR *pos )
 
 
 
-/* InitWatchers has external linkage in s19a_800D68B4.c; only the
-   zako19 commander TU calls it. */
-/* retail calls it with no arguments (cf. zk10com_a.c) */
-extern void NewAsiato( void );
-
 static void GetResources( CommanderWork *work, int name, int where )
 {
     int i;
@@ -753,7 +715,7 @@ static void GetResources( CommanderWork *work, int name, int where )
         ZAKO14_Unknown = 1;
     }
 
-    NewAsiato();
+    ((void (*)(void))NewAsiato)();
 
     opt = GCL_GetOption( 'j' );
     if ( opt )
@@ -784,7 +746,7 @@ static void GetResources( CommanderWork *work, int name, int where )
     ZAKO14Command.field_110 = 0;
 }
 
-void *NewZako19Com( int name, int where )
+void *NewZako19Commander( int name, int where )
 {
     CommanderWork *work;
 

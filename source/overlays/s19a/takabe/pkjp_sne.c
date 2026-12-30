@@ -1,13 +1,29 @@
-#include "linkvar.h"
-#include "game/game.h"
-#include "game/camera.h"
-#include "mgstype.h"
-#include "libdg/libdg.h"
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include "mgstype.h"
 #include "libgv/libgv.h"
+#include "libdg/libdg.h"
+#include "libhzd/libhzd.h"
+#include "game/game.h"
+#include "game/camera.h"
+#include "game/vibrate.h"
+#include "linkvar.h"
 
+#define MOTION_DATA GV_StrCode("sne_19b")
+#define BODY_DATA   GV_StrCode("snake")
+
+#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
+
+extern MATRIX *s19a_dword_800E0E10;
+extern void    s19a_800DC0D4(MATRIX *mat);
+extern void   *NewBullet(MATRIX *pMtx, int a2, int a3, int noiseLen);
+extern void    NewBlood(MATRIX *, int);
+extern void    Voicesys_800CE310(void);
+extern void    Voicesys_800CE5F8(int a0, int a1);
+extern void    Voicesys_800CE734(void);
+extern void    GM_CheckShukanReverse(unsigned short *pInput);
+extern void    GM_CheckShukanReverseAnalog(unsigned char *pInput);
 
 typedef struct _Work
 {
@@ -29,38 +45,40 @@ typedef struct _Work
 
     SVECTOR        field_8CC;         /* 0x8CC */
     SVECTOR        field_8D4;         /* 0x8D4 */
-    char           pad_8E4[0x8E4 - 0x8D4 - sizeof(SVECTOR)];
+    char           pad_8DC[8];
     MATRIX         field_8E4;         /* 0x8E4 */
     int            field_904;         /* 0x904 */
     int            field_908;         /* 0x908 */
     int            field_90C;         /* 0x90C */
-    char           pad_910[0x910 - 0x90C - sizeof(int)];
 
     TARGET        *target;            /* 0x910 */
 
-    char           pad_918[0x918 - 0x910 - sizeof(TARGET *)];
-    void          *field_918;         /* 0x918 */
-    char           pad_920[0x920 - 0x918 - sizeof(void *)];
-    int            field_920;         /* 0x920 */
-    char           pad3a[0x928 - 0x920 - sizeof(int)];
+    int            field_914;         /* 0x914 */
+    void          *action;            /* 0x918 */
+    int            field_91C;         /* 0x91C */
+    int            time;              /* 0x920 */
+    int            field_924;         /* 0x924 */
     int            field_928;         /* 0x928 */
     int            field_92C;         /* 0x92C */
-    char           pad3b[0x93C - 0x92C - sizeof(int)];
+    char           pad_930[12];
 
     int            hp;                /* 0x93C */
 
     int            field_940;         /* 0x940 */
     int            field_944;         /* 0x944 */
     int            field_948;         /* 0x948 */
-    char           pad_950[0x950 - 0x948 - sizeof(int)];
+    int            field_94C;         /* 0x94C */
     int            field_950;         /* 0x950 */
-    char           pad4[0x958 - 0x950 - sizeof(int)];
+    int            field_954;         /* 0x954 */
 } Work;
 
-#define MOTION_DATA GV_StrCode("sne_19b")
-#define BODY_DATA   GV_StrCode("snake")
-
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
+void s07b_800D0F94(Work *work);
+void s19a_800DAA9C(char *work, int arg1);
+int  s19a_800DA840(char *work);
+void s19a_800DA8A0(char *work);
+void s19b_jlamp2_800D5328(char *work, int time);
+void s19b_jlamp2_800D571C(char *work, int time);
+void s19b_jlamp2_800D5820(char *work, int flag);
 
 /* .data of this object and of its 0x800DA798..0x800DAE40 neighbours */
 VECTOR  s19a_dword_800C3894 = { 2048, 2048, 2048 };   /* body scale */
@@ -78,12 +96,6 @@ SVECTOR s19a_dword_800C38EC = { 3072, 0, 0 };
 SVECTOR s19a_dword_800C38F4 = { 0, 1435, -925 };      /* pivot */
 SVECTOR s19a_dword_800C38FC = { 180, -932, -340 };    /* offset */
 int     s19a_dword_800C3904 = 0;                      /* reflex counter */
-
-extern GM_SnakeCameraWork GM_SnakeCamera;
-
-extern void s07b_800D0F94(void *work);
-extern void DG_SetPos(MATRIX *);
-extern void NewBlood(MATRIX *, int);
 
 void s19a_800DA004(Work *work)
 {
@@ -123,7 +135,7 @@ void s19a_800DA004(Work *work)
 
     if (GM_GameOverTimer == 0)
     {
-        if (GM_PlayerStatus & 0x00800000)
+        if (GM_PlayerStatus & PLAYER_INVINCIBLE)
         {
             work->target->vital = work->hp;
         }
@@ -153,7 +165,7 @@ void s19a_800DA004(Work *work)
                 {
                     GM_Vitality = work->hp = (work->target->vital = GM_VitalityMax);
                 }
-                GM_SeSet2(0, 0x3F, 0xC);
+                GM_SeSet2(0, 0x3F, SE_RECOVER_LIFE);
                 GM_RationUseCount++;
             }
             else
@@ -162,9 +174,9 @@ void s19a_800DA004(Work *work)
                 GM_GameOver();
                 GM_GameOverTimer = -1;
                 work->field_950 = 1;
-                GM_SeSet(0, 0x1A);
+                GM_SeSet(0, SE_PLAYEROUT);
                 work->control.skip_flag |= 2;
-                GM_GameStatus |= 0x10000000;
+                GM_GameStatus |= STATE_PADRELEASE;
             }
         }
     }
@@ -294,25 +306,7 @@ void s19a_800DA728(Work *work, int model, int arg2)
 }
 
 
-typedef struct _SneWork1
-{
-    GV_ACT   actor;
-    char     pad_20[0x54];
-    SVECTOR  turn;
-    char     pad_7C[0x894];
-    TARGET  *target;
-    int      field_914;
-    void    *action;
-    int      field_91C;
-    int      time;
-} SneWork1;
-
-extern void *NewPadVibration(unsigned char *data, int mode);
-extern unsigned char s19a_dword_800C38C0[];
-extern unsigned char s19a_dword_800C38C4[];
-extern void s19a_800DAA9C(char *work, int arg1);
-
-int s19b_jlamp2_800D50F4(SneWork1 *work)
+int s19b_jlamp2_800D50F4(Work *work)
 {
     TARGET *target;
 
@@ -322,8 +316,8 @@ int s19b_jlamp2_800D50F4(SneWork1 *work)
         target->force = DG_ZeroVector;
         work->action = (void *)s19a_800DAA9C;
         work->time = 0;
-        work->turn.vz = 0;
-        work->turn.vx = 0;
+        work->control.turn.vz = 0;
+        work->control.turn.vx = 0;
         target->damage = 0;
         target->damaged = 0;
         NewPadVibration(s19a_dword_800C38C0, 1);
@@ -333,16 +327,9 @@ int s19b_jlamp2_800D50F4(SneWork1 *work)
     return 0;
 }
 
-
-
-extern SVECTOR s19a_dword_800C38EC;
-extern SVECTOR s19a_dword_800C38E4;
-extern void    s19a_800DC0D4(MATRIX *mat);
-extern void   *NewBullet(MATRIX *pMtx, int a2, int a3, int noiseLen);
-
 int s19a_800DA840(char *work)
 {
-    if (s19b_jlamp2_800D50F4((SneWork1 *)work))
+    if (s19b_jlamp2_800D50F4((Work *)work))
     {
         (*(TARGET **)(work + 0x910))->class = 1;
         *(int *)(work + 0x944) = 4;
@@ -370,10 +357,6 @@ void s19a_800DA8A0(char *work)
     s19a_800DC0D4(&mat);
 }
 
-
-extern short s19a_dword_800C38B0[];
-extern int   s19a_800DA840(char *work);
-extern void  s19a_800DA8A0(char *work);
 
 void s19b_jlamp2_800D5328(char *work, int time)
 {
@@ -431,11 +414,6 @@ void s19b_jlamp2_800D5328(char *work, int time)
 }
 
 
-extern short s19a_dword_800C38B0[];
-extern short linkvarbuf[];
-extern void  s19b_jlamp2_800D5328(char *work, int time);
-extern void  s19b_jlamp2_800D571C(char *work, int time);
-
 void s19a_800DAA9C(char *work, int arg1)
 {
     int mode;
@@ -492,16 +470,6 @@ void s19a_800DAA9C(char *work, int arg1)
 }
 
 
-extern short         s19a_dword_800C38B0[];
-extern unsigned char s19a_dword_800C38CC[];
-extern unsigned char s19a_dword_800C38D0[];
-extern void          Voicesys_800CE310(void);
-extern void          Voicesys_800CE5F8(int a0, int a1);
-extern void          Voicesys_800CE734(void);
-extern void          s19b_jlamp2_800D5820(char *work, int flag);
-extern void         *NewPadVibration(unsigned char *data, int mode);
-extern int           GM_GameOverTimer;
-
 void s19b_jlamp2_800D571C(char *work, int time)
 {
     if (time == 0)
@@ -535,8 +503,6 @@ void s19b_jlamp2_800D571C(char *work, int time)
 }
 
 
-extern short s19a_dword_800C38B0[];
-
 void s19b_jlamp2_800D5820(char *work, int flag)
 {
     if (flag == 0 && *(int *)(work + 0x928) != 5)
@@ -548,24 +514,21 @@ void s19b_jlamp2_800D5820(char *work, int flag)
 }
 
 
-extern short s19a_dword_800C38B0[];
-extern void  s19b_jlamp2_800D5328(char *work, int time);
-
 void s19b_jlamp2_800D5894(char *work)
 {
-    void (*fn)(char *, int);
+    void (*action)(char *, int);
     int old;
 
     (*(TARGET **)(work + 0x910))->class = 1;
 
     old = *(int *)(work + 0x920);
-    fn = (void (*)(char *, int))*(int *)(work + 0x918);
+    action = (void (*)(char *, int))*(int *)(work + 0x918);
     *(int *)(work + 0x920) = old + 1;
 
-    if (fn == NULL)
+    if (action == NULL)
     {
-        fn = s19b_jlamp2_800D5328;
-        *(void **)(work + 0x918) = (void *)fn;
+        action = s19b_jlamp2_800D5328;
+        *(void **)(work + 0x918) = (void *)action;
 
         if (*(int *)(work + 0x928) != 0)
         {
@@ -575,9 +538,9 @@ void s19b_jlamp2_800D5894(char *work)
         }
     }
 
-    fn(work, old);
+    action(work, old);
 
-    if (GM_PlayerStatus & 0x800000)
+    if (GM_PlayerStatus & PLAYER_INVINCIBLE)
     {
         (*(TARGET **)(work + 0x910))->class = 1;
     }
@@ -606,65 +569,7 @@ void s19b_jlamp2_800D5894(char *work)
  */
 
 
-typedef struct _SneWork2
-{
-    GV_ACT         actor;              /* 0x000 */
-    CONTROL       *root_ctrl;          /* 0x020 */
-    MATRIX        *root_mat;           /* 0x024 */
-    CONTROL        control;            /* 0x028 */
-    OBJECT         body;               /* 0x0A4 */
-    MOTION_CONTROL m_ctrl;
-    MOTION_SEGMENT m_segs1[ 16 + 1 ];
-    MOTION_SEGMENT m_segs2[ 16 + 1 ];
-    SVECTOR        rots[ 16 ];
-    SVECTOR        adjust[ 16 ];
-    MATRIX         light[ 2 ];
-    SVECTOR        field_7E0;
-    OBJECT         weapon;
-    SVECTOR        field_8CC;
-    SVECTOR        field_8D4;
-    char           pad_8E4[ 0x8E4 - 0x8D4 - sizeof( SVECTOR ) ];
-    MATRIX         field_8E4;
-    int            field_904;
-    int            field_908;
-    int            field_90C;
-    char           pad_910[ 0x910 - 0x90C - sizeof( int ) ];
-    TARGET        *target;
-    char           pad_918[ 0x918 - 0x910 - sizeof( TARGET * ) ];
-    void          *field_918;
-    char           pad_920[ 0x920 - 0x918 - sizeof( void * ) ];
-    int            field_920;
-    char           pad3a[ 0x928 - 0x920 - sizeof( int ) ];
-    int            field_928;
-    int            field_92C;
-    char           pad3b[ 0x93C - 0x92C - sizeof( int ) ];
-    int            hp;
-    int            field_940;
-    int            field_944;
-    int            field_948;
-    char           pad_950[ 0x950 - 0x948 - sizeof( int ) ];
-    int            field_950;
-    char           pad4[ 0x958 - 0x950 - sizeof( int ) ];
-    SVECTOR        pos;
-} SneWork2;
-
-extern SVECTOR     s19a_dword_800C38F4;      /* 0x800C38F4 pivot          */
-extern SVECTOR     s19a_dword_800C38FC;      /* 0x800C38FC offset         */
-extern int         s19a_dword_800C3904;      /* 0x800C3904 reflex counter */
-extern MATRIX     *s19a_dword_800E0E10;      /* 0x800E0E10 composed matrix */
-
-extern void        GM_CheckShukanReverse( unsigned short *pInput );
-extern void        GM_CheckShukanReverseAnalog( unsigned char *pInput );
-extern MATRIX     *RotMatrixZYX( SVECTOR *r, MATRIX *m );
-extern MATRIX     *CompMatrix( MATRIX *m0, MATRIX *m1, MATRIX *m2 );
-extern void        ReadRotMatrix( MATRIX *m );
-extern VECTOR     *Square0( VECTOR *v0, VECTOR *v1 );
-extern long        SquareRoot0( long a );
-extern long        ratan2( long y, long x );
-extern void        GM_GetHomingTarget2( MATRIX *world, int ang, int *yaw, int *pitch,
-                                        int map, int max_dist, int max_ang );
-
-void s19a_800DAE40( SneWork2 *work )
+void s19a_800DAE40( Work *work )
 {
     SVECTOR  rot;
     MATRIX   mat;
@@ -923,8 +828,8 @@ void s19a_800DAE40( SneWork2 *work )
     }
 }
 
-void s07b_800D0F94(void *a0)
+void s07b_800D0F94(Work *work)
 {
-    s19a_800DAE40((SneWork2 *)a0);
-    s19b_jlamp2_800D5894((char *)a0);
+    s19a_800DAE40(work);
+    s19b_jlamp2_800D5894((char *)work);
 }

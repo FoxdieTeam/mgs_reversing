@@ -21,10 +21,6 @@
  */
 
 
-struct _Work;
-void s17a_800D28D0(struct _Work *work);
-void s17a_800D2994(struct _Work *work, int mode);
-
 typedef struct _Work
 {
     GV_ACT   actor;
@@ -44,7 +40,10 @@ typedef struct _Work
     DVECTOR  flags[16];
 } Work;
 
-void s17a_800D2500(Work *work)
+static void InitPrim(Work *work);
+static void UpdatePrim(Work *work, int mode);
+
+static void Act(Work *work)
 {
     GM_CurrentMap = work->where;
 
@@ -55,11 +54,11 @@ void s17a_800D2500(Work *work)
 
     if (work->time > 0)
     {
-        s17a_800D2994(work, 1);
+        UpdatePrim(work, 1);
     }
     else
     {
-        s17a_800D2994(work, 1);
+        UpdatePrim(work, 1);
         if (work->fade == 0)
         {
             GV_DestroyActor(&work->actor);
@@ -71,7 +70,7 @@ void s17a_800D2500(Work *work)
     work->time--;
 }
 
-void s17a_800D25DC(Work *work)
+static void Die(Work *work)
 {
     DG_PRIM *prim;
 
@@ -83,93 +82,44 @@ void s17a_800D25DC(Work *work)
     }
 }
 
-int s17a_800D2618(Work *work, MATRIX *mat, int flag, int time)
+static int GetResources(Work *work, MATRIX *mat, int flag, int time)
 {
     work->parent = mat;
     work->where = GM_CurrentMap;
     work->world = *mat;
     work->flag = flag;
     work->time = time;
-    s17a_800D28D0(work);
+    InitPrim(work);
     work->fade = 80;
     return 0;
 }
 
-
-
-/* also used by the drumsmke.c constructor in s19a_800DE3E0.c */
-const char s19a_aDrumsmke_800E0410[] = "drumsmke.c";
-
-void *s08b_bunsin2_800D594C(void *a0, int a1, int a2)
-{
-    GV_ACT *work;
-
-    work = GV_NewActor(GV_ACTOR_USER, 0x1AC);
-    if (work != NULL)
-    {
-        GV_SetNamedActor(work, (GV_ACTFUNC)s17a_800D2500, (GV_ACTFUNC)s17a_800D25DC, s19a_aDrumsmke_800E0410);
-        if (s17a_800D2618((Work *)work, a0, a1, a2) < 0)
-        {
-            GV_DestroyActor(work);
-            return NULL;
-        }
-    }
-    return (void *)work;
-}
-
-/* s19a_800DE3E0.c  —  drumsmke / drumfire (s19a stub s19a_800DE3E0.s, 801
- * insns, eleven functions)
- *
- *   0x800DE3E0  s17a_800D2744   drumsmke creator (takes an offset)  [xdef]
- *   0x800DE4AC  <static>        drumsmke InitPacks
- *   0x800DE56C  s17a_800D28D0   drumsmke InitPrim
- *   0x800DE630  s17a_800D2994   drumsmke UpdatePrim
- *   0x800DE964  <static>        drumfire Act
- *   0x800DEA40  <static>        drumfire Die
- *   0x800DEA7C  <static>        drumfire GetResources
- *   0x800DEB04  s17a_800D2E68   drumfire creator
- *   0x800DEBA8  <static>        drumfire InitPacks
- *   0x800DEC60  <static>        drumfire InitPrim
- *   0x800DED24  <static>        drumfire UpdatePrim
- *
- * The drumsmke act / destructor / resource functions live one stub earlier
- * (0x800DE19C / 0x800DE278 / 0x800DE2B4) in source/overlays/s19a/s19a_800DE19C.c;
- * the offset-less drumsmke creator (0x800DE33C) is in s19a_800DE33C.c.
- *
- * Struct layouts (retail displacements):
- *   Work: actor 0x00, where 0x20, prim 0x24, tex 0x28, world 0x2C,
- *                 parent 0x4C, offset 0x50, flag 0x58, time 0x5C, fade 0x60,
- *                 unk64 0x64, unk68 0x68, verts 0x6C, speeds 0xEC, flags 0x16C
- *                 sizeof == 0x1AC  (GV_NewActor(5, 0x1AC))
- *   DrumFireWork: actor 0x00, map 0x20, prim 0x24, tex 0x28, world 0x2C,
- *                 root 0x4C, field_50 0x50, field_54 0x54, field_58 0x58,
- *                 field_5C 0x5C, field_60 0x60, vertices 0x64, speeds 0xE4
- *                 sizeof == 0x164  (GV_NewActor(5, 0x164))
- *
- * Both blobs are the same code as source/overlays/s17a/drumsmke.c and
- * source/overlays/s17a/drumfire.c (instruction identical), only the function
- * emission order differs: s19a emits the drumsmke creator/InitPacks/InitPrim/
- * UpdatePrim first because s19a_800DE19C.s holds the drumsmke act heads.
- */
-
-
-
-/* --- drumsmke ---------------------------------------------------------- */
-
-
-
-
-
-void *s17a_800D2744(MATRIX *mat, SVECTOR *offset, int flag, int time)
+void *NewDrumSmoke(MATRIX *mat, int flag, int time)
 {
     Work *work;
 
     work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
     if (work != NULL)
     {
-        GV_SetNamedActor(&work->actor, (void *)s17a_800D2500,
-                         (void *)s17a_800D25DC, s19a_aDrumsmke_800E0410);
-        if (s17a_800D2618(work, mat, flag, time) < 0)
+        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "drumsmke.c");
+        if (GetResources(work, mat, flag, time) < 0)
+        {
+            GV_DestroyActor(&work->actor);
+            return NULL;
+        }
+    }
+    return (void *)work;
+}
+
+void *NewDrumSmokeOffset(MATRIX *mat, SVECTOR *offset, int flag, int time)
+{
+    Work *work;
+
+    work = (Work *)GV_NewActor(GV_ACTOR_USER, sizeof(Work));
+    if (work != NULL)
+    {
+        GV_SetNamedActor(&work->actor, (GV_ACTFUNC)Act, (GV_ACTFUNC)Die, "drumsmke.c");
+        if (GetResources(work, mat, flag, time) < 0)
         {
             GV_DestroyActor(&work->actor);
             return NULL;
@@ -208,7 +158,7 @@ static void SmkeInitPacks(POLY_FT4 *packs, DG_TEX *tex, int n_packs)
     }
 }
 
-void s17a_800D28D0(Work *work)
+static void InitPrim(Work *work)
 {
     DG_TEX  *tex;
     DG_PRIM *prim;
@@ -223,7 +173,7 @@ void s17a_800D28D0(Work *work)
     prim->raise = 500;
 }
 
-void s17a_800D2994(Work *work, int mode)
+static void UpdatePrim(Work *work, int mode)
 {
     DVECTOR  *flag;
     SVECTOR  *vert;

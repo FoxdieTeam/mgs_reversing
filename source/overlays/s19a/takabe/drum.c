@@ -4,24 +4,11 @@
 #include "libgcl/libgcl.h"
 #include "libhzd/libhzd.h"
 #include "game/game.h"
+#include "bullet/blast.h"
 #include "takabe/thing.h"
 
-extern char  blast_data_8009F4B8[];
-extern void  NewBlast( MATRIX *world, void *blast_data );
-extern void *s08b_bunsin2_800D594C( MATRIX *mat, int flag, int time );
-extern void *s17a_800D2E68( MATRIX *mat, int flag, int time );
-
-SVECTOR s19a_800C37BC[ 8 ] = {
-    { -500,    0, -250 }, { -250, 1000, -500 },
-    {  250,    0, -500 }, {  500, 1000, -250 },
-    {  500,    0,  250 }, {  250, 1000,  500 },
-    { -250,    0,  500 }, { -500, 1000,  250 },
-};
-
-SVECTOR s19a_800C37FC[ 4 ] = {
-    { -250, -500, -250 }, {  250,  500, -250 },
-    { -250, -500,  250 }, {  250,  500,  250 },
-};
+#define BODY_DATA 0xFAEE
+#define BODY_FLAG (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_BOUND | DG_FLAG_ONEPIECE)
 
 typedef struct _Work {
     GV_ACT   actor;
@@ -42,12 +29,28 @@ typedef struct _Work {
     int      n_segs;
     HZD_HDL *hzd;
     HZD_SEG  segs[ 8 ];
-    int      proc;
+    int      end_proc;
     int      bounce_cnt;
     int      has_force;
     SVECTOR  rot_spd;
     SVECTOR  force;
 } Work;
+
+extern BLAST_DATA blast_data_8009F4B8[];
+extern void      *NewDrumSmoke( MATRIX *mat, int flag, int time );
+extern void      *NewDrumFire( MATRIX *mat, int flag, int time );
+
+SVECTOR s19a_800C37BC[ 8 ] = {
+    { -500,    0, -250 }, { -250, 1000, -500 },
+    {  250,    0, -500 }, {  500, 1000, -250 },
+    {  500,    0,  250 }, {  250, 1000,  500 },
+    { -250,    0,  500 }, { -500, 1000,  250 },
+};
+
+SVECTOR s19a_800C37FC[ 4 ] = {
+    { -250, -500, -250 }, {  250,  500, -250 },
+    { -250, -500,  250 }, {  250,  500,  250 },
+};
 
 void s19a_800D7E50( Work *work )
 {
@@ -70,11 +73,11 @@ void s19a_800D7E50( Work *work )
 
     if ( work->field_200 == 0 )
     {
-        GM_ConfigControlAttribute( ctrl, 1 );
+        GM_ConfigControlAttribute( ctrl, RADAR_VISIBLE );
     }
     else
     {
-        GM_ConfigControlAttribute( ctrl, 0 );
+        GM_ConfigControlAttribute( ctrl, RADAR_OFF );
     }
 
     target = work->target;
@@ -123,9 +126,9 @@ void s19a_800D7E50( Work *work )
             }
 
             changed = 1;
-            if ( work->proc != 0 )
+            if ( work->end_proc != 0 )
             {
-                GCL_ExecProc( work->proc, NULL );
+                GCL_ExecProc( work->end_proc, NULL );
             }
 
             GM_ConfigControlHazard( ctrl, ctrl->height, 400, 400 );
@@ -205,9 +208,9 @@ void s19a_800D7E50( Work *work )
     if ( changed != 0 )
     {
         NewBlast( &work->body.objs->world, blast_data_8009F4B8 );
-        s08b_bunsin2_800D594C( &work->body.objs->world, 0, 100 );
-        s17a_800D2E68( &work->body.objs->world, 0, 55 );
-        s08b_bunsin2_800D594C( &work->body.objs->world, 1, 200 );
+        NewDrumSmoke( &work->body.objs->world, 0, 100 );
+        NewDrumFire( &work->body.objs->world, 0, 55 );
+        NewDrumSmoke( &work->body.objs->world, 1, 200 );
     }
 
     GM_MoveTarget( target, &work->control.mov );
@@ -251,8 +254,8 @@ void s19a_800D83CC( Work *work )
     work->target_size.vy = ( mdl->uy - mdl->ly ) / 2 + 10;
     work->target_size.vz = 550;
 
-    GM_SetTarget( target, 0x14, ENEMY_SIDE, size );
-    GM_SetTarget( target2, 0x14, PLAYER_SIDE, size );
+    GM_SetTarget( target, TARGET_POWER | TARGET_SEEK, ENEMY_SIDE, size );
+    GM_SetTarget( target2, TARGET_POWER | TARGET_SEEK, PLAYER_SIDE, size );
     GM_SetPowerTarget( target, POWER_DECREASE, -1, 150, 0, &DG_ZeroVector );
     GM_SetPowerTarget( target2, POWER_DECREASE, -1, 150, 0, &DG_ZeroVector );
 
@@ -291,7 +294,7 @@ int s19a_800D8504( Work *work, int name, int where )
     dir = GCL_GetOption( 'd' );
     GM_ConfigControlString( ctrl, pos, dir );
 
-    work->proc = THING_Gcl_GetInt( 'e' );
+    work->end_proc = THING_Gcl_GetInt( 'e' );
     if ( GCL_GetOption( 'f' ) )
     {
         GCL_StrToSV( GCL_NextStr(), (short *)&work->force );
@@ -299,7 +302,7 @@ int s19a_800D8504( Work *work, int name, int where )
     }
 
     body = &work->body;
-    GM_InitObject( body, 0xFAEE, 0x5D, 0 );
+    GM_InitObject( body, BODY_DATA, BODY_FLAG, 0 );
     GM_ConfigObjectLight( body, work->light );
 
     s19a_800D83CC( work );
@@ -336,7 +339,7 @@ int s19a_800D8504( Work *work, int name, int where )
     return 0;
 }
 
-void *s19a_800D86E0( int name, int where, int argc, char **argv )
+void *NewDrum( int name, int where, int argc, char **argv )
 {
     Work *work;
 
