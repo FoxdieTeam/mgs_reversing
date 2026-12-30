@@ -1,4 +1,5 @@
 #include "mgstype.h"
+#include "libdg.h"
 
 int s19b_dword_800C3760 = 0x0BB801F4;
 int s19b_dword_800C3764 = 0x00001388;
@@ -151,10 +152,13 @@ int s19b_dword_800C39AC = 0x00000000;
 int s19b_dword_800C39B0 = 0x047E045A;
 int s19b_dword_800C39B4 = 0x0F3F02BC;
 int s19b_dword_800C39B8 = 0x00001921;
+
 int s19b_dword_800C39BC = 0x01B8016D;
 int s19b_dword_800C39C0 = 0x000002A5;
+
 int s19b_dword_800C39C4 = 0x01B8013B;
 int s19b_dword_800C39C8 = 0x0000016D;
+
 int s19b_dword_800C39CC = 0x00000000;
 int s19b_dword_800C39D0 = 0x01C20000;
 int s19b_dword_800C39D4 = 0x0000012C;
@@ -162,32 +166,3 @@ int s19b_dword_800C39D8 = 0x01C20000;
 int s19b_dword_800C39DC = 0x0000FED4;
 int s19b_dword_800C39E0 = 0x03930159;
 int s19b_dword_800C39E4 = 0x0000FE48;
-int s19b_dword_800C39E8 = 0x00000800;
-int s19b_dword_800C39EC = 0x00000800;
-int s19b_dword_800C39F0 = 0x00000800;
-int s19b_dword_800C39F4 = 0x00000000;
-int s19b_dword_800C39F8 = 0x02EE0096;
-int s19b_dword_800C39FC = 0x00000096;
-int s19b_dword_800C3A00 = 0x00010000;
-int s19b_dword_800C3A04 = 0x00030002;
-int s19b_dword_800C3A08 = 0x00050004;
-int s19b_dword_800C3A0C = 0x00070006;
-int s19b_dword_800C3A10 = 0x00000008;
-int s19b_dword_800C3A14 = 0x0000047F;
-int s19b_dword_800C3A18 = 0x02FF01E1;
-int s19b_dword_800C3A1C = 0x00000000;
-int s19b_dword_800C3A20 = 0x0000017F;
-int s19b_dword_800C3A24 = 0x0000039B;
-int s19b_dword_800C3A28 = 0x00000000;
-int s19b_dword_800C3A2C = 0x00000064;
-int s19b_dword_800C3A30 = 0x0000FC00;
-int s19b_dword_800C3A34 = 0x00000000;
-int s19b_dword_800C3A38 = 0x011E0000;
-int s19b_dword_800C3A3C = 0x0000023E;
-int s19b_dword_800C3A40 = 0x00000C00;
-int s19b_dword_800C3A44 = 0x00000000;
-int s19b_dword_800C3A48 = 0x059B0000;
-int s19b_dword_800C3A4C = 0x0000FC63;
-int s19b_dword_800C3A50 = 0xFC5C00B4;
-int s19b_dword_800C3A54 = 0x0000FEAC;
-int s19b_dword_800C3A58 = 0x00000000;

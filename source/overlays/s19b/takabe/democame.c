@@ -138,52 +138,217 @@ INTERP2 s19b_dword_800C3B00[4] = {
     s19b_democame_800DB770
 };
 
-void s19b_democame_800DB790(DemoCameraWork *work, DEMOCAMKEY *key)
+void s19b_democame_800DB790(DemoCameraWork *work, DEMOCAM_KEY *key)
 {
     int index;
 
-    switch (key->f8)
+    switch (key->mode)
     {
     case 0:
-        work->field_50 = key->fC;
-        work->field_58 = key->f14;
-        s19b_democame_800DB4E0(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
+        work->eye_key = key->pos;
+        work->center_key = key->param;
+        s19b_democame_800DB4E0(&work->eye_key, &work->center_key, &work->rotate_key, &work->track_key);
         work->type = 0;
         break;
 
     case 1:
-        work->field_50 = key->fC;
-        work->field_60.vx = key->f14.vx;
-        work->field_60.vy = key->f14.vy;
-        work->field_60.vz = 0;
-        work->field_68 = key->f14.vz;
-        s19b_democame_800DB578(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
+        work->eye_key = key->pos;
+        work->rotate_key.vx = key->param.vx;
+        work->rotate_key.vy = key->param.vy;
+        work->rotate_key.vz = 0;
+        work->track_key = key->param.vz;
+        s19b_democame_800DB578(&work->eye_key, &work->center_key, &work->rotate_key, &work->track_key);
         work->type = 1;
         break;
 
     case 2:
-        work->field_58 = key->fC;
-        work->field_60.vx = key->f14.vx;
-        work->field_60.vy = key->f14.vy;
-        work->field_60.vz = 0;
-        work->field_68 = key->f14.vz;
-        s19b_democame_800DB5C4(&work->field_50, &work->field_58, &work->field_60, &work->field_68);
+        work->center_key = key->pos;
+        work->rotate_key.vx = key->param.vx;
+        work->rotate_key.vy = key->param.vy;
+        work->rotate_key.vz = 0;
+        work->track_key = key->param.vz;
+        s19b_democame_800DB5C4(&work->eye_key, &work->center_key, &work->rotate_key, &work->track_key);
         work->type = 2;
         break;
     }
 
-    work->field_6C = key->f0;
-    work->field_70 = key->f4;
-    work->field_74 = key->f1C;
+    work->interp = key->interp;
+    work->time = key->time;
+    work->flags = key->flags;
 
-    index = work->field_6C;
-    work->field_78 = s19b_dword_800C3AE0[index];
-    work->field_7C = s19b_dword_800C3AF0[index];
-    work->field_80 = s19b_dword_800C3B00[index];
+    index = work->interp;
+    work->near_fn = s19b_dword_800C3AE0[index];
+    work->near_vec_fn = s19b_dword_800C3AF0[index];
+    work->near_rot_fn = s19b_dword_800C3B00[index];
 }
 
-#pragma INCLUDE_ASM("asm/overlays/s19b/s19b_democame_800DB968.s")
-void s19b_democame_800DB968(DemoCameraWork *);
+void s19b_democame_800DB968(DemoCameraWork *work)
+{
+    SVECTOR *dst;
+    SVECTOR *vec;
+    SVECTOR *snap;
+    int     *val;
+    int     *isnap;
+    int      interp;
+    int      flags;
+
+    if (work->done != 0)
+    {
+        return;
+    }
+
+    interp = work->time - 1;
+    flags  = work->flags;
+
+    if (flags & 1)
+    {
+        dst = &work->eye;
+        vec = work->eye_src;
+        if (vec == NULL)
+        {
+            vec = &work->eye_key;
+        }
+        if (interp == 0)
+        {
+            *dst = *vec;
+        }
+        else
+        {
+            work->near_vec_fn(dst, vec, interp);
+        }
+    }
+
+    if (flags & 2)
+    {
+        dst = &work->center;
+        vec = work->center_src;
+        if (vec == NULL)
+        {
+            vec = &work->center_key;
+        }
+        if (interp == 0)
+        {
+            *dst = *vec;
+        }
+        else
+        {
+            work->near_vec_fn(dst, vec, interp);
+        }
+    }
+
+    if (flags & 4)
+    {
+        dst = &work->rotate;
+        vec = work->rotate_src;
+        if (vec == NULL)
+        {
+            vec = &work->rotate_key;
+        }
+        if (interp == 0)
+        {
+            *dst = *vec;
+        }
+        else
+        {
+            work->near_rot_fn(dst, vec, interp);
+        }
+    }
+
+    if (flags & 8)
+    {
+        val = work->track_src;
+        if (val == NULL)
+        {
+            val = &work->track_key;
+        }
+        if (interp == 0)
+        {
+            work->track = *val;
+        }
+        else
+        {
+            work->track = work->near_fn(work->track, *val, interp);
+        }
+    }
+
+    if (flags & 0x10)
+    {
+        snap = work->eye_src;
+        if (snap == NULL)
+        {
+            snap = &work->eye_key;
+        }
+        work->eye = *snap;
+    }
+
+    if (flags & 0x20)
+    {
+        snap = work->center_src;
+        if (snap == NULL)
+        {
+            snap = &work->center_key;
+        }
+        work->center = *snap;
+    }
+
+    if (flags & 0x40)
+    {
+        snap = work->rotate_src;
+        if (snap == NULL)
+        {
+            snap = &work->rotate_key;
+        }
+        work->rotate = *snap;
+    }
+
+    if (flags & 0x80)
+    {
+        isnap = work->track_src;
+        if (isnap == NULL)
+        {
+            isnap = &work->track_key;
+        }
+        work->track = *isnap;
+    }
+
+    if (flags & 0x100)
+    {
+        work->eye = GM_Camera.position;
+    }
+
+    if (flags & 0x200)
+    {
+        work->center = GM_Camera.target;
+    }
+
+    if (flags & 0x400)
+    {
+        work->rotate = GM_Camera.rotate;
+    }
+
+    if (flags & 0x800)
+    {
+        work->track = GM_Camera.track;
+    }
+
+    if (--work->time <= 0)
+    {
+        s19b_democame_800DB470(work);
+        s19b_democame_800DB790(work, work->key);
+        work->key++;
+        work->n_keys++;
+        if (work->interp == -1)
+        {
+            work->done = 1;
+        }
+        else
+        {
+            work->time -= work->key[-2].time;
+        }
+    }
+
+    work->frame++;
+}
 
 void s19b_democame_800DBD38(void)
 {
@@ -192,7 +357,7 @@ void s19b_democame_800DBD38(void)
 
 /*---------------------------------------------------------------------------*/
 
-void *NewDemoCamera( DEMOCAMKEY *key )
+void *NewDemoCamera( DEMOCAM_KEY *keys )
 {
     DemoCameraWork *work;
 
@@ -206,9 +371,9 @@ void *NewDemoCamera( DEMOCAMKEY *key )
         work->track = GM_RenderCamera.track;
         work->type = GM_RenderCamera.type;
         s19b_democame_800DB470( work );
-        s19b_democame_800DB790( work, key );
-        work->field_84 = key + 1;
-        work->field_8C = 1;
+        s19b_democame_800DB790( work, keys );
+        work->key = keys + 1;
+        work->n_keys = 1;
     }
     return (void *)work;
 }
