@@ -2857,10 +2857,10 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\overlays\s19a\takabe\drumsmke.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19a\takabe\drumfire.obj", overlay
 
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\MTX_003.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_01.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\SMP_04.OBJ", overlay
-    include "{{PSYQ_SDK}}\psyq_4.4\lib\libgte\FGO_03.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP_01.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\SMP_04.OBJ", overlay
+    include "{{PSYQ_LIB}}\libgte\FGO_03.OBJ", overlay
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s17a" or OVERLAY == "s17ar" %}
     include "{{OBJ_DIR}}\stage\s17a.obj", overlay
