@@ -764,7 +764,7 @@ static void s19b_jeep_gls_800CE8DC(Work *work, JeepScrollSeg *road, int do_segs)
     }
 }
 
-static void s19b_jeep_gls_800CEB2C(int arg0, SVECTOR *rot)
+void s19b_jeep_gls_800CEB2C(int arg0, SVECTOR *rot)
 {
     Work   *work = s19b_dword_800DE5B0;
     int     idx = work->head;

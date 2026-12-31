@@ -2256,7 +2256,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\jeep\gsplash3.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jeepdemo.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep\jlamp.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep\jlamp.obj", overlay
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_mrl\jeep_mrl.obj", overlay
