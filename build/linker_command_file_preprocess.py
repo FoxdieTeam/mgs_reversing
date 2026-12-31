@@ -14,18 +14,18 @@ def process_flag(flag):
         # Just a "FLAG":
         return (flag, True)
 
-def main(path, psyq_sdk, output, flags):
+def main(path, psyq_lib, output, flags):
     env = Environment(loader=FileSystemLoader(dirname(path)))
     flags = dict(process_flag(flag) for flag in flags)
 
     with open(output, 'w') as f:
         template = env.get_template(basename(path))
-        processed = template.render(OBJ_DIR=dirname(output), PSYQ_SDK=psyq_sdk, **flags)
+        processed = template.render(OBJ_DIR=dirname(output), PSYQ_LIB=psyq_lib, **flags)
         f.write(processed)
 
 if __name__ == '__main__':
     src = sys.argv[1]
-    psyq_sdk = sys.argv[2]
+    psyq_lib = sys.argv[2]
     dst = sys.argv[3]
     flags = sys.argv[4:]
-    main(src, psyq_sdk, dst, flags)
+    main(src, psyq_lib, dst, flags)

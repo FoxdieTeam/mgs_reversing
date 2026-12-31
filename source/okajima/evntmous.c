@@ -9,6 +9,8 @@
 #include "takabe/cinema.h"      // for NewCinemaScreen, NewCinemaScreenClose
 #include "takabe/ripple.h"      // for NewRipple
 
+#define TARGET_FLAG     (TARGET_AVAIL | TARGET_POWER | TARGET_PUSH | TARGET_SEEK)
+
 typedef struct _Work
 {
     GV_ACT   actor;
@@ -350,7 +352,7 @@ void Eventmouse_800C98F0(Work *work)
         work->target->damaged = 0;
         work->f628 = 0;
 
-        flags = work->target->class & ~(TARGET_SEEK | TARGET_PUSH | TARGET_POWER | TARGET_AVAIL);
+        flags = work->target->class & ~TARGET_FLAG;
         work->target->class = flags | TARGET_AVAIL;
 
         DG_InvisibleObjs(work->body.objs);
@@ -367,7 +369,7 @@ void Eventmouse_800C98F0(Work *work)
     {
         work->f1D8++;
 
-        work->target->class |= TARGET_SEEK | TARGET_PUSH | TARGET_POWER | TARGET_AVAIL;
+        work->target->class |= TARGET_FLAG;
         GM_MoveTarget(work->target, &control->mov);
         GM_PushTarget(work->target);
 
@@ -710,7 +712,7 @@ int EventMouseGetResources_800CA370(Work *work, HZD_PTP *points, short n_points,
         size.vy = 800;
         size.vz = 70;
 
-        GM_SetTarget(work->target, 0x1D, ENEMY_SIDE, &size);
+        GM_SetTarget(work->target, TARGET_FLAG, ENEMY_SIDE, &size);
         control->r_sphere = -2;
     }
 

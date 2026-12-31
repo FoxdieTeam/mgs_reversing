@@ -17,6 +17,7 @@
 #include <libgpu.h>
 #include "game.h"
 
+#include "common.h"
 #include "okajima/stngrnd.h"    // for AN_Stn_G_*
 #include "okajima/stgfd_io.h"   // for NewStnFade
 
@@ -26,7 +27,7 @@
 
 #define REFRECTION6     GV_StrCode("refrection6")
 
-typedef struct tagINVERSLIGHT
+typedef struct tagINVERSLIGHTACT
 {
     GV_ACT   actor;
     int      nMap;
@@ -36,15 +37,15 @@ typedef struct tagINVERSLIGHT
     int      offset[8];
     int      nTime;
     SVECTOR  svectPos;
-} INVERSLIGHT, *PINVERSLIGHT, *LPINVERSLIGHT;
+} INVERSLIGHTACT, *PINVERSLIGHTACT, *LPINVERSLIGHTACT;
 
 /******************************************************************************
  * functions
  */
 
-static void Act(LPINVERSLIGHT lpAct);
-static void Die(LPINVERSLIGHT lpAct);
-static void SetPosition(LPINVERSLIGHT lpAct, int index, DVECTOR* lpdvectPos);
+static void Act(LPINVERSLIGHTACT lpAct);
+static void Die(LPINVERSLIGHTACT lpAct);
+static void SetPosition(LPINVERSLIGHTACT lpAct, int index, DVECTOR* lpdvectPos);
 
 /******************************************************************************
  * publics
@@ -53,14 +54,14 @@ static void SetPosition(LPINVERSLIGHT lpAct, int index, DVECTOR* lpdvectPos);
 void* NewInverseLight(
     SVECTOR *lpsvectPos)
 {
-    LPINVERSLIGHT lpAct;
-    short         defs[8][2];
-    DVECTOR       coords;
-    long          p, flag;
-    DG_TEX*       lpTex;
-    int           i;
+    LPINVERSLIGHTACT lpAct;
+    short            defs[8][2];
+    DVECTOR          coords;
+    long             p, flag;
+    DG_TEX*          lpTex;
+    int              i;
 
-    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHT))) == NULL)
+    if((lpAct = GV_NewActor(GV_ACTOR_USER, sizeof(INVERSLIGHTACT))) == NULL)
         return NULL;
 
     GV_SetNamedActor(&lpAct->actor, Act, Die, "inverlt.c");
@@ -88,7 +89,7 @@ void* NewInverseLight(
 
     SetRotMatrix(&DG_Chanl(0)->eye_inv);
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
-    RotTransPers(&lpAct->svectPos, (long *)&coords, &p, &flag);
+    RotTransPers(&lpAct->svectPos, (long*)&coords, &p, &flag);
 
     lpTex = DG_GetTexture(REFRECTION6);
 
@@ -105,8 +106,8 @@ void* NewInverseLight(
         lpAct->lpPrim[i] = GM_MakePrim(DG_PRIM_RECTANGLE | DG_PRIM_ON_CAMERA | DG_PRIM_POLY_FT4, 1, &lpAct->verts[i], &lpAct->rect[i]);
         DG_RaisePrim(lpAct->lpPrim[i], 320);
 
-#define PACK0   (((POLY_FT4 *)lpAct->lpPrim[i]->packs[0]) + 0)
-#define PACK1   (((POLY_FT4 *)lpAct->lpPrim[i]->packs[0]) + 1)
+#define PACK0   (((POLY_FT4*)lpAct->lpPrim[i]->packs[0]) + 0)
+#define PACK1   (((POLY_FT4*)lpAct->lpPrim[i]->packs[0]) + 1)
 
         setPolyFT4(PACK0);
         setPolyFT4(PACK1);
@@ -141,7 +142,7 @@ void* NewInverseLight(
 #undef PACK1
     }
 
-    return (void *)lpAct;
+    return (void*)lpAct;
 }
 
 /******************************************************************************
@@ -149,7 +150,7 @@ void* NewInverseLight(
  */
 
 static void Act(
-    LPINVERSLIGHT lpAct)
+    LPINVERSLIGHTACT lpAct)
 {
     DVECTOR coords;
     long    p, flag;
@@ -176,7 +177,7 @@ static void Act(
 
     SetRotMatrix(&DG_Chanl(0)->eye_inv);
     SetTransMatrix(&DG_Chanl(0)->eye_inv);
-    RotTransPers(&lpAct->svectPos, (long *)&coords, &p, &flag);
+    RotTransPers(&lpAct->svectPos, (long*)&coords, &p, &flag);
 
     for(i = 0; i < 8; i++)
     {
@@ -187,20 +188,20 @@ static void Act(
 }
 
 static void Die(
-    LPINVERSLIGHT lpAct)
+    LPINVERSLIGHTACT lpAct)
 {
     int i;
 
-    for (i = 0; i < 8; i++)
+    for(i = 0; i < 8; i++)
     {
         GM_FreePrim(lpAct->lpPrim[i]);
     }
 }
 
 static void SetPosition(
-    LPINVERSLIGHT lpAct,
-    int           index,
-    DVECTOR*      lpdvectPos)
+    LPINVERSLIGHTACT lpAct,
+    int              index,
+    DVECTOR*         lpdvectPos)
 {
     lpAct->verts[index].vx = lpdvectPos->vx - lpdvectPos->vx * lpAct->offset[index] / 16;
     lpAct->verts[index].vy = lpdvectPos->vy - lpdvectPos->vy * lpAct->offset[index] / 16;

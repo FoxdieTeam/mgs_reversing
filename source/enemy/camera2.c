@@ -11,61 +11,69 @@
 #include "okajima/spark.h"      // for NewSpark
 #include "takabe/spark2.h"      // for NewSpark2
 
+extern void AN_CameraSmoke( SVECTOR *pos );
+extern void AN_HeadMark( MATRIX *world, int mark );
+
+extern void COM_CallBikkuriSe( SVECTOR *pos, int flag );
+
 /*---------------------------------------------------------------------------*/
 
-#define MAX_TURN_X  768
-#define MAX_TURN_Y  1024
+#define ARM_DATA        GV_StrCode( "cam_arm" )
+#define LED_TEXTURE     GV_StrCode( "camera_l" )
 
-#define ARM_DATA    GV_StrCode( "cam_arm" )
+#define BODY_FLAG       ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
+                        | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
+#define TARGET_FLAG     ( TARGET_AVAIL | TARGET_POWER | TARGET_SEEK )
+#define PRIM_TYPE       ( DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4 )
 
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE \
-                    | DG_FLAG_GBOUND | DG_FLAG_AMBIENT | DG_FLAG_IRTEXTURE )
+#define SEGMENT_ATR     ( HZD_SEG_NO_NAVIGATE )
 
-#define TARGET_FLAG ( TARGET_AVAIL | TARGET_POWER | TARGET_SEEK )
+#define MAX_TURN_X      768
+#define MAX_TURN_Y      1024
 
-#define PRIM_TYPE   ( DG_PRIM_RECTANGLE | DG_PRIM_POLY_FT4 )
-
-#define LED_TEXTURE GV_StrCode( "camera_l" )
+#define LENS_DX         0
+#define LENS_DY         175
+#define LENS_DZ         600
 
 typedef struct _Work {
-    GV_ACT         actor;
-    CONTROL        control;
-    OBJECT_NO_ROTS body;
-    OBJECT_NO_ROTS arm;
-    SVECTOR        arm_pos;
-    SVECTOR        arm_rot;
-    MATRIX         arm_light[ 2 ];
-    SVECTOR        rot[ 2 ];
-    MATRIX         light[ 2 ];
-    char           pad180[ 32 ];
-    SVECTOR        vertices[ 2 ];
-    DG_PRIM *      led_prim;
-    DG_TEX  *      tex;
-    short          field_1BC;
-    short          field_1BE;
-    SVECTOR        field_1C0[ 16 ];
-    SVECTOR        field_240;
-    char           pad248[ 32 ];
-    SVECTOR        lens_pos;
-    SVECTOR        lens_shift;
-    SVECTOR        center_rot;
-    char           pad278[ 32 ];
-    TARGET *       target;
-    int            target_enable;
-    int            think1;
-    char           pad2AC[ 4 ];
-    int            state;
-    int            time;
-    int            damage_time;
-    int            active;
-    int            vibtime;
-    char           pad2C4[ 4 ];
-    SVECTOR        smoke_speed[ 8 ];
-    SVECTOR        smoke_pos[ 8 ];
-    u_short        mode;
-    u_short        length;
-    u_short        width;
-    u_short        max_turn;
+    GV_ACT          actor;
+    CONTROL         control;
+    OBJECT_NO_ROTS  body;
+    OBJECT_NO_ROTS  arm;
+    SVECTOR         arm_pos;
+    SVECTOR         arm_rot;
+    MATRIX          arm_light[ 2 ];
+    SVECTOR         rot[ 2 ];
+    MATRIX          light[ 2 ];
+    char            pad180[ 32 ];
+    SVECTOR         vertices[ 2 ];
+    DG_PRIM         *led_prim;
+    DG_TEX          *led_tex;
+    short           field_1BC;
+    short           field_1BE;
+    SVECTOR         field_1C0[ 16 ];
+    SVECTOR         field_240;
+    char            pad248[ 32 ];
+    SVECTOR         lens_pos;
+    SVECTOR         lens_shift;
+    SVECTOR         center_rot;
+    char            pad278[ 32 ];
+    TARGET          *target;
+    int             target_enable;
+    int             think1;
+    char            pad2AC[ 4 ];
+    int             state;
+    int             time;
+    int             damage_time;
+    int             active;
+    int             vibtime;
+    char            pad2C4[ 4 ];
+    SVECTOR         smoke_speed[ 8 ];
+    SVECTOR         smoke_pos[ 8 ];
+    u_short         mode;
+    u_short         length;
+    u_short         width;
+    u_short         max_turn;
 } Work;
 
 /*---------------------------------------------------------------------------*/
@@ -74,13 +82,6 @@ static u_char VibH[] = {1, 1, 0, 0};
 static u_char VibL[] = {255, 1, 0, 0};
 static RECT Rect = {120, 120, 240, 240};
 static SVECTOR Size = {301, 301, 301};
-
-/*---------------------------------------------------------------------------*/
-
-extern void AN_CameraSmoke( SVECTOR *pos );
-extern void AN_HeadMark( MATRIX *world, int mark );
-
-extern void COM_CallBikkuriSe( SVECTOR *pos, int flag );
 
 /*---------------------------------------------------------------------------*/
 
@@ -97,18 +98,17 @@ static void ShadePacks( DG_PRIM *prim, DG_TEX *tex, int r, int g, int b )
 
 static int GetSvecs( char *opt, SVECTOR *data )
 {
-    int count;
+    int i;
     char *str;
 
-    count = 0;
+    i = 0;
     while ( ( str = GCL_NextStr() ) != NULL )
     {
         GCL_StrToSV( str, (short *)data );
         data++;
-        count++;
+        i++;
     }
-
-    return count;
+    return i;
 }
 
 static void GetDir( SVECTOR *from, SVECTOR *to, SVECTOR *dir )
@@ -142,7 +142,7 @@ static int CheckVisible( Work *work )
     if ( dx > work->width ) return 0;
     if ( dy > work->width ) return 0;
     if ( GV_DiffVec3( mov, &GM_PlayerPosition ) > work->length ) return 0;
-    return HZD_OnlineHazardCheck( work->control.map->hzd, mov, &GM_PlayerPosition, HZD_CHK_ALL, HZD_SEG_NO_NAVIGATE ) == 0;
+    return HZD_OnlineHazardCheck( work->control.map->hzd, mov, &GM_PlayerPosition, HZD_CHK_ALL, SEGMENT_ATR ) == 0;
 }
 
 static void ClampTurn( SVECTOR *start, SVECTOR *turn )
@@ -152,12 +152,10 @@ static void ClampTurn( SVECTOR *start, SVECTOR *turn )
     if ( turn->vx > MAX_TURN_X ) turn->vx = MAX_TURN_X;
 
     diff = GV_DiffDirS( start->vy, turn->vy );
-    if ( diff > MAX_TURN_Y )
-    {
+    if ( diff > MAX_TURN_Y ){
         turn->vy = ( start->vy + MAX_TURN_Y ) & 4095;
     }
-    else if ( diff < -MAX_TURN_Y )
-    {
+    else if ( diff < -MAX_TURN_Y ){
         turn->vy = ( start->vy - MAX_TURN_Y ) & 4095;
     }
 }
@@ -195,10 +193,9 @@ static int ActAlert( Work *work )
 
     time = work->time;
 
-    if ( time == 0 )
-    {
-        GM_SeSet( &work->control.mov, 95 );
-        ShadePacks( work->led_prim, work->tex, 255, 0, 0 );
+    if ( time == 0 ){
+        GM_SeSet( &work->control.mov, SE_CAMERA_LENS );
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
     }
 
     FollowPlayer( work );
@@ -265,7 +262,7 @@ static void TurnRandom( Work *work )
         turn = &work->control.turn;
         vy = work->center_rot.vy + ( GV_RandU( 2048 ) - 1024 );
         turn->vy = vy & 4095;
-        turn->vx = GV_RandU( 768 );
+        turn->vx = GV_RandU( MAX_TURN_X );
         ClampTurn( &work->center_rot, turn );
     }
 
@@ -281,31 +278,21 @@ static int TurnCenter( Work *work )
     turn = &work->control.turn;
 
     diff = GV_DiffDirS( center->vy, turn->vy );
-    if ( diff < -10 )
-    {
+    if ( diff < -10 ){
         turn->vy += 8;
-    }
-    else if ( diff < 10 )
-    {
+    } else if ( diff < 10 ){
         turn->vy = center->vy;
-    }
-    else
-    {
+    } else {
         turn->vy -= 8;
     }
     turn->vy &= 4095;
 
     diff = GV_DiffDirS( center->vx, turn->vx );
-    if ( diff < -10 )
-    {
+    if ( diff < -10 ){
         turn->vx += 8;
-    }
-    else if ( diff < 10 )
-    {
+    } else if ( diff < 10 ){
         turn->vx = center->vx;
-    }
-    else
-    {
+    } else {
         turn->vx -= 8;
     }
     turn->vx &= 4095;
@@ -320,30 +307,23 @@ static int TurnCenter( Work *work )
 
 static void Phase0( Work *work )
 {
-    switch ( work->state )
-    {
+    switch ( work->state ){
     case 1:
-        if ( TurnRight( work ) )
-        {
+        if ( TurnRight( work ) ){
             work->state = 2;
             work->time = 0;
         }
-
-        if ( CheckVisible( work ) )
-        {
+        if ( CheckVisible( work ) ){
             work->state = 7;
             work->time = 0;
         }
         break;
     case 2:
-        if ( TurnLeft( work ) )
-        {
+        if ( TurnLeft( work ) ){
             work->state = 1;
             work->time = 0;
         }
-
-        if ( CheckVisible( work ) )
-        {
+        if ( CheckVisible( work ) ){
             work->state = 7;
             work->time = 0;
         }
@@ -353,8 +333,7 @@ static void Phase0( Work *work )
         work->time = 0;
         break;
     case 7:
-        if ( ActAlert( work ) )
-        {
+        if ( ActAlert( work ) ){
             work->target_enable = 1;
             work->think1 = 1;
             work->state = 4;
@@ -364,20 +343,18 @@ static void Phase0( Work *work )
         break;
     }
 
-    if ( GM_AlertMode == 3 )
-    {
+    if ( GM_AlertMode == 3 ){
         work->target_enable = 1;
         work->think1 = 1;
         work->state = 0;
         work->time = 0;
-        ShadePacks( work->led_prim, work->tex, 255, 0, 0 );
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
     }
 }
 
 static void Phase1( Work *work )
 {
-    switch ( work->state )
-    {
+    switch ( work->state ){
     case 4:
         FollowPlayer( work );
         if ( !CheckVisible( work ) ) work->state = 0;
@@ -387,61 +364,51 @@ static void Phase1( Work *work )
         break;
     }
 
-    if ( GM_AlertMode != 3 )
-    {
+    if ( GM_AlertMode != 3 ){
         work->think1 = 2;
         work->state = 5;
         work->time = 0;
-        ShadePacks( work->led_prim, work->tex, 255, 255, 0 );
+        ShadePacks( work->led_prim, work->led_tex, 255, 255, 0 );
     }
 }
 
 static void Phase2( Work *work )
 {
-    switch ( work->state )
-    {
+    switch ( work->state ){
     case 5:
         TurnRandom( work );
-        if ( GM_AlertMode == 0 )
-        {
+        if ( GM_AlertMode == 0 ){
             work->state = 6;
             work->time = 0;
         }
         break;
     case 6:
-        if ( TurnCenter( work ) )
-        {
+        if ( TurnCenter( work ) ){
             work->think1 = 0;
 
-            if ( work->mode == 2 )
-            {
+            if ( work->mode == 2 ){
                 work->state = 3;
-            }
-            else
-            {
+            } else {
                 work->state = 1;
             }
 
             work->time = 0;
             work->active = 0;
-            ShadePacks( work->led_prim, work->tex, 0, 255, 0 );
+            ShadePacks( work->led_prim, work->led_tex, 0, 255, 0 );
         }
         break;
     }
 
-    if ( CheckVisible( work ) )
-    {
+    if ( CheckVisible( work ) ){
         work->think1 = 1;
         work->state = 4;
         work->time = 0;
-        ShadePacks( work->led_prim, work->tex, 255, 0, 0 );
-    }
-    else if ( GM_AlertMode == 3 )
-    {
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
+    } else if ( GM_AlertMode == 3 ){
         work->think1 = 1;
         work->state = 0;
         work->time = 0;
-        ShadePacks( work->led_prim, work->tex, 255, 0, 0 );
+        ShadePacks( work->led_prim, work->led_tex, 255, 0, 0 );
     }
 }
 
@@ -466,25 +433,20 @@ static void Act( Work *work )
     TARGET *target;
     int i;
 
-    if ( GM_CheckMessage( work, work->control.name, HASH_KILL ) )
-    {
+    if ( GM_CheckMessage( work, work->control.name, HASH_KILL ) ){
         GV_DestroyActor( work );
         return;
     }
 
-    if ( work->target_enable != 0 )
-    {
+    if ( work->target_enable != 0 ){
         work->target->class = ( TARGET_AVAIL | TARGET_POWER | TARGET_SEEK );
-    }
-    else
-    {
+    } else {
         work->target->class = TARGET_AVAIL;
     }
 
     SetVibrate( work );
 
-    if ( work->damage_time == 0 )
-    {
+    if ( work->damage_time == 0 ){
         MATRIX mat;
 
         GM_ActControl( &work->control );
@@ -505,20 +467,15 @@ static void Act( Work *work )
         target = work->target;
         GM_MoveTarget( target, &work->control.mov );
 
-        if ( target->damaged & TARGET_POWER )
-        {
-            if ( target->a_mode != 2 )
-            {
+        if ( target->damaged & TARGET_POWER ){
+            if ( target->a_mode != 2 ){
                 target->damage = 0;
                 target->damaged = 0;
-            }
-            else
-            {
+            } else {
                 work->damage_time = 1;
                 AN_Blast_Mini( &work->control.mov );
 
-                for ( i = 0; i < 8; i++ )
-                {
+                for ( i = 0; i < 8; i++ ){
                     MATRIX mat;
                     SVECTOR rot, pos;
 
@@ -537,38 +494,30 @@ static void Act( Work *work )
                 }
             }
         }
-    }
-    else
-    {
-        if ( ++work->damage_time >= 10 )
-        {
-            MATRIX mat;
+    } else {
+        if ( ++work->damage_time >= 10 ){
+            MATRIX world;
             SVECTOR rot;
 
             rot.vx = GV_RandU( 1024 );
             rot.vy = GV_RandU( 2048 );
             rot.vz = 0;
             DG_SetPos2( &work->control.mov, &rot );
-            ReadRotMatrix( &mat );
+            ReadRotMatrix( &world );
 
-            if ( ( work->damage_time % 8 ) == 0 )
-            {
-                NewSpark( &mat, GV_RandU( 2 ) );
+            if ( ( work->damage_time % 8 ) == 0 ){
+                NewSpark( &world, GV_RandU( 2 ) );
             }
-
-            if ( ( work->damage_time % 12 ) == 0 )
-            {
-                NewSpark2( &mat );
+            if ( ( work->damage_time % 12 ) == 0 ){
+                NewSpark2( &world );
             }
         }
 
         DG_InvisibleObjs( work->body.objs );
         DG_InvisibleObjs( work->arm.objs );
+        ShadePacks( work->led_prim, work->led_tex, 0, 0, 0 );
 
-        ShadePacks( work->led_prim, work->tex, 0, 0, 0 );
-
-        for ( i = 0; i < 8; i++ )
-        {
+        for ( i = 0; i < 8; i++ ){
             work->smoke_speed[ i ].vy -= 15;
             work->smoke_pos[ i ].vx += work->smoke_speed[ i ].vx;
             work->smoke_pos[ i ].vy += work->smoke_speed[ i ].vy;
@@ -576,19 +525,15 @@ static void Act( Work *work )
             AN_CameraSmoke( &work->smoke_pos[ i ] );
         }
 
-        if ( work->damage_time >= 40 )
-        {
+        if ( work->damage_time >= 40 ){
             GV_DestroyActor( work );
         }
     }
 
-    if ( work->active != 0 )
-    {
+    if ( work->active != 0 ){
         Think( work );
         DG_VisiblePrim( work->led_prim );
-    }
-    else
-    {
+    } else {
         DG_InvisiblePrim( work->led_prim );
     }
 }
@@ -598,35 +543,26 @@ static int InitOption( Work *work, int name, int where )
     char *opt;
 
     opt = GCL_GetOption( 'm' );
-    if ( opt != NULL )
-    {
+    if ( opt != NULL ){
         work->mode = GCL_StrToInt( opt );
-    }
-    else
-    {
+    } else {
         work->mode = 0;
     }
 
     work->mode = 0;
 
     opt = GCL_GetOption( 'l' );
-    if ( opt != NULL )
-    {
+    if ( opt != NULL ){
         work->length = GCL_StrToInt( opt );
-    }
-    else
-    {
+    } else {
         work->length = 0;
     }
 
     opt = GCL_GetOption( 'w' );
-    if ( opt != NULL )
-    {
+    if ( opt != NULL ){
         work->width = GCL_StrToInt( opt );
         if ( work->width > 512 ) work->width = 512;
-    }
-    else
-    {
+    } else {
         work->width = 0;
     }
 
@@ -649,26 +585,20 @@ static int InitOption( Work *work, int name, int where )
 
     work->arm_rot.vx = 0;
 
-    ShadePacks( work->led_prim, work->tex, 0, 255, 0 );
+    ShadePacks( work->led_prim, work->led_tex, 0, 255, 0 );
 
     opt = GCL_GetOption( 'r' );
-    if ( opt != NULL )
-    {
+    if ( opt != NULL ){
         work->field_1BC = GetSvecs( opt, work->field_1C0 );
         work->field_1BE = 0;
-    }
-    else
-    {
+    } else {
         work->field_1BC = 0;
     }
 
     opt = GCL_GetOption( 'o' );
-    if ( opt != NULL )
-    {
+    if ( opt != NULL ){
         work->active = 0;
-    }
-    else
-    {
+    } else {
         work->active = 1;
     }
 
@@ -676,24 +606,18 @@ static int InitOption( Work *work, int name, int where )
 
     work->think1 = 0;
 
-    if ( work->mode == 2 )
-    {
+    if ( work->mode == 2 ){
         work->state = 3;
-    }
-    else
-    {
+    } else {
         work->state = 1;
     }
 
     work->time = 0;
     work->vibtime = 0;
 
-    if ( work->active != 0 )
-    {
+    if ( work->active != 0 ){
         work->target_enable = 0;
-    }
-    else
-    {
+    } else {
         work->target_enable = 1;
     }
 
@@ -724,7 +648,7 @@ static void TextPacks( POLY_FT4 *packs, DG_TEX *tex, int v )
 static int InitLed( Work *work )
 {
     DG_PRIM *prim;
-    DG_TEX *tex;
+    DG_TEX  *tex;
 
     work->vertices[ 0 ].vx = 50;
     work->vertices[ 0 ].vy = 300;
@@ -734,7 +658,7 @@ static int InitLed( Work *work )
     if ( prim == NULL ) return -1;
     DG_RaisePrim( prim, 500 );
 
-    work->tex = tex = DG_GetTexture( LED_TEXTURE );
+    work->led_tex = tex = DG_GetTexture( LED_TEXTURE );
     if ( tex == NULL ) return -1;
 
     TextPacks( prim->packs[ 0 ], tex, 128 );
@@ -762,12 +686,9 @@ static int GetResources( Work *work, int name, int where )
     opt = GCL_GetOption( 'n' );
     if ( opt != NULL ) name = GCL_StrToInt( opt );
 
-    if ( name == 'A' )
-    {
+    if ( name == 'A' ){
         opt = "s_camera";
-    }
-    else
-    {
+    } else {
         opt = "s_camera";
     }
 
@@ -776,24 +697,24 @@ static int GetResources( Work *work, int name, int where )
     GM_ConfigObjectLight( (OBJECT *)body, work->light );
     GM_ConfigObjectStep( (OBJECT *)body, &work->control.step );
 
-    work->lens_shift.vx = 0;
-    work->lens_shift.vy = 175;
-    work->lens_shift.vz = 600;
+    work->lens_shift.vx = LENS_DX;
+    work->lens_shift.vy = LENS_DY;
+    work->lens_shift.vz = LENS_DZ;
 
     InitArm( work );
     InitLed( work );
 
     work->target = target = GM_AllocTarget();
-    if ( target != NULL )
-    {
+    if ( target != NULL ){
         GM_SetTarget( target, TARGET_FLAG, ENEMY_SIDE, &Size );
-        return 0;
-    }
-    else
-    {
+    } else {
         return -1;
     }
+
+    return 0;
 }
+
+/*---------------------------------------------------------------------------*/
 
 static void Die( Work *work )
 {
@@ -810,12 +731,10 @@ void *NewCamera2Set( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor( GV_ACTOR_PREV, sizeof(Work) );
-    if ( work != NULL )
-    {
+    work = GV_NewActor( GV_ACTOR_PREV, sizeof( Work ) );
+    if ( work != NULL ){
         GV_SetNamedActor( work, Act, Die, "camera2.c" );
-        if ( GetResources( work, name, where ) < 0 )
-        {
+        if ( GetResources( work, name, where ) < 0 ){
             GV_DestroyActor( work );
             return NULL;
         }

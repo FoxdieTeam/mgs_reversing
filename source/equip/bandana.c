@@ -23,12 +23,12 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC const char *bandana_orig_tex[3] = {
+static const char *bandana_orig_tex[3] = {
     "sna_face",
     "sna_face2",
     "sna_face3"
 };
-STATIC const char *bandana_new_tex[3] = {
+static const char *bandana_new_tex[3] = {
     "sna_mf1",
     "sna_mf2",
     "sna_mf3"

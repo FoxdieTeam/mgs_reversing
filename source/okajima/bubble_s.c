@@ -60,7 +60,7 @@ static int GetSvecs(char *opt, SVECTOR *nodes)
     return n_nodes;
 }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 /*----------------------------------------------------------------*/
 static void InitPacks( POLY_FT4 *packs, int n_packs, DG_TEX *tex )
 {
@@ -104,7 +104,7 @@ static void PrimsRectSet( Work *work, int i )
     work->rect[i].h=size;
 
 
-// clang-format on
+/***** END MEMLEAK *****/
     if (work->fC4 == 0)
     {
         if (work->pos[i].vy > work->bounds[1].vy)

@@ -70,14 +70,14 @@ static void jpegcam_unk1_80063704(char *buf, MEMCARD *pMemcard, int arg2, int ar
 static void jpegcam_unk2_80063888(char *param_1, int param_2);
 static void jpegcam_unk3_800638B4(int *arg0);
 
-STATIC DATA_INFO stru_8009F2D8 = {
+static DATA_INFO stru_8009F2D8 = {
     {67, 4}, 0, 2, "SAVE PHOTO",
     (void *)jpegcam_unk1_80063704,
     (void *)jpegcam_unk2_80063888,
     (void *)jpegcam_unk3_800638B4
 };
 
-STATIC signed char gJpegcamZigZagTable_8009F2EC[64] = {
+static signed char gJpegcamZigZagTable_8009F2EC[64] = {
     0x00, 0x01, 0x08, 0x10, 0x09, 0x02, 0x03, 0x0A,
     0x11, 0x18, 0x20, 0x19, 0x12, 0x0B, 0x04, 0x05,
     0x0C, 0x13, 0x1A, 0x21, 0x28, 0x30, 0x29, 0x22,
@@ -88,7 +88,7 @@ STATIC signed char gJpegcamZigZagTable_8009F2EC[64] = {
     0x35, 0x3C, 0x3D, 0x36, 0x2F, 0x37, 0x3E, 0x3F
 };
 
-STATIC signed char gJpegcamQuantTable_8009F32C[64] = {
+static signed char gJpegcamQuantTable_8009F32C[64] = {
     0x02, 0x10, 0x13, 0x16, 0x1A, 0x1B, 0x1D, 0x22,
     0x10, 0x10, 0x16, 0x18, 0x1B, 0x1D, 0x22, 0x25,
     0x13, 0x16, 0x1A, 0x1B, 0x1D, 0x22, 0x22, 0x26,
@@ -99,7 +99,7 @@ STATIC signed char gJpegcamQuantTable_8009F32C[64] = {
     0x1B, 0x1D, 0x23, 0x26, 0x2E, 0x38, 0x45, 0x53
 };
 
-STATIC TMat8x8B gJpegcamMatrix1_8009F36C = {
+static TMat8x8B gJpegcamMatrix1_8009F36C = {
     { 0x2D, 0x2D, 0x2D, 0x2D, 0x2D, 0x2D, 0x2D, 0x2D },
     { 0x3F, 0x35, 0x23, 0x0C, 0xF4, 0xDD, 0xCB, 0xC1 },
     { 0x3B, 0x18, 0xE8, 0xC5, 0xC5, 0xE8, 0x18, 0x3B },
@@ -110,7 +110,7 @@ STATIC TMat8x8B gJpegcamMatrix1_8009F36C = {
     { 0x0C, 0xDD, 0x35, 0xC1, 0x3F, 0xCB, 0x23, 0xF4 }
 };
 
-STATIC SVECTOR dword_8009F3AC[2] = {
+static SVECTOR dword_8009F3AC[2] = {
     {0, 0,    0, 0},
     {0, 0, 3200, 0}
 };
@@ -660,7 +660,7 @@ static void JpegcamProcessInput(Work *work)
         work->field_5C_ang.vx = vx;
     }
 
-    if (status & (PAD_LEFT | PAD_DOWN | PAD_RIGHT | PAD_UP))
+    if (status & (PAD_UDLR))
     {
         vx = work->field_5C_ang.vx;
         vy = work->field_5C_ang.vy;

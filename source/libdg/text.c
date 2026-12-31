@@ -8,14 +8,14 @@
 DG_TEX TexSets[ DG_MAX_TEXTURES ];
 
 /*** data ***/
-STATIC DG_TEX DG_NullTexture = {};
+static DG_TEX DG_NullTexture = {};
 
 /*** $gp ***/
 int     SECTION(".sbss") DG_ResidentTextureCacheSize;
 DG_TEX *SECTION(".sbss") DG_ResidentTextureCache;
 
 /*** sdata ***/
-STATIC int DG_LastMissingTexture = -1;
+static int DG_LastMissingTexture = -1;
 
 /**
  * @brief Searches the cache for an entry matching a given ID.
@@ -24,7 +24,7 @@ STATIC int DG_LastMissingTexture = -1;
  * @param id The ID to search for in the cache.
  * @param found The pointer to write the found texture pointer to.
  */
-STATIC int FindTexture( int id, DG_TEX **found )
+static int FindTexture( int id, DG_TEX **found )
 {
     int     start;
     DG_TEX *record;

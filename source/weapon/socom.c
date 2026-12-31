@@ -44,12 +44,12 @@ typedef struct _Work
     SVECTOR        light_verts[2];
 } Work;
 
-STATIC short word_800AB824 = -215;
-STATIC RECT  stru_800AB828 = {0, 0, 2, 2};
+static short word_800AB824 = -215;
+static RECT  stru_800AB828 = {0, 0, 2, 2};
 
-STATIC SVECTOR stru_8009F3BC[] = {{20, -370, 60, 0}};
-STATIC SVECTOR stru_8009F3C4[2] = {{0, -215, 32, 0}, {0, -10455, 32, 0}};
-STATIC SVECTOR stru_8009F3D4[2] = {{0, 600, 32, 0}, {0, -9640, 32, 0}};
+static SVECTOR stru_8009F3BC[] = {{20, -370, 60, 0}};
+static SVECTOR stru_8009F3C4[2] = {{0, -215, 32, 0}, {0, -10455, 32, 0}};
+static SVECTOR stru_8009F3D4[2] = {{0, 600, 32, 0}, {0, -9640, 32, 0}};
 
 /*---------------------------------------------------------------------------*/
 

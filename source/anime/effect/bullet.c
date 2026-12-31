@@ -430,7 +430,7 @@ void AN_BulletSmoke(MATRIX *arg0, int arg1)
         NewAnime( NULL, 0, anm );
     }
 
-#ifndef VR_EXE
+#ifndef VRDISC
     if (dword_8009F224++ >= ((mod2 * mod) - 1))
     {
         dword_8009F224 = 0;

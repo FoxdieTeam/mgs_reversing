@@ -220,40 +220,29 @@ void s07c_meryl72_unk1_800C80B4( Meryl72Work* work )
     sna_act_helper2_helper2_80033054( work->control.name, &work->rots[22] );
 }
 
-const SVECTOR rp_shift_800D4830  = { -200,  100, 900 };
-const SVECTOR rp_shift2_800D4838 = { -200, -500, 600 };
-const SVECTOR force_800D4840     = { 5, 0, 100 };
-const SVECTOR size_800D4848      = { 400, 200, 400 };
-
-int AttackForce_800C80DC( Meryl72Work * work, int check )
+/*
+    打撃攻撃
+    ヒットすれば１を返す
+    */
+static int AttackForce( Meryl72Work *work, int check )
 {
-    TARGET *target;
+    TARGET      *target ;
+    SVECTOR     svec ;
+    SVECTOR     rp_shift = { -200, 100, 900 } ;/* 右パンチ */
+    SVECTOR     rp_shift2 = { -200, -500, 600 } ;
+    SVECTOR     force = { 5, 0, 100 } ;
+    SVECTOR     force2 = { 0, 0, 0 } ;
+    SVECTOR     size = { 400, 200, 400 } ;
 
-    SVECTOR svec;
-    SVECTOR rp_shift;
-    SVECTOR rp_shift2;
-    SVECTOR force;
-    SVECTOR force2;
-    SVECTOR size;
-
-    rp_shift  = rp_shift_800D4830; /* 右パンチ */
-    rp_shift2 = rp_shift2_800D4838;
-    force     = force_800D4840;
-    memset(&force2, 0, 8);
-    size      = size_800D4848;
-
-    target = &work->punch;
+    target = &( work->punch ) ;
     GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
     DG_SetPos2( &work->control.mov, &work->control.rot );
 
-    if ( !check )
-    {
+    if ( !check ) {
         DG_RotVector( &force, &svec, 1 );
         GM_SetPowerTarget( target, POWER_ONCE, 2, 16, 1, &svec );
         DG_PutVector( &rp_shift, &work->punch.center, 1 );
-    }
-    else
-    {
+    } else {
         DG_RotVector( &force2, &svec, 1 );
         GM_SetPowerTarget( target, POWER_ONCE, 2, 16, 1, &svec );
         DG_PutVector( &rp_shift2, &work->punch.center, 1 );
@@ -619,7 +608,7 @@ void s07c_meryl72_unk1_800C8A30( Meryl72Work* work, int time )
         }
     }
 
-    if ( time == 101 && AttackForce_800C80DC( work, 0 ) )
+    if ( time == 101 && AttackForce( work, 0 ) )
     {
         if ( !work->stage )
         {
@@ -718,7 +707,7 @@ void s07c_meryl72_unk1_800C8C7C( Meryl72Work* work, int time )
         }
     }
 
-    if ( time == ( local_time + 101 ) && AttackForce_800C80DC( work, 0 ) )
+    if ( time == ( local_time + 101 ) && AttackForce( work, 0 ) )
     {
         if ( !work->stage )
         {
@@ -775,7 +764,7 @@ void s07c_meryl72_unk1_800C8E74( Meryl72Work* work, int time )
         }
     }
 
-    if ( time == 67 && AttackForce_800C80DC( work, 1 ) )
+    if ( time == 67 && AttackForce( work, 1 ) )
     {
         GM_SeSet( &( work->control.mov ), SE_KICK_HIT );
         if ( s07c_meryl72_unk1_800C829C( work ) )

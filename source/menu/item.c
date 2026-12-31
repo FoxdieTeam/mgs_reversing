@@ -478,7 +478,7 @@ void menu_item_close(MenuWork *work)
     {
         pLinkVar[15] = index;
         menu_panel_set(get_panel_tex(index), 0);
-        work->items.field_11 = pLinkVar[15];
+        work->items.field_11 = pLinkVar[15]; // GM_Item would not match...
     }
     else
     {
@@ -499,8 +499,8 @@ void menu_item_close(MenuWork *work)
     GM_SeSet2(0, 63, SE_ITEM_EQUIP);
 }
 
-STATIC int dword_800AB574 = 0;
-STATIC int dword_800AB578 = 0;
+static int dword_800AB574 = 0;
+static int dword_800AB578 = 0;
 
 int menu_item_open(MenuWork *work)
 {
@@ -698,7 +698,7 @@ void menu_item_draw(MenuWork *work, u_long *ot)
         pAlloc = work->items.field_C_alloc;
         pPanel = &pAlloc->field_20_array[pAlloc->field_0_main.field_4_selected_idx];
 
-        if (GM_GameStatus & GAME_FLAG_BIT_13)
+        if (GM_GameStatus & STATE_VOX_MENU)
         {
             dword_800AB578 = 0;
             dword_800AB574 = 0;

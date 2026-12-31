@@ -57,7 +57,7 @@ void EQ_VisibleHead(OBJECT *object, short *n_packs, short *raise)
     }
 }
 
-#ifdef VR_EXE
+#ifdef VRDISC
 void EQ_InvisibleUnit(OBJECT *object, int unit, short *n_packs, short *raise)
 {
     if (unit < object->objs->n_models)
@@ -81,4 +81,4 @@ void EQ_VisibleUnit(OBJECT *object, int unit, short *n_packs, short *raise)
         DG_FreeObjPacket(&object->objs->objs[unit], 1);
     }
 }
-#endif // VR_EXE
+#endif // VRDISC

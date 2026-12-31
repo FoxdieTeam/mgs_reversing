@@ -7,13 +7,12 @@
 
 /*---------------------------------------------------------------------------*/
 
-typedef struct _Work
-{
-    GV_ACT   actor;
-    DG_PRIM *prim;
-    DG_IMG  *img;
-    DG_TEX  *tex[16];
-    short    speed;
+typedef struct _Work {
+    GV_ACT      actor;
+    DG_PRIM     *prim;
+    DG_IMG      *img;
+    DG_TEX      *tex[16];
+    short       speed;
 } Work;
 
 /*---------------------------------------------------------------------------*/
@@ -31,7 +30,7 @@ static short SECTION(".bss") sphere_scroll;
 
 /*---------------------------------------------------------------------------*/
 
-static void GetViewDir(MATRIX *eye, SVECTOR *out)
+static void GetViewDir( MATRIX *eye, SVECTOR *out )
 {
     SVECTOR sp10;
     int     m12;
@@ -39,18 +38,18 @@ static void GetViewDir(MATRIX *eye, SVECTOR *out)
     int     yaw;
 
     m12 = eye->m[1][2];
-    length = MAX(4096 * 4096 - m12 * m12, 1);
-    out->vy = (-m12 * 285) / SquareRoot0(length);
+    length = MAX( 4096 * 4096 - m12 * m12, 1 );
+    out->vy = (-m12 * 285) / SquareRoot0( length );
 
     sp10.vx = eye->m[0][2];
     sp10.vz = eye->m[2][2];
 
-    yaw = (GV_VecDir2(&sp10) * sphere_image_width) / 4096 + 1;
+    yaw = ( GV_VecDir2( &sp10 ) * sphere_image_width ) / 4096 + 1;
     out->vx = sphere_image_width - yaw;
     out->vy -= sphere_elevation;
 }
 
-static void Act(Work *work)
+static void Act( Work *work )
 {
     POLY_FT4      *poly;
     SVECTOR        svec;
@@ -66,32 +65,27 @@ static void Act(Work *work)
     short         *poly_tag;
     long           tile_height, tile_width;
 
-    GetViewDir(&DG_Chanl(0)->eye, &svec);
+    GetViewDir( &DG_Chanl( 0 )->eye, &svec );
 
-    if (work->speed > 0)
-    {
+    if ( work->speed > 0 ){
         svec.vx += (sphere_image_width - 1) & (sphere_scroll++ & 0xFFFF) / work->speed;
     }
-    else if (work->speed < 0)
-    {
+    else if ( work->speed < 0 ){
         svec.vx += (sphere_image_width - 1) & -work->speed * (sphere_scroll++ & 0xFFFF);
     }
 
-    if (svec.vx >= sphere_image_width)
-    {
+    if ( svec.vx >= sphere_image_width ){
         svec.vx -= sphere_image_width;
     }
 
     x_tile_iter = svec.vx - 160;
-    if (x_tile_iter < 0)
-    {
+    if ( x_tile_iter < 0 ){
         x_tile_iter += sphere_image_width;
     }
 
     y_tile_iter = svec.vy + (sphere_image_height >> 1) - 112;
     var_a2 = 0;
-    if (y_tile_iter < 0)
-    {
+    if ( y_tile_iter < 0 ){
         var_a2 = -y_tile_iter;
         y_tile_iter = 0;
     }
@@ -99,14 +93,12 @@ static void Act(Work *work)
     x0 = -(x_tile_iter % sphere_tile_width) - 160;
     y0 = var_a2 - 112 - y_tile_iter % sphere_tile_height;
     x_tile_iter = x_tile_iter / sphere_tile_width;
-    if (x_tile_iter >= sphere_tiles_x)
-    {
+    if ( x_tile_iter >= sphere_tiles_x ){
         x_tile_iter = 0;
     }
 
     y_tile_iter = y_tile_iter / sphere_tile_height;
-    if (y_tile_iter >= sphere_tiles_y)
-    {
+    if ( y_tile_iter >= sphere_tiles_y ){
         y_tile_iter = sphere_tiles_y - 1;
     }
 
@@ -121,22 +113,18 @@ static void Act(Work *work)
     tex = work->tex;
 
     poly = work->prim->packs[GV_Clock];
-    for (y = 0; y < sphere_visible_tiles_y; y++)
-    {
+    for ( y = 0; y < sphere_visible_tiles_y; y++ ){
         x0 = x0_orig;
         x_tile_iter = x_tile_iter_orig;
 
         map_idx = y_tile_iter * sphere_tiles_x + x_tile_iter;
 
-        for (x = 0; x < sphere_visible_tiles_x; x++)
-        {
+        for ( x = 0; x < sphere_visible_tiles_x; x++ ){
             tag = 63000;
-            if (last_tile != tilemap[map_idx])
-            {
+            if ( last_tile != tilemap[map_idx] ){
                 last_tile = tilemap[map_idx];
                 attrib = &attribs[last_tile];
-                if (last_texid != attrib->texid)
-                {
+                if ( last_texid != attrib->texid ){
                     last_texid = attrib->texid;
 
                     tpage = tex[attrib->texid]->tpage;
@@ -149,14 +137,8 @@ static void Act(Work *work)
                 u1 = u0 + sphere_tile_width;
                 v0 = attrib->yoff + yoff;
                 v1 = v0 + sphere_tile_height;
-                if (u1 > 255)
-                {
-                    u1 = 255;
-                }
-                if (v1 > 255)
-                {
-                    v1 = 255;
-                }
+                if ( u1 > 255 ) u1 = 255;
+                if ( v1 > 255 ) v1 = 255;
             }
 
             x_tile_iter++;
@@ -184,8 +166,7 @@ static void Act(Work *work)
             x0 += tile_width;
 
             map_idx++;
-            if (x_tile_iter >= sphere_tiles_x)
-            {
+            if ( x_tile_iter >= sphere_tiles_x ){
                 map_idx -= sphere_tiles_x;
                 x_tile_iter = 0;
             }
@@ -193,19 +174,18 @@ static void Act(Work *work)
         }
         tile_height = sphere_tile_height;
         y0 += tile_height;
-        if (++y_tile_iter >= sphere_tiles_y)
-        {
+        if ( ++y_tile_iter >= sphere_tiles_y ){
             y_tile_iter--;
         }
     }
 }
 
-static void Die(Work *work)
+static void Die( Work *work )
 {
-    GM_FreePrim(work->prim);
+    GM_FreePrim( work->prim );
 }
 
-static int GetResources(Work *work, int map)
+static int GetResources( Work *work, int map )
 {
     SVECTOR   color;
     char     *opt;
@@ -215,24 +195,21 @@ static int GetResources(Work *work, int map)
     int       name;
     int       n_prims;
     DG_PRIM  *prim;
-    int       index;
+    int       j;
     POLY_FT4 *poly;
 
     GM_CurrentMap = map;
 
-    opt = GCL_GetOption('c');
-    GCL_StrToSV(opt, (short *)&color);
+    opt = GCL_GetOption( 'c' );
+    GCL_StrToSV( opt, (short *)&color );
 
-    opt = GCL_GetOption('y');
-    sphere_elevation = GCL_StrToInt(opt);
+    opt = GCL_GetOption( 'y' );
+    sphere_elevation = GCL_StrToInt( opt );
 
-    opt = GCL_GetOption('m');
-    model = GCL_StrToInt(opt);
-    work->img = GV_GetCache(GV_CacheID(model, 'i'));
-    if (work->img == NULL)
-    {
-        return -1;
-    }
+    opt = GCL_GetOption( 'm' );
+    model = GCL_StrToInt( opt );
+    work->img = GV_GetCache( GV_CacheID( model, 'i' ) );
+    if ( work->img == NULL ) return -1;
 
     sphere_image_width = work->img->image_width;
     sphere_image_height = work->img->image_height;
@@ -242,41 +219,32 @@ static int GetResources(Work *work, int map)
     sphere_tiles_y = sphere_image_height / sphere_tile_height;
 
     tex = work->tex;
-    for (i = 0; i < work->img->textures[0]; i++)
-    {
+    for ( i = 0; i < work->img->textures[0]; i++ ){
         name = work->img->textures[i + 1];
-        *tex++ = DG_GetTexture(name);
+        *tex++ = DG_GetTexture( name );
     }
 
     sphere_visible_tiles_x = (FRAME_WIDTH / sphere_tile_width) + 1;
     sphere_visible_tiles_y = (FRAME_HEIGHT / sphere_tile_height) + 1;
     n_prims = sphere_visible_tiles_y * sphere_visible_tiles_x;
 
-    prim = GM_MakePrim(DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_prims, NULL, NULL);
+    prim = GM_MakePrim( DG_PRIM_SORTONLY | DG_PRIM_POLY_FT4, n_prims, NULL, NULL );
     work->prim = prim;
-    if (prim == NULL)
-    {
-        return -1;
-    }
+    if ( prim == NULL ) return -1;
 
-    for (index = 0; index < 2; index++)
-    {
-        poly = work->prim->packs[index];
-        for (i = 0; i < n_prims; i++)
-        {
-            setRGB0(poly, color.vx, color.vy, color.vz);
-            setPolyFT4(poly);
+    for ( j = 0; j < 2; j++ ){
+        poly = work->prim->packs[j];
+        for ( i = 0; i < n_prims; i++ ){
+            setRGB0( poly, color.vx, color.vy, color.vz );
+            setPolyFT4( poly );
             poly++;
         }
     }
 
-    if (GCL_GetOption('s'))
-    {
-        opt = GCL_GetOption('s');
-        work->speed = GCL_StrToInt(opt);
-    }
-    else
-    {
+    if ( GCL_GetOption( 's' ) ){
+        opt = GCL_GetOption( 's' );
+        work->speed = GCL_StrToInt( opt );
+    } else {
         work->speed = 0;
     }
 
@@ -285,17 +253,15 @@ static int GetResources(Work *work, int map)
 
 /*---------------------------------------------------------------------------*/
 
-void *NewSphere(int name, int where, int argc, char **argv)
+void *NewSphere( int name, int where, int argc, char **argv )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER2, sizeof(Work));
-    if (work != NULL)
-    {
-        GV_SetNamedActor(work, Act, Die, "sphere.c");
-        if (GetResources(work, where) < 0)
-        {
-            GV_DestroyActor(work);
+    work = GV_NewActor( GV_ACTOR_AFTER2, sizeof( Work ) );
+    if ( work != NULL ){
+        GV_SetNamedActor( work, Act, Die, "sphere.c" );
+        if ( GetResources( work, where ) < 0 ){
+            GV_DestroyActor( work );
             return NULL;
         }
         sphere_scroll = 0;

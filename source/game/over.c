@@ -42,7 +42,7 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC short over_logo_data[] = {
+static short over_logo_data[] = {
     NUM_LINES,
 /*-- X0   Y0   X1   Y1 --*/
      37,  88,  25, 104, /* 0 */

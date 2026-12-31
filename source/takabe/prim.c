@@ -12,7 +12,7 @@
 
 /*---------------------------------------------------------------------------*/
 
-static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int n_packs)
+static void *MakeIndividualRect3DPrimHandler( DG_PRIM *prim, POLY_FT4 *packs, int n_packs )
 {
     SVECTOR *verts;
     SVECTOR *in;
@@ -27,78 +27,62 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
 
     screen = DG_Chanls[1].screen;
 
-    while (--n_packs >= 0)
-    {
-        zdiv = LLOAD(&in->vz);
+    while ( --n_packs >= 0 ){
+        zdiv = LLOAD( &in->vz );
 
-        if (zdiv != 0)
-        {
+        if ( zdiv != 0 ){
             range = (verts->pad * screen) / zdiv;
 
-            SSTOREL(zdiv, &packs->tag);
+            SSTOREL( zdiv, &packs->tag );
 
             x = in->vx;
             y = in->vy;
 
+            /* left */
             clamp = x - range;
-
-            if (clamp > 1023)
-            {
+            if ( clamp > 1023 ){
                 clamp = 1023;
             }
-            else if (clamp < -1024)
-            {
+            else if ( clamp < -1024 ){
                 clamp = -1024;
             }
-
             packs->x0 = clamp;
             packs->x2 = clamp;
 
+            /* right */
             clamp = x + range;
-
-            if (clamp > 1023)
-            {
+            if ( clamp > 1023 ){
                 clamp = 1023;
             }
-            else if (clamp < -1024)
-            {
+            else if ( clamp < -1024 ){
                 clamp = -1024;
             }
-
             packs->x1 = clamp;
             packs->x3 = clamp;
 
+            /* top */
             clamp = y - range;
-
-            if (clamp > 1023)
-            {
+            if ( clamp > 1023 ){
                 clamp = 1023;
             }
-            else if (clamp < -1024)
-            {
+            else if ( clamp < -1024 ){
                 clamp = -1024;
             }
-
             packs->y0 = clamp;
             packs->y1 = clamp;
 
+            /* bottom */
             clamp = y + range;
-
-            if (clamp > 1023)
-            {
+            if ( clamp > 1023 ){
                 clamp = 1023;
             }
-            else if (clamp < -1024)
-            {
+            else if ( clamp < -1024 ){
                 clamp = -1024;
             }
-
             packs->y2 = clamp;
             packs->y3 = clamp;
-        }
-        else
-        {
-            SSTOREL(0, &packs->tag);
+        } else {
+            SSTOREL( 0, &packs->tag );
         }
 
         in++;
@@ -109,9 +93,9 @@ static void *MakeIndividualRect3DPrimHandler(DG_PRIM *prim, POLY_FT4 *packs, int
     return packs;
 }
 
-DG_PRIM *Takabe_MakeIndividualRect3DPrim(int n_prims, SVECTOR *pos)
+DG_PRIM *Takabe_MakeIndividualRect3DPrim( int n_prims, SVECTOR *pos )
 {
-    DG_PRIM *prim = GM_MakePrim(DG_PRIM_FREEPACKS | DG_PRIM_POLY_FT4, n_prims, pos, NULL);
+    DG_PRIM *prim = GM_MakePrim( DG_PRIM_FREEPACKS | DG_PRIM_POLY_FT4, n_prims, pos, NULL );
 
     prim->callback = MakeIndividualRect3DPrimHandler;
     prim->n_prims = n_prims;

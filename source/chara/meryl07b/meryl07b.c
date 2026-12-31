@@ -113,7 +113,7 @@ static void Die( Work *work );
 extern int dword_8009F46C;
 extern int dword_8009F470;
 
-extern short s07b_dword_800C33F0;
+extern short psyco_life;
 extern u_short desert_damage;
 
 extern void AN_Piyopiyo( SVECTOR *pos );
@@ -139,7 +139,7 @@ static SVECTOR s07b_dword_800C3328 = {300, 600, 300};
 char SECTION(".bss") meryl07b_name[ 16 ];
 int SECTION(".bss") s07b_dword_800E5BB0;
 int SECTION(".bss") s07b_dword_800E5BB4;
-SVECTOR SECTION(".bss") s07b_dword_800E5BB8;
+SVECTOR SECTION(".bss") meryl_pos;
 int SECTION(".bss") s07b_dword_800E5BC0;
 int SECTION(".bss") s07b_dword_800E5BC4;
 char SECTION(".bss") psyco_name[ 16 ];
@@ -462,7 +462,7 @@ static void s07b_800C500C( Work *work )
                 args.argc = 4;
                 args.argv = argv;
                 argv[0] = work->target->vital;
-                argv[1] = s07b_dword_800C33F0;
+                argv[1] = psyco_life;
                 argv[2] = work->control.mov.vx;
                 argv[3] = work->control.mov.vz;
                 GCL_ExecProc( work->end_proc, &args );
@@ -1895,12 +1895,12 @@ static int SetLifebar( Work *work )
     strcpy( meryl07b_name, "MERYL" );
     work->lifebar.name = meryl07b_name;
     bar = &work->lifebar;
-    bar->left[ 0 ] = 31;
-    bar->left[ 1 ] = 191;
-    bar->left[ 2 ] = 95;
-    bar->right[ 0 ] = 31;
-    bar->right[ 1 ] = 191;
-    bar->right[ 2 ] = 95;
+    bar->color_l[ 0 ] = 31;
+    bar->color_l[ 1 ] = 191;
+    bar->color_l[ 2 ] = 95;
+    bar->color_r[ 0 ] = 31;
+    bar->color_r[ 1 ] = 191;
+    bar->color_r[ 2 ] = 95;
     bar->height = 1;
     return 0;
 }
@@ -3274,7 +3274,7 @@ static void Act( Work *work )
 
     work->control.turn.vz = 0;
     work->knockback.vy -= 32;
-    s07b_dword_800E5BB8 = work->control.mov;
+    meryl_pos = work->control.mov;
     work->trigger = 0;
     Action( work );
 
@@ -3305,7 +3305,7 @@ static void Die( Work *work )
         args.argc = 4;
         args.argv = data;
         data[ 0 ] = work->target->vital;
-        data[ 1 ] = s07b_dword_800C33F0;
+        data[ 1 ] = psyco_life;
         data[ 2 ] = work->control.mov.vx;
         data[ 3 ] = work->control.mov.vz;
         GCL_ExecProc( work->end_proc, &args );

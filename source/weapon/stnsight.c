@@ -24,11 +24,11 @@ extern TARGET          *target_800BDF00;
 // but breaks from SCE's naming convention where
 //
 //      setXY0() modifies only (p)->x0 and (p)->y0
-//      setXY2() modifies 2 dimensions (x0/y0, x1/y1)
-//      setXY3() modifies 3 dimensions (x0/y0, x1/y1, x2/y2)
-//      setXY4() modifies 4 dimensions (x0/y0, x1/y1, x2/y2, x3/y3)
+//      setXY2() modifies 2 vectors (x0/y0, x1/y1)
+//      setXY3() modifies 3 vectors (x0/y0, x1/y1, x2/y2)
+//      setXY4() modifies 4 vectors (x0/y0, x1/y1, x2/y2, x3/y3)
 //
-// Our addXY#() macros only operate on one dimension, with the number
+// Our addXY#() macros only operate on one vector, with the number
 // indicating which fields are accessed.
 //
 //      addXY0() modifies (p)->x0 and (p)->y0
@@ -83,7 +83,7 @@ typedef struct _Work
     int      enable_time;
 } Work;
 
-STATIC short word_800AB8EC = 0;
+static short word_800AB8EC = 0;
 
 /*---------------------------------------------------------------------------*/
 

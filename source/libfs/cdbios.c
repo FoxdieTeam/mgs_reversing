@@ -15,9 +15,9 @@ static CDBIOS_TASK  SECTION(".bss") cdbios_task;
 char                SECTION(".bss") gap_800B4E7C[ 12 ]; // TODO
 static char         SECTION(".bss") cdbios_stack[ CDBIOS_STACK_SIZE ];
 
-STATIC int cdbios_next_state = CDBIOS_STATE_INVALID;
-STATIC int cdbios_start_flag = 0;
-STATIC int cdbios_stop_flag = 0;
+static int cdbios_next_state = CDBIOS_STATE_INVALID;
+static int cdbios_start_flag = 0;
+static int cdbios_stop_flag = 0;
 
 static inline u_long loc_to_int( CdlLOC *loc )
 {

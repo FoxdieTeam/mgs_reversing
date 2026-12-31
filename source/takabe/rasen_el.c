@@ -6,6 +6,7 @@
 #include "game.h"
 
 #include "takabe/thing.h"
+#include "takabe/object.h"
 #include "strcode.h"
 
 typedef struct _Work
@@ -59,9 +60,6 @@ extern int            Rasen_LookSection;
 extern unsigned short rasen_el_800C342C[];
 extern unsigned short Rasen_Maps[];
 
-void Takabe_ReshadeModel(DG_OBJS *objs, DG_LITS *lit);
-void Takabe_FreeObjs(DG_OBJS *objs);
-
 void s11c_800CCFCC(Work *, int);
 void s11c_800CD0C4(Work *);
 void RasenElExecProc_800CD1E4(int proc, int value);
@@ -70,8 +68,6 @@ void s11c_800CDAB4(Work *);
 void s11c_800CDB6C(Work *work);
 void s11c_800CD120(Work *work);
 void s11c_800CD17C(OBJECT *, int, int);
-
-DG_OBJS * Takabe_MakeElevatorPreshade(int model, DG_LITS *lit);
 
 void RasenElAct_800CC454(Work *work)
 {

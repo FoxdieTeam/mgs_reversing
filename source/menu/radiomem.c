@@ -22,7 +22,7 @@ RadioCodecStru_800ABB98 *SECTION(".sbss") stru_800ABB98;
 short                    SECTION(".sbss") word_800ABB9C;
 short                    SECTION(".sbss") gRadioCodecFrequency_800ABB9E;
 
-STATIC int current_call = 0;
+static int current_call = 0;
 
 MENU_TRI stru_8009EC44 = {155, 125, 160, 120, 165, 125, 0x80808080};
 MENU_TRI stru_8009EC54 = {156, 212, 160, 216, 164, 212, 0x80808080};
@@ -358,7 +358,7 @@ void menu_radio_codec_helper_helper4_8004DE20(MenuWork *work)
     int                      i;
     int                      count;
 
-    init_radio_message_board_80040F74(work);
+    init_radio_message_board(work);
     stru_800ABB98 = (RadioCodecStru_800ABB98 *)GV_AllocMemory(GV_PACKET_MEMORY0, sizeof(RadioCodecStru_800ABB98));
     stru_800ABB98_copy = stru_800ABB98;
     count = 0;

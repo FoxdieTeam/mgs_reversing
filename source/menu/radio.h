@@ -167,7 +167,7 @@ void menu_radio_codec_helper_helper14_helper6_800407A4(MenuPrim *pGlue, int xpos
 void menu_radio_codec_helper_helper14_helper4_800408BC(MenuPrim *pGlue, int param_2, int param_3, int param_4, int param_5, int param_6, int param_7);
 void menu_radio_codec_helper_helper15_80040B8C(MenuPrim *pGlue);
 void menu_radio_codec_helper_helper14_80040DC4(MenuWork *work, int param_2);
-void init_radio_message_board_80040F74(MenuWork *work);
+void init_radio_message_board(MenuWork *work);
 void menu_radio_codec_helper__helper13_800410E4(MenuWork *work, char *string);
 void sub_80041118(MenuWork *work);
 int draw_radio_message(MenuWork *work, u_long *ot);

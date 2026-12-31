@@ -52,7 +52,7 @@ typedef struct {
 
 #define DG_MAX_TEXTURES 512
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 typedef struct _DG_TEX {
         u_short         id;             //
         u_char          used;           //
@@ -108,7 +108,7 @@ enum {
         DG_FLAG_IRTEXTURE       = 0x0200,       //
         DG_FLAG_ENVMAP          = 0x0400,       //
 };
-// clang-format on
+/***** END MEMLEAK *****/
 
 typedef struct _DG_PRIM {
     MATRIX   world;
@@ -188,7 +188,7 @@ enum {
     DG_PRIM_MAX         // 24
 };
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 enum {
         DG_PRIM_VISIBLE         = 0x0000,
         DG_PRIM_INVISIBLE       = 0x0100,
@@ -203,7 +203,7 @@ enum {
         DG_PRIM_ONESIDE         = 0x1000,
         DG_PRIM_FREEPACKS       = 0x2000,
 };
-// clang-format on
+/***** END MEMLEAK *****/
 
 enum {
     DG_SCREEN_CHANL,

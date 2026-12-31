@@ -70,8 +70,9 @@ typedef struct SightTextPseudoPrim
     char  text[16];
 } SightTextPseudoPrim;
 
-typedef struct _Work
-{
+/*---------------------------------------------------------------------------*/
+
+typedef struct _Work {
     GV_ACT                    actor;
     int                       itemId;
     short                    *itemEquippedIndicator;
@@ -96,28 +97,23 @@ int dword_8009F600 = 0;         // static?
 int dword_8009F604 = -1;
 int dword_8009F608 = 0;         // static?
 
-static void CheckMessage(Work *work)
+static void CheckMessage( Work *work )
 {
-    int     len;
-    GV_MSG *msg;
+    GV_MSG  *msg;
+    int     n_msg;
 
-    len = GV_ReceiveMessage(0x30da, &msg);
+    n_msg = GV_ReceiveMessage( 0x30da, &msg );
 
-    if (len > 0)
-    {
-        while (--len >= 0)
-        {
-            switch (msg->message[0])
-            {
+    if ( n_msg > 0 ){
+        while ( --n_msg >= 0 ){
+            switch ( msg->message[0] ){
             case HASH_ON:
                 dword_8009F608 &= ~1;
                 break;
-
             case HASH_OFF:
                 dword_8009F608 |= 1;
                 break;
             }
-
             msg++;
         }
     }
@@ -522,20 +518,17 @@ static void Act(Work *work)
 
 /*---------------------------------------------------------------------------*/
 
-static void Die(Work *work)
+static void Die( Work *work )
 {
-    if (*work->primitiveDoubleBuffer)
-    {
-        GV_DelayedFree(*work->primitiveDoubleBuffer);
+    if ( *work->primitiveDoubleBuffer ){
+        GV_DelayedFree( *work->primitiveDoubleBuffer );
     }
 
-    if (*work->tPageDoubleBuffer)
-    {
-        GV_DelayedFree(*work->tPageDoubleBuffer);
+    if ( *work->tPageDoubleBuffer ){
+        GV_DelayedFree( *work->tPageDoubleBuffer );
     }
 
-    if ((0 < dword_8009F600) && (--dword_8009F600 == 0))
-    {
+    if ( (0 < dword_8009F600) && (--dword_8009F600 == 0) ){
         dword_8009F604 = -1;
     }
 

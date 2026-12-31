@@ -65,7 +65,7 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC char byte_8009F5F8[] = {0, 0, 0, 0};
+static char byte_8009F5F8[] = {0, 0, 0, 0};
 
 static void addPrimEX(u_long *ot, void *prim)
 {
@@ -218,7 +218,7 @@ static void sgtrect3_act_helper_8007020C(Work *work, DVECTOR *outScreenCoordsArr
                         work->field_38 = 0;
                         work->field_30_target = NULL;
                     }
-                    #ifdef VR_EXE
+                    #ifdef VRDISC
                         if (work->field_30_target->class & TARGET_NO_LOCKON)
                         {
                             work->field_34_count = 0;

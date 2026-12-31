@@ -67,8 +67,6 @@ extern void MERYL_PutBlood( WatcherWork *, int , int );
 extern void MERYL_PutFog( WatcherWork* work );
 extern int UnsetPutChar( WatcherWork *work, void *func );
 
-extern int AttackForce_800D6C6C( WatcherWork *work );
-
 /*---------------------------------------------------------------------------*/
 
 short ActTable_800C3628[] = {
@@ -338,41 +336,44 @@ int s07a_meryl_unk_800D6B90( int dir, int dist )
 
 void ReviseReadyGun_800D6BE4( WatcherWork* work )
 {
-
     int trans;
-    int near;
+    int rotx;
 
     trans = ( ( GM_PlayerBody->objs->objs[6].world.t[1] - work->body.objs->objs[6].world.t[1] ) );
-    trans = ratan2( work->sn_dis, trans  )  & 0xFFF;
+    trans = ratan2( work->sn_dis, trans ) & 4095;
 
-    near = GV_NearExp8( work->adjust[2].vx, trans - 0x400 );
-    work->adjust[2].vx = near;
-    work->adjust[6].vx = near;
-
-    if ( near < 0 )
-    {
-        work->adjust[7].vx = near * 3 ;
-    }
-    else
-    {
-        work->adjust[7].vx = ( near * 3 ) / 2 ;
+    rotx = GV_NearExp8( work->adjust[2].vx, trans - 1024 );
+/***** BEGIN MEMLEAK *****/
+    work->adjust[2].vx = rotx ;             /* 右腕 */
+    work->adjust[6].vx = rotx ;             /* 頭 */
+    if ( rotx < 0 ) {                       /* 左腕 */
+        work->adjust[7].vx = rotx * 3 ;
+    } else {
+        work->adjust[7].vx = rotx * 3 / 2 ;
     }
 }
 
-int AttackForce_800D6C6C( WatcherWork *work )
+/*
+    打撃攻撃
+    ヒットすれば１を返す
+    */
+static int AttackForce( WatcherWork *work )
 {
-    TARGET *target;
-    SVECTOR svec;
-    SVECTOR rp_shift  = {-200, 1000, 600}; /* 右パンチ */
-    SVECTOR force     = {5, 0, 100};
-    SVECTOR size      = {400, 1000, 400};
+    TARGET      *target ;
+    SVECTOR     svec ;
+    SVECTOR     rp_shift = { -200, 1000, 600 } ;/* 右パンチ */
+    SVECTOR     force = { 5, 0, 100 } ;
+    SVECTOR     size = { 400, 1000, 400 } ;
 
-    target = &work->punch;
-    GM_SetTarget( target, 4, ENEMY_SIDE, &size );
+    target = &( work->punch ) ;
+    GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
+/***** END MEMLEAK *****/
     DG_SetPos2( &work->control.mov, &work->control.rot );
+
     DG_RotVector( &force, &svec, 1 );
     GM_SetPowerTarget( target, POWER_ONCE, 2, 32, 1, &svec );
     DG_PutVector( &rp_shift, &work->punch.center, 1 );
+
     return GM_PowerTarget( target );
 }
 
@@ -970,7 +971,7 @@ void s07a_meryl_unk_800D7DF0( WatcherWork* work, int time )
 
     if ( time == 3 )
     {
-        if ( AttackForce_800D6C6C( work ) )
+        if ( AttackForce( work ) )
         {
             GM_SeSet( &( work->control.mov ), SE_HIT );
         }

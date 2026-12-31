@@ -196,66 +196,64 @@ int s11i_asiato_800C9BE0( int from, int to )
 void ReviseReadyGun_800C9C34( Work *work )
 {
     int trans;
-    int near;
+    int rotx;
 
     trans = ( ( GM_PlayerBody->objs->objs[6].world.t[1] - work->body.objs->objs[6].world.t[1] ) );
-    trans = ratan2( work->sn_dis, trans ) & 0xFFF;
+    trans = ratan2( work->sn_dis, trans ) & 4095;
 
-    near = GV_NearExp8( work->adjust[2].vx, trans - 1024 );
-    work->adjust[2].vx = near;
-    work->adjust[6].vx = near;
+    rotx = GV_NearExp8( work->adjust[2].vx, trans - 1024 );
 
-    if ( near < 0 )
-    {
-        work->adjust[7].vx = near * 3 ;
-    }
-    else
-    {
-        work->adjust[7].vx = ( near * 3 ) / 2 ;
+    work->adjust[2].vx = rotx ;             /* 右腕 */
+    work->adjust[6].vx = rotx ;             /* 頭 */
+    if ( rotx < 0 ) {                       /* 左腕 */
+        work->adjust[7].vx = rotx * 3 ;
+    } else {
+        work->adjust[7].vx = rotx * 3 / 2 ;
     }
 }
 
 void ReviseReadyGun2_800C9CBC( Work *work )
 {
     int trans;
-    int near;
+    int rotx;
 
     trans = ( ( GM_PlayerBody->objs->objs[6].world.t[1] - work->body.objs->objs[6].world.t[1] ) );
-    trans = ratan2( work->sn_dis, trans ) & 0xFFF;
+    trans = ratan2( work->sn_dis, trans ) & 4095;
 
-    near = trans - 1024;
-    work->adjust[2].vx = near;
-    work->adjust[6].vx = near;
-
-    if ( near < 0 )
-    {
-        work->adjust[7].vx = near * 3 ;
-    }
-    else
-    {
-        work->adjust[7].vx = ( near * 3 ) / 2 ;
+    rotx = trans - 1024;
+/***** BEGIN MEMLEAK *****/
+    work->adjust[2].vx = rotx ;             /* 右腕 */
+    work->adjust[6].vx = rotx ;             /* 頭 */
+    if ( rotx < 0 ) {                       /* 左腕 */
+        work->adjust[7].vx = rotx * 3 ;
+    } else {
+        work->adjust[7].vx = rotx * 3 / 2 ;
     }
 }
 
-int AttackForce_800C9D38( Work *work )
+/*
+    打撃攻撃
+    ヒットすれば１を返す
+    */
+static int AttackForce( Work *work )
 {
-    TARGET *target;
-    SVECTOR svec;
-    SVECTOR rp_shift  = {-200, 1000, 600}; /* 右パンチ */
-    SVECTOR force     = {5, 0, 100};
-    SVECTOR size      = {400, 1000, 400};
+    TARGET      *target ;
+    SVECTOR     svec ;
+    SVECTOR     rp_shift = { -200, 1000, 600 } ;/* 右パンチ */
+    SVECTOR     force = { 5, 0, 100 } ;
+    SVECTOR     size = { 400, 1000, 400 } ;
 
-    target = &work->punch;
+    target = &( work->punch ) ;
     GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
+/***** END MEMLEAK *****/
     DG_SetPos2( &work->control.mov, &work->control.rot );
+
     DG_RotVector( &force, &svec, 1 );
     GM_SetPowerTarget( target, POWER_ONCE, 2, 32, 1, &svec );
     DG_PutVector( &rp_shift, &work->punch.center, 1 );
+
     return GM_PowerTarget( target );
 }
-
-// TODO: remove
-const int s11i_dword_800D5204 = 0;
 
 void s11i_asiato_800C9E48( Work *work )
 {
@@ -756,7 +754,7 @@ void s11i_asiato_800CABAC( Work *work, int time )
 
     if ( time == 3 )
     {
-        if ( AttackForce_800C9D38( work ) )
+        if ( AttackForce( work ) )
         {
             GM_SeSet( &( work->control.mov ), SE_HIT );
         }

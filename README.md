@@ -81,7 +81,7 @@ Individual overlay progress:
             <td><b>brf</b></td>
             <td>125 KB</td>
             <td>Briefing</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>camera</b></td>
@@ -129,13 +129,13 @@ Individual overlay progress:
             <td><b>d18a</b></td>
             <td>96 KB</td>
             <td>Supply Route (Cutscene)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>d18ar</b></td>
             <td>96 KB</td>
             <td>Supply Route (Cutscene) (RED)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>demosel</b></td>
@@ -177,7 +177,7 @@ Individual overlay progress:
             <td><b>rank</b></td>
             <td>139 KB</td>
             <td>Ranking Screen</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>roll</b></td>
@@ -351,13 +351,13 @@ Individual overlay progress:
             <td><b>s08b</b></td>
             <td>133 KB</td>
             <td>Laboratory</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s08br</b></td>
             <td>133 KB</td>
             <td>Laboratory (RED)</td>
-            <td>🚧 Work in progress</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s08c</b></td>
@@ -519,13 +519,13 @@ Individual overlay progress:
             <td><b>s17a</b></td>
             <td>140 KB</td>
             <td>Supply Route (vs. REX)</td>
-            <td>❌ Work not started</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s17ar</b></td>
             <td>140 KB</td>
             <td>Supply Route (vs. REX) (RED)</td>
-            <td>❌ Work not started</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s18a</b></td>

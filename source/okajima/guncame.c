@@ -9,6 +9,8 @@
 #include "okajima/bullet.h"     // for NewBulletEx
 #include "takabe/spark2.h"      // for NewSpark2
 
+#define TARGET_FLAG     (TARGET_AVAIL | TARGET_POWER | TARGET_SEEK)
+
 // We came, we saw, GunCame
 typedef struct _Work
 {
@@ -345,8 +347,6 @@ void GunCame_800C73D0(Work *work)
 
     AN_Unknown_800D6BCC(&work->field_338, &work->control.rot);
 }
-
-const SVECTOR s03e_svec_800CC084 = {0, -80, 0, 0};
 
 void GunCame_800C75FC(SVECTOR *svec1, SVECTOR *svec2, Work *work)
 {
@@ -714,7 +714,7 @@ void GunCame_Act_800C80F4(Work *work)
     TARGET        *target;
     int            i;
 
-    disp_local = s03e_svec_800CC084;
+    disp_local = (SVECTOR){ 0, -80, 0 };
 
     if (s03e_dword_800CC6BC > 0)
     {
@@ -816,13 +816,13 @@ void GunCame_Act_800C80F4(Work *work)
 
         if (work->field_3E8 != 0)
         {
-            flags = work->target->class & ~(TARGET_SEEK | TARGET_POWER | TARGET_AVAIL);
+            flags = work->target->class & ~TARGET_FLAG;
             work->target->class = flags | TARGET_AVAIL;
         }
     }
     else
     {
-        work->target->class |= TARGET_SEEK | TARGET_POWER | TARGET_AVAIL;
+        work->target->class |= TARGET_FLAG;
     }
 
     if (work->field_40C == 0)
@@ -1004,8 +1004,6 @@ void GunCame_800C8940(Work *work)
     r_param->r = 0;
 }
 
-const SVECTOR s03e_svec_800CC0F4 = {0, -150, -400, 0};
-
 int GunCame_800C8978(Work *work, int name, int map)
 {
     SVECTOR disp_local;
@@ -1016,7 +1014,7 @@ int GunCame_800C8978(Work *work, int name, int map)
     char   *opt;
     char   *param;
 
-    disp_world = s03e_svec_800CC0F4;
+    disp_world = (SVECTOR){ 0, -150, -400 };
 
     opt = GCL_GetOption('m');
     if (opt != NULL)
@@ -1321,7 +1319,7 @@ int GunCame_GetResources_800C8F64(Work *work, int name, int where)
     work->target = GM_AllocTarget();
     if (work->target)
     {
-        GM_SetTarget(work->target, 0x15, 2, &guncame_svec);
+        GM_SetTarget(work->target, TARGET_FLAG, ENEMY_SIDE, &guncame_svec);
         GunCame_800C8978(work, name, where);
         DG_GetLightMatrix(&control->mov, work->field_180);
         DG_GetLightMatrix(&control->mov, work->field_2D8);

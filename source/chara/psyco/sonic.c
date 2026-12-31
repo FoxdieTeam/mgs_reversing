@@ -6,7 +6,7 @@
 #include "game.h"
 
 #include "equip/equip.h"
-#include "okajima/plasma.h"     // for NewPlasma_800CD268
+#include "okajima/plasma.h"     // for NewPlasma2
 
 /*---------------------------------------------------------------------------*/
 
@@ -159,7 +159,7 @@ static void Act( Work *work )
 
     if ( ( time % 4 ) == 0 )
     {
-        NewPlasma_800CD268( &work->control.mov, &work->control.mov, 400 );
+        NewPlasma2( &work->control.mov, &work->control.mov, 400 );
     }
 
     GM_MoveTarget( &work->target, &work->control.mov );

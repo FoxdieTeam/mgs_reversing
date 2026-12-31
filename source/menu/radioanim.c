@@ -9,7 +9,7 @@
 
 menu_0x14 SECTION(".bss") stru_800BDA48[ 2 ];
 
-int sub_80046C90(menu_chara_struct_sub *pSub, int idx, face_full_anim *pFullAnim, int pFrameNum)
+int sub_80046C90(FACE_ANIM *pSub, int idx, face_full_anim *pFullAnim, int pFrameNum)
 {
     face_full_anim_frame *fullAnimFrame;
     short                 field_10;
@@ -83,9 +83,9 @@ void menu_radio_draw_face_helper_helper_80046DF4(int idx, RADIO_T *pChara, int c
     face_header           *faceIter;
     face_simple_anim      *simpleAnim;
     face_full_anim        *fullAnim;
-    menu_chara_struct_sub *pSub;
+    FACE_ANIM *pSub;
 
-    pSub = &pChara->field_3C[idx];
+    pSub = &pChara->anims[idx];
 
     if (code == 0)
     {

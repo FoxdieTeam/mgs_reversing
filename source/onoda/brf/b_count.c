@@ -5,8 +5,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-typedef struct _Work
-{
+typedef struct _Work {
     GV_ACT   actor;
     DG_PRIM *prim;
     char     z[15];
@@ -37,7 +36,7 @@ typedef struct _Work
     int      unk2E8;
 } Work;
 
-static void brf_800DFE7C(Work *work)
+static void CheckPad(Work *work)
 {
     int press;
 
@@ -235,7 +234,7 @@ static void Act(Work *work)
         work->z[14] = 0;
     }
 
-    brf_800DFE7C(work);
+    CheckPad(work);
     p = work->poly;
 
     if (work->unk2D4 != 0)

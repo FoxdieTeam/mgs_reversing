@@ -146,7 +146,7 @@ typedef struct Meryl72Work
     int            proc_id;
 } Meryl72Work;
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 
 #define MOTION_DATA     GV_StrCode( "mel_07a" )         /* ステージ７モーションデータ */
 #define MOTION_DATA2    GV_StrCode( "mel_09a" )         /* ステージ９モーションデータ */
@@ -159,7 +159,7 @@ typedef struct Meryl72Work
 #define WEAPON_FLAG     (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_GBOUND|DG_FLAG_SHADE|DG_FLAG_ONEPIECE)
 //#define SHADOW_PRIM_TYPE        (DG_PRIM_P...
 
-// clang-format on
+/***** END MEMLEAK *****/
 
 typedef void    ( *ACTION )( Meryl72Work *, int ) ;
 typedef void    ( *PUTFUNC )( Meryl72Work * ) ;
@@ -271,7 +271,6 @@ int s07c_meryl72_unk1_800C7D00( Meryl72Work* work ) ;
 int s07c_meryl72_unk1_800C7FCC( int dir, int dist ) ;
 void s07c_meryl72_unk1_800C80B4( Meryl72Work* work ) ;
 void ExecProc_800C7C58( Meryl72Work *work, int mode ) ;
-int AttackForce_800C80DC( Meryl72Work * work, int check ) ;
 
 //action funcs
 extern void s07c_meryl72_unk1_800C88EC( Meryl72Work *work, int time ) ;

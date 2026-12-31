@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libcd.h>
 #include <libgte.h>
@@ -17,8 +18,8 @@
 #include "memcard/memcard.h"
 #include "game.h"
 
-unsigned int _ramsize = 0x200000; //  2MB RAM size
-unsigned int _stacksize = 0x8000; // 32KB stack size
+unsigned int _ramsize = 0x200000; //  2MB RAM
+unsigned int _stacksize = 0x8000; // 32KB Stack
 
 /*--------------------------------------------------------------------------*/
 

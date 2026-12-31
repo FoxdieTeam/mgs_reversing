@@ -4,20 +4,14 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "vibrate.h"
 
-#include "game/vibrate.h"
 #include "takabe/thing.h"
+#include "takabe/util.h"
+#include "takabe/object.h"
 
 extern CONTROL *tenage_ctrls_800BDD30[16];
-extern int      tenage_ctrls_count_800BDD70;
-
-/* in takabe/object.c */
-extern DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
-extern void Takabe_FreeObjs(DG_OBJS *objs);
-extern void Takabe_ReshadeModel(DG_OBJS *, DG_LITS *);
-extern void Takabe_RefreshObjectPacks(DG_OBJS *);
-
-extern void ApplyInverseMatrix(MATRIX *mtx, SVECTOR *in, VECTOR *out);
+extern int tenage_ctrls_count_800BDD70;
 
 /*----------------------------------------------------------------*/
 
@@ -60,7 +54,7 @@ typedef struct _Work {
     int         f19C;
     int         f1A0;
     int         f1A4;
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     int         add_speed ; /* 落下加速度 */
     int         rot_z ;     /* 蝶番角度 */
     int         close_wait ;/* 落し穴が閉じるまでの最低時間 */
@@ -86,7 +80,7 @@ static void InitPreshadeObject( Work *work, FLOOR_OBJ *flr_obj, int model_name, 
 static void MakeFloor( SVECTOR *in, HZD_FLR *floor );
 
 /*----------------------------------------------------------------*/
-// clang-format on
+/***** END MEMLEAK *****/
 
 static void Act(Work *work)
 {
@@ -99,7 +93,7 @@ static void Act(Work *work)
 
     GM_CurrentMap = work->map;
 
-    ApplyInverseMatrix(&work->f164, &GM_PlayerControl->mov, &sp10);
+    Takabe_TransRelativityVector(&work->f164, &GM_PlayerControl->mov, &sp10);
 
     sp10.vx = ABS(sp10.vx);
     sp10.vy = ABS(sp10.vy);

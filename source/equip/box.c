@@ -33,9 +33,9 @@ typedef struct _Work
 
 /*---------------------------------------------------------------------------*/
 
-STATIC int box_1p_view_flag = FALSE;
+static int box_1p_view_flag = FALSE;
 
-STATIC const char *box_texture_names[8] = {
+static const char *box_texture_names[8] = {
     "cb_box11", "cb_box12",
     "cb_box41", "cb_box42", // cb_box3 (Canyon) was cut
     "cb_box21", "cb_box22",

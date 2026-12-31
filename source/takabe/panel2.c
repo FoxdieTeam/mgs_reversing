@@ -6,6 +6,7 @@
 #include "game.h"
 
 #include "takabe/thing.h"
+#include "takabe/object.h"
 #include "takabe/spark2.h"      // for NewSpark2
 
 typedef struct _Work
@@ -33,9 +34,6 @@ typedef struct _Work
 #define OBJECT_FLAG ( DG_FLAG_TEXT | DG_FLAG_PAINT | DG_FLAG_TRANS | DG_FLAG_BOUND | DG_FLAG_ONEPIECE )
 
 static SVECTOR panel_pos = {0, 0, 65236};
-
-void     Takabe_FreeObjs(DG_OBJS *objs);
-DG_OBJS *Takabe_MakePreshade(int model, DG_LITS *lit);
 
 void AN_PanelSmoke(SVECTOR *pos);
 

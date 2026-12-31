@@ -1004,12 +1004,12 @@ static void s07b_800D8564( Work *work, int time )
 
         if ( !( memcard_check( 0 ) & 0x80000000 ) )
         {
-            cards[ 0 ] = memcard_files( 0 );
+            cards[ 0 ] = memcard_get_files( 0 );
         }
 
         if ( !( memcard_check( 1 ) & 0x80000000 ) )
         {
-            cards[ 1 ] = memcard_files( 1 );
+            cards[ 1 ] = memcard_get_files( 1 );
         }
 
         if ( cards[ 0 ] == NULL && cards[ 1 ] == NULL )

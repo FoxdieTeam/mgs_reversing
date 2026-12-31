@@ -7,7 +7,7 @@
 M_Sys SECTION(".bss") MemorySystems[ MAX_MEMSYS ];
 
 /* Unused, does it really belong to memory.c ? */
-STATIC short SECTION(".sbss") dword_800AB93C;
+static short SECTION(".sbss") dword_800AB93C;
 
 /*---------------------------------------------------------------------------*/
 
@@ -683,71 +683,71 @@ void GV_FreeMemory2( int which, void **addr )
 
 void GV_CopyMemory( void *from, void *to, int size )
 {
-    typedef struct { long d0, d1, d2, d3; } Unit;
-    int     i, i2;
-    Unit    *u0;
-    Unit    *u1;
-    char    *c0;
-    char    *c1;
+    typedef struct  { long d0, d1, d2, d3 ; } Unit ;
+    int             i, i2;
+    Unit            *u0 ;
+    Unit            *u1 ;
+    char            *c0 ;
+    char            *c1 ;
 
-    c0 = (char *)from;
-    c1 = (char *)to;
+    c0 = (char *)from ;
+    c1 = (char *)to ;
 
     // Calculate the alignment of the source and destination addresses
-    i = 3 & (long)from;
-    i2 = 3 & (long)to;
+    i = 3 & (long)from ;
+    i2 = 3 & (long)to ;
 
     // If the alignments are different, copy byte by byte
-    if (i2 != i) {
-        for (i = size; i > 0; --i) {
-            *(c1++) = *(c0++);
+    if ( i2 != i ) {
+        for ( i = size ; i > 0 ; --i ) {
+            *( c1 ++ ) = *( c0 ++ ) ;
         }
     } else {
         // Adjust size to account for initial unaligned bytes
-        size = size - i;
-        for (; i > 0; --i) {
-            *(c1++) = *(c0++);
+        size = size - i ;
+        for ( ; i > 0 ; --i ) {
+            *( c1 ++ ) = *( c0 ++ ) ;
         }
         // Copy using the Unit structure for larger chunks
-        u0 = (Unit *)c0;
-        u1 = (Unit *)c1;
-        for (i = size / sizeof(Unit); i > 0; --i) {
-            *(u1++) = *(u0++);
+        u0 = (Unit *)c0 ;
+        u1 = (Unit *)c1 ;
+        for ( i = size / sizeof( Unit ) ; i > 0 ; --i ) {
+            *( u1 ++ ) = *( u0 ++ ) ;
         }
         // Copy any remaining bytes
-        c0 = (char *)u0;
-        c1 = (char *)u1;
-        for (i = (sizeof(Unit) - 1) & size; i > 0; --i) {
-            *(c1++) = *(c0++);
+        c0 = (char *)u0 ;
+        c1 = (char *)u1 ;
+        for ( i = ( sizeof( Unit ) - 1 ) & size ; i > 0 ; --i ) {
+            *( c1 ++ ) = *( c0 ++ ) ;
         }
     }
 }
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
 void GV_ZeroMemory( void *to, int size )
 {
-    typedef struct { long d0, d1, d2, d3; } Unit;
-    Unit    *u;
-    char    *c;
-    int     i;
+    typedef struct  { long d0, d1, d2, d3 ; } Unit ;
+    Unit            *u ;
+    char            *c ;
+    int             i ;
 
-    c = (char *)to;
-    i = 3 & (long)to;
-    size -= i;
-    for (; i > 0; --i) {
-        *(c++) = 0;
+    c = (char *)to ;
+    i = 3 & (long)to ;
+    size -= i ;
+    for ( ; i > 0 ; --i ) {
+        *( c ++ ) = 0 ;
     }
-    u = (Unit *)c;
-    for (i = size / sizeof(Unit); i > 0; --i) {
-        u->d0 = 0;
-        u->d1 = 0;
-        u->d2 = 0;
-        u->d3 = 0;
-        u++;
+    u = (Unit *)c ;
+    for ( i = size / sizeof( Unit ) ; i > 0 ; --i ) {
+        u->d0 = 0 ;
+        u->d1 = 0 ;
+        u->d2 = 0 ;
+        u->d3 = 0 ;
+        u ++ ;
     }
-    c = (char *)u;
-    for (i = (sizeof(Unit) - 1) & size; i > 0; --i) {
-        *(c++) = 0;
+    c = (char *)u ;
+    for ( i = ( sizeof( Unit ) - 1 ) & size ; i > 0 ; --i ) {
+        *( c ++ ) = 0 ;
     }
 }
 
@@ -765,7 +765,7 @@ void GV_DelayedFree( void *addr )
 {
     GV_FreeMemory2( GV_NORMAL_MEMORY, &addr );
 }
-// clang-format on
+/***** END MEMLEAK *****/
 
 /**
  * @brief   Finds and allocates the largest contiguous free memory block

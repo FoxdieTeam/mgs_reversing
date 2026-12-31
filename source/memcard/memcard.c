@@ -31,7 +31,8 @@ static volatile long SECTION(".bss") gMemCard_io_size;
 static void memcard_hwcard_do_op(int op);
 static void memcard_swcard_do_op(int op);
 static int  memcard_dummy(int state);
-static void memcard_retry(int port);
+
+/*---------------------------------------------------------------------------*/
 
 static inline void memcard_access_wait(void)
 {
@@ -218,7 +219,7 @@ static int memcard_loaddir(int port, int *pUsedBlocksCount)
 }
 
 /**
- * Helper function for memcard_files().
+ * Helper function for memcard_get_files().
  *
  * This function fills all gMemCards[port] fields by setting the card
  * index, the number of files contained in the card, the number of free blocks,
@@ -255,7 +256,9 @@ static int memcard_dummy(int state)
     }
 }
 
-static void memcard_reset_status(void)
+/*---------------------------------------------------------------------------*/
+
+void memcard_reset_status(void)
 {
     gMemCards[0].last_op = 2;
     gMemCards[1].last_op = 2;
@@ -468,7 +471,7 @@ void memcard_exit(void)
     memcard_initialized = FALSE;
 }
 
-static void memcard_retry(int port)
+void memcard_retry(int port)
 {
     int op;
     int count;
@@ -529,7 +532,7 @@ static void memcard_retry(int port)
  * @return A pointer to gMemCards[port] containing the requested
  * information if the operation was performed, otherwise 0.
  */
-MEMCARD *memcard_files(int port)
+MEMCARD *memcard_get_files(int port)
 {
     MEMCARD *pCardBase = gMemCards;
     MEMCARD *pCard = &pCardBase[port];
@@ -608,11 +611,9 @@ static void memcard_set_read_write(int fileSize)
     gMemCard_io_size = fileSize;
 }
 
-#define ROUND_UP(val,rounding) (((val) + (rounding) - 1) / (rounding) * (rounding))
-
 void memcard_write(int port, const char *filename, int offset, char *buffer, int size)
 {
-    int blocks = ROUND_UP(size, MEMCARD_BLOCK_SIZE) / MEMCARD_BLOCK_SIZE;
+    int blocks = ROUNDUP(size, MEMCARD_BLOCK_SIZE) / MEMCARD_BLOCK_SIZE;
     int fd;
     char name[32];
 
@@ -634,7 +635,7 @@ void memcard_write(int port, const char *filename, int offset, char *buffer, int
     }
 
     printf("MEMCARD WRITE %s FD %d SIZE %d\n", filename, fd, size);
-    size = ROUND_UP(size, 128);
+    size = ROUNDUP(size, 128);
     if (offset > 0)
     {
         lseek(fd, offset, SEEK_SET);
@@ -658,7 +659,7 @@ void memcard_read(int port, const char *filename, int offset, char *buffer, int 
         gMemCard_io_size = -1;
         return;
     }
-    size = ROUND_UP(size, 128);
+    size = ROUNDUP(size, 128);
     printf("MEMCARD READ %s FD %d SIZE %d\n", filename, fd, size);
     if (offset > 0)
     {
@@ -670,7 +671,7 @@ void memcard_read(int port, const char *filename, int offset, char *buffer, int 
     printf("READING FILE %s...\n", filename);
 }
 
-int memcard_status(void)
+int memcard_get_status(void)
 {
     return gMemCard_io_size;
 }

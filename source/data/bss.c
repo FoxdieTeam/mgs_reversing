@@ -47,13 +47,13 @@ int BSS             mute_l_r_fg;        // in sd_str.c (MGS2) "str_l_r_fg"
 int BSS             str_mute_fg;        // in sd_str.c (MGS2)
 unsigned int BSS    str_int_ctr;        // in sd_str.c (5thMIX)
 int BSS             song_end_last;
-#ifdef VR_EXE
+#ifdef VRDISC
 gap                                     vrgap1[0x4]; // 4 bytes
 #endif
 int BSS             se_stop_fg;         // in sd_cli.c (MGS2) VR-ONLY
 int BSS             sd_print_fg;        // in sd_cli.c (MGS2)
 int BSS             se_tracks;          // in sd_cli.c (5thMIX)
-#ifdef VR_EXE
+#ifdef VRDISC
 gap                                     vrgap2[0x4]; // 4 bytes
 #endif
 int BSS             sng_syukan_vol;     // in sd_wk.c (MGS2)

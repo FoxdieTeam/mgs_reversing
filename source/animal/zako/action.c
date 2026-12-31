@@ -200,11 +200,11 @@ void Zako_800CDA70(Work *work)
     int     b14 = work->param.life;
     int     b16 = work->param.faint;
 
-    GM_SetTarget(t, TARGET_FLAG, 2, &ZAKO_TARGET_SIZE);
+    GM_SetTarget(t, TARGET_FLAG, ENEMY_SIDE, &ZAKO_TARGET_SIZE);
     GM_SetPowerTarget(t, 1, -1, b14, b16, &ZAKO_TARGET_FORCE);
     GM_SetCaptureTarget(t, -1, b16, NULL, NULL);
     GM_SetC4Target(t, &work->body.objs->objs[1].world);
-    GM_SetTarget(&work->attack, 4, 1, &ZAKO_ATTACK_SIZE);
+    GM_SetTarget(&work->attack, TARGET_POWER, PLAYER_SIDE, &ZAKO_ATTACK_SIZE);
     GM_SetPowerTarget(&work->attack, 7, 5, 0, 3, &ZAKO_ATTACK_FORCE);
 }
 
@@ -291,38 +291,44 @@ int Zako_800CDD40(int from, int to)
 void Zako_800CDD94(Work *work)
 {
     int diff;
-    int v;
+    int rotx;
 
     diff = GM_PlayerBody->objs->objs[6].world.t[1] -
            work->body.objs->objs[6].world.t[1];
-    v = GV_NearExp8(work->adjust[2].vx, (ratan2(work->sn_dis, diff) & 0xFFF) - 0x400);
-    work->adjust[2].vx = v;
-    work->adjust[6].vx = v;
-    if (v < 0)
-    {
-        work->adjust[7].vx = v * 3;
-    }
-    else
-    {
-        work->adjust[7].vx = v * 3 / 2;
+
+    rotx = GV_NearExp8(work->adjust[2].vx, (ratan2(work->sn_dis, diff) & 4095) - 1024);
+/***** BEGIN MEMLEAK *****/
+    work->adjust[2].vx = rotx ;             /* 右腕 */
+    work->adjust[6].vx = rotx ;             /* 頭 */
+    if ( rotx < 0 ) {                       /* 左腕 */
+        work->adjust[7].vx = rotx * 3 ;
+    } else {
+        work->adjust[7].vx = rotx * 3 / 2 ;
     }
 }
 
-int s03d_800CDE1C(Work *work)
+/*
+    打撃攻撃
+    ヒットすれば１を返す
+    */
+static int AttackForce( Work *work )
 {
-    TARGET *target;
-    SVECTOR svec;
-    SVECTOR rp_shift = {-200, 1000, 600};
-    SVECTOR force    = {5, 0, 100};
-    SVECTOR size     = {400, 1000, 400};
+    TARGET      *target ;
+    SVECTOR     svec ;
+    SVECTOR     rp_shift = { -200, 1000, 600 } ;/* 右パンチ */
+    SVECTOR     force = { 5, 0, 100 } ;
+    SVECTOR     size = { 400, 1000, 400 } ;
 
-    target = (TARGET *)((char *)work + 0x948);
-    GM_SetTarget(target, 4, ENEMY_SIDE, &size);
-    DG_SetPos2(&work->control.mov, &work->control.rot);
-    DG_RotVector(&force, &svec, 1);
-    GM_SetPowerTarget(target, POWER_ONCE, 2, 32, 1, &svec);
-    DG_PutVector(&rp_shift, &target->center, 1);
-    return GM_PowerTarget(target);
+    target = (TARGET *)( (char *)work + 0x948 ) ;
+    GM_SetTarget( target, TARGET_POWER, ENEMY_SIDE, &size );
+/***** END MEMLEAK *****/
+    DG_SetPos2( &work->control.mov, &work->control.rot );
+
+    DG_RotVector( &force, &svec, 1 );
+    GM_SetPowerTarget( target, POWER_ONCE, 2, 32, 1, &svec );
+    DG_PutVector( &rp_shift, &target->center, 1 );
+
+    return GM_PowerTarget( target );
 }
 
 void Zako_800CDF2C(Work *work)
@@ -817,7 +823,7 @@ void s03d_800CECBC(Work *work, int time)
     {
         SetAction( work, 8, 0 );
     }
-    if (time == 3 && s03d_800CDE1C(work))
+    if (time == 3 && AttackForce(work))
     {
         GM_SeSet(&work->control.mov, 0x25);
     }

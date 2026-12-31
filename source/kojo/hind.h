@@ -30,9 +30,9 @@ typedef struct tagHINDACT
     MATRIX        body_light[2];
     MATRIX        missile1_light[2];
     MATRIX        missile2_light[2];
-    TARGET       *target1;
-    TARGET       *target2;
-    TARGET       *target3;
+    TARGET*       target1;
+    TARGET*       target2;
+    TARGET*       target3;
     int           field_414;
     int           field_418;
     int           field_41C;
@@ -64,7 +64,7 @@ typedef struct tagHINDACT
     int           field_484;
     int           field_488;
     int           field_48C;
-    SVECTOR      *field_490;
+    SVECTOR*      field_490;
     int           field_494;
     int           field_498;
     int           field_49C;
@@ -140,7 +140,7 @@ typedef struct tagHINDACT
     int           field_66C;
     int           nMissileScale;
 
-// clang-format off
+/***** BEGIN MEMLEAK *****/
     int     nMissileDemoMode;     /* 動くミサイル用デモ */
     int     nMissileDemoMode2;    /* 動くミサイル用デモ */
     OBJECT  move_missile_body;    /* Mi24ハインドのミサイルモデル３番（実際に飛ぶ） */
@@ -161,7 +161,7 @@ typedef struct tagHINDACT
 
     /* 音声... */
     int vox_ids[48];
-// clang-format on
+/***** END MEMLEAK *****/
     int field_8BC;
     int field_8C0;
     int field_8C4;
@@ -173,8 +173,8 @@ typedef struct tagHINDACT
     int      last_time;
     int      last_time2;
     int      field_8E0;
-    GV_ACT  *field_8E4;
-    GV_ACT  *field_8E8;
+    GV_ACT*  field_8E4;
+    GV_ACT*  field_8E8;
     int      field_8EC;
     int      nSnowProc;
     int      last_item;
@@ -204,7 +204,7 @@ typedef struct tagHINDACT
     SVECTOR  field_964;
     int      field_96C;
     SVECTOR  field_970[32];
-    SVECTOR *field_A70;
+    SVECTOR* field_A70;
     int      field_A74;
     SVECTOR  field_A78;
 } HINDACT, *PHINDACT, *LPHINDACT;

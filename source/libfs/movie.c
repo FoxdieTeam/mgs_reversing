@@ -14,7 +14,7 @@ typedef struct _FS_MOVIE_INFO
     FS_MOVIE_FILE files[8];
 } FS_MOVIE_INFO;
 
-STATIC FS_MOVIE_INFO *fs_movie_info = NULL;
+static FS_MOVIE_INFO *fs_movie_info = NULL;
 
 void FS_MovieFileInit(void *buffer, int sector)
 {

@@ -422,7 +422,7 @@ void s00a_command_800C65A8( WatcherWork* work, int time )
         GM_ConfigMotionAdjust( &( work->body ), work->adjust ) ;
     }
 
-    s00a_command_800C5860( work );
+    ReviseReadyGun_800C5860( work );
     if ( CheckDamage_800C5424( work ) )
     {
         return ;
@@ -476,7 +476,7 @@ void s00a_command_800C6724( WatcherWork* work, int time )
         GM_ConfigMotionAdjust( &( work->body ), work->adjust ) ;
     }
 
-    s00a_command_800C5860( work );
+    ReviseReadyGun_800C5860( work );
     work->control.turn.vy = work->sn_dir;
 
     if ( CheckDamage_800C5424( work ) )
@@ -1698,7 +1698,7 @@ SVECTOR s00a_dword_800C33DC = { -1024, 0,   0 };
 SVECTOR s00a_dword_800C33E4 = { 0,     0, 100 };
 SVECTOR s00a_dword_800C33EC = { -1024, 0,   0 };
 
-const char *s00a_off_800C33F4[3] = {
+char *s00a_off_800C33F4[3] = {
     "RATION",
     "SOCOM/BULLET * 12",
     "FA-MAS/BULLET * 25"

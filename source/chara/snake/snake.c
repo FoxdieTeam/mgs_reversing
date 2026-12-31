@@ -5,7 +5,7 @@
 #include <libgpu.h>
 #include "game.h"
 
-#ifdef VR_EXE
+#ifdef VRDISC
 #include "chara/snake_vr/sna_init.h"
 #else
 #include "chara/snake/sna_init.h"
@@ -67,7 +67,7 @@ void sna_8004E260(SnaInitWork *work, int a2, int interp, int a4)
 }
 
 // extern inline (?)
-int GM_CheckPlayerStatusFlag(int flag) // Status()
+int Status(int flag) // Status()
 {
     return (GM_PlayerStatus & flag) != 0;
 }
@@ -103,7 +103,7 @@ int sna_check_flags1_8004E31C(SnaInitWork *snake, SnaFlag1 flags)
     return (snake->field_894_flags1 & flags) != 0;
 }
 
-#ifndef VR_EXE
+#ifndef VRDISC
 void sna_set_flags2_8004E330(SnaInitWork *snake, SnaFlag2 flag)
 {
     snake->field_898_flags2 |= flag;
