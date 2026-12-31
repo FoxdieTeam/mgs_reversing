@@ -52,9 +52,9 @@ typedef struct _GM_CameraSet {
 typedef struct _GM_EventCamera {
     SVECTOR     pos;
     SVECTOR     trg;  // pad = alert mask
-    signed char flag; // example: d:CAM_FIX
-    u_char      mode; // example: d:CAM_INTERP_LINER
-    char        type; // example: d:CAM_CAM_TO_TRG
+    signed char flag; // CAM_NORMAL, CAM_FIX
+    u_char      mode; // CAM_INTERP_LINER, CAM_INTERP_EXP2
+    char        type; // CAM_CAM_TO_TRG, CAM_TRG_AND_ROT
     char        pad_type;
 } GM_EventCamera;
 

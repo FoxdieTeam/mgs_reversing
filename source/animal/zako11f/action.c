@@ -255,9 +255,6 @@ static int AttackForce( Work *work )
     return GM_PowerTarget( target );
 }
 
-// TODO: remove
-const int s11i_dword_800D5204 = 0;
-
 void s11i_asiato_800C9E48( Work *work )
 {
     TARGET *target;

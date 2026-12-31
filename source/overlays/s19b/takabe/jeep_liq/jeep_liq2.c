@@ -1,3 +1,5 @@
+#include "jeep_liq.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -5,38 +7,48 @@
 #include <libgpu.h>
 #include "game.h"
 
-#include "jeep_liq.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-extern SVECTOR s19b_dword_800C3AA0;
-extern SVECTOR s19b_dword_800C3AA8;
-extern SVECTOR s19b_dword_800C3AB0;
-extern SVECTOR s19b_dword_800C3AB8;
-extern SVECTOR s19b_dword_800C3AC0;
-extern short   s19b_dword_800C3AC8[];
-extern int  s19b_dword_800DE650;
-extern void *NewJeepBlood(MATRIX *world, int count, MATRIX *root);
-extern void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2);
-extern void  s19b_jblood_800C7FB8(MATRIX *world);
-extern int   s19b_dword_800C3AD4;
-extern void  s19b_jeep_gls_800CEC24(int arg0, SVECTOR *out);
-extern void *NewSpark2M(MATRIX *world);
+/*---------------------------------------------------------------------------*/
 
-void s19b_spark2_m_800D8BC8(Work *work, int time);
-void s19b_spark2_m_800D8CEC(Work *work, int time);
-void s19b_spark2_m_800D8E10(Work *work, int time);
-void s19b_spark2_m_800D8F34(Work *work, int time);
-void s19b_spark2_m_800D8FB0(Work *work, int time);
-void s19b_spark2_m_800D902C(Work *work, int time);
-void s19b_spark2_m_800D90A8(Work *work, int time);
-void s19b_spark2_m_800D9148(Work *work, int time);
-void s19b_spark2_m_800D91DC(Work *work, int time);
-void s19b_spark2_m_800D92C8(Work *work, int time);
-void s19b_spark2_m_800D932C(Work *work, int time);
-void s19b_spark2_m_800D9390(Work *work, int time);
-void s19b_spark2_m_800D9434(Work *work, int time);
-void s19b_spark2_m_800D94C8(Work *work, int time);
-void s19b_spark2_m_800D9AA8(Work *work);
-void s19b_spark2_m_800D9C04(Work *work);
+extern void *NewJeepBlood( MATRIX *, int, MATRIX * );
+extern void *NewJeepBullet( MATRIX *, int, int, int );
+
+extern void s19b_jblood_800C7FB8( MATRIX * );
+
+extern int s19b_dword_800DE650;
+
+void s19b_spark2_m_800D8BC8( Work *work, int time );
+void s19b_spark2_m_800D8CEC( Work *work, int time );
+void s19b_spark2_m_800D8E10( Work *work, int time );
+void s19b_spark2_m_800D8F34( Work *work, int time );
+void s19b_spark2_m_800D8FB0( Work *work, int time );
+void s19b_spark2_m_800D902C( Work *work, int time );
+void s19b_spark2_m_800D90A8( Work *work, int time );
+void s19b_spark2_m_800D9148( Work *work, int time );
+void s19b_spark2_m_800D91DC( Work *work, int time );
+void s19b_spark2_m_800D92C8( Work *work, int time );
+void s19b_spark2_m_800D932C( Work *work, int time );
+void s19b_spark2_m_800D9390( Work *work, int time );
+void s19b_spark2_m_800D9434( Work *work, int time );
+void s19b_spark2_m_800D94C8( Work *work, int time );
+
+void s19b_spark2_m_800D9C04( Work *work );
+
+/*---------------------------------------------------------------------------*/
+
+static SVECTOR s19b_dword_800C3AA0 = {0, 0, 100};
+static SVECTOR s19b_dword_800C3AA8 = {-1024, 0, 0};
+static SVECTOR s19b_dword_800C3AB0 = {175, 500, 175};
+static SVECTOR s19b_dword_800C3AB8 = {0, 0, 0};
+static SVECTOR s19b_dword_800C3AC0 = {5, -500, 80};
+
+static short s19b_dword_800C3AC8[] = {
+    20, 20, 16, 12, 5
+};
+
+/*---------------------------------------------------------------------------*/
+/* action.c */
 
 void s19b_spark2_m_800D8724(Work *work, int arg1, int arg2)
 {
@@ -49,7 +61,6 @@ void s19b_spark2_m_800D8724(Work *work, int arg1, int arg2)
     ReadRotMatrix(&m);
     NewJeepBlood(&m, arg2, &obj->world);
 }
-
 
 int s19b_spark2_m_800D87A4(Work *work)
 {
@@ -241,7 +252,6 @@ void s19b_spark2_m_800D8B54(Work *work, int time)
     }
 }
 
-
 void s19b_spark2_m_800D8BC8(Work *work, int time)
 {
     int f900 = work->press;
@@ -278,7 +288,6 @@ void s19b_spark2_m_800D8BC8(Work *work, int time)
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
 
-
 void s19b_spark2_m_800D8CEC(Work *work, int time)
 {
     int f900 = work->press;
@@ -314,7 +323,6 @@ void s19b_spark2_m_800D8CEC(Work *work, int time)
     if (s19b_spark2_m_800D899C(work) != 0) return;
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
-
 
 void s19b_spark2_m_800D8E10(Work *work, int time)
 {
@@ -411,7 +419,6 @@ void s19b_spark2_m_800D902C(Work *work, int time)
     }
     work->target->class |= TARGET_POWER | TARGET_SEEK;
 }
-
 
 void s19b_spark2_m_800D90A8(Work *work, int time)
 {
@@ -510,7 +517,6 @@ void s19b_spark2_m_800D91DC(Work *work, int time)
     work->control.turn.vz = 0;
     work->control.turn.vx = 0;
 }
-
 
 void s19b_spark2_m_800D92C8(Work *work, int time)
 {
@@ -635,6 +641,9 @@ void s19b_spark2_m_800D9558(Work *work)
     }
 }
 
+/*---------------------------------------------------------------------------*/
+/* jlq_act.c */
+
 void s19b_spark2_m_800D95FC(Work *work)
 {
     SVECTOR diff;
@@ -645,13 +654,15 @@ void s19b_spark2_m_800D95FC(Work *work)
     work->sn_dis = GV_VecLen3(&diff);
 }
 
-
 void s19b_spark2_m_800D964C(Work *work)
 {
     s19b_spark2_m_800D95FC(work);
     s19b_spark2_m_800D9C04(work);
     s19b_spark2_m_800D9558(work);
 }
+
+/*---------------------------------------------------------------------------*/
+/* think.c */
 
 int s19b_spark2_m_800D9680(Work *work)
 {
@@ -910,6 +921,8 @@ void s19b_spark2_m_800D9B88(Work *work)
     }
 }
 
+/*---------------------------------------------------------------------------*/
+
 void s19b_spark2_m_800D9C04(Work *work)
 {
     short *table = s19b_dword_800C3AC8;
@@ -927,117 +940,4 @@ void s19b_spark2_m_800D9C04(Work *work)
 
     Takabe_JeepSystem.liq_flags &= 0xFFFF0000;
     work->field_920 += 1;
-}
-
-int s19b_spark2_m_800D9C90(CONTROL *ctl, VECTOR *world_pos, int *unused_arg, SVECTOR *out)
-{
-    SVECTOR near;
-    int     unused[2];
-    SVECTOR hit;
-    SVECTOR pos;
-    MATRIX  m;
-    int     len;
-
-    (void)unused;
-    pos = ctl->mov;
-    pos.vy += 250;
-    if (HZD_NearHazardCheck(ctl->map->hzd, &pos, 0x1DB, HZD_CHK_SEGMENT, 0) > 0)
-    {
-        HZD_GetNearVector(&near);
-        hit = near;
-        len = GV_VecLen3(&near);
-        GV_AddVec3(&near, &pos, &hit);
-        if (len < 0x1E5)
-        {
-            m = DG_ZeroMatrix;
-            m.t[0] = hit.vx;
-            m.t[1] = hit.vy;
-            m.t[2] = hit.vz;
-            NewSpark2M(&m);
-            s19b_dword_800C3AD4 += GV_PassageTime;
-            if (s19b_dword_800C3AD4 >= 7)
-            {
-                s19b_dword_800C3AD4 -= 6;
-                GM_SeSetMode(&hit, 0xC3, GM_SEMODE_BOMB);
-            }
-        }
-        if (len < 0x1DB)
-        {
-            GV_LenVec3(&near, &near, len, -0x1DB);
-            GV_AddVec3(&near, &hit, &hit);
-            GV_SubVec3(&pos, &hit, out);
-            ctl->mov = hit;
-            /* sic: the original subtracts out->vx three times from world_pos->vx */
-            world_pos->vx -= out->vx;
-            world_pos->vx -= out->vx;
-            world_pos->vx -= out->vx;
-            return 1;
-        }
-    }
-    return 0;
-}
-const SVECTOR s19b_dword_800DDEA8 = {0, 0, 0x232, 0};
-
-int s19b_spark2_m_800D9EC0(SVECTOR *pos, SVECTOR *rot, SVECTOR *cur, SVECTOR *prev)
-{
-    int     vz = pos->vz;
-    SVECTOR ahead;
-    SVECTOR step;
-    SVECTOR dir;
-    SVECTOR yaw;
-    SVECTOR far;
-    int     d;
-    int     abs;
-
-    dir = s19b_dword_800DDEA8;
-    yaw = DG_ZeroVector;
-    yaw.vy = rot->vy;
-    DG_SetPos2(&DG_ZeroVector, &yaw);
-    DG_RotVector(&dir, &dir, 1);
-    s19b_jeep_gls_800CEC24(vz, &ahead);
-    s19b_jeep_gls_800CEC24(vz + dir.vz, &step);
-    pos->vy = ahead.vy;
-    GV_SubVec3(&ahead, &step, &ahead);
-    s19b_jeep_gls_800CEC24(vz + 0x400, &far);
-    rot->vx = -ratan2(far.vy - pos->vy, 0x400);
-
-    d = (-cur->vx * prev->vz + cur->vz * prev->vx) >> 9;
-    *prev = *cur;
-    rot->vz -= d;
-    abs = rot->vz;
-    if (abs < 0)
-    {
-        abs = -abs;
-    }
-    rot->vz = GV_NearSpeed(rot->vz, 0, (200 - abs) / 32 + 1);
-    if (rot->vz < -140)
-    {
-        rot->vz = -140;
-    }
-    if (rot->vz > 140)
-    {
-        rot->vz = 140;
-    }
-    return pos->vy;
-}
-void s19b_spark2_m_800DA0B4(SVECTOR *rots, int arg1, SVECTOR *from, SVECTOR *to)
-{
-    int d = (arg1 << 12) / 1178;
-    int dy;
-    int step;
-
-    rots[1].vx += d;
-    rots[2].vx += d;
-    rots[3].vx += d;
-    rots[4].vx += d;
-
-    dy = from->vy - to->vy;
-    if (arg1 < 0)
-    {
-        dy = -dy;
-    }
-    step = dy * 4;
-    rots[3].vy = GV_NearExp4P(rots[3].vy, step);
-    rots[4].vy = GV_NearExp4P(rots[4].vy, step);
-    *to = *from;
 }

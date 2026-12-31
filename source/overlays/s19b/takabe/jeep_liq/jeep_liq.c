@@ -1,28 +1,34 @@
+#include "jeep_liq.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+
 #include "chara/snake/sna_init.h"
-#include "jeep_liq.h"
+#include "overlays/s19b/takabe/jeep.h"
 
-#define BODY_DATA   GV_StrCode("liquid")
-#define MOTION_DATA GV_StrCode("lqd_19b")
-#define WEAPON_DATA GV_StrCode("famas")
+/*---------------------------------------------------------------------------*/
 
-#define BODY_FLAG   (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND)
-#define WEAPON_FLAG (DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE)
+#define BODY_DATA   GV_StrCode( "liquid" )
+#define MOTION_DATA GV_StrCode( "lqd_19b" )
+#define WEAPON_DATA GV_StrCode( "famas" )
 
-const SVECTOR s19b_dword_800DDE60 = {0x15E, 0x3CF, -0x15E, 0};
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND)
+#define WEAPON_FLAG (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE)
 
-void s19b_jeep_liq_800D8250(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Act(Work *work)
 {
+    SVECTOR pos = { 350, 975, -350 };
     OBJECT  *body = &work->body;
     CONTROL *ctl = &work->control;
     DG_OBJS *objs;
     SVECTOR *jpos = &Takabe_JeepSystem.liq_pos;
-    SVECTOR  pos = s19b_dword_800DDE60;
 
     GM_ActMotion(body);
     ctl->rot = ctl->turn = DG_ZeroVector;
@@ -51,7 +57,8 @@ void s19b_jeep_liq_800D8250(Work *work)
         body->objs->flag &= ~0x80;
     }
 }
-int s19b_jeep_liq_800D8420(Work *work, int name)
+
+static int GetResources(Work *work, int name)
 {
     CONTROL *ctl = &work->control;
     OBJECT  *body;
@@ -93,7 +100,8 @@ int s19b_jeep_liq_800D8420(Work *work, int name)
     work->think3 = 0;
     return 0;
 }
-void s19b_spark2_m_800D8620(Work *work)
+
+static void Die(Work *work)
 {
     GM_FreeTarget(work->target);
     GM_ResetHomingTarget(work->homing);
@@ -104,18 +112,18 @@ void s19b_spark2_m_800D8620(Work *work)
 
 /*---------------------------------------------------------------------------*/
 
-void *s19b_spark2_m_800D8670( CONTROL *root_ctrl, MATRIX *root_mat, int *hit )
+void *NewJeepLiquid( CONTROL *root_ctrl, MATRIX *root_mat, int *hit )
 {
     Work *work;
 
     work = GV_NewActor( GV_ACTOR_USER, sizeof(Work) );
     if ( work != NULL )
     {
-        GV_SetNamedActor( work, s19b_jeep_liq_800D8250, s19b_spark2_m_800D8620, "jeep_liq.c" );
+        GV_SetNamedActor( work, Act, Die, "jeep_liq.c" );
         work->root_ctrl = root_ctrl;
         work->root_mat = root_mat;
         work->hit = hit;
-        if ( s19b_jeep_liq_800D8420( work, GV_StrCode( "liqiud" ) ) < 0 )
+        if ( GetResources( work, GV_StrCode( "liqiud" ) ) < 0 )
         {
             GV_DestroyActor( work );
             return NULL;

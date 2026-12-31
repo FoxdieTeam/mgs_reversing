@@ -2232,7 +2232,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s19b" or OVERLAY == "s19br" %}
     include "{{OBJ_DIR}}\stage\s19b.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\menu\countdwn.obj", overlay
+    include "{{OBJ_DIR}}\menu\countdwn.obj", overlay
     include "{{OBJ_DIR}}\enemy\asioto.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep_emy\jeep_emy.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep_emy\action.obj", overlay
@@ -2246,44 +2246,30 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\jeep\jdrum.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jblast.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jdrumsmk.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep\jdrumfir.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep\jdrumfir.obj", overlay
     include "{{OBJ_DIR}}\takabe\thing.obj", overlay
     include "{{OBJ_DIR}}\takabe\fog.obj", overlay
     include "{{OBJ_DIR}}\takabe\libdg2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay2.obj", overlay
-
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_srl.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jeep_gls.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jeep_gte.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay3.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep\gsplash3.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep\jeepdemo.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay4.obj", overlay
-
+    include "{{OBJ_DIR}}\takabe\jeep\gsplash3.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeep\jeepdemo.obj", overlay
     include "{{OBJ_DIR}}\okajima\blur.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep\jlamp.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay5.obj", overlay
-
     include "{{OBJ_DIR}}\takabe\object.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_mrl\jeep_mrl.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_sne\jeep_sne.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\jlamp2.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep2.obj", overlay
-
-    include "{{OBJ_DIR}}\overlays\{{OVERLAY}}\overlay6.obj", overlay
-
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_liq\jeep_liq.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19b\takabe\jeep_liq\jeep_liq2.obj", overlay
+    include "{{OBJ_DIR}}\takabe\jeeputil.obj", overlay
     include "{{OBJ_DIR}}\takabe\jeep\spark2_m.obj", overlay
     include "{{OBJ_DIR}}\takabe\fadeio.obj", overlay
     include "{{OBJ_DIR}}\takabe\cinema.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19b\takabe\democame.obj", overlay
+    include "{{OBJ_DIR}}\takabe\democame.obj", overlay
     include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
     include "{{OBJ_DIR}}\takabe\util.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay

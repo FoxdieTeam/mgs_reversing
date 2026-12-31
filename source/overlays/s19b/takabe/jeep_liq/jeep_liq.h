@@ -2,57 +2,56 @@
 #define __MGS_TAKABE_JEEP_LIQ_H__
 
 #include "game.h"
-#include "../jeep.h"
 
-/* Liquid standing in the second jeep (jeep2.c) */
-typedef struct _Work Work;
+struct _Work;
 
-typedef void (*ACTION)(Work *work, int time);
+typedef void ( *ACTION )( struct _Work *, int );
 
-struct _Work
-{
-    GV_ACT          actor;          /* 0x000 */
-    CONTROL        *root_ctrl;      /* 0x020: the jeep's control */
-    MATRIX         *root_mat;       /* 0x024: the jeep body's world matrix */
-    CONTROL         control;        /* 0x028 */
-    OBJECT          body;           /* 0x0A4 */
-    MOTION_CONTROL  m_ctrl;         /* 0x188 */
-    MOTION_SEGMENT  m_segs1[17];    /* 0x1D8 */
-    MOTION_SEGMENT  m_segs2[17];    /* 0x43C */
-    SVECTOR         rots[16];       /* 0x6A0 */
-    SVECTOR         adjust[16];     /* 0x720 */
-    SVECTOR         adjust2_target; /* 0x7A0: adjust[2] eases towards it */
-    SVECTOR         adjust6_target; /* 0x7A8: adjust[6] eases towards it */
-    char            pad_7B0[0x8];
-    SVECTOR         head_adjust;    /* 0x7B8 */
-    MATRIX          light[2];       /* 0x7C0 */
-    OBJECT          weapon;         /* 0x800 */
-    TARGET         *target;         /* 0x8E4 */
-    HOMING         *homing;         /* 0x8E8 */
-    ACTION          action;         /* 0x8EC */
-    char            pad_8F0[0x4];
-    int             time;           /* 0x8F4: frames in the current state */
-    char            pad_8F8[0x4];
-    int             motion;         /* 0x8FC */
-    int             press;          /* 0x900: requests of the AI to the state handlers */
-    int             dir;            /* 0x904 */
-    char            pad_908[0x4];
-    int             think1;         /* 0x90C */
-    int             think2;         /* 0x910 */
-    int             think3;         /* 0x914 */
-    int             count3;         /* 0x918 */
-    char            pad_91C[0x4];
-    int             field_920;      /* 0x920 */
-    char            pad_924[0x930 - 0x924];
-    int             sn_dir;         /* 0x930 */
-    int             sn_dis;         /* 0x934 */
-    char            pad_938[0x4];
-    int             field_93C;      /* 0x93C */
-    int             field_940;      /* 0x940 */
-    int            *hit;            /* 0x944: Jeep2Work.liq_hit */
-}; /* 0x948 */
+typedef struct _Work {
+    GV_ACT         actor;
+    CONTROL       *root_ctrl;
+    MATRIX        *root_mat;
+    CONTROL        control;
+    OBJECT         body;
+    MOTION_CONTROL m_ctrl;
+    MOTION_SEGMENT m_segs1[17];
+    MOTION_SEGMENT m_segs2[17];
+    SVECTOR        rots[16];
+    SVECTOR        adjust[16];
+    SVECTOR        adjust2_target;
+    SVECTOR        adjust6_target;
+    char           pad1[8];
+    SVECTOR        head_adjust;
+    MATRIX         light[2];
+    OBJECT         weapon;
+    TARGET        *target;
+    HOMING        *homing;
+    ACTION         action;
+    char           pad2[4];
+    int            time;
+    char           pad3[4];
+    int            motion;
+    int            press;
+    int            dir;
+    char           pad4[4];
+    int            think1;
+    int            think2;
+    int            think3;
+    int            count3;
+    char           pad5[4];
+    int            field_920;
+    char           pad6[12];
+    int            sn_dir;
+    int            sn_dis;
+    char           pad7[4];
+    int            field_93C;
+    int            field_940;
+    int           *hit;
+} Work;
 
-/* spark2_m.c */
-void s19b_spark2_m_800D964C(Work *work);
+/*---------------------------------------------------------------------------*/
+
+/* jlq_act.c */
+void s19b_spark2_m_800D964C( Work *work );
 
 #endif // __MGS_TAKABE_JEEP_LIQ_H__

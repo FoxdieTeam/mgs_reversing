@@ -1,104 +1,127 @@
 #define __TAKABE_JEEP_C__
 
+#include "jeep.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "vibrate.h"
 
-#include "game/vibrate.h"
-#include "jeep.h"
+/*---------------------------------------------------------------------------*/
 
-/* The jeep Snake rides in (jeep.c). */
-typedef struct _Work Work;
+struct _Work;
 
-typedef void (*JeepFunc)(Work *);
+typedef void ( *JeepFunc )( struct _Work * );
 
-struct _Work
-{
-    /* +0x000 */ GV_ACT         actor;
-    /* +0x020 */ GV_ACT        *mrl;
-    /* +0x024 */ int            map;
-    /* +0x028 */ CONTROL        control;
-    /* +0x0A4 */ TARGET        *target;
-    /* +0x0A8 */ OBJECT         body;
-    /* +0x18C */ OBJECT         tyres;
-    /* +0x270 */ MATRIX         light[2];
-    /* +0x2B0 */ TARGET         target2;
-    /* +0x2F8 */ OBJECT_NO_ROTS front_headlights;
-    /* +0x31C */ OBJECT_NO_ROTS headlights;
-    /* +0x340 */ MATRIX         light2;
-    /* +0x360 */ char           pad_360[0x20];
-    /* +0x380 */ VECTOR         pos;
-    /* +0x390 */ VECTOR         old_pos;
-    /* +0x3A0 */ SVECTOR        speed;
-    /* +0x3A8 */ SVECTOR        field_3A8;
-    /* +0x3B0 */ SVECTOR        old_speed;
-    /* +0x3B8 */ SVECTOR        rot;
-    /* +0x3C0 */ SVECTOR        old_rot;
-    /* +0x3C8 */ short          lateral;
-    /* +0x3CA */ short          lateral_target;
-    /* +0x3CC */ int            field_3CC;
-    /* +0x3D0 */ int            velocity;
-    /* +0x3D4 */ int            target_velocity;
-    /* +0x3D8 */ int            field_3D8;
-    /* +0x3DC */ int            field_3DC;
-    /* +0x3E0 */ int            vibrate_timer;
-    /* +0x3E4 */ int            field_3E4;
-    /* +0x3E8 */ int            old_velocity;
-    /* +0x3EC */ int            steer;
-    /* +0x3F0 */ int            field_3F0;
-    /* +0x3F4 */ int            field_3F4;
-    /* +0x3F8 */ JeepFunc       func_3F8;
+typedef struct _Work {
+    GV_ACT         actor;
+    void          *meryl;
+    int            map;
+    CONTROL        control;
+    TARGET        *target;
+    OBJECT         body;
+    OBJECT         tyres;
+    MATRIX         light[2];
+    TARGET         target2;
+    OBJECT_NO_ROTS front_headlights;
+    OBJECT_NO_ROTS headlights;
+    MATRIX         light2;
+    char           pad_360[0x20];
+    VECTOR         pos;
+    VECTOR         old_pos;
+    SVECTOR        speed;
+    SVECTOR        field_3A8;
+    SVECTOR        old_speed;
+    SVECTOR        rot;
+    SVECTOR        old_rot;
+    short          lateral;
+    short          lateral_target;
+    int            field_3CC;
+    int            velocity;
+    int            target_velocity;
+    int            field_3D8;
+    int            field_3DC;
+    int            vibrate_timer;
+    int            field_3E4;
+    int            old_velocity;
+    int            steer;
+    int            field_3F0;
+    int            field_3F4;
+    JeepFunc       func_3F8;
+} Work;
+
+/*---------------------------------------------------------------------------*/
+
+extern void Voicesys_800CE2D0( void );
+extern void Voicesys_800CE5F8( int, int );
+extern void Voicesys_800CE6AC( int );
+
+extern void *NewJeepSnake( CONTROL *, MATRIX * );
+extern void *NewJeepMeryl( CONTROL *, MATRIX *, int  );
+extern void *NewJeepLamp2( MATRIX * );
+
+extern int s19b_spark2_m_800D9C90( CONTROL *, VECTOR *, int *, SVECTOR * );
+extern int s19b_spark2_m_800D9EC0( SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR * );
+extern void s19b_spark2_m_800DA0B4( SVECTOR *, int , SVECTOR *, SVECTOR * );
+extern int s19b_jeep_gls_800CEDFC( int, int );
+extern void s19b_jeep_gls_800CEC24( int , SVECTOR * );
+extern void s19b_jlamp_800D0FE4( int );
+extern void s19b_jblood_800C850C( MATRIX *, MATRIX * );
+
+void s19b_jeep_800D2E78( Work *work );
+void s19b_jeep_800D2F54( Work *work );
+void s19b_jeep_800D32C4( Work *work );
+void s19b_jeep_800D36A4( Work *work );
+void s19b_jeep_800D37D0( Work *work );
+void s19b_jeep_800D3928( Work *work );
+int s19b_jeep_800D39F0( void );
+void s19b_jeep_800D3A54( SVECTOR *pos, short *dir, int angle, int len );
+void s19b_jeep_800D3CA8( Work *work, int arg1 );
+
+int         SECTION(".bss") s19b_dword_800DE648;
+Work       *SECTION(".bss") s19b_dword_800DE64C;
+int         SECTION(".bss") s19b_dword_800DE650;
+int         SECTION(".bss") s19b_dword_800DE654;
+JEEP_SYSTEM SECTION(".bss") Takabe_JeepSystem;
+int         SECTION(".bss") s19b_dword_800DE7C4;
+
+static u_char s19b_dword_800C3990[] = {
+    0x7F, 0x01, 0x00, 0x00
 };
 
-extern SVECTOR s19b_dword_800C39BC;
-extern SVECTOR s19b_dword_800C39C4;
-extern const VECTOR s19b_dword_800DDD7C;
-extern u_char s19b_dword_800C3990[];
-extern u_char s19b_dword_800C3994[];
-extern unsigned char s19b_dword_800C399C[];
-extern unsigned char s19b_dword_800C39A0[];
-extern unsigned char s19b_dword_800C39B0[];
-extern int s19b_dword_800C39CC;
-extern SVECTOR s19b_dword_800C39D0[];
-extern SVECTOR s19b_dword_800C39E0;
-extern const char s19b_aJeepc_800DDD8C[]; // = "jeep.c"
+static u_char s19b_dword_800C3994[] = {
+    0xFF, 0x02, 0x17, 0x05, 0xA0, 0x02, 0x00, 0x00
+};
 
-extern int     s19b_spark2_m_800D9C90(CONTROL *control, VECTOR *pos, int *unused, SVECTOR *out);
-extern int     s19b_spark2_m_800D9EC0(SVECTOR *mov, SVECTOR *rot, SVECTOR *speed, SVECTOR *out);
-extern void    s19b_spark2_m_800DA0B4(SVECTOR *rots, int param, SVECTOR *rot, SVECTOR *out);
-extern GV_ACT *s19b_jeep_mrl_800D40D4(CONTROL *root_ctrl, MATRIX *root_mat, int otacon);
-extern void   *NewJeepSnake(CONTROL *control, MATRIX *root);
-extern void    NewJeepLamp2(MATRIX *root);
-extern int     s19b_jeep_gls_800CEDFC(int, int);
-extern void    s19b_jeep_gls_800CEC24(int arg0, SVECTOR *out);
-extern void    s19b_jlamp_800D0FE4(int);
-extern void    s19b_jblood_800C850C(MATRIX *world, MATRIX *world2);
-extern void    Voicesys_800CE2D0(void);
-extern void    Voicesys_800CE5F8(int, int);
-extern void    Voicesys_800CE6AC(int);
+static unsigned char s19b_dword_800C399C[] = {
+    0x7F, 0x02, 0x00, 0x00
+};
 
-void s19b_jeep_800D2E78(Work *work);
-void s19b_jeep_800D2F54(Work *work);
-void s19b_jeep_800D32C4(Work *work);
-void s19b_jeep_800D36A4(Work *work);
-void s19b_jeep_800D37D0(Work *work);
-void s19b_jeep_800D3928(Work *work);
-void s19b_jeep_800D3CA8(Work *work, int arg1);
-void s19b_jeep_800D3A54(SVECTOR *pos, short *dir, int angle, int len);
-int  s19b_jeep_800D39F0(void);
-int SECTION(".bss") s19b_dword_800DE648;
-Work *SECTION(".bss") s19b_dword_800DE64C;
-int SECTION(".bss") s19b_dword_800DE650;
-int SECTION(".bss") s19b_dword_800DE654;
+static unsigned char s19b_dword_800C39A0[] = {
+    0xFF, 0x01, 0xB7, 0x06, 0x90, 0x0B, 0x5C, 0x09,
+    0x45, 0x04, 0x22, 0x04, 0x00, 0x00
+};
 
-JEEP_SYSTEM SECTION(".bss") Takabe_JeepSystem;
+static u_char s19b_dword_800C39B0[] = {
+    0x5A, 0x04, 0x7E, 0x04, 0xBC, 0x02, 0x3F, 0x0F,
+    0x21, 0x19, 0x00, 0x00
+};
 
-int SECTION(".bss") s19b_dword_800DE7C4;
+static SVECTOR s19b_dword_800C39BC = {365, 440, 677};
+static SVECTOR s19b_dword_800C39C4 = {315, 440, 365};
 
-/* Makes a rotation matrix of three column vectors */
+static int s19b_dword_800C39CC = 0;
+
+static SVECTOR s19b_dword_800C39D0[] = {
+    {0, 450, 300},
+    {0, 450, -300}
+};
+
+/*---------------------------------------------------------------------------*/
+
 void s19b_jeep_800D2170(SVECTOR *col0, SVECTOR *col1, SVECTOR *col2, MATRIX *mtx)
 {
     mtx->m[0][0] = col0->vx;
@@ -133,7 +156,9 @@ void s19b_jeep_800D21DC(int ang, MATRIX *mat, SVECTOR *out)
     ApplyMatrixSV(mat, &vec, out);
 }
 
-void s19b_jeep_800D2258(Work *work)
+/*---------------------------------------------------------------------------*/
+
+static void Act(Work *work)
 {
     CONTROL *control;
     TARGET  *target;
@@ -222,7 +247,7 @@ void s19b_jeep_800D2258(Work *work)
 
     GM_ActObject2(&work->body);
     RotMatrixX(work->rot.vx, &work->body.objs->world);
-    u.scale = s19b_dword_800DDD7C;
+    u.scale = (VECTOR){ 2048, 2048, 2048 };
     ScaleMatrix(&work->body.objs->world, &u.scale);
 
     u.rot.vx = control->rot.vx;
@@ -232,7 +257,7 @@ void s19b_jeep_800D2258(Work *work)
 
     GM_ActObject2(&work->tyres);
     RotMatrixX(work->rot.vx, &work->tyres.objs->world);
-    scale2 = s19b_dword_800DDD7C;
+    scale2 = (VECTOR){ 2048, 2048, 2048 };
     ScaleMatrix(&work->tyres.objs->world, &scale2);
 
     GM_ActObject2((OBJECT *)&work->front_headlights);
@@ -282,7 +307,7 @@ void s19b_jeep_800D2258(Work *work)
     }
 }
 
-void s19b_jeep_800D2790(Work *work)
+static void Die(Work *work)
 {
     GM_FreeControl(&work->control);
     GM_FreeObject(&work->body);
@@ -290,11 +315,11 @@ void s19b_jeep_800D2790(Work *work)
     GM_FreeObject((OBJECT *)&work->front_headlights);
     GM_FreeObject((OBJECT *)&work->headlights);
     GM_FreeTarget(work->target);
-    GV_DestroyActor(work->mrl);
-    GM_SetSound(SE_JOUCHUU_OFF, 0);
+    GV_DestroyActor(work->meryl);
+    GM_SetSound(SE_JOUCHUU_OFF, SD_ASYNC);
 }
 
-void s19b_jeep_800D2800(Work *work)
+static void InitTarget(Work *work)
 {
     TARGET *trg;
 
@@ -306,7 +331,7 @@ void s19b_jeep_800D2800(Work *work)
     GM_SetPowerTarget(trg, POWER_DECREASE | POWER_EXPLODE, 2, 8, 0, &DG_ZeroVector);
 }
 
-int s19b_jeep_800D2880(Work *work, int name, int map)
+static int GetResources(Work *work, int name, int map)
 {
     CONTROL         *control;
     OBJECT          *body;
@@ -354,7 +379,7 @@ int s19b_jeep_800D2880(Work *work, int name, int map)
     work->light2.t[1] = 0x80;
     work->light2.t[2] = 0x80;
 
-    s19b_jeep_800D2800(work);
+    InitTarget(work);
 
     work->map = map;
     work->rot = *rot;
@@ -383,7 +408,7 @@ int s19b_jeep_800D2880(Work *work, int name, int map)
     work->field_3DC = 0;
     work->vibrate_timer = 0;
 
-    work->mrl = s19b_jeep_mrl_800D40D4(control, &body->objs->world, Takabe_JeepSystem.otacon);
+    work->meryl = NewJeepMeryl(control, &body->objs->world, Takabe_JeepSystem.otacon);
     s19b_dword_800DE64C = work;
     NewJeepSnake(control, &body->objs->world);
 
@@ -399,17 +424,16 @@ int s19b_jeep_800D2880(Work *work, int name, int map)
 
 /*---------------------------------------------------------------------------*/
 
-
 void *NewJeep( int name, int where )
 {
     Work *work;
 
-    work = GV_NewActor(GV_ACTOR_AFTER, sizeof(Work));
+    work = GV_NewActor( GV_ACTOR_AFTER, sizeof(Work) );
     if (work != NULL)
     {
-        GV_SetNamedActor( work, s19b_jeep_800D2258, s19b_jeep_800D2790, s19b_aJeepc_800DDD8C );
+        GV_SetNamedActor( work, Act, Die, "jeep.c" );
 
-        if ( s19b_jeep_800D2880( work, name, where ) < 0 )
+        if ( GetResources( work, name, where ) < 0 )
         {
             GV_DestroyActor( work );
             return NULL;
@@ -417,6 +441,8 @@ void *NewJeep( int name, int where )
     }
     return (void *)work;
 }
+
+/*---------------------------------------------------------------------------*/
 
 void s19b_jeep_800D2CE8(Work *work)
 {
@@ -506,7 +532,7 @@ void s19b_jeep_800D2F54(Work *work)
             Takabe_JeepSystem.mrl_flags |= 0x20020;
             GM_SeSet(&ctl->mov, 0xB6);
             NewPadVibration(s19b_dword_800C39B0, 2);
-            GM_SetSound(SE_JOUCHUU_OFF, 0);
+            GM_SetSound(SE_JOUCHUU_OFF, SD_ASYNC);
         }
         break;
     case 2:
@@ -763,6 +789,7 @@ int s19b_jeep_800D399C(void)
 {
     return s19b_dword_800DE64C->velocity;
 }
+
 int s19b_jeep_800D39B4(SVECTOR *dst)
 {
     *dst = s19b_dword_800DE64C->control.mov;
@@ -788,8 +815,6 @@ int s19b_jeep_800D39F0(void)
     return count;
 }
 
-
-/* moves pos by len in the direction *dir, then turns *dir by angle (cf. s19a_800D9BBC) */
 void s19b_jeep_800D3A54(SVECTOR *pos, short *dir, int angle, int len)
 {
     SVECTOR move2;
