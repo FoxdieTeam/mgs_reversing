@@ -18,19 +18,19 @@ typedef struct _Work {
     DG_TEX  *tex;
     MATRIX   world;
     MATRIX  *root;
-    int      field_50;
-    int      field_54;
-    int      field_58;
-    int      field_5C;
-    int      field_60;
+    int      flag;
+    int      time;
+    int      time2;
+    int      time3;
+    int      index;
     SVECTOR  vertices[16];
-    SVECTOR  speeds[16];
+    SVECTOR  flags[16];
 } Work;
 
 /*---------------------------------------------------------------------------*/
 
 static void InitPrim( Work *work );
-static void UpdatePrim( Work *work, int );
+static void UpdatePrim( Work *work, int update );
 
 /*---------------------------------------------------------------------------*/
 
@@ -48,12 +48,12 @@ static void Act( Work *work )
         return;
     }
 
-    if ( work->field_50 & 0x1 )
+    if ( work->flag & 0x1 )
     {
         work->world = *work->root;
     }
 
-    if ( work->field_54 > 0 )
+    if ( work->time > 0 )
     {
         UpdatePrim( work, 1 );
     }
@@ -61,16 +61,16 @@ static void Act( Work *work )
     {
         UpdatePrim( work, 1 );
 
-        if ( work->field_58 == 0 )
+        if ( work->time2 == 0 )
         {
             GV_DestroyActor( work );
             return;
         }
 
-        work->field_58--;
+        work->time2--;
     }
 
-    work->field_54--;
+    work->time--;
 }
 
 static void Die( Work *work )
@@ -78,21 +78,21 @@ static void Die( Work *work )
     GM_FreePrim( work->prim );
 }
 
-static int GetResources( Work *work, MATRIX *world, int arg2, int arg3 )
+static int GetResources( Work *work, MATRIX *world, int flag, int time )
 {
     work->root = world;
     work->map = GM_CurrentMap;
     work->world = *world;
-    work->field_50 = arg2;
-    work->field_54 = arg3;
+    work->flag = flag;
+    work->time = time;
     InitPrim( work );
-    work->field_58 = 40;
+    work->time2 = 40;
     return 0;
 }
 
 /*---------------------------------------------------------------------------*/
 
-void *NewJeepDrumFire( MATRIX *world, int arg1, int arg2 )
+void *NewJeepDrumFire( MATRIX *world, int flag, int time )
 {
     Work* work;
 
@@ -100,7 +100,7 @@ void *NewJeepDrumFire( MATRIX *world, int arg1, int arg2 )
     if ( work != NULL )
     {
         GV_SetNamedActor( work, Act, Die, "jdrumfir.c" );
-        if ( GetResources( work, world, arg1, arg2 ) < 0 )
+        if ( GetResources( work, world, flag, time ) < 0 )
         {
             GV_DestroyActor( work );
             return NULL;
@@ -152,109 +152,82 @@ static void InitPrim( Work *work )
     prim->raise = 500;
 }
 
-static void UpdatePrim( Work *work, int arg1 )
+static void UpdatePrim( Work *work, int update )
 {
-    POLY_FT4 *pack;
-    SVECTOR  *vtx;
-    SVECTOR  *spd;
-    int       i;
-    int       col;
-    int       row;
-    int       x, y, w, h;
-    int       bright;
-    int       flash;
+    SVECTOR *flag;
+    SVECTOR *vert;
+    int i, sx, sy, x, y, w, h, bright;
+    POLY_FT4 *packs;
 
-    if ( arg1 != 0 )
+    if ( update != 0 )
     {
-        if ( work->field_5C < 0 )
+        if ( work->time3 < 0 )
         {
-            spd = &work->speeds[ work->field_60 ];
-            spd->vx = work->field_58;
-            spd->vy = 255;
-            spd->vz = GV_RandU( 16 );
+            flag = &work->flags[ work->index ];
+            flag->vx = work->time2;
+            flag->vy = 255;
+            flag->vz = GV_RandU( 16 );
 
-            vtx = &work->vertices[ work->field_60 ];
-            vtx->vx = work->world.t[ 0 ] + GV_RandS( 256 ) / 2;
-            vtx->vz = work->world.t[ 2 ] + GV_RandS( 256 ) / 2;
-            vtx->pad = work->field_58 * 20 - 200;
-            if ( vtx->pad < 200 )
-            {
-                vtx->pad = 200;
-            }
-            vtx->vy = work->world.t[ 1 ] + vtx->pad;
+            vert = &work->vertices[ work->index ];
+            vert->vx = work->world.t[ 0 ] + GV_RandS( 256 ) / 2;
+            vert->vz = work->world.t[ 2 ] + GV_RandS( 256 ) / 2;
 
-            work->field_5C = 12;
-            work->field_60 = ( work->field_60 + 1 ) & 0xF;
+            vert->pad = work->time2 * 20 - 200;
+            if ( vert->pad < 200 ) vert->pad = 200;
+            vert->vy = work->world.t[ 1 ] + vert->pad;
+
+            work->time3 = 12;
+            work->index = ( work->index + 1 ) & 0xf;
         }
         else
         {
-            work->field_5C--;
+            work->time3--;
         }
     }
 
-    spd  = work->speeds;
-    vtx  = work->vertices;
-    pack = work->prim->packs[ GV_Clock ];
-
-    for ( i = 16; i > 0; vtx++, spd++, pack++, i-- )
+    vert = work->vertices;
+    flag = work->flags;
+    packs = work->prim->packs[ GV_Clock ];
+    for ( i = 16; i > 0; vert++, flag++, packs++, i-- )
     {
-        if ( spd->vx != 0 )
+        if ( flag->vx != 0 )
         {
-            col = spd->vz & 3;
-            row = spd->vz / 4;
+            sx = flag->vz & 3;
+            sy = flag->vz / 4;
 
             x = work->tex->off_x;
             w = work->tex->w;
-            pack->u0 = pack->u2 = x + ( w + 1 ) * col / 4;
-            pack->u1 = pack->u3 = x + ( w + 1 ) * ( col + 1 ) / 4 - 1;
+            packs->u0 = packs->u2 = x + ( w + 1 ) * sx / 4;
+            packs->u1 = packs->u3 = x + ( w + 1 ) * ( sx + 1 ) / 4 - 1;
 
             y = work->tex->off_y;
             h = work->tex->h;
-            pack->v0 = pack->v1 = y + ( h + 1 ) * row / 4;
-            pack->v2 = pack->v3 = y + ( h + 1 ) * ( row + 1 ) / 4 - 1;
+            packs->v0 = packs->v1 = y + ( h + 1 ) * sy / 4;
+            packs->v2 = packs->v3 = y + ( h + 1 ) * ( sy + 1 ) / 4 - 1;
 
-            spd->vz++;
-            if ( spd->vz >= 16 )
+            if ( ++flag->vz >= 16 ) flag->vz = 0;
+
+            bright = flag->vx * 16;
+            if ( bright > 255 ) bright = 255;
+
+            if ( flag->vy > 0 )
             {
-                spd->vz = 0;
+                bright -= flag->vy;
+                if ( bright < 0 ) bright = 0;
+                flag->vy = flag->vy / 2;
             }
 
-            bright = spd->vx * 16;
-            if ( bright >= 256 )
-            {
-                bright = 255;
-            }
-            flash = spd->vy;
-            if ( flash > 0 )
-            {
-                bright -= flash;
-                if ( bright < 0 )
-                {
-                    bright = 0;
-                }
-                spd->vy = flash / 2;
-            }
-            pack->r0 = bright;
-            pack->g0 = bright;
-            pack->b0 = bright;
+            setRGB0( packs, bright, bright, bright );
 
-            vtx->pad -= 10;
-            if ( vtx->pad < 200 )
-            {
-                vtx->pad = 200;
-            }
-            if ( vtx->pad != 200 )
-            {
-                vtx->vy -= 10;
-            }
-            spd->vx--;
+            vert->pad -= 10;
+            if ( vert->pad < 200 ) vert->pad = 200;
+            if ( vert->pad != 200 ) vert->vy -= 10;
+            flag->vx--;
         }
         else
         {
-            vtx->pad = 0;
-            pack->r0 = 0;
-            pack->g0 = 0;
-            pack->b0 = 0;
+            vert->pad = 0;
+            setRGB0( packs, 0, 0, 0 );
         }
     }
 }

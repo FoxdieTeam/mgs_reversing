@@ -4,121 +4,112 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include "game.h"
+#include "strcode.h"
+#include "vibrate.h"
 
 #include "anime/animconv/anime.h"
-#include "game/vibrate.h"
+#include "chara/snake/sna_init.h"
 #include "okajima/blood.h"
-#include "../jeep.h"
-
-/* Snake standing in the jeep (created by jeep.c), shooting with the jeep's gun.
-   Same actor as s19a pkjp_sne.c, plus the gun object, the camera follow and
-   the scripted aim flags of Takabe_JeepSystem. */
+#include "overlays/s19b/takabe/jeep.h"
 
 /*---------------------------------------------------------------------------*/
-
-#define SNAKE_NAME  0x21CA // GV_StrCode("スネーク")
 
 #define MOTION_DATA GV_StrCode("sne_19b")
 #define BODY_DATA   GV_StrCode("snake")
 #define WEAPON_DATA GV_StrCode("jeep_gun")
 
-#define BODY_FLAG   ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND )
-#define WEAPON_FLAG ( DG_FLAG_TEXT | DG_FLAG_TRANS | DG_FLAG_SHADE | DG_FLAG_GBOUND | DG_FLAG_ONEPIECE )
+#define BODY_FLAG   (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND)
+#define WEAPON_FLAG (DG_FLAG_TEXT|DG_FLAG_TRANS|DG_FLAG_SHADE|DG_FLAG_GBOUND\
+                    |DG_FLAG_ONEPIECE)
 
 typedef struct _Work Work;
 
-typedef void (*ACTION)(Work *, int);
+typedef void ( *ACTION )( Work *, int );
 
-struct _Work
-{
+struct _Work {
     GV_ACT         actor;
-    CONTROL       *root_ctrl;           // 0x20
-    MATRIX        *root_mat;            // 0x24
-    CONTROL        control;             // 0x28
-    OBJECT         body;                // 0xA4
-    MOTION_CONTROL m_ctrl;              // 0x188
-    MOTION_SEGMENT m_segs1[17];         // 0x1D8
-    MOTION_SEGMENT m_segs2[17];         // 0x43C
-    SVECTOR        rots[16];            // 0x6A0
-    SVECTOR        adjust[16];          // 0x720
-    MATRIX         light[2];            // 0x7A0
-    SVECTOR        rot;                 // 0x7E0
-    OBJECT         weapon;              // 0x7E8
-    SVECTOR        world_rot;           // 0x8CC: gun_rot + the jeep's rotation
-    SVECTOR        gun_rot;             // 0x8D4
-    char           pad_8DC[0x8];
-    MATRIX         gun_world;           // 0x8E4
-    int            shoot_wait;          // 0x904
-    int            aim_dir;             // 0x908
-    int            aim_pitch;           // 0x90C
-    TARGET        *target;              // 0x910
-    char           pad_914[0x4];
-    ACTION         action;              // 0x918
-    char           pad_91C[0x4];
-    int            time;                // 0x920
-    char           pad_924[0x4];
-    int            motion;              // 0x928
-    int            pad_flags;           // 0x92C
-    char           pad_930[0xC];
-    int            vitality;            // 0x93C
-    int            damaged;             // 0x940
-    int            blink;               // 0x944
-    int            hide;                // 0x948
-    char           pad_94C[0x4];
-    int            dead;                // 0x950
-    char           pad_954[0x4];
-    SVECTOR        pos;                 // 0x958
+    CONTROL       *root_ctrl;
+    MATRIX        *root_mat;
+    CONTROL        control;
+    OBJECT         body;
+    MOTION_CONTROL m_ctrl;
+    MOTION_SEGMENT m_segs1[17];
+    MOTION_SEGMENT m_segs2[17];
+    SVECTOR        rots[16];
+    SVECTOR        adjust[16];
+    MATRIX         light[2];
+    SVECTOR        rot;
+    OBJECT         weapon;
+    SVECTOR        world_rot;
+    SVECTOR        gun_rot;
+    char           pad1[8];
+    MATRIX         gun_world;
+    int            shoot_wait;
+    int            aim_dir;
+    int            aim_pitch;
+    TARGET        *target;
+    char           pad2[4];
+    ACTION         action;
+    char           pad3[4];
+    int            time;
+    char           pad4[4];
+    int            motion;
+    int            pad_flags;
+    char           pad5[12];
+    int            vitality;
+    int            damaged;
+    int            blink;
+    int            hide;
+    char           pad6[4];
+    int            dead;
+    char           pad7[4];
+    SVECTOR        pos;
 };
 
 /*---------------------------------------------------------------------------*/
 
-extern void *NewJeepBlood(MATRIX *world, int count, MATRIX *root);
-extern void *NewJeepBullet(MATRIX *world, int side, int mode, int mode2);
-extern void s19b_jblood_800C8070(MATRIX *world);
+extern void *NewJeepBlood( MATRIX *, int, MATRIX * );
+extern void *NewJeepBullet( MATRIX *, int, int, int );
 
-extern void sna_act_helper2_helper2_80033054(int id, SVECTOR *vec);
-extern void Voicesys_800CE310(void);
-extern void Voicesys_800CE5F8(int, int);
-extern void Voicesys_800CE734(void);
-extern void GM_CheckShukanReverse(unsigned short *pInput);
-extern void GM_CheckShukanReverseAnalog(unsigned char *pInput);
+extern void Voicesys_800CE310( void );
+extern void Voicesys_800CE5F8( int, int );
+extern void Voicesys_800CE734( void );
 
-VECTOR  jeep_sne_scale = {2048, 2048, 2048};
+extern void s19b_jblood_800C8070( MATRIX * );
+
+static void StateNormal( Work *work, int time );
+static void StateDamage( Work *work, int time );
+static void StateHit( Work *work, int time );
+static void StateDead( Work *work, int time );
+static void StateDead2( Work *work, int time );
+static void PadAndAction( Work *work );
+
+VECTOR jeep_sne_scale = {2048, 2048, 2048};
 SVECTOR jeep_sne_target_size = {150, 750, 150};
-
-short   jeep_sne_actions[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
-
-u_char  jeep_sne_vib_damage1[4] = {0x7F, 0x04, 0x00, 0x00};
-u_char  jeep_sne_vib_damage2[8] = {0xE1, 0x01, 0xFF, 0x02, 0x00, 0x00, 0x00, 0x00};
-u_char  jeep_sne_vib_dead1[4] = {0x7F, 0x01, 0x00, 0x00};
-u_char  jeep_sne_vib_dead2[4] = {0x9B, 0x03, 0x00, 0x00};
-
+short jeep_sne_actions[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+u_char jeep_sne_vib_damage1[4] = {0x7F, 0x04, 0x00, 0x00};
+u_char jeep_sne_vib_damage2[8] = {0xE1, 0x01, 0xFF, 0x02, 0x00, 0x00};
+u_char jeep_sne_vib_dead1[4] = {0x7F, 0x01, 0x00, 0x00};
+u_char jeep_sne_vib_dead2[4] = {0x9B, 0x03, 0x00, 0x00};
 SVECTOR jeep_sne_blood_pos = {0, 0, 100};
 SVECTOR jeep_sne_blood_rot = {-1024, 0, 0};
-
 SVECTOR jeep_sne_bullet_pos = {0, 286, 574};
 SVECTOR jeep_sne_bullet_rot = {3072, 0, 0};
-
 SVECTOR jeep_sne_gun_pos = {0, 1435, -925};
 SVECTOR jeep_sne_gun_ofs = {180, -932, -340};
-int     jeep_sne_counter = 0;
+int jeep_sne_counter = 0;
 
-static void StateNormal(Work *work, int time);
-static void StateDamage(Work *work, int time);
-void StateHit(Work *work, int time);
-static void StateDead(Work *work, int time);
-static void StateDead2(Work *work, int time);
-static void PadAndAction(Work *work);
-
-static inline void SetMotion(Work *work, int motion)
+static inline void SetMotion( Work *work, int motion )
 {
-    if (work->motion != motion)
+    if ( work->motion != motion )
     {
         work->motion = motion;
-        GM_ConfigObjectAction(&work->body, jeep_sne_actions[motion], 0, 4);
+        GM_ConfigObjectAction( &work->body, jeep_sne_actions[ motion ], 0, 4 );
         work->rot = DG_ZeroVector;
     }
 }
+
+/*---------------------------------------------------------------------------*/
 
 static void Act(Work *work)
 {
@@ -424,7 +415,7 @@ static int CheckDamage2(Work *work)
     return 0;
 }
 
-void Shoot(Work *work)
+static void Shoot(Work *work)
 {
     MATRIX  world;
     SVECTOR pos;
@@ -527,7 +518,7 @@ static void StateDamage(Work *work, int time)
     }
 }
 
-void StateHit(Work *work, int time)
+static void StateHit(Work *work, int time)
 {
     if (CheckDamage(work))
     {
@@ -614,7 +605,6 @@ static void ActionMain(Work *work)
     }
 }
 
-/* pad input: aims and shoots the jeep's gun */
 static void Input(Work *work)
 {
     SVECTOR  gun_pos;
@@ -917,7 +907,6 @@ static void Input(Work *work)
         work->pad_flags |= 8;
     }
 }
-
 
 static void PadAndAction(Work *work)
 {

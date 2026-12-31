@@ -6,7 +6,7 @@
 #include "game.h"
 #include "strcode.h"
 
-#include "../jeep.h"
+#include "overlays/s19b/takabe/jeep.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -63,38 +63,38 @@ void MovePacks( SVECTOR *speeds, SVECTOR *vertices, int count )
     }
 }
 
-void s19b_gsplash3_800D00F4(SVECTOR *speeds, SVECTOR *vertices, int count)
+void UpdatePacks( SVECTOR *speeds, SVECTOR *vertices, int count )
 {
-    int x, y, z;
     int rnd;
+    int x, y, z;
 
-    while (--count >= 0)
+    while ( --count >= 0 )
     {
         speeds->vy -= 8;
         speeds->vx -= speeds->vx / 4;
         speeds->vz -= speeds->vz / 4;
-        rnd = GV_RandS(64);
 
+        rnd = GV_RandS( 64 );
         x = speeds->vx;
         y = speeds->vy;
         z = speeds->vz;
 
-        vertices[0].vx += x;
-        vertices[0].vy += y;
-        vertices[0].vz += z;
-        z = vertices[0].vz;
+        vertices[ 0 ].vx += x;
+        vertices[ 0 ].vy += y;
+        vertices[ 0 ].vz += z;
+        z = vertices[ 0 ].vz;
 
-        vertices[1].vx += x;
-        vertices[1].vy += y;
-        vertices[1].vz = z + rnd;
+        vertices[ 1 ].vx += x;
+        vertices[ 1 ].vy += y;
+        vertices[ 1 ].vz = z + rnd;
 
-        vertices[2].vx += x;
-        vertices[2].vy += y;
-        vertices[2].vz = z - rnd;
+        vertices[ 2 ].vx += x;
+        vertices[ 2 ].vy += y;
+        vertices[ 2 ].vz = z - rnd;
 
-        vertices[3].vx += x;
-        vertices[3].vy += y;
-        vertices[3].vz = z;
+        vertices[ 3 ].vx += x;
+        vertices[ 3 ].vy += y;
+        vertices[ 3 ].vz = z;
 
         vertices += 4;
         speeds++;
@@ -146,7 +146,7 @@ static void Act( Work *work )
         return;
     }
 
-    s19b_gsplash3_800D00F4( work->speeds, work->vertices, 24 );
+    UpdatePacks( work->speeds, work->vertices, 24 );
 
     prim = work->prim;
     bright = 100 + time * 5;
