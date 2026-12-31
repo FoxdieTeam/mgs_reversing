@@ -2899,7 +2899,7 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
 ;------------------------------------------------------------------------------
 {% elif OVERLAY == "s19a" or OVERLAY == "s19ar" %}
     include "{{OBJ_DIR}}\stage\s19a.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19a\menu\countdwn.obj", overlay
+    include "{{OBJ_DIR}}\menu\countdwn.obj", overlay
     include "{{OBJ_DIR}}\chara\others\motse.obj", overlay
     include "{{OBJ_DIR}}\overlays\s19a\enemy\timer.obj", overlay
     include "{{OBJ_DIR}}\enemy\camera2.obj", overlay
@@ -2940,8 +2940,8 @@ overlay_bss group   file("{{OBJ_DIR}}\{{OVERLAY}}_{{OVERLAY_SUFFIX}}_bss.bin")
     include "{{OBJ_DIR}}\takabe\voicesys.obj", overlay
     include "{{OBJ_DIR}}\takabe\camshake.obj", overlay
     include "{{OBJ_DIR}}\takabe\cat_in.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19a\takabe\drumsmke.obj", overlay
-    include "{{OBJ_DIR}}\overlays\s19a\takabe\drumfire.obj", overlay
+    include "{{OBJ_DIR}}\takabe\drumsmke.obj", overlay
+    include "{{OBJ_DIR}}\takabe\drumfire.obj", overlay
 
     include "{{PSYQ_LIB}}\libgte\MTX_003.OBJ", overlay
     include "{{PSYQ_LIB}}\libgte\SMP_01.OBJ", overlay
