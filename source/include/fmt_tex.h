@@ -4,7 +4,7 @@
 #include <sys/types.h>
 
 /*----------------------------------------------------------------*/
-/* PlatStation TIM format */
+/* PlayStation TIM format */
 
 #define TIM_ID          0x10
 #define TIM_VERSION     0x00
