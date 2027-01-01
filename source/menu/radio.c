@@ -1,18 +1,13 @@
-#include "radio.h"
-#include "menuman.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "radar.h"
-#include "libgv.h"
-#include "libdg.h"
-#include "libgcl.h"
 #include "game.h"
+
+#include "radio.h"
+#include "menuman.h"
+#include "radar.h"
 
 static SPRT             SECTION(".bss") gRadioNumberSprt_800bd9b0;
 char                    SECTION(".bss") gap_800BD9C4[ 12 ]; // TODO
@@ -397,7 +392,7 @@ void menu_radio_codec_helper_helper14_helper5_800402A0(MenuPrim *prim, int xoff,
 
 void menu_RadioCall_helper_800403E4(void)
 {
-    TIM  *tim;
+    TIM_4BIT *tim;
     RECT  clut_rect;
     char *pixel_data;
     RECT *pixel_rect;
@@ -1724,16 +1719,15 @@ void menu_number_init(MenuWork *work)
 {
     RECT  texture_rect;
     RECT  clut_rect;
-    TIM  *tim;
+    TIM_4BIT *tim;
     SPRT *sprt;
 
     texture_rect = rect_800AB64C[0];
 
-    // Loads "num.res" (c70e.r) file:
     tim = GV_GetCache(GV_CacheID2("num", 'r'));
 
     // The first CLUT entry must be transparent
-    tim->clut_data[0] = 0;
+    tim->clut_data[0] = 0x0000;
 
     clut_rect.x = 960;
     clut_rect.y = 511;

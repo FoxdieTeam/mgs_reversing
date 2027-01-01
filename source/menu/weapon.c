@@ -1,14 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/types.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-#include "mgstype.h"
-#include "menuman.h"
-#include "libgv.h"
-#include "libgcl.h"
 #include "game.h"
-#include "menu/radio.h"
+
+#include "menuman.h"
+#include "radio.h"
 
 // TODO: Move to correct header
 // Functions of signature TMenuItemUnknownFn:
@@ -205,19 +203,19 @@ void menu_panel_set(PANEL_TEXTURE *pPanelTex, int index)
     LoadImage(&elem->field_10_rect2, pPanelTex->clut);
 }
 
-void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM *tim)
+void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM_4BIT *tim)
 {
-    TIM_DATA *pixel;
+    TIM_PIXEL *pixel;
 
     // The first CLUT entry must be transparent
-    tim->clut_data[0] = 0;
+    tim->clut_data[0] = 0x0000;
 
     pixel = &tim->pixel;
 
-    pPanelTex->xofs = pixel->rect.x;
-    pPanelTex->yofs = pixel->rect.y;
-    pPanelTex->w = pixel->rect.w << 2;
-    pPanelTex->h = pixel->rect.h;
+    pPanelTex->xofs = pixel->dx;
+    pPanelTex->yofs = pixel->dy;
+    pPanelTex->w = pixel->w << 2;
+    pPanelTex->h = pixel->h;
     pPanelTex->clut = (u_long *)tim->clut_data;
     pPanelTex->tex = (u_long *)&tim->clut_data[tim->clut.bnum >> 1];
 }

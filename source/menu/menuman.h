@@ -387,7 +387,7 @@ void sub_8003CE78(void);
 void menu_panel_free_garbage(void);
 void menu_draw_texture_8003CEF8(PANEL_TEXTURE *);
 void menu_panel_set(PANEL_TEXTURE *images, int index);
-// void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM *tim);
+// void sub_8003D070(PANEL_TEXTURE *pPanelTex, TIM_4BIT *tim);
 void menu_panel_init_sprite(SPRT *pPrim, PANEL_TEXTURE *pPanelTex, int offset_x, int offset_y);
 Menu_Item_Unknown *menu_alloc_panel_8003D124(int count);
 void menu_panel_free_8003D184(Menu_Item_Unknown *pPanel);

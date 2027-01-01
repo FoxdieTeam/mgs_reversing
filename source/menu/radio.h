@@ -126,32 +126,6 @@ typedef struct Radio_8009E664
     unsigned char r0, g0, b0, code;
 } Radio_8009E664;
 
-// Those structs describe the structure of
-// ".res" files.
-//
-// Note that 'r' (0x72) can be either a ".rar",
-// ".res" or ".rpk" file. It looks like different
-// ".res" files could have different data structure,
-// for example "rubi.res" file has a different structure
-// and it is not described by those structs.
-//
-// TODO: Is radio.h the right header file for this?
-typedef struct TIM_DATA
-{
-    u_int   bnum;
-    RECT    rect;
-    u_short data[0];
-} TIM_DATA;
-
-typedef struct TIM
-{
-    int      id;
-    int      flag;
-    TIM_DATA clut;
-    u_short  clut_data[16];
-    TIM_DATA pixel;
-} TIM;
-
 /* radio.c */
 void FadeCodecScreen(MenuWork *work, u_long *ot, int opacity);
 void sub_8003FD50(MenuPrim *pMenuPrim, int xoff, int yoff, int param_4, RadioUnknown *pRadioUnknown, int abe);
