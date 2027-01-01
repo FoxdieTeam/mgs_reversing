@@ -543,13 +543,13 @@ Individual overlay progress:
             <td><b>s19a</b></td>
             <td>120 KB</td>
             <td>Escape Route (Garage)</td>
-            <td>❌ Work not started</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s19ar</b></td>
             <td>120 KB</td>
             <td>Escape Route (Garage) (RED)</td>
-            <td>❌ Work not started</td>
+            <td><b>✔️ 100% decompiled!</b></td>
         </tr>
         <tr>
             <td><b>s19b</b></td>
